@@ -20,6 +20,14 @@ def ffmpeg(*args):
     return call('ffmpeg', '-hide_banner', '-nostats', '-y', *args)
 
 
+def raw(film, *how):
+    """What ffmpeg sends down the pipe, as bytes"""
+    done = subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-i', str(film), *map(str, how), '-'], capture_output=True)
+    if done.returncode:
+        raise Refusal('ffmpeg failed: ' + done.stderr.decode('utf-8', 'replace').strip()[-300:])
+    return done.stdout
+
+
 def facts(film):
     """{seconds, width, height, fps, sound}"""
     said, _ = call('ffprobe', '-v', 'error', '-show_entries', 'format=duration:stream=codec_type,width,height,avg_frame_rate', '-of', 'json', film)

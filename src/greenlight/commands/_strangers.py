@@ -1,12 +1,13 @@
 """The words strangers and the reader are handed. They lie in a file, so that nobody can shade them on the way."""
+import re
 import tempfile
 from pathlib import Path
 
 from greenlight.core import sight
-from greenlight.disk import write
-from greenlight.video.sheet import sheets_of
+from greenlight.disk import read, write
+from greenlight.video.sheet import sheets_of, sound_of
 
-STRANGER = '''You see stills of a short film, twelve on each sheet, in order: left to right, then the next row. You were told nothing about it, and that is on purpose. Look at every file, and at nothing else on this computer.
+STRANGER = '''You see stills of a short film, twelve on each sheet, in order: left to right, then the next row. The last file tells you what you would hear. You were told nothing about it, and that is on purpose. Look at every file, and at nothing else on this computer.
 
 {files}
 
@@ -30,25 +31,45 @@ NOBODY SAW: what no one saw, or "nothing" '''
 ONE = '''You were told nothing about this picture, and that is on purpose. Look at {files} and at nothing else on this computer. Then answer in plain words: What is this? What is it made of, and how large is it? Where does your eye go first, and where next? What is wrong with it?'''
 
 
-def hand(who, text, folder=None):
+DEFAULT = {'Stranger': STRANGER, 'Reader': READER, 'First sheet': ONE,
+           'How to ask': 'a fresh agent, or a person, who has read nothing of this production and is handed none of its memory'}
+
+
+def words(production, kind):
+    """The words of this production, when `production/checks/strangers.md` has a part `## Stranger` and so on; else ours."""
+    own = read(production.craft_pages('production', 'checks').get('strangers.md', ''))
+    found = re.search(rf'^## {kind}\n(.*?)(?=^## |\Z)', own, re.M | re.S)
+    return found[1].strip() if found else DEFAULT[kind]
+
+
+def filled(text, **parts):
+    """Only the names we know are filled in: the words of a production may hold other brackets."""
+    for name, part in parts.items():
+        text = text.replace('{' + name + '}', part)
+    return text
+
+
+def hand(production, how_many, text, folder=None):
     page = Path(folder or tempfile.mkdtemp(prefix='look-')) / 'read-me.txt'
     write(page, text + '\n')
-    return (f'Ask {who}, who has read nothing of this production, with these words and not one more:\n'
+    return (f'Ask {how_many}: {words(production, "How to ask")}. With these words and not one more:\n'
             f'    Read {page.as_posix()} and do exactly what it says. It is the whole of your task.')
 
 
-def ask_strangers(film, how_many, name):
-    folder = tempfile.mkdtemp(prefix='look-')
-    files = '\n'.join(f'{path.as_posix()}  ({times})' for path, times in sheets_of(film, folder))
-    return (hand(f'{how_many} strangers, each alone', STRANGER.format(files=files), folder) +
+def ask_strangers(production, film, how_many, name):
+    folder = Path(tempfile.mkdtemp(prefix='look-'))
+    files = [f'{path.as_posix()}  (twelve moments, {times})' for path, times in sheets_of(film, folder)]
+    write(folder / 'sound.txt', 'What one hears in the film:\n' + '\n'.join(sound_of(film)) + '\n')
+    files.append(f'{(folder / "sound.txt").as_posix()}  (the sound, in words)')
+    return (hand(production, f'{how_many} strangers, each alone', filled(words(production, 'Stranger'), files='\n'.join(files)), folder) +
             f'\nThen each answer, whole: greenlight first-sight {name} said ANSWER.txt')
 
 
-def ask_reader(page, call):
+def ask_reader(production, page, call):
     answers = '\n\n'.join(f'PERSON {k}\n{a}' for k, a in enumerate(sight.strangers(page), 1))
-    return (hand('one more stranger, the reader', READER.format(meant=sight.line(page, 'meant'), answers=answers)) +
+    return (hand(production, 'one more stranger, the reader', filled(words(production, 'Reader'), meant=sight.line(page, 'meant'), answers=answers)) +
             f'\nThen: {call} judged ANSWER.txt')
 
 
-def ask_one(picture):
-    return hand('one stranger', ONE.format(files=Path(picture).as_posix()), Path(picture).parent)
+def ask_one(production, picture):
+    return hand(production, 'one stranger', filled(words(production, 'First sheet'), files=Path(picture).as_posix()), Path(picture).parent)

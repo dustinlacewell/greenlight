@@ -10,6 +10,8 @@ Whoever made a film can no longer see it. They know it is a boat, so they see a 
 
 The sentence can't be changed once somebody has answered, and nobody is asked again about the same film. A changed film needs new strangers.
 
-**What it can't tell you.** Agents see stills: no motion, no sound, no pace. And being understood is the least a film has to do. Whether it is worth watching only the patron can say.
+**What it can't tell you.** Agents see stills, more of them where much happens, and read the sound in words: no motion, no pace. And being understood is the least a film has to do. Whether it is worth watching only the patron can say.
+
+**Who is a stranger?** Not an agent that is handed the memory or the pages of the house when it starts: ask one what it knows before you trust it. A production says how it calls its strangers, and with which words, in `production/checks/strangers.md` (parts `## Stranger`, `## Reader`, `## First sheet`, `## How to ask`).
 
 `greenlight first-sight PICTURE look` is the small form: one stranger, one picture, nothing written down. Use it on the first grey sheet.

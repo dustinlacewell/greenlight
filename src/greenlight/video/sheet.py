@@ -1,30 +1,53 @@
-"""Contact sheets: many moments of a film in one picture."""
+"""Contact sheets: many moments of a film in one picture, and its sound in words."""
+from array import array
+from math import ceil, log10
 from pathlib import Path
 
+from greenlight.core.hearing import clock, in_words
+from greenlight.core.moments import pick
 from greenlight.disk import Refusal
-from greenlight.video.ffmpeg import facts, ffmpeg
+from greenlight.video.ffmpeg import facts, ffmpeg, raw
 
 ACROSS, DOWN = 4, 3
+RATE, WIDE, HIGH = 8, 24, 10      # the small grey film in which changes are looked for
+HZ, STEP = 12000, .05
 
 
 def sheets_of(film, folder, sheets=None):
-    """Twelve moments a sheet, in order, no name anywhere. [(file, which times it holds)]"""
+    """Twelve moments a sheet, in order, no name anywhere. Where much happens there are more of them. [(file, which times it holds)]"""
     seconds = facts(film)['seconds']
     if not seconds:
         raise Refusal(f'{film}: this has no length, so it is no film.')
-    sheets = sheets or min(8, max(3, round(seconds / 7)))
     cells = ACROSS * DOWN
-    step = seconds / (cells * sheets)
+    grey = raw(film, '-an', '-vf', f'fps={RATE},scale={WIDE}:{HIGH}:flags=area,format=gray', '-f', 'rawvideo')
+    size = WIDE * HIGH
+    pictures = [grey[k:k + size] for k in range(0, len(grey) - size + 1, size)]
+    chosen = pick(pictures, (sheets or how_many(seconds)) * cells, WIDE) if len(pictures) > 1 else [0]
     Path(folder).mkdir(parents=True, exist_ok=True)
-    ffmpeg('-i', film, '-vf', f'fps={1 / step:.6f}:round=up,scale=480:-2,format=yuvj420p,tile={ACROSS}x{DOWN}:padding=6',
-           '-frames:v', sheets, f'{Path(folder).as_posix()}/%d.jpg')
+    wanted = '+'.join(f'eq(n\\,{k})' for k in chosen)
+    ffmpeg('-i', film, '-vf', f"fps={RATE},select='{wanted}',scale=480:-2,format=yuvj420p,tile={ACROSS}x{DOWN}:padding=6",
+           '-fps_mode', 'vfr', f'{Path(folder).as_posix()}/%d.jpg')
     made = sorted(Path(folder).glob('*.jpg'), key=lambda p: int(p.stem))
-    return [(p, times(k, step)) for k, p in enumerate(made)]
+    return [(p, 'at ' + ', '.join(clock(at / RATE) for at in chosen[k * cells:(k + 1) * cells])) for k, p in enumerate(made)]
 
 
-def times(sheet, step):
-    first = sheet * ACROSS * DOWN * step
-    return f'from {first:.1f} to {first + (ACROSS * DOWN - 1) * step:.1f} seconds, one picture every {step:.2f} seconds'
+def how_many(seconds):
+    return min(10, 3 if seconds <= 20 else 3 + ceil((seconds - 20) / 12))
+
+
+def sound_of(film):
+    """The sound in words, one line for each stretch"""
+    if not facts(film)['sound']:
+        return ['No sound.']
+    return in_words(*(levels(film, only) for only in ('anull', 'lowpass=300,lowpass=300', 'highpass=2000,highpass=2000')), STEP)
+
+
+def levels(film, only):
+    """Loudness in dB, one number every twentieth of a second"""
+    data = raw(film, '-vn', '-ac', 1, '-af', only, '-ar', HZ, '-f', 's16le')
+    samples = array('h', data[:len(data) // 2 * 2])
+    span = int(HZ * STEP)
+    return [10 * log10(sum(x * x for x in samples[k:k + span]) / span / 32768 ** 2 + 1e-9) for k in range(0, len(samples) - span + 1, span)]
 
 
 def sheet(film, out, moments=12):

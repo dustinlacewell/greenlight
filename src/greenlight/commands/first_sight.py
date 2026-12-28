@@ -9,7 +9,8 @@
     greenlight first-sight FILM goes "why"               only after `partly`: why it goes all the same
     greenlight first-sight PICTURE look                  one stranger, one look, no page
 
-A stranger is a fresh agent, or a person, who has read nothing of this production."""
+A stranger is a fresh agent, or a person, who has read nothing of this production. An agent that is handed the memory of the
+house is none. Your own words for them: a page `production/checks/strangers.md` with the parts Stranger, Reader, First sheet, How to ask."""
 import shutil
 import sys
 import tempfile
@@ -22,7 +23,7 @@ from greenlight.core.pages import count, one_line, top
 from greenlight.disk import Refusal, mark, read, write
 
 HEAD = ('what strangers who were told nothing saw in this film, beside what we meant', 'raw',
-        'recorded; they saw stills in order, not motion', 'written by greenlight first-sight')
+        'recorded; they saw stills in order and read the sound in words; they saw no motion', 'written by greenlight first-sight')
 
 
 def arguments(parser):
@@ -57,7 +58,7 @@ def next_step(production, film, name):
     elif asked < wanted:
         print(f'{asked} of {wanted} strangers have answered: {call} said ANSWER.txt')
     elif not sight.line(page, 'verdict'):
-        print(ask_reader(page, call))
+        print(ask_reader(production, page, call))
     else:
         reason = shut(production, film, name)
         print(reason or 'It may go to the patron.')
@@ -85,7 +86,7 @@ def show(production, film, name):
         raise Refusal('First seal what you meant: ' + f'greenlight first-sight {name} meant "sentence" "before" "after"')
     if sight.line(page, 'verdict') and same_film(page, film):
         raise Refusal('Strangers have spoken about this very film. Nobody is asked until the answer pleases: change the film.')
-    words = ask_strangers(film, production.settings['strangers'], name)
+    words = ask_strangers(production, film, production.settings['strangers'], name)
     write(page_of(film), sight.put(sight.begun_anew(page), 'film', f'`{name}` {mark(film)}'))
     print(words)
 
@@ -103,7 +104,7 @@ def said(production, film, name, source='-'):
     write(page_of(film), page)
     print(f'{number} of {wanted} written down.')
     if number == wanted:
-        print(ask_reader(page, f'greenlight first-sight {name}'))
+        print(ask_reader(production, page, f'greenlight first-sight {name}'))
 
 
 def judged(production, film, name, source='-'):
@@ -132,7 +133,7 @@ def goes(production, film, name, *why):
 
 def look(production, picture, name):
     folder = Path(tempfile.mkdtemp(prefix='look-'))
-    print(ask_one(shutil.copyfile(picture, folder / f'1{picture.suffix}')))
+    print(ask_one(production, shutil.copyfile(picture, folder / f'1{picture.suffix}')))
 
 
 def answer_from(source):

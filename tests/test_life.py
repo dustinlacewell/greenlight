@@ -1,6 +1,7 @@
 """A whole small life of one piece, called as an agent calls it."""
 import json
 import os
+import re
 import shutil
 import unittest
 
@@ -28,6 +29,8 @@ class Life(studio.Studio):
         from greenlight.commands import _strangers
         drawn, _strangers.sheets_of = _strangers.sheets_of, lambda film, folder: []
         self.addCleanup(setattr, _strangers, 'sheets_of', drawn)
+        heard, _strangers.sound_of = _strangers.sound_of, lambda film: ['No sound.']
+        self.addCleanup(setattr, _strangers, 'sound_of', heard)
         self.yes('first-sight', FILM, 'meant', 'A boat falls over in the mud.', 'fog on the quay', 'all the boats')
         self.yes('first-sight', FILM, 'show')
         answer = self.top / 'cache/answer.txt'
@@ -115,6 +118,13 @@ class Life(studio.Studio):
         self.yes('gate', 'show', FILM, *SHOWN)
         self.film('another film')
         self.assertIn('another', self.no('sent', FILM, 'The boat falls, a second try, still rough'))
+
+    def test_a_production_has_its_own_words_for_strangers(self):
+        self.film()
+        self.write('studio/departments/production/checks/strangers.md', '# Words\n\n## First sheet\nWhat is on {files}, neighbour? {really}\n\n## How to ask\nThe woman at the kiosk\n')
+        said = self.yes('first-sight', FILM, 'look')
+        self.assertIn('kiosk', said)
+        self.assertIn('neighbour? {really}', read(re.search(r'Read (\S+) and', said)[1]))
 
     def test_a_heart_keeps_the_very_file(self):
         self.film()

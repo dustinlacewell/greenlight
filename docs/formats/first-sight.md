@@ -6,7 +6,7 @@
 ---
 what: what strangers who were told nothing saw in this film, beside what we meant
 state: raw
-basis: recorded; they saw stills in order, not motion
+basis: recorded; they saw stills in order and read the sound in words; they saw no motion
 from: written by greenlight first-sight
 ---
 # First sight: tilt-2

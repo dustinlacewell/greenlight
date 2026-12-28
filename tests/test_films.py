@@ -6,6 +6,7 @@ from pathlib import Path
 
 import studio
 from greenlight.video.ffmpeg import facts, ffmpeg
+from greenlight.video.sheet import sheets_of, sound_of
 
 
 @unittest.skipUnless(shutil.which('ffmpeg') and shutil.which('ffprobe'), 'ffmpeg is not installed')
@@ -33,6 +34,16 @@ class Films(unittest.TestCase):
         code, said = self.call(*words)
         self.assertEqual(code, 0, said)
         return said
+
+    def test_a_stranger_gets_every_event_and_the_sound_in_words(self):
+        out = self.top / 'heard.mp4'
+        self.yes('join', self.top / 'out/%04d.png', self.tone, out, '--fps', 24)
+        sheets = sheets_of(out, self.top / 'sheets')
+        self.assertTrue(all(path.is_file() for path, _ in sheets))
+        times = ' '.join(t for _, t in sheets)
+        self.assertGreater(times.count('0:02.') + times.count('0:03.'), 3 * times.count('0:00.'))     # the flicker, not the dark
+        self.assertIn('middle pitch', ' '.join(sound_of(out)))
+        self.assertEqual(sound_of(self.film), ['No sound.'])
 
     def test_join(self):
         out = self.top / 'joined.mp4'
