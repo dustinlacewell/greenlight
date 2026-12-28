@@ -52,7 +52,7 @@ def of_departments(production):
     def close(words, page, line):
         if not lookbacks.ANSWER.match(words):
             raise Refusal('Begin with one of: "changed: FILE", "refused: why", "waits: on whom", "let go: why"')
-        if words.startswith('changed:') and not any((production.top / f).is_file() for f in lookbacks.changed_files(words)):
+        if words.startswith('changed:') and not any(production.page_named(f) for f in lookbacks.changed_files(words)):
             raise Refusal('There is no such file: ' + words[9:])
         replace_line(page, line, lookbacks.answered(line, words))
     for page, line in asked_of_departments(production, production.department_names()):

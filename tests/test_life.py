@@ -150,6 +150,19 @@ class Life(studio.Studio):
         self.assertIn('did not run', said)
         self.assertIn(f'the tide is late {FILM}', self.yes('gate', 'show', FILM))
 
+    def test_the_journal_and_the_exam_are_looked_at(self):
+        self.piece()
+        journal = 'studio/departments/motion/journal.md'
+        self.write(journal, '# Journal\n\nWe can let a boat fall.\n')
+        os.utime(self.top / self.moved(journal), (1e9, 1e9))
+        for k in range(3):
+            self.yes('begin', f'fall-{k}', 'harbour/first-boat', 'motion')
+        said = self.no('gate', 'review', 'fall-2', *LOOKED)
+        self.assertIn('nobody touched the journal', said)
+        self.assertIn('never sat its exam', said)
+        self.write('studio/departments/motion/exam/exam.md', '# Exam\n\n| job | when | mark |\n|---|---|---|\n| fall-2 | 2099-03-02 | 3 |\n')
+        self.assertNotIn('its exam', self.no('gate', 'review', 'fall-2', *LOOKED))
+
     def test_a_heart_keeps_the_very_file(self):
         self.film()
         self.yes('verdict', FILM, '--heart')

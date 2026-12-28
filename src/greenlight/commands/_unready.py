@@ -20,7 +20,7 @@ def unready(production, job):
         out.append(f'the maker wanted nothing of their own: greenlight want {job} "I want ..."')
     out += look_back(production, job, since)
     for department in begun.departments:
-        out += journal(production, department) + exam(production, department)
+        out += journal(production, department, since) + exam(production, department)
     return out
 
 
@@ -30,8 +30,8 @@ def look_back(production, job, since):
     if not text or mtime(page) < since:
         return [f'no look-back of this job: greenlight look-back {job}']
     out = list(lookbacks.unfinished(text))
-    named = [production.top / f for f in lookbacks.changed_files(text)]
-    changed = [f for f in named if f.is_file() and f != page and mtime(f) >= since]
+    named = [production.page_named(f) for f in lookbacks.changed_files(text)]
+    changed = [f for f in named if f and f != page.resolve() and mtime(f) >= since]
     if not changed and not lookbacks.learned_nothing(text):
         out.append('the look-back names no file that was really changed since the job began: "changed: FILE". '
                    'A lesson counts when the next maker is handed a different page, check or tool. '
@@ -39,10 +39,12 @@ def look_back(production, job, since):
     return out
 
 
-def journal(production, department):
+def journal(production, department, since):
     text = read(production.journal(department))
     if not text or NOBODY in text:
         return [f'the journal of {department} is still empty: {production.shown(production.journal(department))}']
+    if mtime(production.journal(department)) < since:
+        return [f'nobody touched the journal of {department} in this job. What can it do now that it could not before? {production.shown(production.journal(department))}']
     return []
 
 
@@ -62,10 +64,10 @@ def exam_page(production, department):
 
 
 def days_since_exam(production, department):
-    """Exam results are rows `| 2027-03-02 | ...` in departments/DEPARTMENT/exam*.md of this production."""
+    """Exam results are table rows with a day like 2027-03-02 in departments/DEPARTMENT/exam*.md of this production."""
     folder = production.departments / department
     text = '\n'.join(read(p) for p in [*folder.glob('exam*.md'), *folder.glob('exam/*.md')])
-    days = re.findall(r'^\| (\d{4}-\d\d-\d\d) ', text, re.M)
+    days = [day for row in re.findall(r'^\|.*$', text, re.M) for day in re.findall(r'\b\d{4}-\d\d-\d\d\b', row)]
     if not days:
         return None
     return (production.clock() - datetime.strptime(max(days), '%Y-%m-%d')) // timedelta(days=1)
