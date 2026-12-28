@@ -15,6 +15,6 @@
 
 - `file`: the path when they pressed the heart. `at`: when.
 - `hash`: the first 12 signs of the SHA-1 of the bytes.
-- `copy`: may be missing. A copy of the file as it was, in `OUTPUT/hearts/`, so that it can be seen after the file has changed or gone. `greenlight sweep` never removes one.
+- `copy`: may be missing. A copy of the file as it was, in `OUTPUT/hearts/` (or in `paths.shared_output`), so that it can be seen after the file has changed or gone. `greenlight sweep` never removes one.
 - One heart for each `hash`. Taking a heart back removes the entry; the copy may stay.
 - Newest last. Written by the site, and by `greenlight verdict ... --heart`.

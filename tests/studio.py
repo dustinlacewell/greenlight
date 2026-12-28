@@ -58,10 +58,15 @@ class Studio(unittest.TestCase):
         return said
 
     # ---- its pages
+    def settings_page(self):
+        return Path(os.environ.get('GREENLIGHT_CONFIG') or self.top / 'greenlight.json')
+
+    def settings_now(self):
+        return json.loads(read(self.settings_page()))
+
     def settle(self, **new):
         """Changes greenlight.json, wherever it lies"""
-        page = Path(os.environ.get('GREENLIGHT_CONFIG') or self.top / 'greenlight.json')
-        write(page, json.dumps({**json.loads(read(page)), **new}))
+        write(self.settings_page(), json.dumps({**self.settings_now(), **new}))
 
     def page(self, name):
         return read(self.top / name)

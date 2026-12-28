@@ -32,6 +32,7 @@ def render(v):
     return (f'## {v.title}\n'
             f'- **the work:** `{v.file}`\n'
             f'- **words:** "{said}" ({v.at}; {v.where})\n'
+            + (f'- **pictures:** {v.pictures}\n' if v.pictures else '') +
             f'- **verdict:** {v.grade}\n'
             f'- **about:** {", ".join(v.about)}\n')
 
@@ -96,6 +97,11 @@ def piece_of(file, output):
     if len(inside) >= 3:
         return f'{inside[0]}/{inside[1]}'
     return inside[0] if len(inside) == 2 else 'film'
+
+
+def lies_in(file, output, where):
+    """Does this file belong to an area, a piece, or a folder below a piece?"""
+    return file.startswith(f'{output}/{where}/') or piece_of(file, output) == where
 
 
 def option(note):

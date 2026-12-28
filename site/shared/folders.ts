@@ -5,14 +5,15 @@
  */
 export interface Folders {
   vision: string; departments: string; areas: string; knowledge: string; stock: string;
-  record: string; verdicts: string; output: string; intake: string; cache: string;
+  record: string; verdicts: string; output: string; shared_output: string; intake: string; cache: string;
+  /** `shared_output`: copies of hearts, pictures of departments and stock; empty: they lie in `output` */
   /** what the crew works on, written by a program of its own; most productions have none, and the board tells it */
   efforts: string;
 }
 
 export const DEFAULTS: Folders = {
   vision: 'studio/vision', departments: 'studio/departments', areas: 'studio/areas', knowledge: 'studio/knowledge',
-  stock: 'studio/stock', record: 'studio/record', verdicts: 'studio/verdicts', output: 'studio/output',
+  stock: 'studio/stock', record: 'studio/record', verdicts: 'studio/verdicts', output: 'studio/output', shared_output: '',
   intake: 'intake', cache: 'cache', efforts: 'studio/efforts',
 };
 
@@ -29,6 +30,8 @@ export function useFolders(given: Partial<Record<keyof Folders, unknown>> = {}):
   }
 }
 
+/** Where that lies which belongs to no area. */
+const shared = () => DIR.shared_output || DIR.output;
 const open = () => `${DIR.departments}/production/open`;
 /** The pages the site and the command share. */
 export const pages = {
@@ -38,7 +41,7 @@ export const pages = {
   get questions() { return `${DIR.vision}/questions.md`; },
   get hearts() { return `${DIR.vision}/hearts.json`; },
   get marks() { return `${DIR.vision}/marks`; },
-  get heartCopies() { return `${DIR.output}/hearts`; },
+  get heartCopies() { return `${shared()}/hearts`; },
   get verdicts() { return DIR.verdicts; },
   get references() { return DIR.intake; },
   get sent() { return `${DIR.verdicts}/sent.md`; },
@@ -66,6 +69,10 @@ export const isIn = (path: string, folder: string): boolean => path === folder |
 const PLACES = ['areas', 'departments', 'stock', 'knowledge', 'record'] as const;
 export function short(path: string): string {
   const p = path.replace(/\/+$/, '');
+  if (DIR.shared_output && isIn(p, DIR.shared_output)) {
+    const rest = p.slice(DIR.shared_output.length + 1);
+    if (isIn(rest, 'departments') || isIn(rest, 'stock')) return rest;
+  }
   if (p !== DIR.output && isIn(p, DIR.output)) {
     const rest = p.slice(DIR.output.length + 1);
     return isIn(rest, 'departments') || isIn(rest, 'stock') ? rest : `areas/${rest}`;
@@ -94,7 +101,7 @@ export function workName(said: string, departments: string[]): string {
 
 /** Where the pictures of a place lie. `name` is short. */
 export const outputOf = (name: string): string =>
-  isIn(name, 'areas') ? `${DIR.output}${name.slice('areas'.length)}` : `${DIR.output}/${name}`;
+  isIn(name, 'areas') ? `${DIR.output}${name.slice('areas'.length)}` : `${shared()}/${name}`;
 
 /** "harbour/first-boat/…" of a path in the areas or their output, or nothing. */
 export function inAreas(path: string): string | undefined {

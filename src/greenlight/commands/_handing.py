@@ -1,8 +1,10 @@
 """The parts of what `greenlight begin` hands to a maker. Each gives lines of text."""
-from greenlight.core import lookbacks, notes, pages, verdicts, way
+from greenlight.commands._said import notes_on, shown_on, verdicts_on
+from greenlight.core import lookbacks, pages, way
 from greenlight.core.signs import sign
 from greenlight.disk import read
 
+MOST_SAID = 12        # lines of the patron's words of one kind
 WHOLE_PAGES = 3000    # words of the vision handed over whole; the rest by its first line
 LISTS = ('wants.md', 'notes.md', 'questions.md')
 
@@ -46,15 +48,14 @@ def idea(production, _, where, __):
 def patron_said(production, _, where, __):
     if where == '-':
         return
-    area = where.split('/')[0]
-    output = production.settings['paths']['output']
-    said = verdicts.verdicts(read(production.verdict_page(area)))
-    here = [v for v in said if where in (area, verdicts.piece_of(v.file, output))]
-    lines = [f'- {v.grade}: "{v.words}" ({v.at}, {v.file})' + (f'\n  shown with it: {v.pictures}' if v.pictures else '') + (f'\n  what came of it: {v.came_of_it}' if v.came_of_it else '') for v in here[:12]]
-    yield from section(f'WHAT {production.patron.upper()} SAID HERE, NEWEST FIRST', '\n'.join(lines))
-    wrote = [n for n in notes.notes(read(production.notes)) if n.about in ('film', area, where)][::-1]
-    lines = [f'- {n.at}, {n.about}: {n.words}' + (f'\n  answered: {n.answer}' if n.answer else '') for n in wrote[:12]]
-    yield from section(f'NOTES OF {production.patron.upper()}, NEWEST FIRST (open every picture that is named)', '\n'.join(lines))
+    area, who = where.split('/')[0], production.patron.upper()
+    here = verdicts_on(production, where)
+    yield from section(f'WHAT {who} SAID HERE, NEWEST FIRST', '\n'.join(here[:MOST_SAID]))
+    around = [line for line in verdicts_on(production, area) if line not in here]
+    yield from section(f'WHAT THEY SAID ELSEWHERE IN {area}', '\n'.join(around[:max(3, MOST_SAID - len(here))]))
+    yield from section(f'NOTES OF {who}, NEWEST FIRST (open every picture that is named)', '\n'.join(notes_on(production, where)[:MOST_SAID]))
+    yield from section('SHOWN BEFORE YOU, AND NO WORD YET', '\n'.join(shown_on(production, where)[:MOST_SAID]))
+    yield f'\nAll of it, with the hearts: greenlight heard {where}'
 
 
 def departments(production, _, __, names):

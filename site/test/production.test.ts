@@ -60,3 +60,13 @@ describe('the folders', () => {
     expect([pages.notes, pages.board]).toEqual(['film/notes.md', 'crew/production/open/board.md']);
   });
 });
+
+describe('what belongs to no area may lie beside the output of the areas', () => {
+  it('hearts and the pictures of departments', () => {
+    useFolders({ output: 'studio/output/areas', shared_output: 'studio/output' });
+    expect(pages.heartCopies).toBe('studio/output/hearts');
+    expect(outputOf('departments/light')).toBe('studio/output/departments/light');
+    expect(short('studio/output/departments/light/a.png')).toBe('departments/light/a.png');
+    expect(short('studio/output/areas/harbour/first-boat')).toBe('areas/harbour/first-boat');
+  });
+});

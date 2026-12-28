@@ -163,6 +163,33 @@ class Life(studio.Studio):
         self.no('room', '-', 'read')
         self.assertIn('Everything is in its place', self.yes('place'))
 
+    def test_what_the_patron_said_is_found_wherever_it_was_written_down(self):
+        self.piece()
+        self.film()
+        self.write('studio/verdicts/water.md', f'# Verdicts\n\n## Tilt\n- **the work:** `{FILM}`\n- **words:** "More mud." (2027-03-02 14:05; on the phone)\n- **verdict:** mixed\n')
+        self.yes('new', 'piece', 'harbour/quay', 'Fog and a lamp on the quay.')
+        write(self.top / 'studio/output/harbour/quay/1.png', 'x')
+        write(self.top / 'drawn.png', 'x')
+        self.yes('verdict', 'studio/output/harbour/quay/1.png', 'loved', 'This lamp.', '--by', 'at the table', '--picture', 'drawn.png')
+        self.yes('verdict', 'studio/output/harbour/quay/1.png', '--heart')
+        here, there = self.yes('heard', 'harbour/first-boat'), self.yes('heard', 'harbour')
+        self.assertIn('More mud', here)
+        self.assertNotIn('This lamp', here)
+        self.assertIn('This lamp', there)
+        self.assertIn('drawn.png', there)
+        self.assertIn('at the table', self.page('studio/verdicts/harbour.md'))
+        handed = self.yes('begin', 'boat-fall', 'harbour/first-boat', 'motion')
+        self.assertLess(handed.index('More mud'), handed.index('ELSEWHERE'))
+        self.assertIn('unchanged', self.yes('heard'))
+        write(self.top / 'studio/output/harbour/quay/1.png', 'y')
+        self.assertIn('CHANGED', self.yes('heard'))
+
+    def test_hearts_may_be_kept_beside_the_areas(self):
+        self.film()
+        self.settle(paths={**self.settings_now().get('paths', {}), 'shared_output': 'studio/kept'})
+        self.yes('verdict', FILM, '--heart')
+        self.assertTrue(list((self.top / 'studio/kept/hearts').iterdir()))
+
     def test_a_folder_that_is_no_piece_needs_no_row(self):
         self.piece()
         (self.top / self.moved('studio/areas/harbour/sketches')).mkdir()

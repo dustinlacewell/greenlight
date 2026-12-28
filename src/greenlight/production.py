@@ -22,6 +22,7 @@ DEFAULTS = {
         'record': 'studio/record',
         'verdicts': 'studio/verdicts',
         'output': 'studio/output',
+        'shared_output': '',
         'intake': 'intake',
         'cache': 'cache',
     },
@@ -108,6 +109,8 @@ class Production:
     def verdicts(self): return self.folder('verdicts')
     @property
     def output(self): return self.folder('output')
+    @property
+    def heart_copies(self): return (self.folder('shared_output') if self.settings['paths']['shared_output'] else self.output) / 'hearts'
     @property
     def cache(self): return self.folder('cache')
     @property

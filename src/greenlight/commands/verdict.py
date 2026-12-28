@@ -1,6 +1,7 @@
 """Write down what the patron said of a file, word for word.
 
     greenlight verdict FILE loved|liked|mixed|refused "their words" --about motion,sound [--title "..."]
+    greenlight verdict FILE liked "their words" --by "said on the phone" --picture sketch.jpg
     greenlight verdict FILE --heart       a heart, with or without words
     greenlight verdict                    verdicts nobody has answered yet
 
@@ -21,6 +22,8 @@ def arguments(parser):
     parser.add_argument('words', nargs='?', default='')
     parser.add_argument('--about', default='', help='the departments it concerns, with commas')
     parser.add_argument('--title', default='')
+    parser.add_argument('--by', default='said to the director', help='where their words came in')
+    parser.add_argument('--picture', action='append', default=[], metavar='FILE', help='a picture they sent with it; once for each')
     parser.add_argument('--heart', action='store_true')
 
 
@@ -41,7 +44,9 @@ def write_down(production, name, args):
     about = [d.strip() for d in args.about.split(',') if d.strip()]
     if unknown := set(about) - set(production.department_names()):
         raise Refusal(f'No department {", ".join(sorted(unknown))}.')
-    entry = verdicts.Verdict(args.title or Path(name).name, name, one_line(args.words), production.now(), 'said to the director', args.grade, about)
+    entry = verdicts.Verdict(args.title or Path(name).name, name, one_line(args.words), production.now(),
+                             one_line(args.by).replace('"', "'"), args.grade, about,
+                             pictures=' '.join(f'{{picture {production.file(p)[1]}}}' for p in args.picture))
     area = area_of(production, name)
     title = top(f"the patron's verdicts on {area}, newest first", 'argued', 'recorded', 'written by greenlight as it happened', f'Verdicts: {area}')
     rewrite(production.verdict_page(area), lambda text: verdicts.put_on_top(text or title, verdicts.render(entry)))
@@ -55,7 +60,7 @@ def area_of(production, name):
 
 def give_heart(production, path, name):
     hash_ = mark(path)
-    copy = production.output / 'hearts' / f'{hash_}{path.suffix}'
+    copy = production.heart_copies / f'{hash_}{path.suffix}'
     if not copy.exists():
         copy.parent.mkdir(parents=True, exist_ok=True)
         half = copy.with_name(copy.name + '.half')

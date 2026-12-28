@@ -1,5 +1,5 @@
 /** The departments as a list, and one department's front. */
-import { DIR } from '../../shared/folders.ts';
+import { DIR, outputOf } from '../../shared/folders.ts';
 import { list, read } from '../read/studio-disk.ts';
 import { rightNow } from '../read/right-now.ts';
 import { rows as talkRows } from '../read/studio-record.ts';
@@ -51,7 +51,7 @@ function quarrelIn(root: string, d: Dept, journal: string): Quarrel | undefined 
   if (!q) return;
   const { page, ...rest } = q;
   const at = page && [`${page}`, `${page}.md`, `${page}/${page.split('/').pop()}.md`].map((p) => `${DIR.departments}/${d.id}/${p}`).find((p) => p.endsWith('.md') && read(root, p) !== undefined);
-  const pictures = page ? picturesUnder(root, `${DIR.output}/departments/${d.id}/${page.split('/').pop()!.replace(/\.md$/, '')}`) : [];
+  const pictures = page ? picturesUnder(root, `${outputOf(`departments/${d.id}`)}/${page.split('/').pop()!.replace(/\.md$/, '')}`) : [];
   const pair = facing(q.sides, pictures);
   return { ...rest, ...(at ? { page: at } : {}), ...(pair ? { pictures: pair } : {}) };
 }
