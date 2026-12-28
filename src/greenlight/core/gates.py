@@ -34,6 +34,12 @@ def newest(page, gate, name):
     return (m[1], m[2]) if m else None
 
 
+def last(page, gate):
+    """When this gate was answered last, for any name"""
+    m = re.search(rf'^## (\S+ \S+) \| {re.escape(gate)} \| ', page, re.M)
+    return m[1] if m else None
+
+
 def is_open(page, gate, name):
     found = newest(page, gate, name)
     return bool(found and found[1] == 'open')

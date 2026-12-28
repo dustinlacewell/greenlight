@@ -14,18 +14,31 @@ def section(title, text):
 
 
 def vision(production, job, where, _):
-    found = [p for p in production.vision.glob('*.md') if p.name not in LISTS]
-    found.sort(key=lambda p: (p.name != 'the-work.md', p.name))
-    left, short = WHOLE_PAGES, []
     yield f'{production.name}: you are the maker of `{job}`. Read this whole before you do anything.'
-    for page in found:
-        text = pages.body(read(page))
-        left -= pages.count(text)
-        if left > 0 or page.name == 'the-work.md':
-            yield from section(f'THE VISION: {page.stem}', text)
-        else:
-            short.append(f'- {production.shown(page)}: {production.what(page)}')
-    yield from section('MORE PAGES OF THE VISION', '\n'.join(short))
+    whole, short = whole_or_short(production)
+    for page in whole:
+        yield from section(f'THE VISION: {page.stem}', pages.body(read(page)))
+    yield from section('MORE PAGES OF THE VISION', '\n'.join(f'- {production.shown(p)}: {production.what(p)}' for p in short))
+
+
+def whole_or_short(production):
+    """The work first. Then the pages that greenlight.json names in `read_whole`, in that order; without it, as many as fit."""
+    there = sorted((p for p in production.vision.glob('*.md') if p.name not in LISTS), key=lambda p: (p.name != 'the-work.md', p.name))
+    named = production.settings['read_whole']
+    if named:
+        whole = [p for p in there if p.name == 'the-work.md'] + [p for name in named for p in there if p.name == name]
+        return whole, [p for p in there if p not in whole]
+    left, whole, short = WHOLE_PAGES, [], []
+    for page in there:
+        left -= pages.count(pages.body(read(page)))
+        (whole if left > 0 or page.name == 'the-work.md' else short).append(page)
+    return whole, short
+
+
+def house(production, *_):
+    """What every maker of this production must keep to, whatever the job"""
+    page = production.craft_pages('production', 'handbook').get('house-rules.md')
+    yield from section('THE RULES OF THIS HOUSE', pages.body(read(page)) if page else '')
 
 
 def place(production, _, where, __):
@@ -68,7 +81,22 @@ def departments(production, _, __, names):
             for folder, listed in by_folder.items():
                 yield f'\n{call}, in {folder}/'
                 yield from listed
+        yield from more_of(production, name)
         yield from section(f'THE JOURNAL OF {name}', pages.body(read(production.journal(name))))
+
+
+KNOWN = ('department.md', 'journal.md', 'handbook', 'checks', 'open')
+
+
+def more_of(production, name):
+    """What a department keeps beside its handbook and checks: single pages by name, folders by their size"""
+    home = production.departments / name
+    for page in sorted(home.glob('*.md')):
+        if page.name not in KNOWN:
+            yield f'- {production.shown(page)}: {production.what(page)}'
+    for folder in sorted(p for p in home.glob('*') if p.is_dir() and p.name not in KNOWN and not p.name.startswith(('_', '.'))):
+        if many := sum(1 for _ in folder.rglob('*.md')):
+            yield f'- {production.shown(folder)}/: {many} pages. greenlight find WORDS --in craft'
 
 
 def lessons(production, _, __, names):

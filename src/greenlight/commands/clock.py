@@ -2,6 +2,9 @@
 
     greenlight clock          twelve lines of each kind at most
     greenlight clock --all    every line"""
+import shutil
+
+from greenlight.commands import _also
 from greenlight.commands._begun import NOBODY
 from greenlight.commands._open_lines import open_lines
 from greenlight.commands._unready import EXAM_AFTER_JOBS, EXAM_EVERY_DAYS, days_since_exam
@@ -9,9 +12,10 @@ from greenlight.commands._waiting import waiting
 from greenlight.commands.begin import UNFILLED
 from greenlight.commands.board import late
 from greenlight.commands.pace import standing
-from greenlight.core import jobs, notes, way
+from greenlight.core import gates, jobs, notes, times, way
 from greenlight.disk import read
 
+AN_HOUR, FULL = 60, 40     # minutes, GB
 MOST = 12     # lines of one kind: a longer list is not read
 
 
@@ -48,6 +52,18 @@ def parts(production):
     yield f'BEFORE {production.patron.upper()}, WAITING FOR A WORD', (f'{s.at}  {s.file}' for s in waiting(production))
     yield 'QUESTIONS THAT WAIT', (f'{asked}' for _, asked, answer in notes.questions(read(production.questions)) if not answer)
     yield 'PACE', standing(production)
+    yield 'THE HOUR AND THE DRIVE', house(production)
+    for title, command in production.settings['also']['clock'].items():
+        yield title, _also.lines(production, command)
+
+
+def house(production):
+    last = production.when(gates.last(read(production.gates), 'hour') or '')
+    if last and (minutes := times.minutes_between(last, production.clock())) > AN_HOUR:
+        yield f'nobody has answered the hour gate for {minutes} minutes'
+    free = shutil.disk_usage(production.top).free / 1e9
+    if free < FULL:
+        yield f'the drive has {free:.0f} GB left: greenlight sweep'
 
 
 def beginning(production):

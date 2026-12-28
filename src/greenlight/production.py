@@ -12,7 +12,7 @@ DEFAULTS = {
     'name': 'the film',
     'patron': 'the patron',
     'strangers': 3,
-    'week': {'starts': '', 'ends': '', 'aim': 96},
+    'week': {'starts': '', 'ends': '', 'from': 0, 'aim': 96},
     'paths': {
         'vision': 'studio/vision',
         'departments': 'studio/departments',
@@ -28,6 +28,8 @@ DEFAULTS = {
     },
     'not_pieces': [],
     'talks': [],
+    'read_whole': [],
+    'also': {'clock': {}, 'show': []},
     'queue': {'seats': 4, 'share': 25},
     'sweep': {'days': 2},
 }
@@ -196,6 +198,14 @@ class Production:
         """How to name one of our own or the shared pages to somebody who wants to open it"""
         path = Path(path)
         return path.relative_to(self.top).as_posix() if path.is_relative_to(self.top) else path.as_posix()
+
+    def page_named(self, name):
+        """A file as a maker names it: from the top, from the departments, or from the folder above them. None: no such file"""
+        for start in (self.top, self.departments, self.departments.parent):
+            full = (start / name).resolve()
+            if full.is_file() and full.is_relative_to(self.top):
+                return full
+        return None
 
     # ---- areas and pieces
     def area_names(self):

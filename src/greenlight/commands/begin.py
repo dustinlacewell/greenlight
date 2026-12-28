@@ -5,7 +5,7 @@
 
 It is the first thing every maker runs. The review gate stays shut for a job that never began."""
 from greenlight.commands._begun import note
-from greenlight.commands._handing import (departments, idea, lessons, own_words, patron_said, place, vision)
+from greenlight.commands._handing import (departments, house, idea, lessons, own_words, patron_said, place, vision)
 from greenlight.core.jobs import NAME
 from greenlight.disk import Refusal, read
 
@@ -28,6 +28,6 @@ def run(production, args):
     if where != '-' and UNFILLED in read(production.the_work):
         raise Refusal(f'Nobody has said yet what this film is. First fill in {production.shown(production.the_work)} with {production.patron}.')
     note(production, args.job, where, args.departments)
-    for part in (vision, place, patron_said, idea, departments, lessons, own_words):
+    for part in (vision, place, patron_said, idea, departments, house, lessons, own_words):
         for line in part(production, args.job, where, args.departments):
             print(line)

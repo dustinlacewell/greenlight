@@ -8,6 +8,8 @@
 
 **Departments** are what makers belong to: camera, light, sound and the others in `craft/`. A department is a folder, not an agent: a handbook, checks, an exam, and a journal in which it says what it can do and what it tries next. The shared part comes with Greenlight; each production adds its own.
 
+A page `production/handbook/house-rules.md` of your own is handed whole to every maker: how to reach the graphics card, how many threads, where scratch files go.
+
 **Strangers** are people, or fresh agents, who were told nothing about the film. They say what they see. Each is used up after one look.
 
 A few words we use in a sense of our own:

@@ -7,7 +7,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
   "name": "My film",
   "patron": "the patron",
   "strangers": 3,
-  "week": {"starts": "", "ends": "", "aim": 96},
+  "week": {"starts": "", "ends": "", "from": 0, "aim": 96},
   "paths": {
     "vision": "studio/vision",
     "departments": "studio/departments",
@@ -23,6 +23,8 @@ It stands at the top of a production. `greenlight` looks for it from the current
   },
   "not_pieces": [],
   "talks": [],
+  "read_whole": [],
+  "also": {"clock": {}, "show": []},
   "queue": {"seats": 4, "share": 25},
   "sweep": {"days": 2},
   "site": {"port": 8791}
@@ -31,12 +33,15 @@ It stands at the top of a production. `greenlight` looks for it from the current
 
 - `patron`: what the crew calls the person who owns the vision.
 - `strangers`: how many fresh readers a film needs before it may be shown.
-- `week`: the running week of a token budget, and how many per cent of it may be used by its end. Empty: no pace is kept.
+- `week`: the running week of a token budget, and how many per cent of it may be used by its end. `from`: per cent already used at the start. Empty: no pace is kept.
 - `paths`: folders, from the top of the production. Only the ones that differ need to be written.
 - `not_pieces`: names of folders inside an area that are no pieces, like `code` or `sketches`. `greenlight place` then asks for no row for them.
 - `paths.output`: finished and half-finished things; those of a piece lie in `OUTPUT/AREA/PIECE/`.
 - `paths.shared_output`: where the copies of loved things (`hearts/`) and the pictures of departments and stock lie. Empty: in `output`, beside the areas.
 - `talks`: session files of the director's agent, from which `greenlight record` files the crew's conversations. Empty: nothing is filed.
+- `read_whole`: pages of the vision that every maker is handed whole, in this order; the others are named with their first line. Empty: as many pages as fit into 3000 words.
+- `also.clock`: programs of your own whose lines `greenlight clock` adds, `{"TITLE": "command"}`. They run at the top of the production.
+- `also.show`: programs of your own that look at a film when somebody asks for the questions of `greenlight gate show FILM`; `{file}` stands for the film. Empty: `greenlight films look-over`.
 - `queue.seats`: how many programs may hold the graphics card's memory at once, for programs that take their turns themselves.
 - `queue.share`: per cent of the graphics card left to the screen while somebody is at the computer.
 - `sweep.days`: how long a scratch file in `cache` stays after its last change before `greenlight sweep` may delete it.

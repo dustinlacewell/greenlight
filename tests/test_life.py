@@ -3,7 +3,9 @@ import json
 import os
 import re
 import shutil
+import sys
 import unittest
+from pathlib import Path
 
 import studio
 from greenlight.disk import read, write
@@ -104,7 +106,7 @@ class Life(studio.Studio):
         lesson = self.write('studio/departments/motion/handbook/one-end-first.md',
                             '---\nwhat: how a heavy thing lands\nstate: argued\nbasis: seen\nfrom: boat-fall, Low Tide\n---\n# One end first\n\nA heavy thing never lands all at once.\n')
         self.change(page, '**What happened:**', '**What happened:** The hull landed flat, like a door.')
-        self.change(page, 'What is different for the next maker? Name the file: a page, a check or a tool.', f'changed: `{lesson}`')
+        self.change(page, 'What is different for the next maker? Name the file: a page, a check or a tool.', f'changed: `{lesson.split("departments/")[-1]}`')
         self.change(page, 'one line each, `- [ ] DEPARTMENT: what and why`', '\n- [ ] sound: spread the blow over a fifth of a second')
         self.change(page, 'We learned ..., so from now on ...', 'We learned that a heavy thing lands on one end, so from now on every fall has two moments.')
         self.change('studio/departments/motion/journal.md', 'NOBODY HAS WRITTEN HERE YET', 'Written by the first maker')
@@ -125,6 +127,28 @@ class Life(studio.Studio):
         said = self.yes('first-sight', FILM, 'look')
         self.assertIn('kiosk', said)
         self.assertIn('neighbour? {really}', read(re.search(r'Read (\S+) and', said)[1]))
+
+    def test_a_maker_is_handed_the_rules_of_the_house(self):
+        self.piece()
+        self.write('studio/departments/production/handbook/house-rules.md', '# Rules\n\nTwo threads and no more.\n')
+        self.write('studio/departments/motion/finds.md', '---\nwhat: what we found in old films\n---\n# Finds\n')
+        self.write('studio/departments/motion/techniques/falls/slow.md', '# Slow falls\n')
+        self.write('studio/vision/the-bar.md', '# The bar\n\n' + 'It must be better. ' * 1200)
+        self.assertNotIn('must be better. It', self.yes('begin', 'boat-fall', 'harbour/first-boat', 'motion'))
+        self.settle(read_whole=['the-bar.md'])
+        handed = self.yes('begin', 'boat-fall', 'harbour/first-boat', 'motion')
+        for wanted in ('Two threads', 'what we found in old films', 'techniques/: 1 pages', 'must be better. It'):
+            self.assertIn(wanted, handed)
+
+    def test_programs_of_the_production_speak_in_the_clock_and_at_the_gate(self):
+        self.film()
+        python = Path(sys.executable).as_posix()
+        self.write('say.py', 'import sys; print("the tide is late", *sys.argv[1:])')
+        self.settle(also={'clock': {'THE TIDE': f'"{python}" say.py', 'BROKEN': 'no-such-program'}, 'show': [f'"{python}" say.py {{file}}']})
+        said = self.yes('clock')
+        self.assertIn('THE TIDE\n  the tide is late', said)
+        self.assertIn('did not run', said)
+        self.assertIn(f'the tide is late {FILM}', self.yes('gate', 'show', FILM))
 
     def test_a_heart_keeps_the_very_file(self):
         self.film()
