@@ -12,6 +12,7 @@ DEFAULTS = {
     'name': 'the film',
     'patron': 'the patron',
     'strangers': 3,
+    'since': '',
     'week': {'starts': '', 'ends': '', 'from': 0, 'aim': 96},
     'paths': {
         'vision': 'studio/vision',
@@ -86,6 +87,11 @@ class Production:
 
     def when(self, stamp):
         return times.when(stamp, self.clock())
+
+    def counts(self, stamp):
+        """Is it from the time this production keeps with greenlight? `since` in the settings; empty: everything counts"""
+        since, at = self.when(self.settings['since']), self.when(stamp)
+        return not since or bool(at) and at >= since
 
     # ---- folders named in the settings
     def folder(self, name):

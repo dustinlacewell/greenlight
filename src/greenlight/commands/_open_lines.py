@@ -43,7 +43,7 @@ def of_verdicts(production):
     for page in production.verdict_pages():
         for block in verdicts.blocks(read(page)):
             v = verdicts.parse(block)
-            if v and not v.came_of_it:
+            if v and not v.came_of_it and production.counts(v.at):
                 yield Open('verdict', sign(block), f'{v.grade} "{v.words}" {v.file} ({v.at})',
                            lambda words, page=page, block=block: rewrite(page, lambda text: verdicts.with_answer(text, block, words, production.now())))
 

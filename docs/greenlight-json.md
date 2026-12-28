@@ -7,6 +7,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
   "name": "My film",
   "patron": "the patron",
   "strangers": 3,
+  "since": "",
   "week": {"starts": "", "ends": "", "from": 0, "aim": 96},
   "paths": {
     "vision": "studio/vision",
@@ -39,6 +40,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `paths.output`: finished and half-finished things; those of a piece lie in `OUTPUT/AREA/PIECE/`.
 - `paths.shared_output`: where the copies of loved things (`hearts/`) and the pictures of departments and stock lie. Empty: in `output`, beside the areas.
 - `talks`: session files of the director's agent, from which `greenlight record` files the crew's conversations. Empty: nothing is filed.
+- `since`: for a production that moved in with work behind it, the minute it began with greenlight, `"2027-03-02 09:00"`. `clock` and `answer` don't ask any more for older verdicts, wants and things shown; `heard` and `find` still show them. Notes are always asked for.
 - `read_whole`: pages of the vision that every maker is handed whole, in this order; the others are named with their first line. Empty: as many pages as fit into 3000 words.
 - `also.clock`: programs of your own whose lines `greenlight clock` adds, `{"TITLE": "command"}`. They run at the top of the production.
 - `also.show`: programs of your own that look at a film when somebody asks for the questions of `greenlight gate show FILM`; `{file}` stands for the film. Empty: `greenlight films look-over`.

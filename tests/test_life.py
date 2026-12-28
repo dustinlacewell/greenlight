@@ -163,6 +163,15 @@ class Life(studio.Studio):
         self.write('studio/departments/motion/exam/exam.md', '# Exam\n\n| job | when | mark |\n|---|---|---|\n| fall-2 | 2099-03-02 | 3 |\n')
         self.assertNotIn('its exam', self.no('gate', 'review', 'fall-2', *LOOKED))
 
+    def test_what_was_said_before_the_move_is_not_asked_for(self):
+        self.piece()
+        self.film()
+        self.yes('verdict', FILM, 'mixed', 'The water is glass.')
+        self.assertIn('The water is glass', self.yes('clock'))
+        self.settle(since='2099-01-01 09:00')
+        self.assertNotIn('The water is glass', self.yes('clock'))
+        self.assertIn('The water is glass', self.yes('heard', 'harbour/first-boat'))
+
     def test_a_heart_keeps_the_very_file(self):
         self.film()
         self.yes('verdict', FILM, '--heart')
