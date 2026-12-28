@@ -37,6 +37,9 @@ class Life(studio.Studio):
         write(answer, 'All saw it.\nWORD: same\nNOBODY SAW: nothing')
         self.yes('first-sight', FILM, 'judged', answer)
 
+    def moved(self, name):
+        return name
+
     # ---- the steps
     def test_a_fresh_production_says_what_comes_next(self):
         self.assertIn('Everything is in its place', self.yes('place'))
@@ -149,6 +152,23 @@ class Life(studio.Studio):
     def test_a_question_and_its_answer(self):
         self.yes('ask', 'Does the sea come back at the end?', 'Never', 'In the last picture', '--pick', 1)
         self.assertIn('Does the sea come back', self.yes('ask') + self.yes('clock'))
+
+    def test_an_area_and_a_folder_below_a_piece_can_talk_and_be_worked_at(self):
+        self.piece()
+        (self.top / self.moved('studio/areas/harbour/first-boat/rope')).mkdir()
+        for where in ('harbour', 'harbour/first-boat/rope'):
+            self.yes('room', where, 'say', 'light', 'One lamp for all of it')
+            self.assertIn('One lamp', self.yes('room', where, 'read'))
+        self.assertIn('A rope goes tight', self.yes('begin', 'rope-sound', 'harbour/first-boat/rope', 'sound'))
+        self.no('room', '-', 'read')
+        self.assertIn('Everything is in its place', self.yes('place'))
+
+    def test_a_folder_that_is_no_piece_needs_no_row(self):
+        self.piece()
+        (self.top / self.moved('studio/areas/harbour/sketches')).mkdir()
+        self.assertIn('harbour/sketches has no row', self.no('place'))
+        self.settle(not_pieces=['sketches'])
+        self.yes('place')
 
     def test_what_was_swept_and_what_was_not(self):
         old = self.top / 'cache/old.png'

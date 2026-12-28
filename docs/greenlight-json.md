@@ -20,6 +20,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
     "intake": "intake",
     "cache": "cache"
   },
+  "not_pieces": [],
   "talks": [],
   "queue": {"seats": 4, "share": 25},
   "sweep": {"days": 2},
@@ -31,6 +32,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `strangers`: how many fresh readers a film needs before it may be shown.
 - `week`: the running week of a token budget, and how many per cent of it may be used by its end. Empty: no pace is kept.
 - `paths`: folders, from the top of the production. Only the ones that differ need to be written.
+- `not_pieces`: names of folders inside an area that are no pieces, like `code` or `sketches`. `greenlight place` then asks for no row for them.
 - `talks`: session files of the director's agent, from which `greenlight record` files the crew's conversations. Empty: nothing is filed.
 - `queue.seats`: how many programs may hold the graphics card's memory at once, for programs that take their turns themselves.
 - `queue.share`: per cent of the graphics card left to the screen while somebody is at the computer.

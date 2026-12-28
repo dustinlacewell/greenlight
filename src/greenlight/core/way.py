@@ -53,3 +53,9 @@ def with_piece(page, new):
 def areas(the_work):
     """[(area, sentence)] in the order of the film"""
     return re.findall(r'^\d+\. `?([a-z0-9][a-z0-9-]*)`?: (.+)$', the_work, re.M)
+
+
+def pieces_above(where):
+    """`a/b/c` -> a/b, a/b/c: a place below a piece belongs to the piece"""
+    parts = where.split('/')
+    return ['/'.join(parts[:k]) for k in range(2, len(parts) + 1)]

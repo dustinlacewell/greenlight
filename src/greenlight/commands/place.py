@@ -45,7 +45,7 @@ def pieces(production):
     for area in production.area_names():
         rows_ = way.pieces(read(production.way(area)))
         listed = {p.piece for p in rows_}
-        there = {p.name for p in (production.areas / area).glob('*') if p.is_dir() and not p.name.startswith(('_', '.'))}
+        there = set(production.piece_names(area))
         page = production.shown(production.way(area))
         for name in sorted(there - listed):
             yield f'the piece {area}/{name} has no row in {page}'

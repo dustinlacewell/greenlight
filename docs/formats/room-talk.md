@@ -1,6 +1,6 @@
 # Room talk
 
-`areas/AREA/PIECE/room/talk.md`: where all departments make one piece together. Everybody hears everything. Written by `greenlight room`, only by adding at the end.
+`areas/AREA/PIECE/room/talk.md`: where all departments make one piece together. A whole area may have a room too (`areas/AREA/room/talk.md`), and so may a folder below a piece. Everybody hears everything. Written by `greenlight room`, only by adding at the end.
 
 ```markdown
 # 2027-03-02

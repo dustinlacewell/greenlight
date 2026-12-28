@@ -1,6 +1,7 @@
 """A production in a temporary folder, and the command called on it as an agent calls it."""
 import contextlib
 import io
+import json
 import os
 import sys
 import tempfile
@@ -57,6 +58,11 @@ class Studio(unittest.TestCase):
         return said
 
     # ---- its pages
+    def settle(self, **new):
+        """Changes greenlight.json, wherever it lies"""
+        page = Path(os.environ.get('GREENLIGHT_CONFIG') or self.top / 'greenlight.json')
+        write(page, json.dumps({**json.loads(read(page)), **new}))
+
     def page(self, name):
         return read(self.top / name)
 

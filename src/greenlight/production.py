@@ -25,6 +25,7 @@ DEFAULTS = {
         'intake': 'intake',
         'cache': 'cache',
     },
+    'not_pieces': [],
     'talks': [],
     'queue': {'seats': 4, 'share': 25},
     'sweep': {'days': 2},
@@ -198,18 +199,25 @@ class Production:
         return sorted(p.name for p in self.areas.glob('*') if p.is_dir() and not p.name.startswith(('_', '.')))
 
     def place(self, name):
-        """AREA, AREA/PIECE or `-`, checked"""
-        name = name.strip('/').replace('\\', '/')
+        """AREA, AREA/PIECE, a folder below a piece, or `-`; checked"""
+        name = name.replace('\\', '/').strip('/')
         if name == '-':
             return name
         if not (self.areas / name).is_dir() or name in ('', '.') or '..' in name:
             raise Refusal(f'There is no area or piece `{name}`. Lay it down first: greenlight new piece AREA/PIECE "what happens"')
         return name
 
-    def piece(self, name):
-        if self.place(name).count('/') != 1:
-            raise Refusal(f'`{name}` is no piece. A piece is AREA/PIECE.')
+    def somewhere(self, name):
+        """A place that has a folder, so that people can talk about it"""
+        name = self.place(name)
+        if name == '-':
+            raise Refusal('`-` has no room. Name an AREA or AREA/PIECE.')
         return name
+
+    def piece_names(self, area):
+        """The folders of an area that are pieces: not its room, and none that greenlight.json names in `not_pieces`"""
+        beside = {'room', *self.settings['not_pieces']}
+        return sorted(p.name for p in (self.areas / area).glob('*') if p.is_dir() and not p.name.startswith(('_', '.')) and p.name not in beside)
 
     def what(self, path):
         return pages.what(read(path))

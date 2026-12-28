@@ -1,4 +1,4 @@
-"""The talk of all departments about one piece. Everybody hears everything.
+"""The talk of all departments about one piece, or about a whole area. Everybody hears everything.
 
     greenlight room AREA/PIECE say WHO "..."       one idea a turn; `light: ...` in it calls the light department
     greenlight room AREA/PIECE hear WHO            what was said since you last heard
@@ -14,7 +14,7 @@ LOOK_EVERY = 2
 
 
 def arguments(parser):
-    parser.add_argument('piece', metavar='AREA/PIECE')
+    parser.add_argument('piece', metavar='AREA/PIECE', help='or AREA, or a folder below a piece')
     parser.add_argument('does', choices=('say', 'hear', 'read', 'shown'))
     parser.add_argument('who', nargs='?', help='a department, a job, or director')
     parser.add_argument('words', nargs='?')
@@ -23,7 +23,7 @@ def arguments(parser):
 
 
 def run(production, args):
-    piece = production.piece(args.piece)
+    piece = production.somewhere(args.piece)
     page = production.talk(piece)
     if args.does == 'read':
         print(read(page) or 'Nobody has said anything yet.')

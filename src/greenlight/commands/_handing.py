@@ -35,9 +35,10 @@ def place(production, _, where, __):
 
 
 def idea(production, _, where, __):
-    if where.count('/') != 1:
+    if where == '-':
         return
-    yield from section(f'THE PIECE {where}', pages.body(read(production.idea(where))))
+    for piece in way.pieces_above(where):
+        yield from section(f'THE PIECE {piece}', pages.body(read(production.idea(piece))))
     if production.talk(where).exists():
         yield f'\nThe talk about it: greenlight room {where} read'
 
@@ -82,7 +83,7 @@ def lessons(production, _, __, names):
 def own_words(production, job, where, _):
     yield from section('BEFORE YOU HAND IN', f'''1. Say what YOU want from this, that nobody ordered: greenlight want {job} "I want ..."
 2. Look for what we have already: greenlight find WORDS
-3. Speak with the others: greenlight room {where if where.count("/") == 1 else "AREA/PIECE"} say {job} "..."
+3. Speak with the others: greenlight room {where if where != "-" else "AREA/PIECE"} say {job} "..."
 4. Change one page, check or tool so that the next maker starts further on. Your own layer is {production.shown(production.departments)}/DEPARTMENT/.
 5. Write down what you learned: greenlight look-back {job}
 6. Rewrite the journal of your department where it is no longer true.''')
