@@ -61,8 +61,10 @@ It grew out of one real production and was then rebuilt so that others can use i
 
 It uses many tokens if you let it. `greenlight pace` watches that, but it can only warn.
 
-No licence has been chosen yet.
-
 ## How to help
 
 The most useful thing you can send is a page of craft that your film taught you. [CONTRIBUTING.md](CONTRIBUTING.md) says how.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
