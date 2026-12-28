@@ -24,8 +24,6 @@ pip install .
 greenlight help
 ```
 
-**The site isn't in this repository yet.** It is being made ready and follows shortly. The command works without it.
-
 The site needs Node 24 or newer and pnpm:
 
 ```

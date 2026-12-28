@@ -1,0 +1,56 @@
+/* The heart (hearts.md). The finger's field is 44 px; what is seen is a dark round of 32 px, which reads on white and on black.
+   The pages style their buttons with long selectors: the repeated class stands above all of them. */
+.heart.heart.heart.heart.heart { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-height: none; aspect-ratio: auto; margin: 0; padding: 0;
+  overflow: visible; border: 0; border-radius: 8px; outline-offset: -2px; background: none; color: var(--text); box-shadow: none; opacity: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.heart.heart.heart.heart.heart:not(:focus-visible) { outline: 0; }
+.heart > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--shade-deep); }
+.heart:hover > span { background: var(--ink); }
+.heart svg, .heart-sign svg { display: block; }
+.heart.heart.heart.heart.heart[aria-pressed=true], .heart-sign { color: var(--v-loved); }
+.heart[aria-pressed=true] svg, .heart-sign svg { fill: currentColor; }
+.heart[aria-pressed=true] svg { animation: heart-given .18s ease-out; }
+@keyframes heart-given { from { transform: scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .heart[aria-pressed=true] svg { animation: none; } }
+
+/* Over a picture: only the heart itself takes the finger. Under 120 px of width there is no button, only the sign. */
+.heart-on { position: relative; display: block; min-width: 0; }
+.heart-on > button { width: 100%; }
+.heart-over { position: absolute; inset: 0; z-index: 1; container-type: inline-size; pointer-events: none; }
+.heart-over > .heart.heart.heart.heart.heart { position: absolute; right: 0; bottom: 0; pointer-events: auto; }
+.heart-sign { position: absolute; right: 3px; bottom: 3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--shade-deep); }
+@container (max-width: 119.9px) { .heart-over > .heart.heart.heart.heart.heart { display: none; } }
+@container (min-width: 120px) { .heart-on .heart-sign { display: none; } }
+
+/* Where the picture is only a part of what one presses, the heart stands on the picture. */
+.heart-on.on-tile > .heart-over { bottom: auto; aspect-ratio: 16 / 9; }
+.heart-on.on-card > .heart-over { inset: 8px 8px auto; aspect-ratio: 16 / 9; }
+.heart-on.on-card > .card { height: 100%; }
+.heart-on.on-row { --face: 168px; }
+.desk .heart-on.on-row { --face: 160px; }
+.heart-on.on-row > .heart-over { inset: 50% auto auto 11px; width: var(--face); aspect-ratio: 16 / 9; translate: 0 -50%; }
+.heart-on.on-shown { width: min(290px, 76vw); }
+.made-grid > .heart-on { height: 100%; min-height: 0; }
+.own-loved .heart-over { bottom: auto; height: clamp(70px, 10.7vh, 120px); }
+/* The words at the foot of a large picture leave it its corner. */
+.heart-on > .large .on-it.on-it.on-it, .reel-row:has(> .heart-over) .on-it.on-it.on-it { padding-right: 52px; }
+/* A small still with its mark at the foot: the sign stands above it. */
+:is(.version-row, .tiles) button { position: relative; }
+:is(.version-row, .tiles) .heart-sign { inset: 3px auto auto 3px; }
+
+.heart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-width: 0; }
+.heart-row:has(> audio) { width: min(604px, 100%); }
+.heart-row.heart-row.heart-row.heart-row > audio { width: 100%; }
+/* The play button of a sound stands in the middle: its time to the left, the heart at the right end. */
+.playrow > span { grid-area: 1 / 1; padding-left: 12px; }
+.playrow.playrow.playrow > .heart { grid-area: 1 / 3; justify-self: end; }
+.mk-bar > .to-folder, .mk-bar > .heart { margin-left: auto; }
+.mk-bar > .to-folder + .heart { margin-left: 0; }
+.rail-pair { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; max-height: 76px; }
+.rail > .heart, .rail-pair > .heart { align-self: center; justify-self: center; }
+.heart-unsaved { z-index: 80; }
+
+@container (max-width: 760px) { .desk .heart-on.on-row { --face: 120px; } }
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .heart-on.on-row { --face: 112px; }
+  .own-loved .heart-over { height: 96px; }
+}

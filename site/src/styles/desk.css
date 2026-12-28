@@ -1,0 +1,80 @@
+/* The desk, 800 px and wider: the top bar, and named panels on a darker ground. Every rule is under .desk: the phone
+   takes none of it. Colours: colour.css. Measures: top of base.css. */
+.desk { display: grid; grid-template-rows: 56px minmax(0, 1fr); height: 100dvh; background: var(--bg); }
+.desk-page { min-height: 0; min-width: 0; padding: var(--s2); }
+
+/* The bar: the current place is a tab that joins the desk below. */
+.desk-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; padding: 0 var(--s4); background: var(--panel);
+  white-space: nowrap; }
+.desk-bar .brand { align-self: center; font-size: var(--t4); font-weight: 600; justify-self: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.desk-bar .brand small { margin-left: 10px; font-size: var(--t3); font-weight: 400; color: var(--dim); }
+.places { display: flex; align-items: flex-end; gap: var(--s1); }
+.places a { display: flex; align-items: center; gap: var(--s2); height: 46px; padding: 0 var(--s4); border-radius: 8px 8px 0 0; font-size: var(--t3);
+  color: var(--dim); }
+.places a:hover { background: var(--raised); color: var(--text); }
+.places a.on { background: var(--bg); color: var(--text); font-weight: 600; }
+.places i { font-style: normal; font-size: var(--t1); font-weight: 700; border-radius: 9px; padding: 0 6px; }
+.places i.needs { background: var(--needs); color: var(--ink); }
+.places i.news { display: flex; align-items: center; gap: var(--s1); color: var(--text); padding: 0; }
+.places i.news::before { content: ''; width: 7px; height: 7px; border-radius: 7px; background: var(--text); }
+.bar-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--s4); min-width: 0; font-size: var(--t2); }
+.bar-right .unread { color: var(--faint); white-space: nowrap; cursor: default; overflow: hidden; text-overflow: ellipsis; }
+.bar-right .hot { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.desk .help-button { flex: none; width: 30px; height: 30px; padding: 0; border-radius: 30px; font-weight: 700; }
+
+/* A panel: its head with its name, and what it holds. */
+.panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--panel); border-radius: 8px; overflow: hidden; }
+.panel.main { background: var(--main); }
+.panel-head { flex: 0 0 36px; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s1) 0 var(--s3); border-bottom: 1px solid var(--line);
+  color: var(--faint); white-space: nowrap; min-width: 0; }
+.panel-head > svg { flex: none; }
+.panel-name { margin: 0; font-size: var(--t2); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.panel.main > .panel-head .panel-name { font-size: var(--t4); }
+.panel-count { flex: none; font-size: var(--t2); color: var(--dim); }
+.panel-acts { flex: none; display: flex; align-items: center; gap: var(--s1); margin-left: auto; }
+.desk .panel-acts :is(button, .button) { padding: 1px var(--s3); font-size: var(--t2); line-height: 1.6; color: var(--dim); }
+.desk .panel-acts :is(button, .button):hover, .desk .panel-acts button.on { color: var(--text); }
+.desk .panel-acts .deed-wait { border-color: var(--needs); color: var(--needs); font-weight: 600; }
+.panel-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.panel-body > .nothing-yet { padding: var(--s3); margin: 0; }
+/* A part: an area inside another, one below the next. It keeps its head and takes its room. */
+.panel.part { flex: none; background: none; border-radius: 0; overflow: visible; }
+.panel.part > .panel-head { border-bottom-color: var(--high); }
+.panel.part > .panel-body { flex: none; overflow: visible; }
+.panel.part .panel-name { font-size: var(--t3); }
+
+/* Buttons are quiet; a deed that needs nothing from them is light grey. */
+.desk :is(button, .button) { background: transparent; border-color: var(--edge); }
+.desk :is(button:hover:not(:disabled), .button:hover) { background: var(--high); }
+/* the deeds in running work are blue words: enlarge it, bring it back, change it */
+.desk button.on { color: var(--text); background: var(--high); border-color: var(--faint); }
+.desk :is(.deed, .play-all) { display: inline-flex; align-items: center; gap: var(--s2); background: var(--text); border-color: var(--text); color: var(--bg);
+  font-weight: 700; }
+.desk :is(.deed, .play-all):hover:not(:disabled) { background: var(--bright); }
+
+/* Marks and states, one look everywhere. */
+.mark { display: inline-flex; align-items: center; gap: var(--s1); font-size: var(--t2); font-weight: 600; color: var(--v, var(--dim)); white-space: nowrap; }
+.standing { font-style: normal; font-size: var(--t2); color: var(--dim); white-space: nowrap; }
+.standing.is-waits { color: var(--needs); }
+.standing.is-making { color: var(--alive); }
+.standing.is-none { color: var(--faint); }
+.standing.is-dropped { color: var(--out); }
+
+/* What came of their words; new once, with a white dot. */
+.desk .came { margin: var(--s2) 0 0; border-left-color: var(--high); }
+.desk .came.unseen { border-left-color: var(--text); }
+.desk .came b em { color: var(--text); }
+.desk .came b em::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 7px; background: var(--text); margin-right: var(--s1); }
+.unanswered { margin: var(--s2) 0 0; font-size: var(--t2); color: var(--faint); }
+.desk button.goon-in { min-height: 30px; min-width: 0; padding: 0 var(--s3); margin-top: var(--s2); border-radius: 6px; font-size: var(--t2); color: var(--press); }
+
+/* "?": the names over the page. */
+.help { position: fixed; inset: 0; z-index: 50; background: var(--shade); cursor: pointer; }
+.help-box { position: absolute; display: grid; place-items: center; padding: var(--s2); border: 2px solid var(--text); border-radius: 8px; }
+.help-box p { margin: 0; max-width: 300px; padding: var(--s3) var(--s4); border-radius: 8px; background: var(--bg); text-align: center; font-size: var(--t3); }
+.help-box b { display: block; margin-bottom: var(--s1); font-size: var(--t4); }
+.help-keys { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, auto); justify-content: center;
+  gap: var(--s1) var(--s5); margin: 0; padding: var(--s2) var(--s4); background: var(--panel); font-size: var(--t2); }
+.help-keys div { display: flex; gap: var(--s2); }
+.help-keys dt { color: var(--text); font-weight: 600; }
+.help-keys dd { margin: 0; color: var(--dim); }

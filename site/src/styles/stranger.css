@@ -1,0 +1,120 @@
+/* "A stranger's thoughts" stands on the frame of "Play how it was made" (play-made.css): the picture, the words on it, the
+   tabs. Its own: the player without its controls, and the strip with its two rows of thoughts. */
+.stranger.play-made { grid-template-rows: minmax(0, 1fr) auto; --gut: 88px; }
+.st-show { grid-row: 1; grid-column: 1; position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; border-radius: 8px; overflow: hidden; background: var(--well); }
+.st-show > * { grid-area: 1 / 1; }
+.st-stage { position: relative; min-height: 0; min-width: 0; }
+.st-show .stage, .st-show .stage .frame { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; border-radius: 0; background: var(--well); }
+.st-show .stage.video .frame video { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
+.st-show .st-stage.whole .stage.video .frame video { object-fit: contain; }
+.st-stage video::-webkit-media-controls { display: none !important; }
+.st-stage :is(.stage-tools, .note-times) { display: none; }
+.play-made button.st-press { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
+.st-show .pm-words p { animation: st-come .25s ease-out; }
+.st-show:fullscreen .pm-words q { font-size: clamp(28px, 2.6vw, 56px); }
+@keyframes st-come { from { opacity: 0; } }
+
+.pm-name.st-name { pointer-events: none; }
+.st-name h1 { margin: 0; font: inherit; }
+.st-name p { margin: 0; font-size: var(--t3); font-weight: 400; color: var(--text); }
+.st-name a { margin-left: 14px; color: var(--press); pointer-events: auto; text-decoration: underline; text-underline-offset: 3px; }
+
+.st-low { grid-row: 2; position: relative; min-width: 0; padding: 12px 16px 14px 0; border-radius: 8px; background: var(--main); }
+.st-scroll { overflow: auto hidden; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; padding-bottom: 5px; }
+.st-line { position: relative; --at: 0; }
+.st-row { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); }
+.st-row h2 { position: sticky; left: 0; z-index: 2; margin: 0; padding: 8px 0 0 16px; font-size: var(--t3); font-weight: 600; background: var(--main); }
+.st-film { padding: 20px 0 16px; }
+.st-stills { grid-column: 2; position: relative; height: 46px; background: var(--bg); cursor: pointer; touch-action: pan-x; }
+.st-stills img { display: block; width: 100%; height: 100%; object-fit: fill; user-select: none; }
+.st-stills i { position: absolute; top: 0; bottom: 0; font-style: normal; }
+.st-stills i.lost { background: repeating-linear-gradient(0deg, var(--main) 0 3px, var(--shade) 3px 6px); }
+.st-stills b { position: absolute; left: 5px; bottom: calc(100% + 3px); font-size: 12px; line-height: 16px; font-weight: 400; color: var(--dim); white-space: nowrap; }
+.st-row ol { position: relative; height: 72px; margin: 0; padding: 0; list-style: none; }
+.st-row.meant { padding-bottom: 12px; }
+.st-row.meant ol { height: 62px; }
+.st-row li { position: absolute; top: 0; bottom: 0; padding-right: 3px; container-type: inline-size; }
+@container (max-width: 56px) { .play-made .st-row.seen ol button { padding-inline: 4px 0; font-size: 12px; } }
+@container (max-width: 53px) { .play-made .st-row.seen ol button { padding-left: 3px; font-size: 11px; letter-spacing: -.02em; } }
+.play-made .st-row ol button { display: flex; align-items: flex-start; width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 6px 4px 6px 7px; border: 1px solid transparent; border-radius: 5px; overflow: hidden;
+  text-align: left; font-size: 13px; line-height: 1.28; font-weight: 400; }
+.st-row button span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: break-word; min-width: 0; }
+.play-made .st-row.meant ol button { background: none; border-color: var(--edge); color: var(--dim); }
+.play-made .st-row.meant ol button:is(.on, :hover) { border-color: var(--faint); color: var(--bright); }
+.play-made .st-row.seen ol button { padding: 7px 1px 7px 7px; border: 0; background: var(--text); color: var(--ink); }
+.play-made .st-row.seen ol button:hover { background: var(--bright); }
+.play-made .st-row.seen ol button.on { background: var(--bright); outline: 2px solid var(--bright); outline-offset: 2px; }
+.st-row li:has(.on) { z-index: 1; }
+.play-made .st-low button:focus-visible { outline: 2px solid var(--bright); outline-offset: -4px; }
+.play-made .st-row.seen ol button:focus-visible { outline: 3px solid var(--line); outline-offset: -5px; }
+.st-head { position: absolute; z-index: 1; top: 4px; bottom: 0; left: calc(var(--gut) + var(--at) * (100% - var(--gut))); width: 2px; margin-left: -1px; background: var(--bright); box-shadow: 0 0 0 1px var(--shade); pointer-events: none; }
+.play-made button.st-go { position: absolute; z-index: 3; left: 18px; top: 32px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--text); color: var(--ink); }
+.play-made button.st-go:hover { background: var(--bright); }
+.play-made button.st-go:focus-visible { outline-offset: 2px; }
+
+.st-shut { grid-row: 1 / -1; grid-column: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; border-radius: 8px; background: var(--main); text-align: center; }
+.st-shut p { margin: 0; max-width: 24em; font-size: clamp(20px, 1.7vw, 30px); line-height: 1.4; text-wrap: balance; }
+.play-made button.st-say { padding: 10px 28px; border: 0; border-radius: 22px; background: var(--text); color: var(--ink); font-size: var(--t3); font-weight: 600; }
+.play-made button.st-look { padding: 8px 12px; border: 0; background: none; color: var(--press); font-size: var(--t2); text-decoration: underline; text-underline-offset: 3px; }
+.play-made button.st-look:hover { color: var(--text); }
+
+.desk .shot-tabs:not(.pm-tabs):has(.st-tab) svg { display: none; }
+@container (max-width: 760px) {
+  .desk .shot-tabs:not(.pm-tabs):has(.st-tab) { gap: 0; margin-left: 0; }
+  .desk .shot-tabs:not(.pm-tabs):has(.st-tab) a { padding-inline: 6px; }
+  .desk :has(> .panel-count .st-tab) > .panel-name .crumbs a.here { font-size: 15px; flex-shrink: 1; }
+}
+/* Four tabs leave room for one name: the shot's own. Where it belongs is in the list beside it. */
+.desk :has(> .panel-count .st-tab) > .panel-name .crumbs :is(a:not(.here), i) { display: none; }
+.desk .shot-tabs .st-tab:only-child { background: var(--raised); color: var(--text); }
+.desk .shot-tabs .st-tab:only-child:hover { background: var(--high); }
+
+@media (prefers-reduced-motion: reduce) { .st-show .pm-words p { animation: none; } }
+
+/* The phone, upright: the film across, the words under it, then Play, and the strip at the foot, wider than the screen. */
+@media (max-width: 799px) and (orientation: portrait) {
+  .pm-phone .stranger.play-made { --gut: 0px; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .pm-phone .st-name { padding-block: 10px; min-height: 52px; display: flex; flex-direction: column; justify-content: center; align-self: start; }
+  .pm-phone .st-name p { overflow: hidden; text-overflow: ellipsis; }
+  .pm-phone .st-show { grid-row: 2; grid-template-rows: auto minmax(0, 1fr); border-radius: 0; background: none; }
+  .pm-phone .st-show .st-stage { grid-area: 1 / 1; container-type: normal; display: block; }
+  .pm-phone .st-show .st-stage { aspect-ratio: 1.68; }
+  .pm-phone .st-show .pm-words { grid-area: 2 / 1; min-height: 0; justify-content: safe center; padding-block: 10px; overflow: auto; }
+  .pm-phone .st-low { grid-row: 3; display: flex; flex-direction: column; gap: 14px; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); background: none; }
+  .pm-phone .st-scroll { scrollbar-width: none; padding-inline: 12px; }
+  .pm-phone .st-line { margin-right: 12px; }
+  .pm-phone .st-row { display: block; }
+  .pm-phone .st-row h2 { display: inline-block; padding: 0 8px 4px 0; font-size: var(--t2); color: var(--dim); background: none; }
+  .pm-phone .st-film { padding-bottom: 10px; }
+  .pm-phone .st-row.meant { padding-bottom: 8px; }
+  .pm-phone .st-head { bottom: 2px; }
+  .pm-phone .play-made button.st-go { position: static; align-self: center; width: 56px; height: 56px; }
+  .pm-phone .st-shut { grid-row: 2 / -1; background: none; }
+  .pm-phone .play-made button.st-look { min-height: 44px; font-size: var(--t3); }
+}
+/* On its side: the film, the words on it, and of the strip only the stills. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pm-phone .stranger.play-made { --gut: 72px; }
+  .pm-phone .st-show { border-radius: 0; }
+  .pm-phone .st-low { padding: 0 8px 4px 0; }
+  .pm-phone .st-row:is(.meant, .seen) { display: none; }
+  .pm-phone .st-film { padding-bottom: 0; }
+  .pm-phone .play-made button.st-go { left: 14px; top: 20px; width: 44px; height: 44px; }
+}
+
+/* A short phone: the words need the height more than the size. */
+@media (max-width: 799px) and (max-height: 700px) {
+  .pm-phone .st-show .pm-words { gap: 4px; padding-block: 4px; }
+  .pm-phone .st-show .pm-words q { font-size: 17px; line-height: 1.25; }
+}
+
+/* Strangers who saw stills and told it in their own words: what they told stands beside the film. */
+.stranger.play-made:has(.st-told) { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); column-gap: 8px; }
+.st-told { grid-row: 1 / -1; grid-column: 2; min-height: 0; overflow: hidden auto; padding: 64px 20px 20px; border-radius: 8px; background: var(--main); scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.st-told h2 { margin: 24px 0 6px; font-size: var(--t2); font-weight: 600; color: var(--dim); }
+.st-told h2:first-child { margin-top: 0; }
+.st-told p { margin: 0 0 6px; font-size: var(--t3); line-height: 1.45; color: var(--text); }
+.st-told .meant p { color: var(--bright); }
+.pm-phone .stranger.play-made:has(.st-told) { display: flex; flex-direction: column; overflow: hidden auto; }
+.pm-phone .stranger:has(.st-told) .st-show { flex: none; height: 46vh; }
+.pm-phone .st-told { overflow: visible; padding-top: 20px; }

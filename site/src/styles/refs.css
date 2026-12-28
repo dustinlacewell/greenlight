@@ -1,0 +1,21 @@
+/* What the patron brought: the place for a picture, and the rows. */
+.references { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
+.dropbox { display: block; border: 1px dashed var(--faint); border-radius: 6px; padding: 24px 16px; text-align: center; cursor: pointer; font-size: var(--t4); }
+.dropbox.over { border-color: var(--press); }
+.dropbox input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.dropbox:focus-within { outline: 2px solid var(--press); }
+.ref-list { list-style: none; margin: 0 0 10px; padding: 0; }
+.ref-list li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.ref-list p { margin: 0 0 2px; overflow-wrap: anywhere; }
+.ref-list small { display: flex; flex-wrap: wrap; column-gap: 10px; color: var(--faint); }
+.ref-list small a { color: var(--press); text-decoration: underline; }
+.ref-picture.a-link { display: grid; place-items: center; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 3px; color: var(--dim);
+  font-size: var(--t2); overflow: hidden; overflow-wrap: anywhere; text-align: center; padding: 4px; }
+.ref-list li { grid-template-columns: 160px minmax(0, 1fr) auto; }
+.ref-list .used { color: var(--dim); font-size: var(--t2); }
+.ref-list .used time { margin-left: var(--s2); color: var(--faint); }
+.ref-list .not-this { background: none; border: 0; padding: var(--s2) 0 var(--s2) var(--s2); color: var(--press); font-size: var(--t2); white-space: nowrap; }
+.ref-list .not-this:hover:not(:disabled) { background: none; text-decoration: underline; text-underline-offset: 3px; }
+.ref-list li.dropped { grid-template-columns: minmax(0, 1fr) auto; color: var(--faint); font-size: var(--t2); }
+.ref-list li.dropped p { margin: 0; }
+.ref-list li.dropped button { min-height: 40px; }

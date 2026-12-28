@@ -1,0 +1,45 @@
+/* A technique (src/departments/craft): the picture at the left, what it is at the right, short pieces below. */
+.cr { display: grid; grid-template-columns: minmax(0, 17fr) minmax(0, 10fr); gap: var(--s5); max-width: 1120px; margin: 0 auto; }
+.dp .cr section { margin: 0; }
+.cr > section, .cr.bare > .cr-says { grid-column: 1 / -1; }
+.cr-stage { min-width: 0; }
+.cr-stage .plate .thumb { aspect-ratio: 2 / 1; }
+.cr-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s1); margin-top: var(--s1); }
+.cr-strip button, .desk .cr-strip button, .desk .cr-strip button:hover:not(:disabled) { display: block; width: 100%; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: none; }
+.cr-strip button[aria-pressed=true] { outline: 2px solid var(--text); outline-offset: -2px; }
+.cr-says .dp-title { margin-bottom: var(--s2); }
+.cr-says h1 { line-height: 1.2; }
+.cr-what { margin: 0; font-size: var(--t4); line-height: 1.4; }
+.cr.bare .cr-what { max-width: 30em; font-size: var(--t5); line-height: 1.35; }
+.cr-said { display: flex; align-items: baseline; gap: var(--s2); margin: var(--s4) 0 0; }
+.cr q { font-weight: 600; quotes: '“' '”'; }
+.cr-used { display: grid; justify-items: start; margin: var(--s4) 0 0; }
+.cr-used small { font-size: var(--t2); color: var(--dim); }
+.cr-used a { color: var(--press); }
+.cr-used a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cr-eye { margin-top: var(--s4); }
+.cr-eye h2 { margin: 0 0 2px; }
+.cr-eye p { max-width: 42em; margin: 0; line-height: 1.5; }
+.cr h2 { font-size: var(--t3); color: var(--dim); }
+.cr-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.cr-steps li { counter-increment: step; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 0; align-content: start; padding: var(--s4); border-radius: 8px; background: var(--raised); }
+.cr-steps li::before { content: counter(step); color: var(--dim); }
+.cr-steps li span { grid-column: 1 / -1; font-size: var(--t2); line-height: 1.5; color: var(--dim); overflow-wrap: anywhere; }
+.cr-pieces { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s5); }
+.cr-pieces p { max-width: 42em; margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.cr-whole > .dp-prose { max-width: 720px; margin-top: var(--s4); }
+.cr-beside { padding-top: var(--s5); border-top: 1px solid var(--line); }
+.cr-beside ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .cr { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .cr-stage { margin: 0 calc(-1 * var(--s2)); }
+  .cr-stage .plate, .desk .cr-stage .plate { border-radius: 0; }
+  .cr-strip { padding: 0 var(--s2); }
+  .cr-steps ol { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .cr-steps li span { font-size: var(--t3); }
+  .cr-pieces { grid-auto-flow: row; }
+  .cr-whole > button { width: 100%; min-height: 44px; }
+  .cr-used a { display: flex; align-items: center; min-height: 44px; }
+  .cr-beside ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); }
+}

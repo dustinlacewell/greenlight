@@ -1,0 +1,28 @@
+import './production.ts';
+import { createRoot } from 'react-dom/client';
+import { App } from './app.tsx';
+import './styles/colour.css';
+import './styles/base.css';
+import './styles/shell.css';
+import './styles/film.css';
+import './styles/shot.css';
+import './styles/choose.css';
+import './styles/refs.css';
+import './styles/phone.css';
+import './styles/deck.css';
+import './styles/film-phone.css';
+import './styles/phone-head.css';
+import './styles/pages-phone.css';
+import './styles/theatre.css';
+import './styles/play.css';
+import './styles/desk.css';
+import './styles/desk-judge.css';
+import './styles/desk-film.css';
+import './styles/desk-words.css';
+import './styles/desk-studio.css';
+import './styles/words.css';
+import './styles/things.css';
+import './styles/markup.css';
+import './styles/pictures.css';
+
+createRoot(document.getElementById('root')!).render(<App />);

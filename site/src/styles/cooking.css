@@ -1,0 +1,51 @@
+/* Cooking: three lists under each other in one column. */
+.cooking-page, .library-page { height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--main); border-radius: 8px; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.cooking-column, .library-column { width: min(100%, 928px); margin: 0 auto; padding: var(--s5) var(--s5) var(--s6); }
+.page-says { margin: var(--s2) 0 0; color: var(--dim); }
+.cooking-column h2 { display: flex; gap: var(--s2); margin: var(--s5) 0 var(--s2); color: var(--text); font-size: var(--t4); }
+.cooking-column h2 i { font-style: normal; font-weight: 400; color: var(--faint); }
+.card-free { margin: 0; padding: var(--s4); border-radius: 8px; background: var(--raised); font-size: var(--t4); }
+.card-free span { font-size: var(--t3); color: var(--dim); }
+.drawing { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s3); border-radius: 8px; background: var(--raised); }
+.drawing-face { display: grid; place-items: center; aspect-ratio: 16 / 9; margin: 0; border-radius: 4px; background: var(--well); overflow: hidden; }
+.drawing-face .live-picture, .drawing-face .live-picture img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.drawing-face.is-none { color: var(--faint); font-size: var(--t2); }
+.drawing-words { min-width: 0; }
+.drawing-words p { margin: var(--s2) 0 0; }
+.drawing-words p .alive-dot { margin-right: var(--s2); }
+.drawing-words > small { display: block; margin-top: var(--s1); font-size: var(--t2); color: var(--dim); }
+.drawing-far { height: 6px; margin-top: var(--s3); border-radius: 3px; background: var(--high); overflow: hidden; }
+.drawing-far i { display: block; height: 100%; background: var(--alive); }
+.job-name { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.job-name :is(a, b) { font-size: var(--t3); font-weight: 600; }
+.job-name a:hover { color: var(--press); text-decoration: underline; text-underline-offset: 3px; }
+.job-name small { font-size: var(--t2); color: var(--dim); }
+.drawing .job-name :is(a, b) { font-size: var(--t4); }
+.card-rows { list-style: none; margin: 0; padding: 0; }
+.card-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: var(--s3); align-items: center; min-height: 70px; padding: var(--s2) 0; border-top: 1px solid var(--line); }
+.card-row.is-wait { grid-template-columns: 24px minmax(0, 1fr) auto; min-height: 52px; }
+.card-row.is-bare { grid-template-columns: minmax(0, 1fr) auto; min-height: 52px; }
+.card-row .place { font-weight: 400; color: var(--faint); text-align: center; font-variant-numeric: tabular-nums; }
+.card-row :is(time, .card-when) { font-size: var(--t2); color: var(--dim); white-space: nowrap; }
+.card-when { display: grid; justify-items: end; }
+.card-when small { font-size: var(--t2); color: var(--faint); }
+.card-all { display: block; min-height: 44px; margin-top: var(--s2); color: var(--press); }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .cooking-page, .library-page { border-radius: 0; background: var(--bg); }
+  .cooking-column, .library-column { padding: var(--s3) var(--s4) var(--s5); }
+  .card-row { grid-template: auto auto / 96px minmax(0, 1fr); row-gap: 0; }
+  .card-row > :first-child { grid-row: 1 / 3; }
+  .card-row .job-name { align-self: end; }
+  .card-row :is(.card-when, time) { white-space: normal; }
+  .card-row > .card-when { display: flex; gap: var(--s2); align-self: start; }
+  .card-row.is-wait { grid-template: auto auto / 24px minmax(0, 1fr); }
+  .card-row.is-bare { grid-template: auto auto / minmax(0, 1fr); }
+  .card-row.is-bare > :first-child { grid-row: 1; }
+}
+
+/* A picture that changes in its place. */
+.live-picture { display: block; position: relative; overflow: hidden; background: var(--well); }
+.live-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: picture-in .5s ease-out; }
+@keyframes picture-in { from { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .live-picture img { animation: none; } }

@@ -1,0 +1,81 @@
+/* A day as stories (src/history/stories): the stage at the left, the talk around it at the right, under them the steps as in a playlist. */
+.hy-room.sy-room { container-type: inline-size; padding-top: var(--s5); }
+.sy { display: grid; grid-template: "head" auto "asked" auto "view" auto "steps" auto "foot" auto / minmax(0, 1fr); gap: var(--s3); max-width: 1160px; margin: 0 auto; padding-bottom: var(--s5); }
+.sy + .sy { padding-top: var(--s6); border-top: 1px solid var(--line); }
+.sy.one { grid-template: "head" auto "asked" auto "view" auto "foot" auto / minmax(0, 1fr); }
+.sy-head { grid-area: head; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); }
+.sy-head h2 { margin: 0; font-size: var(--t5); line-height: 1.2; color: var(--text); }
+.sy-head h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.sy-head h2 small { margin-left: var(--s3); font-size: var(--t3); font-weight: 400; color: var(--dim); }
+.sy-head .mark { flex: none; font-size: var(--t3); }
+.sy-waits { flex: none; font-style: normal; font-weight: 600; color: var(--needs); }
+.sy-asked { grid-area: asked; display: block; max-width: 760px; }
+.sy-asked small, .sy-says small { font-size: var(--t2); color: var(--dim); }
+.sy-asked p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; line-height: 1.5; }
+.sy-asked:hover p { text-decoration: underline; text-underline-offset: 3px; }
+
+.sy-view { grid-area: view; display: grid; grid-template-columns: minmax(0, 17fr) minmax(0, 12fr); gap: var(--s5); align-items: start; }
+/* The talk has its place before the words come, so nothing is pushed about. */
+.sy-talk { display: grid; height: 480px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.sy-talk .tk { grid-template-rows: auto minmax(0, 1fr); }
+.sy-stage { min-width: 0; scroll-margin-top: var(--s2); }
+.sy-stage .plate .thumb { aspect-ratio: 2 / 1; }
+.sy-words { margin-top: var(--s3); }
+/* Another step has more words or fewer: the page stands still all the same, and long words scroll in their place. */
+.sy:not(.one) .sy-words { height: 120px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.sy-says p { margin: 2px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
+.sy-answer { margin: var(--s3) 0 0; padding: var(--s3) var(--s4); border-radius: 8px; background: var(--raised); }
+.sy-answer header { display: flex; align-items: baseline; gap: var(--s3); font-size: var(--t2); color: var(--dim); }
+.sy-answer p { margin: 2px 0 0; font-size: var(--t4); line-height: 1.4; overflow-wrap: anywhere; }
+
+.sy-steps { grid-area: steps; min-width: 0; }
+.sy-steps h3 { margin: 0 0 var(--s2); font-size: var(--t3); color: var(--dim); }
+.sy-steps ol { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.sy-step, .desk .sy-step, .desk .sy-step:hover:not(:disabled) { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--s3); align-items: start; width: 100%; height: auto; padding: var(--s2); border: 0; border-radius: 8px; background: none; text-align: left; white-space: normal; font-weight: 400; color: var(--text); }
+.desk .sy-step:hover:not(:disabled) { background: var(--raised); }
+.sy-step[aria-pressed=true], .desk .sy-step[aria-pressed=true], .desk .sy-step[aria-pressed=true]:hover:not(:disabled) { background: var(--high); }
+.sy-step .thumb { background: var(--well); border-radius: 4px; }
+.sy-step-says { min-width: 0; }
+.sy-step-says small { display: flex; align-items: baseline; gap: var(--s2); font-size: var(--t2); color: var(--dim); white-space: nowrap; }
+.sy-step-says small > span:not(.mark) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sy-step-says .mark { flex: none; margin-left: auto; }
+.sy-step-says > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: var(--t2); line-height: 1.45; overflow-wrap: anywhere; }
+.sy-all { display: flex; align-items: center; height: 36px; padding: 0 var(--s2); color: var(--press); }
+.sy-all:hover, .sy-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.sy-foot { grid-area: foot; display: grid; grid-auto-flow: column; justify-content: start; gap: var(--s5); font-size: var(--t2); }
+.sy-foot a { color: var(--press); }
+
+.sy-back { display: flex; align-items: center; gap: var(--s1); max-width: 1160px; margin: 0 auto var(--s3); color: var(--dim); font-size: var(--t2); }
+.sy-back svg { transform: scaleX(-1); }
+.sy-back:hover { color: var(--text); }
+
+.sy-more { max-width: 1160px; margin: 0 auto; padding: var(--s5) 0; border-top: 1px solid var(--line); }
+.sy-more h2 { margin: 0 0 var(--s4); font-size: var(--t4); color: var(--text); }
+.sy-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5) var(--s4); margin: 0; padding: 0; list-style: none; }
+.sy-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s2); align-items: baseline; }
+.sy-card .thumb { grid-column: 1 / -1; margin-bottom: var(--s1); border-radius: 6px; background: var(--well); }
+.sy-card b { overflow-wrap: anywhere; }
+.sy-card:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.sy-card > span:not(.thumb, .mark) { grid-column: 1 / -1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--t2); line-height: 1.45; color: var(--dim); overflow-wrap: anywhere; }
+.sy-lines { margin: 0; padding: 0; list-style: none; }
+.sy-lines a { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s4); padding: var(--s3) var(--s2); border-bottom: 1px solid var(--line); }
+.sy-lines a:hover { background: var(--raised); }
+.sy-lines span { color: var(--dim); }
+
+/* Beside an open talk there is room for one column. */
+@container (max-width: 760px) {
+  .sy-view { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .sy-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); }
+  .sy-lines a { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .hy-room.sy-room { padding-top: var(--s3); }
+  .sy:not(.one) .sy-words { height: 120px; }
+  .sy-talk { height: 420px; }
+  .sy-head h2 { font-size: var(--t4); }
+  .sy-head h2 a { display: inline-block; padding: var(--s1) 0; }
+  .sy-head h2 small { display: block; margin: 0; font-size: var(--t2); }
+  .sy-step { grid-template-columns: 112px minmax(0, 1fr); min-height: 72px; }
+  .sy-foot { grid-auto-flow: row; gap: 0; }
+  .sy-foot a, .sy-all, .sy-back { display: flex; align-items: center; min-height: 44px; font-size: var(--t3); }
+}

@@ -1,0 +1,40 @@
+/* Their last word, and the sheet that goes on with it. The same at the desk and on a phone. */
+.lastword { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'top go' 'words go'; align-items: center; column-gap: 12px;
+  width: 100%; min-height: 64px; margin: 0 0 12px; padding: 10px 14px; text-align: left; border-radius: 14px; background: var(--main);
+  border: 1px solid var(--edge); color: var(--text); line-height: 1.35; }
+.lastword small { grid-area: top; color: var(--dim); }
+/* cut to its end by the words themselves (deck/last.ts) */
+.lastword span { grid-area: words; min-width: 0; overflow-wrap: anywhere; }
+.lastword em { grid-area: go; font-style: normal; font-weight: 700; color: var(--press); white-space: nowrap; }
+.lastword.half { border-color: var(--text); }
+.lastword.slim { min-height: 56px; margin: 0 0 8px; padding: 6px 12px; }
+.lastword.slim span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.goon { position: fixed; inset: 0; z-index: 60; background: var(--shade); display: flex; justify-content: center; align-items: flex-start;
+  padding: env(safe-area-inset-top) 0 0; }
+.goon > div { width: min(640px, 100%); background: var(--panel); border-bottom: 1px solid var(--edge); border-radius: 0 0 18px 18px; padding: 10px 12px 14px; }
+.goon header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.goon header button { min-width: 88px; min-height: 48px; border-radius: 14px; }
+.goon header button.deed { background: var(--text); border-color: var(--text); color: var(--ink); font-weight: 700; }
+.goon textarea { display: block; width: 100%; height: 168px; resize: none; border-radius: 14px; background: var(--raised); color: var(--text);
+  border: 1.5px solid var(--press); padding: 12px 14px; font-size: 18px; line-height: 26px; }
+.goon textarea:focus-visible { outline: none; }
+@media (orientation: landscape) and (max-height: 500px) { .goon textarea { height: 78px; } .goon header { margin-bottom: 6px; } }
+@media (min-width: 800px) { .goon { padding-top: 12vh; } .goon > div { border: 1px solid var(--edge); border-radius: 18px; } }
+
+/* in a talk, their newest word opens on a tap */
+.bubble .goon-in, .said .goon-in { display: inline-flex; align-items: center; min-height: 44px; min-width: 88px; justify-content: center; margin-top: 6px;
+  border-radius: 12px; background: var(--main); border: 1px solid var(--edge); color: var(--press); font-weight: 700; }
+.bubble p.open-again { cursor: pointer; }
+.bubble .goon-in { margin: 0 12px 10px; }
+.word-mark { color: var(--dim); font-size: .85em; }
+.is-done .lastword { margin: 0 12px 12px; width: auto; }
+
+/* What came of a verdict: brighter than the words it answers, because it is the news. New once: white. */
+.came { display: block; margin: 0 0 var(--s2); padding: var(--s1) 0 var(--s1) var(--s3); border-left: 2px solid var(--high); color: var(--text); }
+.came b { display: block; font-size: var(--t1); font-weight: 400; color: var(--dim); }
+.came b em { font-style: normal; color: var(--text); margin-left: var(--s2); }
+.came span { display: block; font-size: var(--t3); overflow-wrap: anywhere; }
+.came.unseen { border-left-color: var(--text); }
+.said .came { margin: var(--s2) 0 0; }
+

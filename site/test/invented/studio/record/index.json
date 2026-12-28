@@ -1,0 +1,14 @@
+[
+ {
+  "page": "2026-12-02/1410-sound-of-the-falling-boat.md",
+  "title": "Sound of the falling boat",
+  "model": "",
+  "start": "2026-12-02 14:10",
+  "last": "2026-12-02 14:52",
+  "turns": 2,
+  "works": [
+   "harbour/first-boat",
+   "sound"
+  ]
+ }
+]

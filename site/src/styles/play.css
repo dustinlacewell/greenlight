@@ -1,0 +1,33 @@
+/* "Play what there is": the button on Film, the play mark on a scene's still, the film so far filling the screen. */
+.play-all { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin: 0 12px 4px; border-radius: 16px;
+  background: var(--text); border: 0; color: var(--ink); font-size: var(--t4); font-weight: 700; font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.play-all:hover:not(:disabled) { background: var(--bright); }
+.film-view .play-all { width: max-content; margin: 8px 0 0; padding: 0 24px; }
+.reel-row { position: relative; }
+.reel-row .play-one { position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--shade); border: 1.5px solid var(--text); }
+
+.reel-play .reel-name { flex: none; align-self: stretch; margin: 0; padding: 0 14px; height: 30px; line-height: 30px; font-size: var(--t3); font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: reel-name .4s ease 2s forwards; }
+@keyframes reel-name { to { opacity: 0; } }
+.reel-play .reel-stage { position: relative; flex: 1; align-self: stretch; min-height: 0; }
+.screen.screen.full.reel-play .home-films video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.screen.screen.full.reel-play .home-films video.seen { opacity: 1; }
+.reel-play .home-films .play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%;
+  background: var(--shade); border: 1.5px solid var(--text); display: grid; place-items: center; }
+.reel-blocked { flex: none; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 8px; }
+.reel-blocked button { min-height: 44px; padding: 0 20px; border-radius: 14px; background: var(--text); color: var(--ink); border: 0; font-weight: 700; }
+.screen.reel-play .rail { width: 100px; }
+.screen.reel-play .rail .skips { flex: none; display: flex; gap: 4px; }
+.screen.reel-play .rail .skips button { flex: 1; height: 48px; font-size: var(--t4); line-height: 24px; }
+
+/* The end: the films are kept unseen behind it, so that "Play again" may sound. */
+.reel-play.done .film-box { position: absolute; visibility: hidden; width: 1px; height: 1px; overflow: hidden; }
+.reel-play.done .home-films video { visibility: hidden; }
+.reel-end { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; }
+.reel-end p { margin: 0; color: var(--dim); font-size: var(--t4); }
+.reel-end b { font-size: var(--t5); line-height: 34px; font-variant-numeric: tabular-nums; }
+.reel-end .quiet { font-size: var(--t3); }
+.reel-end div { display: flex; flex-wrap: nowrap; gap: 10px; margin-top: 16px; }
+.reel-end button { min-height: 52px; padding: 0 22px; border-radius: 16px; background: var(--main); border: 1px solid var(--edge); font-weight: 600; }

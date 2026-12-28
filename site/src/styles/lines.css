@@ -1,0 +1,39 @@
+/* A line of time, in an effort: who and when, the sentence, its pictures, and a word on it. */
+.lines { list-style: none; margin: 0; padding: 0; }
+.line-row { padding: var(--s4) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.line-row > header { display: flex; align-items: baseline; gap: var(--s3); min-width: 0; font-size: var(--t2); color: var(--dim); }
+.line-row > header b { flex: none; max-width: 60%; font-size: var(--t3); font-weight: 600; color: var(--text); }
+.line-row > header time { flex: none; margin-left: auto; white-space: nowrap; }
+.line-row p { margin: var(--s1) 0 0; }
+.line-words { max-width: 720px; white-space: pre-line; line-height: 1.5; }
+.line-row .line-state { font-size: var(--t2); color: var(--dim); }
+.line-row > .mark { margin-top: var(--s1); }
+.line-more, .desk .line-more { display: inline-flex; align-items: center; min-height: 32px; padding: 0; background: none; border: 0; font-size: var(--t2); color: var(--press); }
+.desk .line-more:hover:not(:disabled) { background: none; text-decoration: underline; text-underline-offset: 3px; }
+.line-yours { display: flex; align-items: center; gap: var(--s2); font-size: var(--t2); color: var(--dim); }
+.line-row .say-on { margin-top: var(--s2); }
+.line-row .say-on > button, .desk .line-row .say-on > button:hover { min-height: 32px; padding: 0; background: none; border: 0; }
+.line-row .say-on > button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.line-row .came { margin-top: var(--s2); }
+
+/* Every picture stands in a box of the film's shape and whole in it, so that nothing moves when it comes. */
+.plates { display: grid; gap: var(--s1); margin-top: var(--s3); }
+.plates.wide-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.plates.wide-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.plates > :is(.plate-plays, .heart-row) { grid-column: 1 / -1; }
+.plate, .desk .plate, .desk .plate:hover:not(:disabled) { position: relative; display: block; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--well); cursor: pointer; }
+.plate.marked { margin-top: var(--s3); }
+.plate .thumb { border-radius: 0; background: var(--well); }
+.plate .thumb img { object-fit: contain; }
+.plate:hover .thumb img { filter: brightness(1.1); }
+.plate:focus-visible { outline-offset: 2px; }
+.film-length { position: absolute; left: 22px; bottom: 4px; min-height: 1px; min-width: 1px; font-size: var(--t1); line-height: 16px; font-variant-numeric: tabular-nums; color: var(--text); text-shadow: 0 0 4px var(--well), 0 0 2px var(--well); }
+.plates.wide-1 .plate .thumb.film::after { left: 50%; bottom: 50%; transform: translate(-50%, 50%); border-left-width: 34px; border-block-width: 22px; }
+.plates.wide-1 .film-length { left: var(--s2); }
+.plate-plays { min-width: 0; }
+.plate-plays .stage { margin: 0; }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .line-row .say-on > button { min-height: 44px; }
+  .line-more { min-height: 44px; }
+}

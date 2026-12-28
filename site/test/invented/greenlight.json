@@ -1,0 +1,7 @@
+{
+  "name": "Low tide",
+  "patron": "the owner",
+  "site": {
+    "port": 8791
+  }
+}

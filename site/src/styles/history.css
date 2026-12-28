@@ -1,0 +1,161 @@
+/* History: three regions beside each other, each with its own scroll. The days 264 px; what lies behind a row 520 px, and the day takes the rest. */
+@import './lines.css';
+.history { display: grid; grid-template: minmax(0, 1fr) / 264px minmax(0, 1fr); gap: var(--s2); height: 100%; min-height: 0; }
+.history.has-open { grid-template-columns: 264px minmax(0, 1fr) 520px; }
+.history > * { min-width: 0; min-height: 0; background: var(--main); border-radius: 8px; overflow: hidden; }
+.hy-list, .hy-room, .hy-inside { overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.hy-none { max-width: 60ch; margin: 0; padding: var(--s5) 0; color: var(--dim); }
+
+.history > .hy-list { padding: var(--s4) var(--s2); overflow-y: auto; }
+.hy-list > :is(h1, .hy-none, .now-coming) { margin: 0 var(--s2) var(--s3); }
+.hy-days { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.hy-day { display: grid; gap: 2px; padding: var(--s3) var(--s2); border-radius: 8px; }
+.hy-day:hover { background: var(--raised); }
+.hy-day.on { background: var(--high); }
+.hy-day b { font-size: var(--t3); }
+.hy-day > span { font-size: var(--t2); color: var(--dim); }
+.hy-day small { font-size: var(--t2); color: var(--dim); }
+.hy-loved { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hy-faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); margin: var(--s1) 0; }
+
+.hy-part { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.hy-head { display: grid; grid-template: "name times" auto "tabs choices" auto / auto minmax(0, 420px); justify-content: space-between; align-items: center; gap: var(--s3) var(--s4); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); }
+.hy-head:has(.three) { grid-template-columns: auto minmax(0, 540px); }
+.hy-head.is-day { grid-template: "name tabs" auto / minmax(0, 1fr) auto; }
+.hy-head h1 { grid-area: name; margin: 0; }
+.hy-head h1 small { margin-left: var(--s3); font-size: var(--t3); font-weight: 400; color: var(--dim); }
+.hy-head .place-tabs { grid-area: tabs; }
+.hy-times { grid-area: times; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s1); }
+.hy-times button { min-width: 0; height: 36px; padding: 0 2px; font-size: var(--t2); }
+.hy-times button[aria-current] { background: var(--high); border-color: var(--high); font-weight: 600; color: var(--text); }
+.hy-times button:disabled { color: var(--faint); }
+.hy-back { display: none; }
+.hy-choices { grid-area: choices; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.hy-choices.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hy-choices select { width: 100%; min-width: 0; height: 36px; text-overflow: ellipsis; }
+
+.hy-room { position: relative; padding: 0 var(--s5) var(--s5); outline: none; }
+.hy-column { width: min(100%, 880px); margin: 0 auto; }
+.hy-rows { margin: 0; padding: 0; list-style: none; }
+.hy-row { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--s3); padding: var(--s3) var(--s2); border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 104px; }
+.hy-row:hover { background: var(--raised); }
+.hy-row.on { background: var(--high); }
+.hy-row > time { padding-top: 2px; font-size: var(--t2); color: var(--dim); text-align: right; white-space: nowrap; }
+/* The whole row is the link; its pictures lie over it and open themselves. */
+.hy-open { position: absolute; inset: 0; }
+.hy-open:focus-visible { outline-offset: -2px; }
+.hy-said header { display: flex; align-items: baseline; gap: var(--s3); min-width: 0; }
+.hy-said header b { flex: none; max-width: 65%; font-size: var(--t3); }
+.hy-said header span:not(.mark) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--t2); color: var(--dim); }
+.hy-said .mark { flex: none; margin-left: auto; }
+.hy-said p { margin: 2px 0 0; overflow-wrap: anywhere; }
+.hy-name { font-weight: 600; }
+.hy-words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.5; }
+.hy-said small { font-size: var(--t2); color: var(--dim); }
+.hy-pics { display: grid; grid-template-columns: repeat(4, minmax(0, 124px)) auto; justify-content: start; align-items: end; gap: var(--s1); margin-top: var(--s2); pointer-events: none; }
+.hy-pics > :not(small) { position: relative; pointer-events: auto; }
+.hy-pics .heart-row { grid-column: 1 / -1; }
+.hy-pics > small { padding-left: var(--s1); }
+
+.hy-works { padding: var(--s4) 0; border-bottom: 1px solid var(--line); }
+.hy-works h2 { margin: 0 0 var(--s3); font-size: var(--t4); color: var(--text); }
+.hy-works ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4) var(--s3); margin: 0; padding: 0; list-style: none; }
+.hy-works li { min-width: 0; }
+/* A sound is a row and no picture: it needs the whole width. */.hy-works li > a { display: block; margin-top: var(--s1); font-size: var(--t2); font-weight: 600; overflow-wrap: anywhere; }
+.hy-works li > a:hover { color: var(--press); text-decoration: underline; text-underline-offset: 3px; }
+.hy-works > button { margin-top: var(--s3); }
+
+.hy-fresh { position: sticky; bottom: var(--s4); z-index: 5; height: 0; display: grid; justify-items: center; align-items: end; }
+.hy-fresh button, .desk .hy-fresh button, .desk .hy-fresh button:hover:not(:disabled) { height: 40px; padding: 0 var(--s5); border-radius: 20px; background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 700; box-shadow: 0 4px 20px var(--well); }
+
+.hy-tries { display: block; width: max-content; margin-top: var(--s4); }
+.hy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s4) var(--s3); margin: 0; padding: var(--s4) 0 0; list-style: none; }
+.hy-grid li { min-width: 0; }
+.hy-grid li.wide { grid-column: 1 / -1; }
+.hy-grid li:has(.heart-row) { max-width: 880px; }
+.hy-grid li > small { display: flex; gap: var(--s2); margin-top: var(--s1); font-size: var(--t2); color: var(--dim); }
+.hy-grid small time { flex: none; color: var(--text); }
+.hy-grid small span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hy-on { height: 1px; }
+
+.hy-behind { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.hy-behind > header { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: center; gap: 2px var(--s3); padding: var(--s4) var(--s4) var(--s3) var(--s5); border-bottom: 1px solid var(--line); }
+.hy-behind h2 { grid-area: 1 / 1; margin: 0; font-size: var(--t4); color: var(--text); overflow-wrap: anywhere; }
+.hy-behind > header small { grid-area: 2 / 1; font-size: var(--t2); color: var(--dim); }
+.hy-close { grid-area: 1 / 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; color: var(--dim); }
+.hy-close:hover { background: var(--raised); color: var(--text); }
+.hy-inside { padding: var(--s4) var(--s5) var(--s6); }
+.hy-belongs { display: grid; gap: var(--s2); margin: var(--s5) 0 var(--s4); font-size: var(--t2); }
+.hy-belongs:first-child { margin-top: 0; }
+.hy-inside .plates:first-child { margin-top: 0; }
+.hy-belongs div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s3); }
+.hy-belongs dt { color: var(--dim); }
+.hy-belongs dd { margin: 0; overflow-wrap: anywhere; line-height: 1.6; }
+.hy-belongs dd > :not(:last-child)::after { content: ', '; color: var(--dim); }
+.hy-belongs a { color: var(--press); }
+.hy-belongs a:hover, .hy-beside:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hy-beside { display: flex; align-items: center; min-height: 36px; font-size: var(--t2); color: var(--press); }
+.hy-yours { margin: var(--s3) 0; font-size: var(--t3); line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.hy-words-all, .hy-talks { display: grid; gap: var(--s4); margin: var(--s4) 0 0; padding: 0; list-style: none; }
+
+.hy-talk { margin: 0; padding: 0; list-style: none; }
+.hy-talk > li { padding: var(--s4) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; content-visibility: auto; contain-intrinsic-size: auto 220px; }
+.hy-talk > li.on { margin: 0 calc(-1 * var(--s3)); padding: var(--s4) var(--s3); border-radius: 8px; background: var(--raised); }
+.hy-talk > li > header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s1); }
+.hy-talk > li > header a { font-size: var(--t2); color: var(--dim); }
+.hy-talk > li > header a:hover { color: var(--press); text-decoration: underline; text-underline-offset: 3px; }
+.hy-talk > li > button, .desk .hy-talk > li > button, .desk .hy-talk > li > button:hover:not(:disabled) { min-height: 32px; padding: 0; background: none; border: 0; font-size: var(--t2); color: var(--press); }
+.hy-talk small { display: block; margin-top: var(--s2); font-size: var(--t2); color: var(--dim); }
+.hy-peek { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; margin: 0; line-height: 1.5; white-space: pre-line; }
+.hy-talks { gap: 0; margin: 0; }
+.hy-talks a { display: grid; gap: 2px; padding: var(--s3) var(--s2); border-bottom: 1px solid var(--line); }
+.hy-talks a:hover { background: var(--raised); }
+.hy-talks span { font-size: var(--t2); color: var(--dim); }
+
+/* A small desk: what is open takes the place of the day. */
+@media (max-width: 1239px) {
+  .history.has-open { grid-template-columns: 264px minmax(0, 1fr); }
+  .history.has-open > .hy-part { display: none; }
+}
+@media (max-width: 1099px) {
+  .hy-works ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .history, .history.has-open { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .history > *, .history.has-open > * { grid-area: 1 / 1; border-radius: 0; background: var(--bg); }
+  /* The day stays where it was read, under what is opened over it. */
+  .history.has-open > .hy-part { display: grid; visibility: hidden; }
+  .hy-day { padding: var(--s3) var(--s2) var(--s4); }
+  .hy-day b { font-size: var(--t4); }
+  .hy-head, .hy-head:has(.three) { grid-template: "back name" auto "tabs tabs" auto "choices choices" auto "times times" auto / 44px minmax(0, 1fr); gap: var(--s2) 0; padding: 0 var(--s2) var(--s2); }
+  .hy-head.is-day { grid-template: "back name" auto "tabs tabs" auto / 44px minmax(0, 1fr); }
+  .hy-back { display: grid; place-items: center; width: 44px; height: 44px; transform: scaleX(-1); }
+  .hy-back path { d: path('M9 5l7 7-7 7'); }
+  .hy-head h1 { font-size: var(--t4); }
+  .hy-choices select { height: 44px; font-size: 16px; }
+  .hy-times button { height: 44px; }
+  .hy-choices.three { grid-template-columns: minmax(0, 10fr) minmax(0, 15fr) minmax(0, 10fr); gap: var(--s1); }
+  .hy-choices.three select { padding-inline: var(--s2) 0; }
+  .hy-room { padding: 0 var(--s2) var(--s4); }
+  .hy-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .hy-row > time { text-align: left; }
+  .hy-said header b { max-width: none; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .hy-said header span:not(.mark) { flex: 0 99 auto; }
+  .hy-pics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hy-pics > small { grid-column: 1 / -1; padding: 0; }
+  .hy-works { padding: var(--s4) var(--s2); }
+  .hy-works ul, .hy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s2); }
+  .hy-works li > a { padding: var(--s1) 0; }
+  .hy-works > button { min-height: 44px; }
+  .hy-fresh button { height: 44px; border-radius: 22px; }
+  .hy-behind > header { grid-template-columns: minmax(0, 1fr) 44px; padding: var(--s2) var(--s2) var(--s2) var(--s4); }
+  .hy-close { width: 44px; height: 44px; }
+  .hy-inside { padding: var(--s4) var(--s4) var(--s5); }
+  .hy-talk > li > button, .hy-beside { min-height: 44px; }
+  .hy-belongs dd { line-height: 2; }
+}
+/* A phone on its side has little height: the head takes two lines there. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .hy-head, .hy-head:has(.three) { grid-template: "back name choices" 44px "tabs tabs times" 44px / 44px minmax(0, 1fr) minmax(0, 1fr); gap: var(--s1) var(--s2); }
+}

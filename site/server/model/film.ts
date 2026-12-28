@@ -1,0 +1,88 @@
+/** The film's tree with every picture and page hung on it. */
+import { greenOf } from './greens.ts';
+import { DIR } from '../../shared/folders.ts';
+import { marked, pickedSeveral, refused } from '../../shared/choice-words.ts';
+import type { Choice, Grade, Media, Page, Scene, Section, Shot } from '../../shared/types.ts';
+import { expand, type Found } from '../media/files.ts';
+import { kindOf } from '../media/kinds.ts';
+import type { LengthOf } from '../media/lengths.ts';
+import type { RawScene, RawShot } from '../read/timeline.ts';
+import { frontMatter } from '../read/text.ts';
+import { best } from './best.ts';
+import { offered } from './choice.ts';
+import type { Reader, Sources } from './sources.ts';
+
+export type Marks = (found: Found) => Media[];
+
+export function marks(src: Sources): Marks {
+  const shown = new Map<string, { ts: number; note: string }>();
+  for (const s of src.sent) if ((shown.get(s.file)?.ts ?? 0) <= s.ts) shown.set(s.file, { ts: s.ts, note: s.note });
+  const grade = new Map<string, Grade>();
+  for (const v of [...src.verdicts].sort((a, b) => a.ts - b.ts)) if (v.file && v.grade) grade.set(v.file, v.grade);
+  return ({ path, mtime, size }) => {
+    const kind = kindOf(path);
+    const s = shown.get(path);
+    return kind ? [{ path, kind, mtime, size, shownAt: s?.ts, shownNote: s?.note, grade: grade.get(path) }] : [];
+  };
+}
+
+function media(root: string, places: string[], mark: Marks, cap: number): Media[] {
+  const found = new Map(places.flatMap((p) => expand(root, p, (n) => !!kindOf(n))).map((f) => [f.path, f]));
+  const all = [...found.values()].flatMap(mark);
+  return all.sort((a, b) => (b.shownAt ?? 0) - (a.shownAt ?? 0) || b.mtime - a.mtime).slice(0, cap);
+}
+
+export function page(r: Reader, path: string, mtime = r.mtime(path)): Page {
+  const { head, body } = frontMatter(r.text(path));
+  const title = /^# (.+)$/m.exec(body)?.[1] ?? path.slice(path.lastIndexOf('/') + 1, -3);
+  return { path, title, text: body.replace(/^\s*# .+\n/, '').trim().slice(0, 30_000), mtime, state: head['state'] };
+}
+
+const rank = (p: Page) => (/(idea|concept|aim)\.md$/.test(p.path) ? 0 : /(brief|page|sheet)\.md$/.test(p.path) ? 1 : 2);
+
+function pages(root: string, r: Reader, places: string[]): Page[] {
+  const isPage = (n: string) => n.endsWith('.md') && !/(^|\/)talk\.md$/.test(n);
+  const found = new Map(places.flatMap((p) => expand(root, p, isPage)).map((f) => [f.path, f]));
+  return [...found.values()].map((f) => page(r, f.path, f.mtime)).sort((a, b) => rank(a) - rank(b) || b.mtime - a.mtime).slice(0, 20);
+}
+
+/** The offered options, each with its picture or film as it is on the disk now. A file that is gone is left out. */
+export function choices(r: Reader, src: Sources): Choice[] {
+  const mark = marks(src);
+  const said = (shot: string, since: number) => src.notes.filter((n) => n.id === shot && n.ts >= since).map((n) => n.words);
+  return offered(src.timeline, src.sent).map(({ shot, ts, options }) => ({
+    thing: shot, ts, refused: refused(said(shot, ts)), several: pickedSeveral(said(shot, ts)),
+    marked: marked(said(shot, ts)),
+    options: options.flatMap(({ n, file, note }) => {
+      const size = r.size(file);
+      return size === undefined ? [] : mark({ path: file, size, mtime: r.mtime(file) }).map((media) => ({ n, note, media }));
+    }),
+  })).filter((c) => c.options.length > 1);
+}
+
+export function film(root: string, r: Reader, src: Sources, lengthOf: LengthOf): Section[] {
+  const mark = marks(src);
+  const timed = (m: Media): Media => (m.kind === 'video' ? { ...m, seconds: lengthOf(m) } : m);
+  const domains = new Set<string>();
+  const shot = (s: RawShot): Shot => {
+    const all = media(root, s.where, mark, 160);
+    if (s.pick && !all.some((m) => m.path === s.pick)) all.unshift(...expand(root, s.pick, (n) => !!kindOf(n)).flatMap(mark));
+    const { where, ...rest } = s;
+    const films = all.map(timed);
+    const green = src.timeline.editable ? rest.green : greenOf(src.notes, s.id);
+    return { ...rest, ...(green ? { green } : {}), media: films, best: best(films, s.pick), pages: pages(root, r, where) };
+  };
+  const scene = (s: RawScene): Scene => {
+    const shots = s.shots.map(shot);
+    const brief = `${DIR.areas}/${s.domain}/the-way-through.md`;
+    const first = !domains.has(s.domain);
+    domains.add(s.domain);
+    const shelf = media(root, s.shelf, mark, 48);
+    return {
+      id: s.id, name: s.name, seconds: s.seconds, domain: s.domain, knows: s.knows, shots, shelf,
+      brief: first && r.mtime(brief) ? page(r, brief) : undefined,
+      best: best(shots.filter((x) => x.state !== 'dropped').flatMap((x) => (x.best ? [x.best] : []))),
+    };
+  };
+  return src.timeline.sections.map((s) => ({ id: s.id, name: s.name, scenes: s.scenes.map(scene) }));
+}

@@ -1,0 +1,32 @@
+import { production } from '../production.ts';
+import type { State } from '../../shared/types.ts';
+import type { HashOf } from '../media/hash.ts';
+import type { LengthOf } from '../media/lengths.ts';
+import { effortsIn } from '../read/efforts-now.ts';
+import { asks } from './asks.ts';
+import { waiting } from './day.ts';
+import { choices, film } from './film.ts';
+import { hearts } from './hearts.ts';
+import { references } from './references.ts';
+import { reader, sources } from './sources.ts';
+import { talk } from './talk.ts';
+
+/** `lengthOf`: how long a film is, `hashOf`: how a file looks now, both as far as they are known. */
+export function assemble(root: string, now = new Date(), lengthOf: LengthOf = () => undefined, hashOf: HashOf = () => undefined): State {
+  const r = reader(root);
+  const src = sources(root, r, now);
+  const sections = film(root, r, src, lengthOf);
+  const entries = talk(root, r, src);
+  const offers = choices(r, src);
+  const seconds = sections.flatMap((s) => s.scenes).reduce((n, c) => n + c.seconds, 0);
+  return {
+    title: src.timeline.title || production.name, editable: !!src.timeline.editable, seconds, sections, entries, board: src.board.rows,
+    choices: offers, asks: asks(r, src), waiting: waiting(src, sections, entries, offers), next: src.timeline.next,
+    underWay: [...new Set(effortsIn(root).filter((e) => e.state === 'working').flatMap((e) => e.shots))],
+    inHand: src.board.inHand, dailies: src.board.dailies, after: src.board.after, now: src.now,
+    lastHourGate: src.gates.filter((g) => g.task === 'hour').map((g) => g.ts).sort((a, b) => b - a)[0],
+    references: references(r),
+    hearts: hearts(r, hashOf),
+    unread: [...new Set(r.unread)],
+  };
+}

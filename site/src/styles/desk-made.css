@@ -1,0 +1,121 @@
+/* "Made how": the way there above, what is picked below. Real columns: their words, the tries, the words on the lines,
+   what was made, the end. No gold here: nothing on this page needs them. Every rule is under .desk. */
+.desk .shot-tabs { display: inline-flex; gap: 2px; margin-left: var(--s3); vertical-align: middle; }
+.desk .shot-tabs a { display: flex; align-items: center; gap: 6px; padding: 2px var(--s3); border-radius: 6px; font-size: var(--t2); color: var(--dim); }
+.desk .shot-tabs a:hover { background: var(--raised); color: var(--text); }
+.desk .shot-tabs a.on { background: var(--high); color: var(--text); }
+
+.desk .made { display: grid; grid-template-rows: minmax(0, 540fr) minmax(0, 292fr); gap: var(--s2); height: 100%; min-height: 0; }
+.desk .made:not(:has(> .panel + .panel)) { grid-template-rows: minmax(0, 1fr); }
+.desk .made.is-bare { grid-template-rows: minmax(0, 1fr); }
+.desk .made > .panel > .panel-body { overflow: hidden; }
+.desk .made .panel > .panel-head { flex-basis: 44px; border: 0; padding: 0 var(--s4); }
+.desk .made .panel-name { font-size: var(--t4); }
+.desk .made-path > .panel-head .panel-count { overflow: visible; }
+.desk .made-path > .panel-body > .nothing-yet { padding: var(--s5); font-size: var(--t4); color: var(--dim); }
+.desk .made-works { display: flex; gap: var(--s1); }
+.desk .made button { display: block; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit;
+  text-align: left; line-height: inherit; }
+.desk .made button:hover:not(:disabled) { background: none; }
+.desk .made button:disabled { opacity: 1; cursor: default; }
+.desk .made .made-works button { padding: 2px var(--s3); border-radius: 6px; font-size: var(--t2); color: var(--dim); }
+.desk .made .made-works button.on { background: var(--high); color: var(--text); }
+.desk .made time { font-size: var(--t1); color: var(--faint); font-variant-numeric: tabular-nums; }
+.desk .made-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
+.desk .made-wave { fill: var(--dim); background: var(--raised); }
+.desk .made-still { display: block; position: relative; overflow: hidden; border-radius: 3px; background: var(--raised); }
+.desk .made-gap { display: grid; place-items: center; border: 1px dashed var(--high); border-radius: 6px; color: var(--faint); font-size: var(--t2); }
+
+.desk .made-head { margin: 0; min-width: 0; font-size: var(--t2); color: var(--dim); line-height: 1.35; }
+.desk .made-head > span { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; min-width: 0; }
+.desk .made-head b { color: var(--text); font-size: var(--t3); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.desk .made-head q { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; quotes: '“' '”'; }
+
+.desk .made-cause { display: flex; flex-direction: column; gap: var(--s3); min-height: 0; }
+.desk .made .made-cause .made-shot { flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 4px; }
+.desk .made .made-cause .made-quote { flex: 0 1 auto; overflow: hidden; font-size: clamp(14px, 1.32vw, 19px); line-height: 1.34; display: -webkit-box;
+  -webkit-line-clamp: 11; -webkit-box-orient: vertical; }
+
+/* A film that has no still yet. */
+.desk .made-films em { display: grid; place-items: center; height: 100%; font-style: normal; color: var(--faint); font-size: var(--t2); }
+
+/* Made in parts. */
+.desk .made-lanes { display: grid; height: 100%; min-height: 0; padding: 0 var(--s4) var(--s3); column-gap: var(--s4);
+  grid-template-columns: minmax(130px, 196fr) minmax(0, 850fr) minmax(170px, 290fr); grid-template-rows: 40px minmax(0, 1fr); }
+.desk .made-lanes.no-films { grid-template-columns: minmax(130px, 196fr) minmax(0, 850fr) minmax(132px, 132px); }
+.desk .made-lane-list { display: flex; flex-direction: column; gap: var(--s2); min-height: 0; overflow-y: auto; scrollbar-width: thin;
+  scrollbar-color: var(--high) transparent; }
+.desk .made-lane-list section { flex: 1 0 104px; max-height: 152px; display: grid; grid-template-columns: minmax(64px, 96px) minmax(0, 1fr);
+  gap: var(--s2); min-height: 0; }
+.desk .made-lane-list h4 { margin: 0; font-size: var(--t2); line-height: 1.3; }
+.desk .made .made-lane-list h4 button { font-weight: 600; color: var(--dim); }
+.desk .made .made-lane-list section.on h4 button { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.desk .made-items { display: flex; gap: var(--s2); min-width: 0; min-height: 0; }
+.desk .made .made-drafted { flex: 0 1 170px; display: grid; grid-template-rows: auto auto; align-content: start; gap: 3px; }
+.desk .made-drafted .made-still { aspect-ratio: 2.39; }
+.desk .made .made-said { flex: 1 1 100px; max-width: 150px; overflow: hidden; }
+.desk .made-said span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--t2); line-height: 1.36; }
+.desk .made-said time { display: block; }
+.desk .made-items .nothing-yet { font-size: var(--t2); }
+
+.desk .made-films { display: flex; flex-direction: column; gap: var(--s3); min-height: 0; }
+.desk .made .made-films button { flex: 1 1 0; max-height: 108px; display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: var(--s2);
+  align-items: center; min-height: 0; }
+.desk .made-films .made-still { height: 100%; }
+.desk .made-films b { position: absolute; inset: auto 0 0 0; padding: 20px 9px 5px; background: linear-gradient(transparent, var(--shade-deep)); font-size: var(--t2);
+  font-weight: 600; }
+.desk .made-films .is-kept .made-still { outline: 1.5px solid var(--text); outline-offset: -1.5px; }
+.desk .made-films .is-out .made-pic { filter: grayscale(1) brightness(.5); }
+.desk .made-films .is-out b { color: var(--out); text-decoration: line-through 1px; }
+.desk .made-films i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 32px; font-style: normal; }
+.desk .made-films .is-kept i { background: var(--text); color: var(--bg); }
+.desk .made-films .is-out i { border: 1px solid var(--out); color: var(--out); }
+
+/* Below: one line of work, or one try. */
+.desk .made-low > .panel-head .panel-name { flex: none; max-width: 40%; }
+.desk .made-low > .panel-head .panel-count { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--t2); }
+.desk .made-low > .panel-head .panel-acts { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.desk .made-strip { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.desk .made-strip > span { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 0 1 auto; }
+.desk .made .made-strip button { width: 50px; height: 22px; padding: 0; flex: 0 1 auto; border-radius: 2px; overflow: hidden; opacity: .55; }
+.desk .made .made-strip button:hover { opacity: 1; }
+.desk .made .made-strip button.on { opacity: 1; outline: 1.5px solid var(--text); outline-offset: -1.5px; background: none; border: 0; }
+.desk .made .made-strip button.made-spoke { width: 15px; flex: none; opacity: 1; display: grid; place-items: center; color: var(--text); }
+
+.desk .made-step { display: grid; grid-template-columns: minmax(0, 476fr) minmax(0, 392fr) minmax(0, 476fr); column-gap: var(--s5); height: 100%;
+  padding: 0 var(--s4) var(--s3); min-height: 0; }
+.desk .made-side { display: grid; grid-template-rows: 22px minmax(0, 1fr); min-width: 0; min-height: 0; }
+.desk .made-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 4px; min-height: 0; }
+.desk .made-grid.n1 { grid-template-columns: 1fr; }
+.desk .made-grid.n2 { grid-template-columns: 1fr; }
+.desk .made .made-grid button { overflow: hidden; border-radius: 3px; height: 100%; }
+.desk .made .made-against { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.desk .made-against > time { display: block; flex: 0 0 22px; font-size: var(--t2); color: var(--dim); }
+.desk .made-against ul { margin: 0; padding: 0; list-style: none; overflow-y: auto; }
+.desk .made-against li { position: relative; padding: 0 0 9px 20px; font-size: clamp(13px, 1.05vw, 15px); line-height: 1.36; }
+.desk .made-against li::before { content: ''; position: absolute; left: 4px; top: .55em; width: 6px; height: 6px; border-radius: 6px; background: var(--faint); }
+.desk .made-against li.you::before { content: '“'; left: 0; top: -3px; width: auto; height: auto; background: none; font-size: 28px; line-height: 1;
+  color: var(--text); }
+.desk .made-unsaid { grid-column: 2; align-self: start; margin: 22px 0 0; color: var(--dim); }
+.desk .made-step > .made-gap { grid-column: 1; }
+
+/* Nothing but their own marks and words: one column for each version they saw, and what is missing said as missing. */
+.desk .made-poor { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) repeat(3, 34px); gap: var(--s2) var(--s3);
+  height: 100%; min-height: 0; padding: 0 var(--s4) var(--s3); }
+.desk .made-poor > h4 { margin: 22px 0 0; font-size: var(--t2); }
+.desk .made-poor ol { display: flex; gap: 10px; margin: 0; padding: 2px; list-style: none; overflow-x: auto; min-height: 0; scrollbar-width: thin;
+  scrollbar-color: var(--high) transparent; }
+.desk .made-poor li { display: flex; flex-direction: column; flex: 1 0 140px; max-width: 200px; min-height: 0; }
+.desk .made-poor li time { flex: none; height: 20px; }
+.desk .made .made-poor li .made-shot { flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 4px; }
+.desk .made-poor li.on .made-shot { outline: 1.5px solid var(--text); outline-offset: 1px; }
+.desk .made .made-poor li .made-mine { flex: 0 1 auto; min-height: 0; overflow: hidden; }
+.desk .made-mine .mark { display: flex; margin: var(--s2) 0 var(--s1); }
+.desk .made-mine q { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; quotes: '“' '”'; font-size: var(--t3);
+  line-height: 1.36; }
+.desk .made-hollow { grid-column: 1 / -1; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s3); align-items: center; }
+.desk .made-hollow h4 { margin: 0; font-size: var(--t2); color: var(--dim); }
+.desk .made-hollow p { margin: 0; height: 34px; padding: 0 var(--s3); display: flex; align-items: center; border: 1px dashed var(--high); border-radius: 5px;
+  font-size: var(--t2); color: var(--faint); }
+.desk .made-against blockquote { margin: 0; overflow-y: auto; font-size: clamp(14px, 1.18vw, 17px); line-height: 1.4; }
+.desk .made-none { margin: 0; color: var(--dim); }

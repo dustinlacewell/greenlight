@@ -1,0 +1,60 @@
+/* Measures and the plain elements. Every colour has its name and its meaning in colour.css. */
+:root {
+  --gap: 16px;
+  /* The whole set of type sizes and spaces. New rules take one of these (design.md, "The measures"). */
+  --t1: 12px; --t2: 13px; --t3: 15px; --t4: 19px; --t5: 28px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
+  font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text); background: var(--bg); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+h1 { font-size: var(--t5); font-weight: 600; margin: 0; letter-spacing: -.01em; line-height: 1.2; }
+h2 { font-size: var(--t3); font-weight: 600; color: var(--dim); margin: 28px 0 6px; }
+h3 { font-size: var(--t3); font-weight: 600; margin: 0 0 8px; }
+h3 span { color: var(--faint); font-weight: 400; margin-left: 4px; }
+h4 { margin: 14px 0 4px; font-size: var(--t3); }
+p { margin: 0 0 8px; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, .button { background: var(--raised); border: 1px solid var(--edge); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover:not(:disabled), .button:hover { background: var(--high); }
+button:disabled { opacity: .4; cursor: default; }
+/* chosen is white on a raised ground */
+button.on { color: var(--text); background: var(--high); border-color: var(--faint); }
+input, textarea, select { background: var(--bg); border: 1px solid var(--edge); border-radius: 6px; padding: 7px 10px; }
+textarea { resize: vertical; }
+:is(input, textarea, select):focus { border-color: var(--press); }
+:focus-visible { outline: 2px solid var(--press); outline-offset: 1px; }
+code { font: var(--t2) Consolas, ui-monospace, monospace; background: var(--raised); padding: 0 3px; border-radius: 3px; overflow-wrap: anywhere; }
+.nothing-yet { color: var(--faint); padding: 4px 0; }
+.waiting-room { display: grid; place-items: center; height: 100%; color: var(--dim); }
+
+.thumb { display: block; position: relative; aspect-ratio: 16 / 9; background: var(--bg); overflow: hidden; border-radius: 3px; }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: var(--t2); color: var(--faint); text-align: center; }
+.thumb.film::after { content: ""; position: absolute; left: 6px; bottom: 6px; border-left: 9px solid var(--text); border-block: 6px solid transparent;
+  filter: drop-shadow(0 0 3px var(--well)); }
+.thumb.empty { background: transparent; border: 1px dashed var(--line); }
+
+.md { overflow-wrap: anywhere; }
+.md p { margin: 0 0 6px; }
+.md .item { position: relative; padding-left: 20px; }
+.md .item::before { content: attr(data-mark); position: absolute; left: 0; color: var(--faint); }
+.md table { border-collapse: collapse; margin: 6px 0 10px; display: block; overflow-x: auto; }
+.md td { border: 1px solid var(--line); padding: 4px 8px; vertical-align: top; }
+.md pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--bg); padding: 8px; font-size: var(--t2); }
+/* On a phone nothing goes off to the side: a formula goes on in the next line, and each row of a table is a small list, every cell under the name of its column. */
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .md :is(table, tbody, tr, td) { display: block; }
+  .md table { overflow: visible; }
+  .md tr { padding: var(--s2) 0; border-top: 1px solid var(--line); }
+  .md tr:last-child { border-bottom: 1px solid var(--line); }
+  .md tr:first-child:not(:only-child) { display: none; }
+  .md td { padding: 2px 0; border: 0; }
+  .md td:empty { display: none; }
+  .md td::before { content: attr(data-head); display: block; font-size: var(--t2); color: var(--faint); }
+}
+
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--high); border: 1px solid var(--edge);
+  padding: 10px 16px; border-radius: 8px; z-index: 40; max-width: min(640px, 92vw); box-shadow: 0 8px 30px var(--shade); }

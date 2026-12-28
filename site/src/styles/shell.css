@@ -1,0 +1,73 @@
+/* Top bar 56, timeline 132, three columns. The page never scrolls as a whole. */
+.app { display: grid; grid-template-rows: 56px 132px minmax(0, 1fr); height: 100dvh; }
+
+.timeline { padding: 3px var(--gap) 5px; border-bottom: 1px solid var(--line); background: var(--panel); user-select: none; touch-action: none; }
+.ruler { position: relative; height: 16px; font-size: var(--t1); color: var(--faint); }
+.ruler span { position: absolute; transform: translateX(-50%); }
+.ruler span:first-child { transform: none; }
+.ruler span.end { transform: translateX(-100%); }
+.tracks { position: relative; display: flex; height: 107px; }
+.section { display: flex; flex-direction: column; min-width: 0; padding-right: 2px; }
+.section-name, .scene-name { border: 0; border-radius: 3px; padding: 0 4px; text-align: left; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; min-width: 0; }
+.section-name { height: 18px; font-size: var(--t1); line-height: 17px; color: var(--dim); background: none; border-bottom: 1px solid var(--high); }
+.scenes { display: flex; flex: 1; min-height: 0; }
+.scene { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 2px 1px 0; }
+.fit { display: flex; flex-wrap: wrap; align-content: flex-start; height: 1.4em; line-height: 1.4em; overflow: hidden; min-width: 0; }
+.fit::before { content: ''; width: 0; height: 1.4em; }
+.fit > span { flex: none; white-space: nowrap; }
+/* The pointer and the chosen thing are named whole, over their neighbours. */
+.timeline :is(.section-name, .scene-name, .slot):is(:hover, .chosen, .lifted) { overflow: visible; z-index: 2; }
+.timeline :is(.section-name, .scene-name, .slot):is(:hover, .chosen, .lifted) .fit { flex-wrap: nowrap; overflow: visible; }
+.timeline :is(.section-name, .scene-name, .slot):is(:hover, .chosen, .lifted) .fit > span { position: relative; background: var(--bg); padding-right: var(--s1); }
+.timeline .section:last-child .scene:last-child :is(.scene-name, .slot):is(:hover, .chosen) .fit { justify-content: flex-end; }
+.timeline .slot:is(:hover, .chosen, .lifted) .label { overflow: visible; background: none; }
+/* The mark of the chosen scene grows with its name. */
+.timeline .scene-name:is(:hover, .chosen) { width: max-content; min-width: 100%; }
+.timeline .section:last-child .scene:last-child .scene-name:is(:hover, .chosen) { align-self: flex-end; }
+.scene-name { height: 34px; font-size: var(--t2); background: var(--raised); padding: 0 1px; letter-spacing: -.01em; }
+/* A scene's name may take two lines, so that a short scene is named too. */
+.fit.two { display: block; height: 2.5em; line-height: 1.25em; white-space: normal; }
+.fit.two::before { content: none; }
+.fit.two > span { white-space: inherit; }
+.fit.two.out { visibility: hidden; }
+.timeline .scene-name:is(:hover, .chosen) .fit.two { visibility: visible; white-space: nowrap; }
+.scene > .grip { position: absolute; top: 2px; right: 0; width: 7px; height: 34px; cursor: ew-resize; }
+.slots { position: relative; flex: 1; margin-top: 2px; min-height: 0; }
+.slots > * { position: absolute; top: 0; bottom: 0; }
+.slot { min-width: 6px; border-bottom: 4px solid var(--edge); background: var(--high); cursor: pointer; overflow: hidden; }
+.slot .thumb { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+.slot .thumb::after { display: none; }
+/* A picture of its own would be dragged by the browser, and the pointer lost with it. */
+.slot img { pointer-events: none; }
+.slot .label { position: absolute; left: 0; right: 0; bottom: 0; font-size: var(--t1); padding: 0 3px; white-space: nowrap; overflow: hidden;
+  background: var(--shade); }
+.slot.s-planned { background: transparent; border: 1px dashed var(--faint); border-bottom-width: 4px; }
+/* their verdict on it: its colour along the head of the shot, and its sign */
+.slot .worn { position: absolute; z-index: 1; inset: 0 0 auto; height: 18px; overflow: hidden; border-top: 3px solid var(--v); color: var(--v); pointer-events: none; }
+.slot .worn svg { display: block; padding: 1px; border-radius: 0 0 4px 0; background: var(--shade-deep); }
+.slot .grip { position: absolute; top: 0; bottom: 0; right: 0; width: 7px; cursor: ew-resize; }
+.grip:hover { background: var(--veil); }
+.slot.lifted { z-index: 1; opacity: .8; outline: 2px solid var(--text); outline-offset: -2px; }
+.hole { border: 1px dashed var(--faint); border-radius: 2px; background: repeating-linear-gradient(135deg, transparent 0 7px, var(--hatch) 7px 8px);
+  padding: 0; min-width: 0; overflow: hidden; color: var(--faint); font-size: var(--t1); }
+.slot.chosen, .scene-name.chosen, .section-name.chosen { outline: 2px solid var(--text); outline-offset: -2px; }
+.slot.fresh::before { content: ""; position: absolute; z-index: 1; top: 3px; left: 3px; width: 9px; height: 9px; border-radius: 9px;
+  background: var(--text); box-shadow: 0 0 0 2px var(--shade); }
+.scene-name.fresh { box-shadow: inset 0 -2px 0 var(--text); }
+
+.columns { display: grid; min-height: 0; }
+.columns.one { grid-template-columns: minmax(0, 640px); justify-content: center; }
+.film-view { grid-template-columns: 280px minmax(0, 1fr) 380px; }
+.region { overflow-y: auto; min-height: 0; min-width: 0; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.columns > .region:first-child { border-right: 1px solid var(--line); background: var(--panel); }
+.columns > .region:last-child:not(:first-child) { border-left: 1px solid var(--line); background: var(--panel); }
+/* a refused shot keeps its place and counts for nothing: it looks like time still to fill */
+.slot.unmade { background: transparent; border: 1px dashed var(--faint); border-bottom-width: 4px; }
+.slot.unmade .label { background: none; color: var(--dim); }
+/* The keys, on "?". */
+.keys { position: fixed; inset: 0; z-index: 35; display: grid; place-items: center; background: var(--shade-deep); }
+.keys dl { display: grid; grid-template-columns: auto auto; gap: var(--s2) var(--s5); margin: 0; padding: var(--s5) var(--s6);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.keys dt { font-variant-numeric: tabular-nums; text-align: right; color: var(--dim); }
+.keys dd { margin: 0; }

@@ -1,0 +1,82 @@
+/* The conversation around a thing (src/history/around): beside an opened file, beside a day's picture, on a shot. */
+.tk { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.tk-tabs { grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
+.tk-tabs button, .desk .tk-tabs button { height: 36px; border: 0; border-radius: 8px; background: none; color: var(--dim); font-size: var(--t2); }
+.tk-tabs button[aria-selected=true], .desk .tk-tabs button[aria-selected=true] { background: var(--high); color: var(--text); font-weight: 600; }
+.tk-scroll { grid-row: 2; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 var(--s3) var(--s4); scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.tk-scroll > .hy-none, .tk-places + .hy-none { margin: var(--s4) 0; }
+.tk-title { margin: 0; padding: var(--s3) 0 0; font-size: var(--t2); color: var(--dim); }
+.hy-talk .tk-day { padding: var(--s3) 0 var(--s1); font-size: var(--t2); color: var(--dim); content-visibility: visible; }
+.hy-talk .tk-why { margin: 0 0 var(--s1); font-size: var(--t2); color: var(--dim); }
+.hy-talk > li > header b a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hy-talk > li > header time { font-size: var(--t2); color: var(--dim); }
+.hy-talk > li.tk-yours { margin: var(--s3) 0; padding: var(--s3); border: 1px solid var(--high); border-radius: 8px; background: var(--raised); content-visibility: visible; }
+.tk-you { display: block; }
+.tk-you time { font-weight: 400; font-size: var(--t2); color: var(--dim); }
+.tk-yours > p { margin: var(--s1) 0 0; }
+.tk-yours .opened-said { padding: var(--s1) 0 0; border: 0; }
+.tk .plates.wide-2, .tk-places .plates.wide-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tk-more, .desk .tk-more { display: block; width: 100%; min-height: 40px; margin: var(--s2) 0; font-size: var(--t2); color: var(--press); }
+.tk-places, .tk-talks { margin: 0; padding: 0; list-style: none; }
+.tk-row, .desk .tk-row, .desk .tk-row:hover:not(:disabled) { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--s2); align-items: start; width: 100%; height: auto; min-height: 44px; padding: var(--s2); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; text-align: left; white-space: normal; font-weight: 400; color: var(--text); }
+.desk .tk-row:hover:not(:disabled) { background: var(--raised); }
+.desk .tk-row[aria-expanded=true] { background: var(--high); }
+.tk-row time { font-size: var(--t2); color: var(--dim); white-space: nowrap; }
+.tk-row span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--t2); line-height: 1.45; overflow-wrap: anywhere; }
+.tk-row b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tk-open { padding: 0 var(--s2); }
+.tk-talks li { display: grid; padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+
+/* What the team learned, above the talk. */
+.tk-learned { padding: var(--s3) 0 var(--s2); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.tk-learned h3 { margin: 0; font-size: var(--t3); }
+.tk-learned :is(.tk-when, time) { margin: 0; font-size: var(--t2); font-weight: 400; color: var(--dim); }
+.tk-learned > ol, .tk-changed { margin: 0; padding: 0; list-style: none; }
+.tk-learned > ol > li { padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.tk-learned > ol > li:last-child { border-bottom: 0; }
+.tk-learned header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s1); }
+.tk-learned header a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tk-learned li p { margin: 0; line-height: 1.5; }
+.tk-learned li h4 { margin: var(--s2) 0 0; font-size: var(--t2); font-weight: 400; color: var(--dim); }
+.tk-learned li section { margin-top: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--line); }
+.tk-changed > li > :is(a, div) { display: grid; gap: 2px; padding: var(--s2) 0; font-size: var(--t2); line-height: 1.45; }
+.tk-changed > li + li { border-top: 1px solid var(--line); }
+.tk-changed a b { color: var(--press); }
+.tk-changed a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.tk-changed small { font-size: var(--t1); color: var(--dim); }
+.tk-press, .tk-press:hover:not(:disabled), .desk .tk-press, .desk .tk-press:hover:not(:disabled) { display: block; min-height: 32px; padding: 0; border: 0; background: none; font-size: var(--t2); color: var(--press); }
+.tk-back { padding: var(--s2) 0; }
+
+/* An opened file: who and when, the talk, the note. */
+.opened.is-picture .opened-body, .opened.is-clip .opened-body, .opened.is-sound .opened-body { grid-template-columns: minmax(0, 1fr) clamp(340px, 32vw, 520px); }
+.opened-side.is-talk { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.tk-head { padding: var(--s3); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.tk-head > p { margin: 0; line-height: 1.5; }
+.tk-head a { color: var(--press); }
+.tk-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tk-head .tk-when { font-size: var(--t2); color: var(--dim); }
+.tk-head .opened-lead { padding: var(--s2) 0 0; border: 0; }
+.tk-head .opened-lead > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tk-scroll .thing-rows { margin: 0 calc(-1 * var(--s3)); }
+
+/* A panel at the desk. */
+.talk.talk-tabbed, .desk .talking .talk.talk-tabbed { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.talk-tabbed > .tk-tabs { grid-row: 1; }
+.talk-tabbed > .said-list, .talk-tabbed > .said-scroll { grid-row: 2; min-height: 0; overflow-y: auto; }
+.said-scroll { padding: 0 var(--s3) var(--s4); }
+.said-scroll > .hy-none { margin: var(--s4) 0; }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .opened.is-picture .opened-body, .opened.is-clip .opened-body, .opened.is-sound .opened-body { grid-template-columns: minmax(0, 1fr); }
+  /* The talk must keep room under the picture. */
+  .opened.is-picture .opened-stage { height: min(100vw * var(--tall, .5625), 42dvh); }
+  .tk-head { padding: var(--s2) var(--s3); }
+  .tk-head .opened-lead { display: none; }
+  .tk-tabs { padding: var(--s1) var(--s2); }
+  .tk-tabs button, .tk-more, .desk .tk-more { min-height: 44px; height: 44px; }
+  .tk-press, .desk .tk-press, .desk .tk-press:hover:not(:disabled), .tk-changed > li > a { min-height: 44px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .opened.is-picture .opened-body, .opened.is-clip .opened-body { grid-template-columns: minmax(0, 1fr); }
+  .opened.is-picture .opened-stage { height: auto; }
+}

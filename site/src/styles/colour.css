@@ -1,0 +1,40 @@
+/* The one table of colours: what each says, one meaning each, one value for phone and desk (colour.md; the measures are
+   there too). No other rule names a raw colour: test/colour.test.ts reads them all. */
+:root {
+  /* it needs them: a count, the edge of what waits, the one button that answers it */
+  --needs: #fcbf22;
+  /* they can press this: links in running text, quiet buttons, the field they write in */
+  --press: #9fcefb;
+  /* it is alive now */
+  --alive: #62e88a;
+  /* their four verdicts, from warm and bright to dim */
+  --v-loved: #ffadc4; --v-liked: #e08e48; --v-mixed: #9a88e0; --v-refused: #b5837c;
+  /* left aside: the refused colour, struck thin */
+  --out: var(--v-refused);
+  /* what they drew on a frame: no picture of the film has it. The picture that is kept has the same (shared/strokes.ts) */
+  --drawn: #ff3fd8;
+  /* a plain fact: three greys */
+  --text: #ebebeb; --dim: #b4b4b4; --faint: #8f8f8f;
+
+  /* the room: grounds from the wall to the raised thing, a hairline, the edge of a button. Neutral, so pictures keep their colour */
+  --bg: #0d0d0d; --panel: #151515; --main: #1c1c1c; --raised: #242424; --high: #292929; --line: #2c2c2c; --edge: #404040;
+  /* words on gold or on white; white under the pointer */
+  --ink: #141414; --bright: #ffffff;
+  /* behind and over pictures */
+  --well: #000000; --shade: #000000b0; --shade-deep: #000000d8; --shade-thin: #00000060; --veil: #ffffff33; --hatch: #ffffff08;
+  /* paper, where a small picture stands for a page */
+  --paper: #c4bfb3; --paper-dim: #8b867b;
+}
+
+/* A verdict wears its own colour wherever it stands: the button that gives it, a strip, a list. `--v` is that colour. */
+.v-loved { --v: var(--v-loved); }
+.v-liked { --v: var(--v-liked); }
+.v-mixed { --v: var(--v-mixed); }
+.v-refused { --v: var(--v-refused); }
+
+/* Alive: a dot that breathes slowly. Waiting in line: the same dot, hollow. */
+.alive-dot { flex: none; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--alive);
+  animation: breathe 3.6s ease-in-out infinite; }
+.alive-dot.waits { background: none; box-shadow: inset 0 0 0 1.5px var(--alive); animation: none; }
+@keyframes breathe { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .alive-dot { animation: none; } }
