@@ -67,7 +67,7 @@ Our first production has more than 13,000 pictures and films, and its first page
 
 **Text travels, media stays.** Each production is its own git repository with text only: ideas, talk, verdicts, board. Git gives us history, access for each person and a copy on each computer, without a server or accounts of our own. Any place that hosts git will do.
 
-- `greenlight sync` runs in the background and fetches and sends about twice a minute.
+- A new command, `sync`, runs in the background and fetches and sends about twice a minute.
 - **Two people write at once:** talk and verdicts are only ever added to, one file for each entry, so they can't collide. A job is claimed on the board, and the first claim to arrive wins.
 - **A picture somebody else has** shows as a card with its name, its owner and a small preview, if the production allows previews.
 
