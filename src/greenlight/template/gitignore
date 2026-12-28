@@ -1,0 +1,10 @@
+# Greenlight's own state, scratch files, and large files that a recipe makes again
+cache/
+*.lock
+*.half
+.heard-*
+studio/output/**/*.mp4
+studio/output/**/*.mov
+studio/output/**/*.mkv
+studio/output/**/*.wav
+!studio/output/hearts/*

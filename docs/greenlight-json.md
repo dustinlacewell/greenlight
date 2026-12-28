@@ -1,0 +1,44 @@
+# greenlight.json
+
+It stands at the top of a production. `greenlight` looks for it from the current folder upward; `GREENLIGHT_PRODUCTION` names another folder. Every key has a default, so `{"name": "My film"}` is enough.
+
+```json
+{
+  "name": "My film",
+  "patron": "the patron",
+  "strangers": 3,
+  "week": {"starts": "", "ends": "", "aim": 96},
+  "paths": {
+    "vision": "studio/vision",
+    "departments": "studio/departments",
+    "areas": "studio/areas",
+    "knowledge": "studio/knowledge",
+    "stock": "studio/stock",
+    "record": "studio/record",
+    "verdicts": "studio/verdicts",
+    "output": "studio/output",
+    "intake": "intake",
+    "cache": "cache"
+  },
+  "talks": [],
+  "queue": {"seats": 4, "share": 25},
+  "sweep": {"days": 2},
+  "site": {"port": 8791}
+}
+```
+
+- `patron`: what the crew calls the person who owns the vision.
+- `strangers`: how many fresh readers a film needs before it may be shown.
+- `week`: the running week of a token budget, and how many per cent of it may be used by its end. Empty: no pace is kept.
+- `paths`: folders, from the top of the production. Only the ones that differ need to be written.
+- `talks`: session files of the director's agent, from which `greenlight record` files the crew's conversations. Empty: nothing is filed.
+- `queue.seats`: how many programs may hold the graphics card's memory at once, for programs that take their turns themselves.
+- `queue.share`: per cent of the graphics card left to the screen while somebody is at the computer.
+- `sweep.days`: how long a scratch file in `cache` stays after its last change before `greenlight sweep` may delete it.
+- `site.port`: where the site listens.
+
+## Three names in the environment
+
+- `GREENLIGHT_PRODUCTION`: the folder of the production, wherever you stand.
+- `GREENLIGHT_CONFIG`: a settings file that lies outside the production, for one you may not or do not want to change. Without `GREENLIGHT_PRODUCTION` the folder of that file is the production.
+- `GREENLIGHT_CRAFT`: another folder in place of the shared craft that came with the command.

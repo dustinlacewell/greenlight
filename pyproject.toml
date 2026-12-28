@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "greenlight"
+version = "0.1.0"
+description = "Runs a video production made by a team of AI agents with one person who owns the vision."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+greenlight = "greenlight.cli:main"
+
+[tool.setuptools]
+packages = [
+  "greenlight",
+  "greenlight.core",
+  "greenlight.commands",
+  "greenlight.video",
+  "greenlight.queue",
+  "greenlight.template",
+  "greenlight.craft",
+]
+
+# craft/ lies at the top of the repository, where people look for it, and is installed inside the package.
+[tool.setuptools.package-dir]
+"greenlight" = "src/greenlight"
+"greenlight.craft" = "craft"
+
+[tool.setuptools.package-data]
+"greenlight.template" = ["**/*", "**/.*"]
+"greenlight.craft" = ["**/*.md"]

@@ -1,0 +1,42 @@
+"""What a maker learned from a job, and what others were asked to change.
+
+    greenlight look-back JOB                lays down the page to fill in, or says what it still lacks
+    greenlight look-back                    every open line that asks something of a department
+    greenlight look-back --of DEPARTMENT    the open lines of one department
+
+Answer an open line with `greenlight answer SIGN "changed: FILE"`."""
+from greenlight.commands._unready import look_back
+from greenlight.core import jobs, lookbacks
+from greenlight.core.signs import sign
+from greenlight.disk import Refusal, read, write
+
+
+def arguments(parser):
+    parser.add_argument('job', nargs='?')
+    parser.add_argument('--of', metavar='DEPARTMENT')
+
+
+def run(production, args):
+    if not args.job:
+        names = [args.of] if args.of else production.department_names()
+        for page, line in open_lines(production, names):
+            print(f'{sign(line)}  {line[6:]}  (asked by {page.stem})')
+        return 0
+    begun = jobs.newest_begun(read(production.begun), args.job)
+    if not begun:
+        raise Refusal(f'`{args.job}` never began: greenlight begin {args.job} PLACE DEPARTMENT')
+    page = production.look_back(args.job)
+    if not page.exists():
+        write(page, lookbacks.form(args.job, production.now().split()[0]))
+        print(f'Fill in {production.shown(page)}, then call this again.')
+        return 0
+    missing = look_back(production, args.job, production.when(begun.at).timestamp())
+    print(*(missing or ['It is whole.']), sep='\n')
+    return bool(missing)
+
+
+def open_lines(production, names):
+    """[(page, line)], newest page first"""
+    pages = sorted(production.look_backs.glob('*.md'), key=lambda p: -p.stat().st_mtime)
+    return [(p, line) for p in pages for line in lookbacks.open_lines(read(p), production.department_names())
+            if set(lookbacks.asked_of(line, production.department_names())) & set(names)]

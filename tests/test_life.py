@@ -1,0 +1,213 @@
+"""A whole small life of one piece, called as an agent calls it."""
+import json
+import os
+import shutil
+import unittest
+
+import studio
+from greenlight.disk import read, write
+
+FILM = 'studio/output/harbour/first-boat/tilt-1.mp4'
+SAW = 'A boat stands in the mud, a rope pulls tight, and then the boat lies down slowly on its side while nobody is there to see it.'
+SHOWN = ['Whole, twice; second three is the worst', 'All three said that a boat falls over', 'A plain good fall, and a small one',
+         'The mud is a stand-in, the message says so', 'Two lines, and it names the harbour', 'A heavy thing lands on one end first']
+LOOKED = ['I watched tilt-1.mp4 whole, two times', 'The rope is the best we have here', 'It wanted a rope that sings, second one',
+          'Like many boats; the rope is ours', 'Second three, worth one more round', 'Back with one fault, the still second three']
+
+
+class Life(studio.Studio):
+    def piece(self):
+        self.yes('new', 'area', 'harbour', 'The sea goes out and does not come back.')
+        self.yes('new', 'piece', 'harbour/first-boat', 'A rope goes tight, and a boat lies down on its side.')
+
+    def film(self, words='a film'):
+        write(self.top / FILM, words)
+
+    def seen(self):
+        """First sight, with the drawing of the stills left out: no real film is needed to try the rules."""
+        from greenlight.commands import _strangers
+        drawn, _strangers.sheets_of = _strangers.sheets_of, lambda film, folder: []
+        self.addCleanup(setattr, _strangers, 'sheets_of', drawn)
+        self.yes('first-sight', FILM, 'meant', 'A boat falls over in the mud.', 'fog on the quay', 'all the boats')
+        self.yes('first-sight', FILM, 'show')
+        answer = self.top / 'cache/answer.txt'
+        write(answer, SAW)
+        for _ in range(3):
+            self.assertIn('of 3', self.yes('first-sight', FILM, 'said', answer))
+        write(answer, 'All saw it.\nWORD: same\nNOBODY SAW: nothing')
+        self.yes('first-sight', FILM, 'judged', answer)
+
+    # ---- the steps
+    def test_a_fresh_production_says_what_comes_next(self):
+        self.assertIn('Everything is in its place', self.yes('place'))
+        self.assertIn('greenlight new piece opening/', self.yes('clock'))
+
+    def test_a_long_list_is_cut_and_says_so(self):
+        rows = ''.join(f'- [ ] 2027-03-02 14:{k:02} | film | Wish {k}\n' for k in range(20))
+        self.write('studio/vision/notes.md', '# Notes\n\n' + rows)
+        short, whole = self.yes('clock'), self.yes('clock', '--all')
+        self.assertEqual((short.count('Wish'), whole.count('Wish')), (12, 20))
+        self.assertIn('and 8 more', short)
+
+    def test_nobody_begins_before_the_film_is_known(self):
+        self.change('studio/vision/the-work.md', 'The sea goes out and does not come back.', 'FILL THIS IN')
+        self.piece()
+        self.assertIn('Nobody has said yet', self.no('begin', 'boat-fall', 'harbour/first-boat', 'motion'))
+
+    def test_the_whole_life(self):
+        self.piece()
+        self.yes('board', 'add', 'boat-fall', 'harbour/first-boat', 45, 'the fall in grey')
+        handed = self.yes('begin', 'boat-fall', 'harbour/first-boat', 'motion')
+        for wanted in ('The sea goes out', 'A rope goes tight', 'What pushes', 'weight.md', 'greenlight look-back boat-fall'):
+            self.assertIn(wanted, handed)
+
+        self.yes('room', 'harbour/first-boat', 'say', 'motion', 'sound: the hull touches at second two')
+        self.assertIn('second two', self.yes('room', 'harbour/first-boat', 'hear', 'sound', '--called', '--wait', 0))
+        self.no('room', 'harbour/first-boat', 'hear', 'sound', '--called', '--wait', 0)
+
+        said = self.no('gate', 'review', 'boat-fall', *LOOKED)
+        for wanted in ('wanted nothing', 'no look-back', 'journal'):
+            self.assertIn(wanted, said)
+        self.yes('want', 'boat-fall', 'I want the rope to sing before anybody sees it.')
+        self.look_back()
+        self.yes('gate', 'review', 'boat-fall', *LOOKED)
+        self.yes('board', 'boat-fall', 'back')
+
+        self.film()
+        note = 'The boat falls, a first try; the mud is a stand-in'
+        self.assertIn('greenlight gate show', self.no('sent', FILM, note))
+        self.assertIn('SHUT', self.no('gate', 'show', FILM, 'NO: I have not watched it yet', *SHOWN[1:]))
+        self.yes('gate', 'show', FILM, *SHOWN)
+        self.assertIn('first-sight', self.no('sent', FILM, note))
+        self.seen()
+        self.yes('sent', FILM, note)
+        self.assertIn(FILM, self.yes('sent'))
+
+        words = 'The fall is good. It could be slower at the end.'
+        self.yes('verdict', FILM, 'liked', words, '--about', 'motion')
+        self.assertIn(words, self.yes('begin', 'boat-fall-2', 'harbour/first-boat', 'motion'))
+        [sign] = [line.split()[0] for line in self.yes('clock').split('\n') if words in line]
+        self.yes('answer', sign, 'the last second is half as fast now')
+        self.assertNotIn(words, self.yes('clock'))
+        self.assertIn('half as fast', self.page('studio/verdicts/harbour.md'))
+
+    def look_back(self):
+        page = 'studio/departments/production/open/look-backs/boat-fall.md'
+        self.yes('look-back', 'boat-fall')
+        self.assertIn('empty form', self.no('look-back', 'boat-fall') + self.no('gate', 'review', 'boat-fall', *LOOKED))
+        lesson = self.write('studio/departments/motion/handbook/one-end-first.md',
+                            '---\nwhat: how a heavy thing lands\nstate: argued\nbasis: seen\nfrom: boat-fall, Low Tide\n---\n# One end first\n\nA heavy thing never lands all at once.\n')
+        self.change(page, '**What happened:**', '**What happened:** The hull landed flat, like a door.')
+        self.change(page, 'What is different for the next maker? Name the file: a page, a check or a tool.', f'changed: `{lesson}`')
+        self.change(page, 'one line each, `- [ ] DEPARTMENT: what and why`', '\n- [ ] sound: spread the blow over a fifth of a second')
+        self.change(page, 'We learned ..., so from now on ...', 'We learned that a heavy thing lands on one end, so from now on every fall has two moments.')
+        self.change('studio/departments/motion/journal.md', 'NOBODY HAS WRITTEN HERE YET', 'Written by the first maker')
+        self.yes('look-back', 'boat-fall')
+        self.assertIn('spread the blow', self.yes('begin', 'boat-blow', 'harbour/first-boat', 'sound'))
+
+    def test_a_changed_film_needs_new_strangers(self):
+        self.piece()
+        self.film()
+        self.seen()
+        self.yes('gate', 'show', FILM, *SHOWN)
+        self.film('another film')
+        self.assertIn('another', self.no('sent', FILM, 'The boat falls, a second try, still rough'))
+
+    def test_a_heart_keeps_the_very_file(self):
+        self.film()
+        self.yes('verdict', FILM, '--heart')
+        with open(self.top / FILM, 'w') as film:     # in place, as ffmpeg does
+            film.write('changed later')
+        [heart] = json.loads(next(self.top.rglob('hearts.json')).read_text(encoding='utf-8'))
+        self.assertEqual(heart['file'], FILM)
+        self.assertEqual(read(self.top / heart['copy']), 'a film')
+
+    def test_a_page_climbs_back(self):
+        craft = self.top.parent / 'greenlight/craft'
+        shutil.copytree(studio.TOP / 'craft/production', craft / 'production')
+        write(craft.parent / 'pyproject.toml', '')
+        page = self.write('studio/departments/sound/handbook/many-small-blows.md',
+                          '---\nwhat: why a heavy blow is many small ones\nstate: argued\nbasis: seen\nfrom: boat-fall, Low Tide\n---\n# Many small blows\n\nIn Low Tide we heard a door.\n')
+        self.assertIn('Low Tide', self.no('offer', page, '--to', craft))
+        self.change(page, 'In Low Tide we heard a door.', 'Struck once, a hull sounds like a door.')
+        self.change(page, 'boat-fall, Low Tide', 'a maker')
+        self.yes('offer', page, '--to', craft)
+        self.assertIn('from: offered by a production', read(craft / 'sound/handbook/many-small-blows.md'))
+        self.no('offer', page, '--to', craft)
+
+    def test_the_maker_is_shown_what_the_patron_drew(self):
+        self.piece()
+        self.write('studio/vision/notes.md', '# Notes\n\n- [ ] 2027-03-02 14:09 | harbour/first-boat | What is this? {marked studio/vision/marks/harbour-first-boat/a.png}'
+                   '\n- [ ] 2027-03-02 14:10 | harbour/quay | Not for the boat\n')
+        self.write('studio/verdicts/harbour.md', f'# Verdicts\n\n## Tilt\n- **the work:** `{FILM}`\n- **words:** "Like this." (2027-03-02 14:05; typed in the site)\n'
+                   '- **pictures:** {picture studio/vision/marks/first-boat/b.jpg}\n- **verdict:** liked\n')
+        handed = self.yes('begin', 'boat-fall', 'harbour/first-boat', 'motion')
+        self.assertIn('harbour-first-boat/a.png', handed)
+        self.assertIn('first-boat/b.jpg', handed)
+        self.assertNotIn('Not for the boat', handed)
+
+    def test_a_question_and_its_answer(self):
+        self.yes('ask', 'Does the sea come back at the end?', 'Never', 'In the last picture', '--pick', 1)
+        self.assertIn('Does the sea come back', self.yes('ask') + self.yes('clock'))
+
+    def test_what_was_swept_and_what_was_not(self):
+        old = self.top / 'cache/old.png'
+        kept = self.top / 'cache/new.png'
+        write(old, 'x')
+        write(kept, 'x')
+        os.utime(old, (1e9, 1e9))
+        self.yes('sweep')
+        self.assertTrue(old.exists())
+        self.yes('sweep', '--do')
+        self.assertEqual((old.exists(), kept.exists()), (False, True))
+
+    def test_the_patron_wakes_the_director(self):
+        self.call('watch', '--wait', 0)
+        self.film()
+        self.yes('verdict', FILM, 'loved', 'This is the one.')
+        self.assertIn('This is the one.', self.yes('watch', '--wait', 0))
+        self.no('watch', '--wait', 0)
+
+    def test_init_writes_over_nothing(self):
+        self.assertIn('already', self.no('init', str(self.top)))
+
+
+class Moved(Life):
+    """The same life in a production whose folders lie elsewhere, with its settings outside."""
+
+    def lay_down(self):
+        super().lay_down()
+        settings = json.loads(self.page('greenlight.json'))
+        settings['paths'] = {'vision': 'film', 'areas': 'slate', 'verdicts': 'film/verdicts', 'departments': 'crew'}
+        for old, new in (('studio/verdicts', 'film/verdicts'), ('studio/areas', 'slate'), ('studio/departments', 'crew')):
+            (self.top / new).parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(self.top / old, self.top / new)
+        for page in (self.top / 'studio/vision').iterdir():
+            shutil.move(page, self.top / 'film' / page.name)
+        (self.top / 'studio/vision').rmdir()
+        (self.top / 'greenlight.json').unlink()
+        outside = self.top.parent / 'settings.json'
+        write(outside, json.dumps(settings))
+        self.set('GREENLIGHT_CONFIG', str(outside))
+        self.was = {'studio/vision/': 'film/', 'studio/verdicts/': 'film/verdicts/', 'studio/areas/': 'slate/', 'studio/departments/': 'crew/'}
+
+    def moved(self, name):
+        for old, new in getattr(self, 'was', {}).items():
+            if name.startswith(old):
+                return new + name[len(old):]
+        return name
+
+    def page(self, name):
+        return super().page(self.moved(name))
+
+    def write(self, name, text):
+        return super().write(self.moved(name), text)
+
+    def test_init_writes_over_nothing(self):
+        self.assertFalse((self.top / 'studio/vision').exists())
+        self.yes('place')
+        self.assertFalse((self.top / 'studio/departments').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()

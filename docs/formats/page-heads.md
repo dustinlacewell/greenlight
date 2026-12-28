@@ -1,0 +1,42 @@
+# Page heads
+
+Every page a production keeps for longer than a day begins with four lines between two lines of three dashes.
+
+```markdown
+---
+what: how the mud in the harbour is lit, so that a boat of nine metres looks heavy
+state: argued
+basis: seen
+from: the light department, 2 March 2027
+---
+# Light on wet mud
+```
+
+| line | what stands there |
+|---|---|
+| `what` | One line. It is what others see in lists and find by search, so it names the thing and not the page. |
+| `state` | `raw` (written down), `argued` (somebody disagreed and it held) or `signed` (the director or the patron said yes). A word after it is allowed. |
+| `basis` | How we know: `seen`, `checked`, `computed`, `recorded`, `argued` or `memory`. Several with commas. |
+| `from` | Who wrote it, or which command. |
+
+## For readers
+
+- A key ends at the first colon. The rest of the line is the value, colons included.
+- Unknown keys are kept and ignored.
+- A page without a head is still a page: show it, use its first heading in place of `what`.
+- Lines end with LF. A reader accepts CRLF.
+- Text is UTF-8 without a byte order mark. A reader accepts one.
+
+## For writers
+
+- **Whole or not at all.** Write a file beside it (`NAME.PROCESS.half`), then move it into place.
+- **One at a time.** Before you read a page in order to rewrite it, create `NAME.lock` so that creation fails if it exists. Remove it afterwards. A lock older than 60 seconds belongs to a program that is gone and may be removed. The command and the site both keep to this.
+- A page to which only lines are added needs no lock if the line is written in one call to a file opened for appending.
+
+## Times
+
+`2027-03-02 14:05`, local time, no seconds. A reader also accepts `03-02 14:05` and takes the newest such day that is not in the future.
+
+## Paths
+
+Written from the top of the production, with `/`, in back quotes where the page is Markdown: `` `studio/output/harbour/first-boat/tilt-2.mp4` ``.

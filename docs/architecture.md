@@ -1,0 +1,41 @@
+# Architecture
+
+Greenlight runs a video production made by a team of AI agents, with one person who owns the vision. It gives that team what a studio has: departments with their own craft, one table to talk at, checks that can say no, a memory, and a screening room.
+
+## Three things, kept apart
+
+| | what it is | where it lives | who changes it |
+|---|---|---|---|
+| **Greenlight** | the software and the shared craft | this repository | everybody, by pull request |
+| **a production** | one film: its vision, shots, talks, verdicts, own craft | its own folder or repository, with a `greenlight.json` at the top | the people and agents who make that film |
+| **the work** | pictures, sound, renderers, research | wherever the production says | the production |
+
+Greenlight never holds anything that belongs to one film. A production never holds a copy of Greenlight's code.
+
+## The parts
+
+- `src/greenlight/` : a Python package without dependencies, and one command, `greenlight`.
+  - `core/` : pure functions on plain text and plain data. No files, no clock, no processes. Page heads, passages, search, verdict grammar, gate rules, queue order.
+  - `production.py` : the one place that finds `greenlight.json`, and turns names (`vision`, `areas`, `departments`) into folders. Nobody else builds a path.
+  - `commands/` : one file for each command. It reads, calls the core, writes, prints.
+  - `video/` : tools for finished pictures and films: join, contact sheet, look over, lay beside, strips.
+  - `queue/` : one job at a time on the graphics card, fair order, room for the person at the screen. Optional.
+  - `template/` : what `greenlight init` lays down for a new production.
+- `craft/` : the shared departments. Each has its purpose, handbook, checks and exam. General craft only.
+- `site/` : the site where the person watches, judges and reads. TypeScript. It reads a production's files and writes only verdicts, notes, answers and hearts.
+- `docs/` : how the arrangement works, and the file formats.
+
+## Seams
+
+1. **`greenlight.json`** is the only thing the command and the site both read to find their way. Every folder can be moved in it, so an existing production can adopt Greenlight without moving its files.
+2. **The files are the interface.** The command and the site never call each other. Both read and write the pages described in `docs/formats/`. A format changes there first, then on both sides in the same commit.
+3. **Shared craft lies under a production's own craft.** `greenlight begin` hands a maker the shared handbook of a department first, then what this production added. A production writes only into its own layer.
+4. **Craft climbs back.** `greenlight offer PAGE` copies a page of a production into `craft/`, ready for a pull request, after a check that nothing of the film is in it. This is how one production makes the next one better.
+
+## Rules for the code
+
+- Standard library only in the Python package. `ffmpeg` is the one outside program, and only `video/` needs it.
+- Windows, macOS and Linux. What needs one system says so and steps aside elsewhere.
+- Nothing names a film, a person, a drive or an agent's session. Names come from `greenlight.json`.
+- A command prints what a tired agent needs, in plain sentences, and leaves with a code other than 0 when it says no.
+- A page is written whole or not at all. Two agents may write at the same moment.

@@ -1,0 +1,215 @@
+"""The one place that finds greenlight.json and turns names into folders. Nobody else builds a path."""
+import json
+import os
+from datetime import datetime
+from pathlib import Path
+
+from greenlight.core import pages, times
+from greenlight.disk import Refusal, read
+
+SETTINGS = 'greenlight.json'
+DEFAULTS = {
+    'name': 'the film',
+    'patron': 'the patron',
+    'strangers': 3,
+    'week': {'starts': '', 'ends': '', 'aim': 96},
+    'paths': {
+        'vision': 'studio/vision',
+        'departments': 'studio/departments',
+        'areas': 'studio/areas',
+        'knowledge': 'studio/knowledge',
+        'stock': 'studio/stock',
+        'record': 'studio/record',
+        'verdicts': 'studio/verdicts',
+        'output': 'studio/output',
+        'intake': 'intake',
+        'cache': 'cache',
+    },
+    'talks': [],
+    'queue': {'seats': 4, 'share': 25},
+    'sweep': {'days': 2},
+}
+FILMS = ('.mp4', '.webm', '.mov', '.mkv')
+
+
+def with_defaults(given, defaults=DEFAULTS):
+    """Every key has a default; a group is filled up key by key."""
+    out = dict(given)
+    for key, value in defaults.items():
+        out[key] = with_defaults(given.get(key) or {}, value) if isinstance(value, dict) else given.get(key, value)
+    return out
+
+
+def find(start=None, environment=os.environ):
+    """The production we stand in. GREENLIGHT_PRODUCTION names another; GREENLIGHT_CONFIG a settings file elsewhere."""
+    config, named = environment.get('GREENLIGHT_CONFIG'), environment.get('GREENLIGHT_PRODUCTION')
+    if named or config:
+        return Production(named or Path(config).resolve().parent, config)
+    here = Path(start or Path.cwd()).resolve()
+    for folder in (here, *here.parents):
+        if (folder / SETTINGS).is_file():
+            return Production(folder)
+    raise Refusal(f'No {SETTINGS} here or above. Begin a production: greenlight init FOLDER')
+
+
+def craft_folder(environment=os.environ):
+    """The shared departments: beside the source in a checkout, inside the package when installed."""
+    if named := environment.get('GREENLIGHT_CRAFT'):
+        return Path(named)
+    package = Path(__file__).resolve().parent
+    checkout = package.parent.parent / 'craft'
+    return checkout if (checkout.parent / 'pyproject.toml').is_file() else package / 'craft'
+
+
+class Production:
+    def __init__(self, top, config=None, clock=datetime.now, craft=None):
+        self.top = Path(top).resolve()
+        self.config = Path(config).resolve() if config else self.top / SETTINGS
+        self.clock = clock
+        self.craft = Path(craft) if craft else craft_folder()
+        text = read(self.config)
+        if not text:
+            raise Refusal(f'{self.config} is missing or empty.')
+        try:
+            given = json.loads(text)
+        except ValueError as error:
+            raise Refusal(f'{self.config.name} is not valid JSON: {error}') from None
+        self.settings = with_defaults(given)
+
+    # ---- the time
+    def now(self):
+        return times.stamp(self.clock())
+
+    def when(self, stamp):
+        return times.when(stamp, self.clock())
+
+    # ---- folders named in the settings
+    def folder(self, name):
+        return self.top / self.settings['paths'][name]
+
+    @property
+    def name(self): return self.settings['name']
+    @property
+    def patron(self): return self.settings['patron']
+    @property
+    def vision(self): return self.folder('vision')
+    @property
+    def departments(self): return self.folder('departments')
+    @property
+    def areas(self): return self.folder('areas')
+    @property
+    def knowledge(self): return self.folder('knowledge')
+    @property
+    def stock(self): return self.folder('stock')
+    @property
+    def record(self): return self.folder('record')
+    @property
+    def verdicts(self): return self.folder('verdicts')
+    @property
+    def output(self): return self.folder('output')
+    @property
+    def cache(self): return self.folder('cache')
+    @property
+    def own_cache(self): return self.cache / 'greenlight'
+
+    # ---- pages the command writes
+    @property
+    def open(self): return self.departments / 'production/open'
+    @property
+    def look_backs(self): return self.open / 'look-backs'
+    @property
+    def board(self): return self.open / 'board.md'
+    @property
+    def begun(self): return self.open / 'begun.md'
+    @property
+    def gates(self): return self.open / 'gates.md'
+    @property
+    def pace(self): return self.open / 'pace.md'
+    @property
+    def swept(self): return self.open / 'swept.md'
+    @property
+    def wants(self): return self.vision / 'wants.md'
+    @property
+    def notes(self): return self.vision / 'notes.md'
+    @property
+    def questions(self): return self.vision / 'questions.md'
+    @property
+    def hearts(self): return self.vision / 'hearts.json'
+    @property
+    def the_work(self): return self.vision / 'the-work.md'
+    @property
+    def sent(self): return self.verdicts / 'sent.md'
+
+    def look_back(self, job): return self.look_backs / f'{job}.md'
+    def verdict_page(self, area): return self.verdicts / f'{area}.md'
+    def way(self, area): return self.areas / area / 'the-way-through.md'
+    def won(self, area): return self.areas / area / 'won.md'
+    def idea(self, piece): return self.areas / piece / 'idea.md'
+    def talk(self, piece): return self.areas / piece / 'room/talk.md'
+    def heard(self, piece, who): return self.areas / piece / f'room/.heard-{who}'
+    def journal(self, department): return self.departments / department / 'journal.md'
+
+    def verdict_pages(self):
+        return [p for p in sorted(self.verdicts.glob('*.md')) if p.name != 'sent.md']
+
+    # ---- departments: the shared craft first, then what this production added
+    def layers(self, department):
+        return [folder / department for folder in (self.craft, self.departments)]
+
+    def department_names(self):
+        return sorted({p.parent.name for top in (self.craft, self.departments) for p in top.glob('*/department.md')})
+
+    def craft_pages(self, department, kind):
+        """{file name: path} of `handbook` or `checks`; the production's own page replaces a shared one of that name"""
+        return {p.name: p for layer in self.layers(department) for p in sorted((layer / kind).glob('*.md'))}
+
+    def department_card(self, department):
+        return next((p for p in (layer / 'department.md' for layer in reversed(self.layers(department))) if p.is_file()), None)
+
+    def checklists(self):
+        """The page with the director's questions"""
+        return self.craft_pages('production', 'checks').get('director.md')
+
+    # ---- paths as they are written in pages
+    def rel(self, path):
+        """From the production's top, with slashes."""
+        path = Path(path)
+        tries = [path] if path.is_absolute() else [self.top / path, Path.cwd() / path]
+        inside = [full for full in (t.resolve() for t in tries) if full.is_relative_to(self.top)]
+        if not inside:
+            raise Refusal(f'{path} lies outside {self.top}.')
+        best = next((full for full in inside if full.exists()), inside[0])
+        return best.relative_to(self.top).as_posix()
+
+    def file(self, path):
+        """A file that must exist, as (path, how pages name it)"""
+        name = self.rel(path)
+        if not (self.top / name).is_file():
+            raise Refusal(f'{path}: no such file.')
+        return self.top / name, name
+
+    def shown(self, path):
+        """How to name one of our own or the shared pages to somebody who wants to open it"""
+        path = Path(path)
+        return path.relative_to(self.top).as_posix() if path.is_relative_to(self.top) else path.as_posix()
+
+    # ---- areas and pieces
+    def area_names(self):
+        return sorted(p.name for p in self.areas.glob('*') if p.is_dir() and not p.name.startswith(('_', '.')))
+
+    def place(self, name):
+        """AREA, AREA/PIECE or `-`, checked"""
+        name = name.strip('/').replace('\\', '/')
+        if name == '-':
+            return name
+        if not (self.areas / name).is_dir() or name in ('', '.') or '..' in name:
+            raise Refusal(f'There is no area or piece `{name}`. Lay it down first: greenlight new piece AREA/PIECE "what happens"')
+        return name
+
+    def piece(self, name):
+        if self.place(name).count('/') != 1:
+            raise Refusal(f'`{name}` is no piece. A piece is AREA/PIECE.')
+        return name
+
+    def what(self, path):
+        return pages.what(read(path))
