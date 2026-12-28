@@ -150,6 +150,7 @@ class Rest(unittest.TestCase):
     def test_pace(self):
         starts, ends = datetime(2027, 3, 1), datetime(2027, 3, 8)
         self.assertAlmostEqual(pace.line(starts, ends, 96, datetime(2027, 3, 4, 12)), 48)
+        self.assertAlmostEqual(pace.line(starts, ends, 96, datetime(2027, 3, 4, 12), 16), 56)
         self.assertEqual(pace.follows(50, 48), 'on the line')
         self.assertTrue(pace.follows(60, 48).startswith('over'))
 

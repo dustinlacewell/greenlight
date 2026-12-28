@@ -19,7 +19,7 @@ def arguments(parser):
 def wanted(production):
     week = production.settings['week']
     starts, ends = (production.when(week[k]) if week[k] else None for k in ('starts', 'ends'))
-    return pace.line(starts, ends, week['aim'], production.clock()) if starts and ends else None
+    return pace.line(starts, ends, week['aim'], production.clock(), week['from']) if starts and ends else None
 
 
 def run(production, args):

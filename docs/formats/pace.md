@@ -8,4 +8,4 @@
 | 2027-03-02 14:00 | 41 % | 44 % | on the line |
 ```
 
-`line` is where the use should stand at that moment: a straight way from 0 at `week.starts` to `week.aim` per cent at `week.ends` ([greenlight.json](../greenlight-json.md)). What follows: `over: begin nothing new, finish what runs`, `under: begin the next thing that is wanted anyway`, or `on the line`.
+`line` is where the use should stand at that moment: a straight way from `week.from` (0) per cent at `week.starts` to `week.aim` per cent at `week.ends` ([greenlight.json](../greenlight-json.md)). What follows: `over: begin nothing new, finish what runs`, `under: begin the next thing that is wanted anyway`, or `on the line`.
