@@ -3,6 +3,7 @@ import { DIR } from '../../shared/folders.ts';
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { inside } from '../http/safe.ts';
+import { production } from '../production.ts';
 
 /** Only pages under these folders of the film are ever sent by the studio. */
 export const roots = (): string[] => [DIR.departments, DIR.stock, DIR.areas, DIR.record, DIR.knowledge];
@@ -15,6 +16,8 @@ export function servable(root: string, rel: string): string | undefined {
   if (!/\.md$/i.test(rel) || rel.split(/[/\\]/).includes('..') || rel.includes('\\')) return;
   const full = inside(root, rel);
   if (!full || !/\.md$/i.test(full)) return;
+  // The crew's bets are told by read/bets.ts alone, after the patron has chosen.
+  if (production.extras.bets && full === inside(root, production.extras.bets)) return;
   const within = roots().some((folder) => {
     try {
       const back = relative(realpathSync(join(root, folder)), full);

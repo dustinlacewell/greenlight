@@ -2,12 +2,13 @@
 import { Icon } from '../deck/icons.tsx';
 import type { State } from '../../shared/types.ts';
 import type { Index } from '../film-index.ts';
-import { reelOf, secondsOf } from '../film/reel.ts';
+import { secondsOf } from '../film/reel.ts';
 import { length } from '../ui/format.ts';
 import { play } from './open.ts';
+import { reelHere } from './playable.ts';
 
 export function PlayButton({ film, index }: { film: State; index: Index }) {
-  const reel = reelOf(film, index.scenes);
+  const reel = reelHere(film, index);
   const total = secondsOf(reel);
   if (reel.clips.length === 0) return null;
   return (

@@ -1,4 +1,4 @@
-/** What a page does with a playing film. */
+/** What a page does with a playing film, whether the file plays here or YouTube's player does. */
 export interface Playback {
   time: () => number;
   duration: () => number;

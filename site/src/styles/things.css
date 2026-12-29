@@ -1,14 +1,21 @@
-/* The things of the film: their small forms, and the layer one is opened in over the page. */.thing-words { display: grid; min-width: 0; }
+/* The things of the film: their small forms, and the layer one is opened in over the page. */
+:is(.thing-tile, .thing-still, .thing-row, .thing-line) { color: inherit; text-decoration: none; }
+.thing-words { display: grid; min-width: 0; }
 .thing-words b { color: var(--text); font-size: var(--t2); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .thing-words small { display: flex; align-items: center; gap: var(--s2); font-size: var(--t2); color: var(--dim); }
 .thing-words small .mark { font-size: var(--t2); }
 .thing-sign { display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--raised); border-radius: 3px; color: var(--dim); }
+.thing-still { display: block; min-width: 0; }
+.thing-still:hover .thumb { outline: 2px solid var(--dim); outline-offset: 1px; }
 .thing-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--s3); }
 .thing-tiles.large { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.thing-tile { display: grid; gap: var(--s1); align-content: start; min-width: 0; }
+.thing-row { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: var(--s3); align-items: center; padding: var(--s2) var(--s3); }
 .thing-line { display: inline-flex; align-items: center; gap: var(--s1); min-height: 28px; }
 .thing-line .thing-words { display: inline; }
 .thing-line b { text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
 .thing-line:hover b { color: var(--press); text-decoration-color: currentColor; }
+:is(.thing-tile, .thing-row):hover { background: var(--raised); }
 .thing-rows { list-style: none; margin: 0; padding: 0; }
 .thing-rows li { border-bottom: 1px solid var(--line); }
 .thing-rows li:last-child { border-bottom: 0; }
@@ -116,6 +123,7 @@
   .opened-side { border-left: 0; }
   .opened-main { max-height: 50dvh; }
   .opened-read { grid-row: 1 / -1; }
+  .thing-row { grid-template-columns: 112px minmax(0, 1fr); min-height: 72px; }
   .thing-line { min-height: 44px; }
   .opened-note textarea { min-height: 48px; }
   .opened-note.with-deed button, .say-on > button { min-height: 44px; }

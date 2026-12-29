@@ -1,4 +1,4 @@
-/** `pnpm start`: the built page and the file server for one production, on this machine alone unless a password is set. */
+/** `pnpm start`: the built page and the file server for one production, on this machine alone unless a password or a login is set. */
 import { constants, setPriority } from 'node:os';
 import { context, serve } from './http/app.ts';
 import { doorOf } from './http/guard.ts';
@@ -16,7 +16,8 @@ try {
   for (const end of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(end, () => { ctx.director.end(); process.exit(0); });
   serve(ctx, door).listen(port, door.host, () => {
     ctx.director.begin(`http://${door.host}:${port}`);
-    console.log(`Greenlight, ${name}: http://${door.host}:${port}${door.password ? ' (with the password)' : ' (this machine only)'}${readonly ? ', reading only' : ''}`);
+    const open = door.password ? ' (with the password)' : door.outside ? ` and https://${door.outside.host} with a login` : ' (this machine only)';
+    console.log(`Greenlight, ${name}: http://${door.host}:${port}${open}${readonly ? ', reading only' : ''}`);
   });
 } catch (e) {
   console.error((e as Error).message);

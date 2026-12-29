@@ -5,6 +5,7 @@ import { standsAlone } from '../shared/early.ts';
 import type { State } from '../shared/types.ts';
 import { useFilm } from './api.ts';
 import { ChoosePage } from './choose/ChoosePage.tsx';
+import { BetLine } from './desk/bet/BetLine.tsx';
 import { answered, box, useBox, useSending, wanted } from './deck/box.ts';
 import { cardsOf, inTurn } from './deck/cards.ts';
 import { Deck } from './deck/Deck.tsx';
@@ -80,7 +81,7 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   }, [asked]);
   if (asked) return null;
   if (route.view === 'play') return <PlayPage film={film} index={index} />;
-  if (phone && route.view === 'judge') return <div className="deck-app"><Deck film={film} index={index} lost={lost} /></div>;
+  if (phone && route.view === 'judge') return <div className="deck-app"><BetLine film={film} slip idle={!waiting} /><Deck film={film} index={index} lost={lost} /></div>;
   // 800 px and wider, and not a phone on its side: the desk.
   if (!phone) return <Desk film={film} index={index} route={route} seen={seen} steering={steering} lost={lost} />;
   if (route.view === 'home') return <PlacePhone on="home" days><HomePage route={route} /><Toast steering={steering} /></PlacePhone>;

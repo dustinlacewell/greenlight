@@ -3,6 +3,7 @@
  * production may instead keep a timeline.json beside its vision: then the tree is read from that, and the site can change it.
  */
 import { DIR, pages } from '../../shared/folders.ts';
+import { dailiesOf } from './dailies.ts';
 import { list, read } from './studio-disk.ts';
 import { areaOrder, readWay, type Piece } from './the-way.ts';
 import { plainName } from '../model/studio-words.ts';
@@ -33,6 +34,12 @@ const isPiece = (root: string, area: string, folder: string): boolean => {
   return at.files.includes('idea.md') || at.folders.includes('room');
 };
 
+/** The films put out to be shown lie in one folder for all pieces: each stands with its own. */
+function withDailies(root: string, scenes: RawScene[]): RawScene[] {
+  const of = dailiesOf(root, scenes);
+  return scenes.map((c) => ({ ...c, shots: c.shots.map((s) => ({ ...s, where: [...s.where, ...(of.get(s.id) ?? [])] })) }));
+}
+
 export function filmTree(root: string): Timeline {
   const own = read(root, pages.timeline);
   if (own !== undefined) return { ...readTimeline(own), editable: true };
@@ -40,6 +47,6 @@ export function filmTree(root: string): Timeline {
   const order = areaOrder(read(root, pages.work) ?? '');
   const there = list(root, DIR.areas).folders;
   const areas = [...order.map((o) => o.area).filter((a) => there.includes(a)), ...there.filter((a) => !order.some((o) => o.area === a))];
-  const scenes = areas.map((a) => sceneOf(root, a, order.find((o) => o.area === a)?.sentence ?? '', bad));
+  const scenes = withDailies(root, areas.map((a) => sceneOf(root, a, order.find((o) => o.area === a)?.sentence ?? '', bad)));
   return { title: '', minutes: 0, sections: scenes.length ? [{ id: 'film', name: 'The film', scenes }] : [], next: [], bad, editable: false };
 }

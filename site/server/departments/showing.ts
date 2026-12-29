@@ -6,6 +6,7 @@ import { saysOf } from '../model/history/stories.ts';
 import { plainPlace } from '../model/studio-words.ts';
 import { dayOf } from '../../shared/history.ts';
 import { namer, roomsIn } from '../read/history-rooms.ts';
+import { dailiesBeside } from '../read/beside.ts';
 import { looked } from '../read/looked.ts';
 import { files, list, mtime, read } from '../read/studio-disk.ts';
 import { kindOf } from '../media/kinds.ts';
@@ -24,7 +25,7 @@ function stockOf(root: string, part: string): string | undefined {
 }
 
 /** Where the pictures of the film lie, and among them the one a journal means: the newest that ends so. */
-const lying = (root: string): string[] => files(root, DIR.output).filter(seen);
+const lying = (root: string): string[] => [DIR.output, ...dailiesBeside()].flatMap((at) => files(root, at)).filter(seen);
 function meant(root: string, all: string[], row: SkillRow, stock?: string): string | undefined {
   for (const said of row.best) {
     const own = stock && `${DIR.stock}/${stock}/${said}`;

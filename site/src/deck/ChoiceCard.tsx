@@ -95,7 +95,7 @@ export function ChoiceCard({ card, onDone }: Props) {
         {option.media.kind === 'image' && <MarkPicture key={option.media.path} file={option.media.path} />}
         {option.media.kind === 'video' && (
           <Screen key={option.media.path} ref={screen} media={option.media} second={second}
-            wide={{ grade: wears[at], onGrade: mark, stays: true,
+            warm={come === option.media.path} wide={{ grade: wears[at], onGrade: mark, stays: true,
               place: { label: `${at + 1} of ${card.options.length}`, onNext: () => look((at + 1) % card.options.length) } }} />
         )}
       </div>

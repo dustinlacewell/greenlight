@@ -5,7 +5,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
-import { DIR, useFolders, type Folders } from '../shared/folders.ts';
+import { readExtras, type Extras } from './extras.ts';
+import { DIR, useFolders, useOlder, type Folders } from '../shared/folders.ts';
 
 const FILE = 'greenlight.json';
 export const PORT = 8791;
@@ -20,9 +21,11 @@ export interface Production {
   readonly: boolean;
   /** which Claude the director is; empty: Claude Code's own choice */
   model: string;
+  /** what only some productions have */
+  extras: Extras;
 }
 
-export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '' };
+export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', extras: {} };
 
 type Env = Record<string, string | undefined>;
 type Loose = Record<string, unknown>;
@@ -61,6 +64,7 @@ export function readSettings(text: string, root: string, env: Env = {}): { produ
       port: isPort(asked) ? asked : isPort(site['port']) ? site['port'] : PORT,
       readonly: env['GREENLIGHT_READONLY'] === '1',
       model: typeof director['model'] === 'string' ? director['model'].trim() : '',
+      extras: readExtras(site),
     },
     folders: isObject(all['paths']) ? all['paths'] : {},
   };
@@ -71,6 +75,7 @@ export function openProduction(env: Env = process.env, from = process.cwd()): Pr
   const read = readSettings(file ? readFileSync(file, 'utf8') : '', root, env);
   Object.assign(production, read.production);
   useFolders(read.folders);
+  useOlder(production.extras.older);
   // Small pictures are made for the browser even so: they are kept outside of the production then.
   if (production.readonly) process.env['GREENLIGHT_CACHE'] ??= join(tmpdir(), 'greenlight-site');
   return production;
@@ -82,5 +87,6 @@ export const forThread = (root: string): ThreadData => ({ root, production: { ..
 export function inThread(data: ThreadData): string {
   Object.assign(production, data.production);
   useFolders(data.folders);
+  useOlder(data.production.extras.older);
   return data.root;
 }

@@ -3,7 +3,7 @@ import { DIR } from '../../../shared/folders.ts';
  * The program that made a work. The crew keeps a page won.md for each place: what the patron loves there, and what
  * makes it. A work's program is the one named in the same row or paragraph. Where no page says it, nobody guesses. Pure.
  */
-export interface Won { /** the place, "harbour" */ place: string; text: string }
+export interface Won { /** the place, "harbour" */ place: string; text: string; /** where the page of the place lies, if not in the areas */ at?: string }
 
 const TOKEN = /`([^`\n]+)`/g;
 const MEDIA = /\.(png|jpe?g|webp|mp4|webm|mov|wav|mp3|flac)$/i;
@@ -25,29 +25,29 @@ function blocks(text: string): string[] {
 
 const lastPart = (token: string) => token.replace(/^(\.{3}|…)\/?/, '').replace(/^\/+/, '');
 
-/** `file` is the work that `token` names, on the page of `place`. */
-function names(token: string, file: string, place: string): boolean {
+/** `file` is the work that `token` names, on the page of `place`. What lies in `loose`, the folder of dailies, is of any place. */
+function names(token: string, file: string, place: string, loose?: string): boolean {
   const end = lastPart(token);
   if (!MEDIA.test(end) || end.startsWith('-')) return false;
-  return file === end || (file.endsWith(`/${end}`) && file.includes(`/${place}/`));
+  return file === end || (file.endsWith(`/${end}`) && (file.includes(`/${place}/`) || (!!loose && file.startsWith(`${loose}/`))));
 }
 
 /** Where a program may lie that a page names shortly: as it stands, in the place's own folders, beside the program before it. */
-const spots = (code: string, place: string, beside?: string): string[] => {
+const spots = (code: string, place: string, at: string, beside?: string): string[] => {
   const end = lastPart(code);
-  return [end, `${DIR.areas}/${end}`, `${DIR.areas}/${place}/${end}`, ...(beside ? [`${beside}/${end}`] : [])];
+  return [end, `${at}/${end}`, `${at}/${place}/${end}`, ...(beside ? [`${beside}/${end}`] : [])];
 };
 
-export function programOf(file: string, pages: Won[], exists: (path: string) => boolean): string | undefined {
-  for (const { place, text } of pages) {
+export function programOf(file: string, pages: Won[], exists: (path: string) => boolean, loose?: string): string | undefined {
+  for (const { place, text, at = DIR.areas } of pages) {
     for (const block of blocks(text)) {
       const tokens = [...block.matchAll(TOKEN)].map((m) => m[1].trim());
-      if (!tokens.some((t) => names(t, file, place))) continue;
+      if (!tokens.some((t) => names(t, file, place, loose))) continue;
       let beside: string | undefined;
       for (const t of tokens) {
         if (/\/$/.test(t)) beside = lastPart(t).replace(/\/+$/, '');
         const code = CODE.exec(t)?.[1];
-        const found = code && spots(code, place, beside).find(exists);
+        const found = code && spots(code, place, at, beside).find(exists);
         if (found) return found;
       }
     }

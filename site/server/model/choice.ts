@@ -10,24 +10,33 @@ const MARK = /^option\s+([1-9])(?:\s+of\s+[1-9])?\s*(?:[:.,)\u2013\u2014-]\s*|$)
 
 export interface Offered { shot: string; ts: number; options: { n: number; file: string; note: string }[] }
 
-type Day = { shot: string; byNumber: Map<number, Sent & { words: string }>; gone: string[] };
+type Day = { shot: string; byNumber: Map<number, OptionLine>; gone: string[] };
 
-/** The showings that are options, by shot and day, and in each day the files whose number was shown again. */
-function days(timeline: Timeline, sent: Sent[]) {
+/** One line of sent.md that is an option: its number, the shot it is of, and its words without the number. */
+export interface OptionLine extends Sent { n: number; shot: string; words: string }
+
+/** Every option that was sent, oldest first. */
+export function optionLines(timeline: Timeline, sent: Sent[]): OptionLine[] {
   const shots = new Set(timeline.sections.flatMap((s) => s.scenes).flatMap((c) => c.shots.map((x) => x.id)));
   // The place of the file says which shot it is; a file kept elsewhere is found by the shot's name in the note.
   const shotOf = (s: Sent) => link(timeline, { file: s.file }).find((id) => shots.has(id))
     ?? link(timeline, { text: s.note }).find((id) => shots.has(id));
-  const out = new Map<string, Day>();
-  for (const s of [...sent].sort((a, b) => a.ts - b.ts)) {
+  return [...sent].sort((a, b) => a.ts - b.ts).flatMap((s) => {
     const m = MARK.exec(s.note);
     const shot = m && shotOf(s);
-    if (!m || !shot) continue;
-    const key = `${shot}|${s.when.slice(0, 10)}`;
-    const day: Day = out.get(key) ?? { shot, byNumber: new Map(), gone: [] };
-    const was = day.byNumber.get(+m[1]);
-    if (was && was.file !== s.file) day.gone.push(was.file);
-    day.byNumber.set(+m[1], { ...s, words: s.note.slice(m[0].length) });
+    return m && shot ? [{ ...s, n: +m[1], shot, words: s.note.slice(m[0].length) }] : [];
+  });
+}
+
+/** The showings that are options, by shot and day, and in each day the files whose number was shown again. */
+function days(timeline: Timeline, sent: Sent[]) {
+  const out = new Map<string, Day>();
+  for (const line of optionLines(timeline, sent)) {
+    const key = `${line.shot}|${line.when.slice(0, 10)}`;
+    const day: Day = out.get(key) ?? { shot: line.shot, byNumber: new Map(), gone: [] };
+    const was = day.byNumber.get(line.n);
+    if (was && was.file !== line.file) day.gone.push(was.file);
+    day.byNumber.set(line.n, line);
     out.set(key, day);
   }
   return [...out.values()];

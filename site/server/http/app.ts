@@ -1,5 +1,6 @@
 /** One server for the built page and the file server, and the same file server hung into Vite for work on it. */
 import { setTimeout as pause } from 'node:timers/promises';
+import { production } from '../production.ts';
 import { withProduction } from './page.ts';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { readFileSync } from 'node:fs';
@@ -26,6 +27,8 @@ const TYPES: Record<string, string> = {
   svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2',
 };
 export const POLICY = "default-src 'self'; img-src 'self' data: blob:; media-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'";
+/** From outside, films are watched in YouTube's player: its script and its frame, by exact host. This machine asks Google nothing. */
+export const AWAY_POLICY = `${POLICY}; script-src 'self' https://www.youtube.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com`;
 
 export function context(root: string, folder = showInFolder): Ctx {
   const [film, small] = [live(root), pictures(root)];
@@ -35,7 +38,7 @@ export function context(root: string, folder = showInFolder): Ctx {
 }
 
 export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {
-  const who = admit(req.method ?? 'GET', req.headers, door);
+  const who = await admit(req.method ?? 'GET', req.headers, door, req.socket.remoteAddress);
   if (!who.ok) {
     if (who.status === 401) {
       res.setHeader('WWW-Authenticate', 'Basic realm="Greenlight", charset="UTF-8"');
@@ -65,11 +68,11 @@ export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx
   const full = inside(page, asset);
   if (!full) send.json(req, res, { error: 'the page is not built: run pnpm build' }, 404);
   else {
-    res.setHeader('Content-Security-Policy', POLICY);
+    res.setHeader('Content-Security-Policy', production.extras.youtube && !home ? AWAY_POLICY : POLICY);
     res.setHeader('Referrer-Policy', 'no-referrer');
     if (asset === 'index.html') {
       res.setHeader('Link', await earlyLinks(url, ctx.answers.topOf));
-      await send.text(req, res, 200, TYPES['html'], withProduction(readFileSync(full, 'utf8')));
+      await send.text(req, res, 200, TYPES['html'], withProduction(readFileSync(full, 'utf8'), home));
     } else await send.file(req, res, full, TYPES[asset.slice(asset.lastIndexOf('.') + 1)] ?? 'application/octet-stream', CACHE.forGood);
   }
   return true;

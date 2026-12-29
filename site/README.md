@@ -25,8 +25,17 @@ In PowerShell a setting is given first: `$env:GREENLIGHT_PRODUCTION = 'path/to/m
 | `GREENLIGHT_CACHE` | where small pictures are kept |
 | `GREENLIGHT_PASSWORD` | asks everybody for this password, 12 signs or more |
 | `GREENLIGHT_HOST` | the address it listens on; refused without a password |
+| `GREENLIGHT_OUTSIDE` | a file with the settings of a login that stands before the site, see below |
 
 **Who can open it.** Only the computer it runs on. To open it to others, set a password and put the site behind something that speaks HTTPS: without that, the password can be read on the way.
+
+Instead of a password, a login can stand before it: a Cloudflare tunnel to `http://127.0.0.1:8791` with an Access application on its name. The site then checks the login's token on every request that comes from outside, and refuses each one it doubts. On this machine it opens as before: only a request that comes from here, asks for a local name and shows no sign of a proxy needs no token. So let the tunnel keep the site's public name as Host, and not rewrite it to `localhost`. It needs three things, in a file outside of any repository, named by `GREENLIGHT_OUTSIDE`:
+
+```json
+{"host": "film.example.com", "team": "my-team", "aud": "the audience tag of the application"}
+```
+
+`team` is the part before `.cloudflareaccess.com`. `GREENLIGHT_OUTSIDE_HOST`, `GREENLIGHT_OUTSIDE_TEAM` and `GREENLIGHT_OUTSIDE_AUD` do the same, and go before the file. With one of them missing the site does not start. A password and a login together are refused.
 
 ## The page "Director"
 

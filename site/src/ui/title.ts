@@ -6,7 +6,7 @@ import type { Index } from '../film-index.ts';
 import { binName, jobOf } from '../shot/takes.ts';
 
 /** Folders that say nothing about a job. */
-const PLAIN = new Set(['other', 'output', 'production', 'studio', 'film']);
+const PLAIN = new Set(['other', 'output', 'dailies', 'production', 'studio', 'film']);
 
 /** Folders where tries lie loose: there the name of the file says more than the folder. */
 const LOOSE = new Set(['try', 'tries', 'stills', 'work']);

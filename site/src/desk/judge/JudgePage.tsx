@@ -5,6 +5,7 @@ import { answered, box, useBox } from '../../deck/box.ts';
 import { cardsOf, inTurn, type Card } from '../../deck/cards.ts';
 import { givenMarks, wornBy } from '../../deck/worn.ts';
 import type { Index } from '../../film-index.ts';
+import { production } from '../../production.ts';
 import { go, type Route } from '../../route.ts';
 import type { Steering } from '../../steering.ts';
 import { useNow } from '../../ui/useNow.ts';
@@ -12,6 +13,7 @@ import { Link } from '../../ui/Link.tsx';
 import { Panel } from '../../ui/Panel.tsx';
 import { OpenLink } from '../../things/OpenLink.tsx';
 import { fileThing } from '../../things/thing.ts';
+import { BetLine } from '../bet/BetLine.tsx';
 import { About } from './About.tsx';
 import { judgedToday } from './judged.ts';
 import { JudgedList, WaitingList } from './Lists.tsx';
@@ -81,6 +83,7 @@ export function JudgePage({ film, index, route, steering }: Props) {
       <div className="judge-left">
         <WaitingList cards={left} front={card?.key} />
         <JudgedList rows={judgedToday(film.entries, now, givenMarks())} index={index} open={file} />
+        {production.bets && <Link className="eye-link" to="/words/eye">Do they know your eye?</Link>}
       </div>
       <Panel name={head} icon="eye" main className="stand" count={left.length ? `${left.length} left` : undefined}
         help="One film at a time. Say what it is: a mark, words if you like, then Send."
@@ -89,6 +92,7 @@ export function JudgePage({ film, index, route, steering }: Props) {
           {thing && index.shot(thing) && <Link className="button" to={`/shot/${encodeURIComponent(thing)}`} title="Everything about this shot: all versions and all talk">Open the shot</Link>}
         </>}>
         <UndoLine index={index} steering={steering} />
+        <BetLine film={film} at={choiceShot && choice ? { shot: choiceShot, ts: choice.ts } : undefined} />
         {body}
       </Panel>
       <About film={film} index={index} thing={thing} />

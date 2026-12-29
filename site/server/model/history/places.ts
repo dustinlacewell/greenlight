@@ -1,5 +1,5 @@
 /** Which shot, scene or place in the areas something belongs to, told from where its files lie. Pure. */
-import { DIR, short } from '../../../shared/folders.ts';
+import { DIR, inAnyArea, inAreas, short } from '../../../shared/folders.ts';
 import type { HistoryPlace } from '../../../shared/history.ts';
 import type { RawEffort } from '../../read/efforts.ts';
 import type { RawScene } from '../../read/timeline.ts';
@@ -36,8 +36,10 @@ export function placesOf(scenes: RawScene[], efforts: RawEffort[], isFolder: (pa
     const p = short(path.replace(/\\/g, '/'));
     const own = claims.find((c) => c.holds(p));
     if (own) return upTo(own.id);
-    const [, area, sub] = /^areas\/([^/]+)(?:\/([^/]+))?/.exec(p) ?? [];
+    const [area, sub] = (inAnyArea(p) ?? '').split('/');
     if (!area || /\.\w+$/.test(area)) return [];
+    // An older folder may hold more than areas: only one that the film has is a place.
+    if (inAreas(p) === undefined && !domains.has(area)) return [];
     const scene = domain(area);
     if (!sub || /\.\w+$/.test(sub) || !(isFolder(`${DIR.areas}/${area}/${sub}`) || isFolder(`${DIR.output}/${area}/${sub}`))) return [scene];
     const id = `${area}/${sub}`;

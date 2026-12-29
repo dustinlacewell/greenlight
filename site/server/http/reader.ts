@@ -12,6 +12,7 @@ import { hashes } from '../media/hash.ts';
 import { lengths } from '../media/lengths.ts';
 import { assemble } from '../model/assemble.ts';
 import { readBell } from '../read/bell.ts';
+import { dailiesBeside } from '../read/beside.ts';
 import { looked } from '../read/looked.ts';
 import { beginBell } from '../write/bell.ts';
 import { helping, say } from './helping.ts';
@@ -23,7 +24,7 @@ export type News = { film: Film } | { ahead: Ahead[] };
 
 // Only where people write. The output is left to the sweep: makers write thousands of pictures an hour there,
 // and Node on Windows ended without a word (0xC0000409) while it watched them.
-const watched = () => [DIR.vision, DIR.verdicts, DIR.departments, DIR.areas, DIR.record, DIR.intake, DIR.efforts, '.git/logs'];
+const watched = () => [DIR.vision, DIR.verdicts, DIR.departments, DIR.areas, DIR.record, DIR.intake, DIR.efforts, ...dailiesBeside(), '.git/logs'];
 const SWEEP = 60_000;
 
 const root = inThread(workerData);

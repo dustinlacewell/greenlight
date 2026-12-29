@@ -3,7 +3,7 @@ import type { State } from '../../../shared/types.ts';
 import { Icon } from '../../deck/icons.tsx';
 import type { Index } from '../../film-index.ts';
 import { play } from '../../play/open.ts';
-import { reelOf } from '../../film/reel.ts';
+import { reelHere } from '../../play/playable.ts';
 import { useNow } from '../../ui/useNow.ts';
 import { hour } from '../../ui/format.ts';
 import { Link } from '../../ui/Link.tsx';
@@ -18,7 +18,7 @@ export function NothingWaits({ film, index }: { film: State; index: Index }) {
       <p className="big">Nothing waits for you.</p>
       {next && <p>Next: <b>{next.name ?? next.words}</b>{line.until && (next.late ? `, ${next.when}` : `, about ${hour(line.until)}`)}</p>}
       <div className="ways">
-        {reelOf(film, index.scenes).clips.length > 0 && <button className="deed" onClick={play}><Icon name="play" size={16} />Play the film so far</button>}
+        {reelHere(film, index).clips.length > 0 && <button className="deed" onClick={play}><Icon name="play" size={16} />Play the film so far</button>}
         <Link className="button" to="/">See what is being made</Link>
       </div>
     </div>

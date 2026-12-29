@@ -1,10 +1,11 @@
 /**
  * One draft at full size. It is there before it is due, unseen, and says when it can be seen. A film runs while it
- * stands, without its sound; where the file is broken its still stands for it.
+ * stands, without its sound; where films can't be had (from outside, a broken file) its still stands for it.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { PlayDraft } from '../../../server/read/play.ts';
 import { fileUrl, thumbUrl } from '../../api.ts';
+import { production } from '../../production.ts';
 import { fills } from './timing.ts';
 
 interface Props { draft: PlayDraft; on: boolean; due: boolean; runs: boolean; still: boolean; place: number; onReady: (path: string, is: boolean) => void; onLost: (path: string) => void }
@@ -81,4 +82,4 @@ function Running(props: Props) {
   );
 }
 
-export const Frame = (props: Props) => (props.draft.film && !props.still ? <Running {...props} /> : <Still {...props} />);
+export const Frame = (props: Props) => (props.draft.film && !props.still && !production.away ? <Running {...props} /> : <Still {...props} />);

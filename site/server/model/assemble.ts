@@ -16,6 +16,7 @@ import { link } from './link.ts';
 import { references } from './references.ts';
 import { reader, sources } from './sources.ts';
 import { talk } from './talk.ts';
+import { uploads } from './youtube.ts';
 
 /** `lengthOf`: how long a film is, `hashOf`: how a file looks now, both as far as they are known. */
 export function assemble(root: string, now = new Date(), lengthOf: LengthOf = () => undefined, hashOf: HashOf = () => undefined): State {
@@ -37,6 +38,7 @@ export function assemble(root: string, now = new Date(), lengthOf: LengthOf = ()
     feed: readFeeds(feedPages(root), r.text, (page) => link(src.timeline, { source: page })),
     director: directorLines(r.text(directorPage())),
     bell: readBell(root) ?? { since: now.getTime(), read: {} },
+    youtube: uploads(r),
     unread: [...new Set(r.unread)],
   };
 }

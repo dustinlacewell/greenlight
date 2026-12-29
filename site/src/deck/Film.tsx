@@ -27,7 +27,7 @@ export function Film({ media, room, wide }: { media: Media; room: { width: numbe
   return (
     <>
       {second === undefined && <Moments media={media} room={room} onPlay={play} onFirst={() => setSeen(true)} />}
-      <Screen ref={screen} media={media} second={second} wide={wide} />
+      <Screen ref={screen} media={media} second={second} warm={seen} wide={wide} />
     </>
   );
 }
