@@ -19,6 +19,7 @@ import { pageOf, placeOf, placeRow } from './desk/places.ts';
 import { WordsPlace } from './desk/words/WordsPlace.tsx';
 import { MadeList } from './desk/made/MadeList.tsx';
 import { CookingPage } from './cooking/CookingPage.tsx';
+import { DirectorPage } from './director/DirectorPage.tsx';
 import { DepartmentsPage } from './departments/index.ts';
 import { HeartKey } from './heart/HeartKey.tsx';
 import { ShelfPage } from './heart/ShelfPage.tsx';
@@ -84,6 +85,7 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   if (route.view === 'history') return <PlacePhone on="history"><HistoryPage route={route} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'cooking') return <PlacePhone on="cooking"><CookingPage /></PlacePhone>;
   if (route.view === 'library') return <PlacePhone on="library"><LibraryPage /></PlacePhone>;
+  if (route.view === 'director') return <PlacePhone on="director"><DirectorPage route={route} /></PlacePhone>;
   if (route.view === 'studio') return <PlacePhone on="library"><StudioPage film={film} index={index} route={route} seen={seen} steering={steering} /></PlacePhone>;
   if (route.view === 'words') return <PlacePhone on="library"><WordsPlace film={film} index={index} route={route} steering={steering} /></PlacePhone>;
   if (route.view === 'hearts') return <PlacePhone on="library"><ShelfPage route={route} /></PlacePhone>;
