@@ -1,0 +1,48 @@
+/* The film: one channel cut into the table. */
+.ed-line { min-width: 0; border-radius: 14px; background: var(--hole); box-shadow: var(--sunk); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ed-line.over { box-shadow: var(--sunk), 0 0 0 2px var(--veil); }
+.ed-roll { overflow: auto hidden; scrollbar-width: none; overscroll-behavior: contain; }
+.ed-roll::-webkit-scrollbar { display: none; }
+.ed-lane { position: relative; height: 152px; margin: 0 12px; }
+.ed-ruler { position: absolute; top: 0; height: 26px; pointer-events: none; }
+.ed-scene { position: absolute; top: 28px; height: 26px; border-radius: 7px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 9px; background: color-mix(in srgb, var(--tone, var(--toneless)) 30%, var(--panel));
+  font-size: 13px; font-weight: 650; cursor: grab; overflow: hidden; white-space: nowrap; touch-action: pan-x; }
+.ed-scene b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ed-scene > span { color: color-mix(in srgb, var(--tone, var(--toneless)) 40%, var(--knob)); font-weight: 500; margin-right: auto; font-variant-numeric: tabular-nums; }
+.ed.ed .ed-scene button { display: grid; place-items: center; position: absolute; right: 2px; top: 2px; width: 24px; height: 22px; border-radius: 6px; background: inherit; opacity: 0; }
+.ed-scene button .ed-sign { width: 16px; }
+.ed.ed .ed-scene:hover button, .ed.ed .ed-scene button:focus-visible { opacity: 1; }
+.ed.ed .ed-scene button:hover { background: var(--veil); }
+.ed-scene input { width: 100%; min-width: 60px; height: 22px; font: inherit; border: 0; border-radius: 5px; padding: 0 6px; outline: none; user-select: text; -webkit-user-select: text; }
+.ed-clip { --tone: var(--toneless); position: absolute; top: 58px; height: 84px; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--tone) 15%, var(--panel)); cursor: grab; touch-action: pan-x; }
+.ed-clip canvas { position: absolute; top: 0; height: 84px; pointer-events: none; }
+.ed-clip b { position: absolute; inset: 0 0 auto; padding: 4px 9px 12px; font-size: 12.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: linear-gradient(var(--shade), transparent); pointer-events: none; text-shadow: 0 1px 2px var(--well); }
+.ed-clip b:empty { display: none; }
+.ed-clip::after { content: ''; position: absolute; inset: 0; border-radius: 8px; box-shadow: var(--rim); pointer-events: none; }
+.ed-clip.chosen::after { box-shadow: inset 0 0 0 2.5px var(--text); }
+.ed-clip:focus-visible { outline: none; }
+.ed-clip:focus-visible::after { box-shadow: inset 0 0 0 2.5px var(--press); }
+.ed-clip.gone { background: var(--panel); }
+.ed-clip.gone b { display: grid; place-items: center; inset: 0; padding: 4px; white-space: normal; text-align: center; color: var(--faint); background: none; text-shadow: none; }
+.ed-clip u { position: absolute; top: 0; bottom: 0; width: 9px; cursor: ew-resize; z-index: 1; }
+.ed-clip u[data-side=from] { left: 0; }
+.ed-clip u[data-side=to] { right: 0; }
+.ed-clip:is(:hover, .chosen) u::after { content: ''; position: absolute; left: 3px; top: 32%; bottom: 32%; width: 3px; border-radius: 2px; background: var(--text); box-shadow: 0 0 3px var(--well); }
+.ed-clip.held, .ed-scene.held { opacity: .45; }
+.ed-clip.held::after { box-shadow: inset 0 0 0 2px var(--text); }
+.ed-hollow { position: absolute; top: 58px; height: 84px; border-radius: 8px; display: grid; place-items: center; color: var(--faint); font-size: 13px; box-shadow: inset 0 0 0 1.5px var(--hair); }
+.glide :is(.ed-clip, .ed-scene, .ed-hollow) { transition: left .2s cubic-bezier(.2, .8, .2, 1), width .2s cubic-bezier(.2, .8, .2, 1); }
+.ed-playhead { position: absolute; top: 4px; bottom: 4px; left: 0; width: 2px; margin-left: -1px; background: var(--bright); border-radius: 1px; pointer-events: none; box-shadow: 0 0 0 1px var(--shade-thin); z-index: 3; }
+.ed-playhead[hidden] { display: none; }
+.ed-playhead::before { content: ''; position: absolute; top: 0; left: -5px; width: 12px; height: 14px; border-radius: 3px 3px 6px 6px; background: var(--bright); box-shadow: 0 1px 3px var(--well); }
+.ed-skim { position: absolute; top: 26px; bottom: 4px; left: 0; width: 1px; background: var(--here); pointer-events: none; z-index: 2; }
+.ed-skim b { position: absolute; top: -24px; left: 0; translate: -50% 0; padding: 1px 7px; border-radius: 6px; background: var(--here); color: var(--on-here); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: pre; }
+.ed-skim.left b { left: auto; right: 8px; translate: none; }
+.ed-skim.right b { left: 0; translate: none; }
+/* the whole film again, small, while the line shows a part of it */
+.ed-map { position: relative; height: 16px; margin: 0 12px 8px; cursor: pointer; touch-action: none; }
+.ed-map canvas { width: 100%; height: 100%; border-radius: 5px; display: block; }
+.ed-map i { position: absolute; top: -1px; bottom: -1px; border-radius: 6px; box-shadow: 0 0 0 1.5px var(--lens); background: var(--touch); }
+/* where nothing can be changed nothing looks as if it could */
+.is-fixed :is(.ed-clip, .ed-scene, .ed-card) { cursor: pointer; }

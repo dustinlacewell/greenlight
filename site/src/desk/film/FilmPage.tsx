@@ -10,7 +10,8 @@ import { Tree } from '../../film/Tree.tsx';
 import { Compare } from '../../shot/Compare.tsx';
 import { NextUpButton } from '../../shot/NextUpButton.tsx';
 import { Timeline } from '../../timeline/Timeline.tsx';
-import { go } from '../../route.ts';
+import { FilmEditor } from '../../editor/FilmEditor.tsx';
+import { go, type Route } from '../../route.ts';
 import { seekOn } from '../../shot/on-screen.ts';
 import { open } from '../../things/open.ts';
 import { fileThing } from '../../things/thing.ts';
@@ -48,7 +49,13 @@ function Main(props: ViewProps & { mark?: Mark; setMark: (m?: Mark) => void; mar
     'Every scene in the order of the film. Play what there is, or open a scene.', <FilmRows {...props} section={section} marked={marked} bare />);
 }
 
-export function FilmPage(props: ViewProps) {
+/** A shot has a page of its own; every other address of the film opens the film itself. */
+export const ofAShot = ({ view }: Pick<Route, 'view'>): boolean => view === 'shot' || view === 'compare';
+
+export const FilmPage = (props: ViewProps) =>
+  (ofAShot(props.route) ? <ShotPlace {...props} /> : <FilmEditor film={props.film} scene={props.route.view === 'scene' ? props.route.id : undefined} />);
+
+function ShotPlace(props: ViewProps) {
   const { film, index, route, seen, steering } = props;
   const [mark, setMark] = useState<Mark>();
   const about = route.id || 'film';

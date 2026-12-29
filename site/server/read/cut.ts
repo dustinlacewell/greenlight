@@ -8,7 +8,7 @@ const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !=
 const isSecond = (v: unknown): boolean => v === undefined || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
 const once = (list: string[]): boolean => new Set(list).size === list.length;
 
-const isClip = (c: any): c is CutClip => isText(c?.id) && isText(c.shot) && (c.file === undefined || isText(c.file))
+const isClip = (c: any): c is CutClip => isText(c?.id) && isText(c.shot)
   && isSecond(c.from) && isSecond(c.to) && (c.to === undefined || c.to > (c.from ?? 0));
 
 /** Its shape, and each scene and each clip with an id of its own. */
@@ -18,8 +18,8 @@ export function isCut(v: any): v is Cut {
   return Object.values(v.stands).every(isText) && once(v.scenes.map((s: any) => s.id)) && once(v.scenes.flatMap((s: any) => s.clips.map((c: any) => c.id)));
 }
 
-const bareClip = ({ id, shot, file, from, to }: CutClip): CutClip =>
-  ({ id, shot, ...(file ? { file } : {}), ...(from ? { from } : {}), ...(to === undefined ? {} : { to }) });
+const bareClip = ({ id, shot, from, to }: CutClip): CutClip =>
+  ({ id, shot, ...(from ? { from } : {}), ...(to === undefined ? {} : { to }) });
 /** The order alone, without what else was sent or written beside it. */
 export const bare = ({ scenes, stands }: Cut): Cut => ({ scenes: scenes.map(({ id, name, clips }) => ({ id, name, clips: clips.map(bareClip) })), stands });
 

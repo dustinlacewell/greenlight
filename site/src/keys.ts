@@ -13,6 +13,8 @@ export function useKeys(route: Route, index: Index, undo: () => void) {
       // The film so far has keys of its own.
       if (route.view === 'play') return;
       const at = e.target as HTMLElement;
+      // So has the page of the film (editor/keys.ts), but for the places.
+      if (['film', 'scene'].includes(route.view) && !(e.shiftKey && /^Digit[1-9]$/.test(e.code) && !/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName))) return;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName)) { if (e.key === 'Escape') at.blur(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); return; }
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.lightbox')) return;

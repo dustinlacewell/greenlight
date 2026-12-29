@@ -1,5 +1,5 @@
 /**
- * The film as its owner puts it together: one timeline of scenes with clips in them, and which take stands for a shot
+ * The film as its owner puts it together: one timeline of scenes with shots in them, and which version of a shot is current
  * (docs/formats/cut.md). This file holds the moves; each gives a new order and leaves the old one as it was, so that an
  * undo is the old one. A move that names nothing there changes nothing. Pure.
  */
@@ -7,17 +7,16 @@ import type { Scene } from './types.ts';
 
 export interface CutClip {
   id: string;
+  /** what is seen is the current version of the shot: a better one comes into the film by itself */
   shot: string;
-  /** the film it is: a take, a piece or a test of the shot. Without it, it follows the take that stands for the shot. */
-  file?: string;
-  /** seconds of the film it begins and ends at, where it was trimmed */
+  /** seconds of that version it begins and ends at, where it was trimmed */
   from?: number;
   to?: number;
 }
 export interface CutScene { id: string; name: string; clips: CutClip[] }
 export interface Cut {
   scenes: CutScene[];
-  /** the take that stands for a shot, where the owner chose one */
+  /** the current version of a shot, where the owner chose one */
   stands: Record<string, string>;
 }
 /** `stamp`: of the file it was read from. A change is refused when the file has another by then. Empty: no file yet. */
@@ -26,9 +25,8 @@ export interface SavedCut extends Cut { stamp: string }
 /** What there is before the owner has begun: the scenes of the crew's list, all empty. */
 export const firstCut = (scenes: Pick<Scene, 'id' | 'name'>[]): Cut => ({ scenes: scenes.map(({ id, name }) => ({ id, name, clips: [] })), stands: {} });
 
-/** Every film the owner named: the clips that are one of their own, and the takes that were chosen. */
-export const filesOf = (cut: Cut): ReadonlySet<string> =>
-  new Set([...cut.scenes.flatMap((s) => s.clips.flatMap((c) => c.file ?? [])), ...Object.values(cut.stands)]);
+/** Every film the owner named: the versions that were chosen. */
+export const filesOf = (cut: Cut): ReadonlySet<string> => new Set(Object.values(cut.stands));
 
 export const clipIn = (cut: Cut, clip: string): CutClip | undefined => cut.scenes.flatMap((s) => s.clips).find((c) => c.id === clip);
 const has = (cut: Cut, scene: string): boolean => cut.scenes.some((s) => s.id === scene);
@@ -88,10 +86,10 @@ export const removeScene = (cut: Cut, scene: string): Cut => ({ ...cut, scenes: 
 
 /* The clips. */
 
-/** A new clip in a scene, before another clip of it, else last. The same shot or film may be there already. */
-export function putClip(cut: Cut, { shot, file }: Pick<CutClip, 'shot' | 'file'>, scene: string, before?: string): Cut {
+/** A shot into a scene, before a clip of it, else last. It may be in the film already. */
+export function putClip(cut: Cut, shot: string, scene: string, before?: string): Cut {
   const id = newId(shot, (taken) => !!clipIn(cut, taken));
-  return clipsChanged(cut, scene, (clips) => into(clips, { id, shot, ...(file ? { file } : {}) }, before));
+  return clipsChanged(cut, scene, (clips) => into(clips, { id, shot }, before));
 }
 
 export const takeOut = (cut: Cut, clip: string): Cut =>
@@ -112,14 +110,11 @@ const toMillis = (seconds: number): number => Math.round(seconds * 1000) / 1000;
 export function trimClip(cut: Cut, clip: string, { from, to }: Pick<CutClip, 'from' | 'to'>): Cut {
   const [start, end] = [toMillis(Math.max(0, from ?? 0)), to === undefined ? undefined : toMillis(to)];
   if (!Number.isFinite(start) || (end !== undefined && !(end > start && Number.isFinite(end)))) return cut;
-  return changed(cut, clip, ({ id, shot, file }) => ({ id, shot, ...(file ? { file } : {}), ...(start ? { from: start } : {}), ...(end === undefined ? {} : { to: end }) }));
+  return changed(cut, clip, ({ id, shot }) => ({ id, shot, ...(start ? { from: start } : {}), ...(end === undefined ? {} : { to: end }) }));
 }
 
-/** Another film of its shot; without one it follows the take that stands. A trim was of the old film, and goes with it. */
-export const chooseFilm = (cut: Cut, clip: string, file?: string): Cut =>
-  changed(cut, clip, (c) => (c.file === file ? c : { id: c.id, shot: c.shot, ...(file ? { file } : {}) }));
-
-export const chooseTake = (cut: Cut, shot: string, take: string): Cut => ({ ...cut, stands: { ...cut.stands, [shot]: take } });
+/** Another version of a shot is current, wherever it lies in the film. Its trims stay: they are cut to fit where it is shorter (film-time.ts). */
+export const chooseVersion = (cut: Cut, shot: string, file: string): Cut => ({ ...cut, stands: { ...cut.stands, [shot]: file } });
 
 /* What was before. */
 

@@ -1,6 +1,6 @@
 /** The owner's order (docs/formats/cut.md): its moves and their undo. */
 import { describe, expect, it } from 'vitest';
-import { addScene, begin, chooseFilm, chooseTake, clipIn, firstCut, moveClip, moveScene, putClip, removeScene, renameScene, same, splitScene, step, takeOut, trimClip, undo, redo, type Cut } from '../shared/cut.ts';
+import { addScene, begin, chooseVersion, clipIn, firstCut, moveClip, moveScene, putClip, removeScene, renameScene, same, splitScene, step, takeOut, trimClip, undo, redo, type Cut } from '../shared/cut.ts';
 
 /** Each clip is called as its shot. */
 const film = (scenes: Record<string, string>): Cut =>
@@ -18,9 +18,9 @@ const MOVES: [string, Cut, string[]][] = [
   ['a scene to the front', moveScene(two, 'night', 'day'), ['night: d', 'day: a b c']],
   ['a scene to the end', moveScene(two, 'day'), ['night: d', 'day: a b c']],
   ['a scene away', removeScene(two, 'day'), ['night: d']],
-  ['a new clip last', putClip(two, { shot: 'x' }, 'day'), ['day: a b c x', 'night: d']],
-  ['a new clip before another', putClip(two, { shot: 'x' }, 'day', 'b'), ['day: a x b c', 'night: d']],
-  ['the same shot a second time', putClip(two, { shot: 'a' }, 'night'), ['day: a b c', 'night: d a-2']],
+  ['a shot last', putClip(two, 'x', 'day'), ['day: a b c x', 'night: d']],
+  ['a shot before another', putClip(two, 'x', 'day', 'b'), ['day: a x b c', 'night: d']],
+  ['the same shot a second time', putClip(two, 'a', 'night'), ['day: a b c', 'night: d a-2']],
   ['a clip earlier in its scene', moveClip(two, 'c', 'day', 'a'), ['day: c a b', 'night: d']],
   ['a clip later in its scene', moveClip(two, 'a', 'day', 'c'), ['day: b a c', 'night: d']],
   ['a clip to the end of its scene', moveClip(two, 'a', 'day'), ['day: b c a', 'night: d']],
@@ -36,9 +36,10 @@ describe('the moves', () => {
     expect([renameScene(two, 'day', ' '), addScene(two, ' '), splitScene(two, 'b', ' ')]).toEqual([two, two, two]);
     expect(addScene(two, 'x'.repeat(200)).scenes[2].name).toHaveLength(80);
   });
-  it('the take that stands for a shot', () => {
-    const chosen = chooseTake(two, 'b', 'b2.mp4');
-    expect(chosen.stands).toEqual({ a: 'a1.mp4', b: 'b2.mp4' });
+  it('the current version of a shot; its trims stay', () => {
+    const trimmed = trimClip(two, 'b', { from: 1 });
+    const chosen = chooseVersion(trimmed, 'b', 'b2.mp4');
+    expect([chosen.stands, chosen.scenes]).toEqual([{ a: 'a1.mp4', b: 'b2.mp4' }, trimmed.scenes]);
     expect(undo(step(begin(two), chosen)).now.stands).toEqual({ a: 'a1.mp4' });
   });
   it('a clip is trimmed, trimmed again, and whole again', () => {
@@ -49,16 +50,9 @@ describe('the moves', () => {
     expect([at(4, 4), at(5, 4), at(NaN), at(-3)]).toEqual([two, two, two, two]);
     expect(undo(step(begin(two), at(1, 4))).now).toEqual(two);
   });
-  it('a clip gets a film of its own, and follows its shot again; its trim was of the old film', () => {
-    const own = chooseFilm(trimClip(two, 'b', { from: 1 }), 'b', 'fog.mp4');
-    expect(clipIn(own, 'b')).toEqual({ id: 'b', shot: 'b', file: 'fog.mp4' });
-    expect(chooseFilm(trimClip(own, 'b', { to: 2 }), 'b', 'fog.mp4').scenes[0].clips[1].to).toBe(2);
-    expect(chooseFilm(own, 'b')).toEqual(two);
-    expect(clipIn(putClip(two, { shot: 'a', file: 'try.mp4' }, 'day'), 'a-2')).toEqual({ id: 'a-2', shot: 'a', file: 'try.mp4' });
-  });
   it('that name nothing there, or that is so already, change nothing', () => {
-    const nothing = [putClip(two, { shot: 'x' }, 'none'), moveClip(two, 'a', 'none'), moveClip(two, 'x', 'day'), moveClip(two, 'a', 'day', 'a'), takeOut(two, 'x'), trimClip(two, 'x', { from: 1 }),
-      chooseFilm(two, 'x', 'f'), splitScene(two, 'x', 'X'), splitScene(two, 'a', 'X'), moveScene(two, 'none'), moveScene(two, 'day', 'day'), removeScene(two, 'none'), renameScene(two, 'none', 'X')];
+    const nothing = [putClip(two, 'x', 'none'), moveClip(two, 'a', 'none'), moveClip(two, 'x', 'day'), moveClip(two, 'a', 'day', 'a'), takeOut(two, 'x'), trimClip(two, 'x', { from: 1 }),
+      splitScene(two, 'x', 'X'), splitScene(two, 'a', 'X'), moveScene(two, 'none'), moveScene(two, 'day', 'day'), removeScene(two, 'none'), renameScene(two, 'none', 'X')];
     expect(nothing.map((after) => same(after, two))).toEqual(nothing.map(() => true));
   });
   it('leave the order they are given as it was', () => expect(two).toEqual(film({ day: 'a b c', night: 'd' })));

@@ -1,10 +1,10 @@
 /**
  * The owner's order laid out in time: where each scene and each clip starts, how long the film runs, and which clip
- * and which second is at a time. A clip is as long as its film, or as it was trimmed. Pure.
+ * and which second is at a time. A clip is as long as the current version of its shot, or as it was trimmed. Pure.
  */
 import type { Cut, CutClip, CutScene } from './cut.ts';
-import { filmIn, lovedFiles, takeOf } from './takes.ts';
-import type { Heart, Media, Scene, Shot } from './types.ts';
+import { currentOf } from './takes.ts';
+import type { Media, Scene, Shot } from './types.ts';
 
 /**
  * A clip in its place. `film`: none where nothing was filmed or the file is gone: an empty place, that takes no time.
@@ -33,13 +33,13 @@ function part({ from = 0, to }: CutClip, film?: Media): { from: number; seconds:
 }
 
 /** `list`: the crew's scenes, that hold the shots. */
-export function filmTime(cut: Cut, list: Scene[], hearts: Heart[] = []): FilmTime {
-  const [shots, loved] = [shotsById(list), lovedFiles(hearts)];
+export function filmTime(cut: Cut, list: Scene[]): FilmTime {
+  const shots = shotsById(list);
   let at = 0;
   const lay = (clip: CutClip, scene: string): Laid[] => {
     const shot = shots.get(clip.shot);
     if (!shot) return [];
-    const film = clip.file ? filmIn(shot, clip.file) : takeOf(shot, cut.stands, loved);
+    const film = currentOf(shot, cut.stands);
     const laid = { clip, scene, shot, film, start: at, ...part(clip, film) };
     at += laid.seconds;
     return [laid];
@@ -53,12 +53,6 @@ export function filmTime(cut: Cut, list: Scene[], hearts: Heart[] = []): FilmTim
 }
 
 export const clipsOf = (film: FilmTime): Laid[] => film.scenes.flatMap((s) => s.clips);
-
-/** Every shot there is, in the order of the crew's list, and how many clips of it lie in the film. */
-export function library(cut: Cut, list: Scene[]): { shot: Shot; clips: number }[] {
-  const all = cut.scenes.flatMap((s) => s.clips);
-  return [...shotsById(list).values()].map((shot) => ({ shot, clips: all.filter((c) => c.shot === shot.id).length }));
-}
 
 /** `second`: of the clip's film. */
 export interface Moment { laid: Laid; second: number }

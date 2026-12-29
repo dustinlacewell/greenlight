@@ -31,3 +31,5 @@ const widened = (on: () => void) => {
 };
 /** A desk with room for a column beside the feed of Home. */
 export const useWide = () => useSyncExternalStore(widened, () => wide.matches);
+/** The same, asked once. */
+export const isPhone = (): boolean => phone.matches;

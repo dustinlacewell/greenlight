@@ -32,6 +32,12 @@
   --ink: #141414; --bright: #ffffff;
   /* behind and over pictures */
   --well: #000000; --shade: #000000b0; --shade-deep: #000000d8; --shade-thin: #00000060; --veil: #ffffff33; --hatch: #ffffff08;
+  /* the film on its line: where the pointer or the open shot is, and words on that; a shot whose colour is not known yet; the marks of the ruler */
+  --here: #ffd27a; --on-here: #1c1300; --toneless: #8a8f9c; --mark-low: #4a4845; --mark-high: #8b877f;
+  /* its hairlines, the lit edge of a picture, the knob of a slider, the frame on the small map */
+  --hair: #ffffff1c; --rim: inset 0 1px 0 #ffffff24, inset 0 0 0 1px #ffffff0f; --knob: #d8d5ce; --lens: #ffffffc0;
+  /* a tile on the page, and one in the hand */
+  --lying: 0 1px 1px #000, 0 8px 14px -8px #000; --carried: 0 26px 44px -8px #000, 0 6px 12px #000c;
   /* paper, where a small picture stands for a page */
   --paper: #c4bfb3; --paper-dim: #8b867b;
 }

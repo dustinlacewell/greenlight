@@ -17,7 +17,7 @@ import { HomePage } from '../home/HomePage.tsx';
 import { WorkPage } from '../now/WorkPage.tsx';
 import { Toast } from '../shell/Toast.tsx';
 import { Rail } from './Rail.tsx';
-import { FilmPage } from './film/FilmPage.tsx';
+import { FilmPage, ofAShot } from './film/FilmPage.tsx';
 import { Help } from './Help.tsx';
 import { JudgePage } from './judge/JudgePage.tsx';
 import { placeOf, type Place } from './places.ts';
@@ -46,7 +46,7 @@ export function Desk({ film, index, route, seen, steering, lost }: Props) {
   }, []);
   const Page = BEHIND[route.view] ?? PAGES[place];
   return (
-    <div className={`desk${route.view === 'home' ? ' at-home' : ''}`}>
+    <div className={`desk${route.view === 'home' ? ' at-home' : place === 'film' && !ofAShot(route) ? ' at-film' : ''}`}>
       <Rail film={film} place={route.view === 'notifications' ? undefined : place} lost={lost} onHelp={() => setHelp(true)} />
       <main className="desk-page">
         <Page film={film} index={index} route={route} seen={seen} steering={steering} />
