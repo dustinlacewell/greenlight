@@ -79,7 +79,7 @@ class Hand:
             if self.turn is None:
                 self._go_on()
                 self._take()
-            elif now - self.looked > self.look:
+            elif now - self.looked >= self.look:
                 self.looked = now
                 self._go_on()
                 if self.turn.inside:
