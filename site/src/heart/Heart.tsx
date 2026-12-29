@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import { Icon } from '../deck/icons.tsx';
+import { production } from '../production.ts';
 import { kindOfPath } from '../shot/kind.ts';
 import { nameOfFile } from '../things/file-facts.ts';
 import { useHere } from '../things/here.tsx';
@@ -19,6 +20,7 @@ interface Props { file: string; name?: string; main?: boolean }
 export function Heart({ file, name, main }: Props) {
   const on = useHeart(file);
   const called = name ?? nameOfFile(file, useHere().index);
+  if (production.readonly) return null;
   return (
     <button type="button" className="heart" data-main={main || undefined} aria-pressed={on} aria-label={`I love this ${WHAT[kindOfPath(file)]}: ${called}`}
       title={on ? 'You love this. Press to take the heart back.' : 'I love this'} onClick={() => press(file)}>

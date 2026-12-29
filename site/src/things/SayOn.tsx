@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { kept } from '../deck/kept.ts';
 import { picturesOf } from '../pictures/lists.ts';
+import { production } from '../production.ts';
 import { NoteField } from './NoteField.tsx';
 import { sayingOn } from './saying-on.ts';
 
@@ -13,6 +14,7 @@ export function SayOn({ thing, called, file, files }: { thing: string; called?: 
   // Words that were begun here stand open again.
   const name = `note:${draft ?? file ?? thing}`;
   const [open, setOpen] = useState(() => !!kept(name, '') || picturesOf(name).length > 0);
+  if (production.readonly) return null;
   return (
     <div className="say-on">
       {open && <NoteField thing={thing} file={file} files={files} draft={draft} called={called} says={called ? (words) => sayingOn(called, words) : undefined} />}
