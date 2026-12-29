@@ -3,7 +3,7 @@ import type { Ref } from 'react';
 import type { Clip } from '../film/reel.ts';
 
 export interface FilmsHandle {
-  /** seconds into the film in front */
+  /** seconds into the clip in front */
   seconds: () => number;
   restart: () => void;
   /** runs it, or runs it on, inside a tap */

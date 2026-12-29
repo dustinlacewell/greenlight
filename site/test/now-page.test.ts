@@ -11,6 +11,7 @@ import { readNow } from '../server/read/now.ts';
 import { bare, foldCards } from '../shared/fold.ts';
 import { filmsOf } from '../shared/length.ts';
 import { reelOf } from '../src/film/reel.ts';
+import { NO_FILM } from '../src/no-film.ts';
 import { indexOf } from '../src/film-index.ts';
 import { comingNext, whenDue } from '../src/desk/judge/coming-next.ts';
 import { fixture } from './fixture.ts';
@@ -95,7 +96,7 @@ describe('the film so far', () => {
       scene('two', shot('last', [video('3.mp4', 1)])),
     ];
     scenes[0].shots.unshift(shot('early', [video('1.mp4', 1)], { at: 0 }));
-    expect(reelOf(scenes).clips.map((c) => c.shot.id)).toEqual(['early', 'late', 'last']);
+    expect(reelOf(NO_FILM, scenes).clips.map((c) => c.shot.id)).toEqual(['early', 'late', 'last']);
   });
 });
 

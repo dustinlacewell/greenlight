@@ -18,7 +18,7 @@ export function NothingWaits({ film, index }: { film: State; index: Index }) {
       <p className="big">Nothing waits for you.</p>
       {next && <p>Next: <b>{next.name ?? next.words}</b>{line.until && (next.late ? `, ${next.when}` : `, about ${hour(line.until)}`)}</p>}
       <div className="ways">
-        {reelOf(index.scenes).clips.length > 0 && <button className="deed" onClick={play}><Icon name="play" size={16} />Play the film so far</button>}
+        {reelOf(film, index.scenes).clips.length > 0 && <button className="deed" onClick={play}><Icon name="play" size={16} />Play the film so far</button>}
         <Link className="button" to="/">See what is being made</Link>
       </div>
     </div>

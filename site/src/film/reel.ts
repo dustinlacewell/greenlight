@@ -1,16 +1,35 @@
-/** The film so far: the best film of each shot that has one, in the film's order. Pure. */
+/** The film so far, as it is played: the owner's order where they have made one, else the best film of each shot in the crew's order. Pure. */
+import type { SavedCut } from '../../shared/cut.ts';
+import { clipsOf, filmTime } from '../../shared/film-time.ts';
 import { starts } from '../../shared/place.ts';
 import { filmsOf } from '../../shared/length.ts';
-import type { Media, Scene, Shot } from '../../shared/types.ts';
+import type { Heart, Media, Scene, Shot, State } from '../../shared/types.ts';
 
-export interface Clip { shot: Shot; domain: string; media: Media }
+/** `part`: the seconds of the film that are played, where it was trimmed. */
+export interface Clip { shot: Shot; domain: string; media: Media; part?: { from: number; to: number } }
 export interface Reel { clips: Clip[] }
 
 /** Seconds of all of them together; nothing until each one's length is known. */
-export const secondsOf = (reel: Reel): number | undefined =>
-  (reel.clips.every((c) => c.media.seconds) ? reel.clips.reduce((n, c) => n + c.media.seconds!, 0) : undefined);
+export function secondsOf({ clips }: Reel): number | undefined {
+  const lengths = clips.map((c) => (c.part ? c.part.to - c.part.from : c.media.seconds));
+  return lengths.every((n) => n) ? lengths.reduce<number>((all, n) => all + n!, 0) : undefined;
+}
 
-export function reelOf(scenes: Scene[]): Reel {
+/** The film as its owner put it together, where they have; an empty place is passed over. */
+function inTheOwnersOrder(scenes: Scene[], cut: SavedCut, hearts: Heart[]): Reel {
+  const domains = new Map(scenes.flatMap((c) => c.shots.map((s) => [s.id, c.domain])));
+  return { clips: clipsOf(filmTime(cut, scenes, hearts)).flatMap(({ clip, shot, film, from, seconds }): Clip[] => {
+    if (!film) return [];
+    const trimmed = clip.from !== undefined || clip.to !== undefined;
+    return [{ shot, domain: domains.get(shot.id)!, media: film, ...(trimmed && seconds ? { part: { from, to: from + seconds } } : {}) }];
+  }) };
+}
+
+/** What "Play the film" plays: the owner's order as soon as its file is there, else what the crew's list gives. */
+export const reelOf = ({ cut, hearts }: Pick<State, 'cut' | 'hearts'>, scenes: Scene[]): Reel =>
+  (cut.stamp ? inTheOwnersOrder(scenes, cut, hearts) : inTheCrewsOrder(scenes));
+
+function inTheCrewsOrder(scenes: Scene[]): Reel {
   const clips = scenes.flatMap((scene) => starts(scene.shots.filter((s) => s.state !== 'dropped'))
     .sort((a, b) => a.start - b.start)
     .flatMap(({ shot }): Clip[] => {

@@ -18,7 +18,7 @@ import { useMarking } from './useMarking.ts';
 
 export function PlayPage({ film, index }: { film: State; index: Index }) {
   // Held as it was at the start: a mark or a new film must not move what is running.
-  const [reel] = useState(() => reelOf(index.scenes));
+  const [reel] = useState(() => reelOf(film, index.scenes));
   if (reel.clips.length === 0) {
     return (
       <div className="screen full reel-play">
@@ -70,18 +70,18 @@ function Playing({ film, reel }: { film: State; reel: Reel }) {
           </div>
         )}
       </div>
-      {done ? <End film={film} reel={reel} onAgain={() => jump(0)} />
+      {done ? <End reel={reel} onAgain={() => jump(0)} />
         : <Rail wide={{ grade: marking.grade, onGrade: marking.mark, stays: true, skip: { onBack: back, onNext: next } }} onClose={leave}><Heart file={clip.media.path} main /></Rail>}
     </div>
   );
 }
 
-function End({ film, reel, onAgain }: { film: State; reel: Reel; onAgain: () => void }) {
+function End({ reel, onAgain }: { reel: Reel; onAgain: () => void }) {
   const total = secondsOf(reel);
   return (
     <div className="reel-end">
       <p>That is all there is so far.</p>
-      <b>{total === undefined ? '' : `${length(total)} of the ${Math.round(film.seconds / 60)} minutes`}</b>
+      <b>{total === undefined ? '' : length(total)}</b>
       <div>
         <button onClick={onAgain}>Play again</button>
         <button onClick={leave}>Back to the film</button>

@@ -45,7 +45,7 @@ export function FilmPhone({ film, index, seen, steering, lost }: Props) {
           <Bell />
           <Link to="/words/showed?to=film" className="ref-button"><em>+</em> Show us</Link>
         </header>
-        <PlayButton index={index} />
+        <PlayButton film={film} index={index} />
         <FilmBar film={film} scenes={index.scenes} list={list} />
         <div className="reel-list" ref={list} onScroll={(e) => { kept.scroll = e.currentTarget.scrollTop; }}>
           {index.scenes.map((scene) => (begun(scene)

@@ -20,6 +20,8 @@ export function HomeFilms({ clips, at, onEnd, onBlocked, ref }: FilmsProps) {
   now.current = at;
 
   const element = (i: number) => videos[i].current!;
+  /** the second the clip in front begins at */
+  const begins = () => clips[now.current]?.part?.from ?? 0;
   const load = (v: HTMLVideoElement, clip: number) => {
     const media = clips[clip]?.media;
     if (!media || v.dataset.clip === media.path) return;
@@ -49,7 +51,7 @@ export function HomeFilms({ clips, at, onEnd, onBlocked, ref }: FilmsProps) {
     // The next one is loaded into the other at once on the first: a load inside the tap unlocks it.
     if (!element(1 - to).dataset.clip) load(element(1 - to), at + 1);
     element(1 - to).pause();
-    if (element(to).currentTime > 0) element(to).currentTime = 0;
+    if (element(to).currentTime !== begins()) element(to).currentTime = begins();
     setPaused(false);
     run(element(to));
   }, [at]);
@@ -57,12 +59,22 @@ export function HomeFilms({ clips, at, onEnd, onBlocked, ref }: FilmsProps) {
   useEffect(() => {
     if (seen === front.current) load(element(1 - seen), now.current + 1);
   }, [seen]);
+  // A clip that was trimmed ends before its file does.
+  useEffect(() => {
+    const end = clips[at]?.part?.to;
+    if (end === undefined) return;
+    let frame = requestAnimationFrame(function look() {
+      if (element(front.current).currentTime >= end) onEnd(at);
+      else frame = requestAnimationFrame(look);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [at]);
   // Gone from the page, they are silent.
   useEffect(() => () => videos.forEach((v) => v.current?.pause()), []);
 
   useImperativeHandle(ref, () => ({
-    seconds: () => element(front.current).currentTime,
-    restart: () => { element(front.current).currentTime = 0; run(element(front.current)); },
+    seconds: () => element(front.current).currentTime - begins(),
+    restart: () => { element(front.current).currentTime = begins(); run(element(front.current)); },
     resume: () => run(element(front.current)),
   }));
   const toggle = () => {
