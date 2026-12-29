@@ -21,6 +21,9 @@ export function readNotes(text: string): Read<Note> {
     let answer: string | undefined;
     const arrow = done ? rest.indexOf(' -> ') : -1;
     if (arrow >= 0) [rest, answer] = [rest.slice(0, arrow), rest.slice(arrow + 4).trim()];
+    // "what came of it (2027-03-02 14:31)", as under a verdict. A line answered by hand may have no time.
+    const at = answer && /^(.*?) \((\d{4}-\d\d-\d\d \d\d:\d\d)\)$/.exec(answer);
+    if (at) answer = at[1];
     const marked = readMarks(rest);
     rest = marked.rest;
     const second = /^@([\d.]+)s\s*/.exec(rest);
@@ -31,7 +34,7 @@ export function readNotes(text: string): Read<Note> {
     const on = readOnFiles(rest);
     rest = on.rest;
     out.items.push({
-      ts: stamp(m[2]), when: m[2], id: m[3], words: rest.trim(), done, answer, file: on.file, files: on.files, marked: marked.marked, pictures: marked.pictures,
+      ts: stamp(m[2]), when: m[2], id: m[3], words: rest.trim(), done, answer, ...(at ? { answered: stamp(at[2]) } : {}), file: on.file, files: on.files, marked: marked.marked, pictures: marked.pictures,
       finished: marked.finished, writing: marked.writing, before: marked.before, second: second ? +second[1] : undefined, x: point ? +point[1] : undefined, y: point ? +point[2] : undefined,
     });
   }

@@ -3,5 +3,5 @@ import type { State } from '../shared/types.ts';
 
 export const NO_FILM: State = {
   title: '', seconds: 0, sections: [], entries: [], board: [], waiting: [], choices: [], asks: [], next: [], editable: false,
-  underWay: [], inHand: '', dailies: '', after: [], references: [], hearts: [], unread: [],
+  underWay: [], inHand: '', dailies: '', after: [], references: [], hearts: [], feed: [], director: [], bell: { since: 0, read: {} }, unread: [],
 };

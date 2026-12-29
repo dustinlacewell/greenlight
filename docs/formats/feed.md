@@ -41,3 +41,9 @@ Together, every quarter of an hour at most or when one posts something oneself: 
 Who runs `greenlight begin` on a piece or posts there follows it. The lines stand beneath the answer of every `greenlight` command in a shell that has `GREENLIGHT_ME=NAME`, or come with `greenlight feed waiting NAME`.
 
 `CACHE/greenlight/feed/WHO.json` holds what a maker follows and was told. If it is lost, they are told again.
+
+## What the patron has read
+
+The bell on the site tells the patron of an answer to words of theirs, of a comment in a thread they spoke in, of their name, of a film that newly waits for them, and of a message on [the director's page](directors-talk.md). It never tells of what makers say among themselves.
+
+`CACHE/greenlight/feed/patron.json` holds what they have read, for the desk and the phone alike: `since`, a time in milliseconds before which all is read, and `read`, the names of what was read after it. The site writes it whole, under its lock. If it is lost, the bell begins anew and all that is there counts as read.

@@ -11,7 +11,9 @@ import { missing, wanted, type Ahead } from '../media/ahead.ts';
 import { hashes } from '../media/hash.ts';
 import { lengths } from '../media/lengths.ts';
 import { assemble } from '../model/assemble.ts';
+import { readBell } from '../read/bell.ts';
 import { looked } from '../read/looked.ts';
+import { beginBell } from '../write/bell.ts';
 import { helping, say } from './helping.ts';
 
 /** JSON ready to be sent. */
@@ -46,6 +48,7 @@ function build(): State | undefined {
   first = 0;
   try {
     const whole = assemble(root, new Date(), lengthOf, hashOf);
+    if (!readBell(root)) whole.bell = beginBell(root, whole);
     const parts = split(whole);
     const film: Film = { first: part(parts.first), words: part(parts.words) };
     const version = `${film.first.version} ${film.words.version}`;

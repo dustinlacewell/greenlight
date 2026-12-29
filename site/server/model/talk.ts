@@ -52,8 +52,9 @@ export function talk(root: string, r: Reader, src: Sources): Entry[] {
   }));
   const notes = src.notes.map((n, i): Entry => ({
     id: `note:${n.when}:${i}`, kind: 'patron', who: 'patron', ts: n.ts, when: n.when, body: n.words, pictures: n.pictures,
-    links: ids.has(n.id) ? [n.id] : [],
-    note: { second: n.second, x: n.x, y: n.y, file: n.file, files: n.files, done: n.done, answer: n.answer, finished: n.finished, before: n.before, marked: n.marked, ...(ids.has(n.id) || n.id === 'film' ? {} : { on: n.id }) },
+    // A note on a file that names no thing is about the thing the file belongs to.
+    links: ids.has(n.id) ? [n.id] : n.file ? link(t, { file: n.file }) : [],
+    note: { second: n.second, x: n.x, y: n.y, file: n.file, files: n.files, done: n.done, answer: n.answer, answered: n.answered, finished: n.finished, before: n.before, marked: n.marked, ...(ids.has(n.id) || n.id === 'film' ? {} : { on: n.id }) },
     ...own(n),
   }));
   return [...shown, ...verdicts, ...gates, ...lookbacks, ...notes, ...talkPages(root, r, src)].sort((a, b) => b.ts - a.ts);
