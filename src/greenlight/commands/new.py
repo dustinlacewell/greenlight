@@ -3,17 +3,18 @@
     greenlight new area harbour "The sea goes out and does not come back."
     greenlight new piece harbour/first-boat "A rope goes tight, and a boat lies down on its side."
     greenlight new department puppets "How does a thing without a face show what it wants?"
-    greenlight new stock sound/rope-goes-tight "a rope that goes tight in half a second" """
+    greenlight new stock sound/rope-goes-tight "a rope that goes tight in half a second"
+    greenlight new master boat "the boat that lies down in the mud" """
 import re
 
-from greenlight.commands._forms import AREA, DEPARTMENT, IDEA, STOCK, TALK, WAY, WON
+from greenlight.commands._forms import AREA, DEPARTMENT, IDEA, MASTER, STOCK, TALK, WAY, WON
 from greenlight.core import way
 from greenlight.core.pages import one_line
 from greenlight.disk import Refusal, read, rewrite, write
 
 
 def arguments(parser):
-    parser.add_argument('kind', choices=('area', 'piece', 'department', 'stock'))
+    parser.add_argument('kind', choices=('area', 'piece', 'department', 'stock', 'master'))
     parser.add_argument('name', help='small letters, digits, dashes')
     parser.add_argument('sentence', help='what it is, in one plain sentence')
 
@@ -23,7 +24,7 @@ def run(production, args):
     wanted = 2 if args.kind in ('piece', 'stock') else 1
     if len(parts) != wanted or not all(re.fullmatch(r'[a-z0-9][a-z0-9-]*', p) for p in parts):
         raise Refusal('A name is made of small letters, digits and dashes' + ('; here two of them: AREA/PIECE or KIND/NAME.' if wanted == 2 else '.'))
-    made = dict(area=area, piece=piece, department=department, stock=stock)[args.kind](production, args.name, one_line(args.sentence))
+    made = dict(area=area, piece=piece, department=department, stock=stock, master=master)[args.kind](production, args.name, one_line(args.sentence))
     print(*(f'laid down: {production.shown(p)}' for p in made), sep='\n')
 
 
@@ -83,3 +84,7 @@ def department(production, name, sentence):
 
 def stock(production, name, sentence):
     return [lay(production.stock / name / 'card.md', STOCK.format(what=sentence, title=name.split('/')[1].replace('-', ' ').capitalize()))]
+
+
+def master(production, name, sentence):
+    return [lay(production.masters / f'{name}.md', MASTER.format(what=sentence, title=name.replace('-', ' ').capitalize()))]

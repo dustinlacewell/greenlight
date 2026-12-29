@@ -1,4 +1,5 @@
 """The parts of what `greenlight begin` hands to a maker. Each gives lines of text."""
+from greenlight.commands._masters import standing_in
 from greenlight.commands._said import notes_on, shown_on, verdicts_on
 from greenlight.core import lookbacks, pages, way
 from greenlight.core.signs import sign
@@ -47,6 +48,16 @@ def place(production, _, where, __):
     area = where.split('/')[0]
     yield from section(f'THE WAY THROUGH {area}', pages.body(read(production.way(area))))
     yield from section('WHAT IS WON HERE AND MUST STAY', pages.body(read(production.won(area))))
+
+
+
+def masters(production, _, where, __):
+    found = [] if where == '-' else standing_in(production, where)
+    if found:
+        yield from section('WHAT STANDS ALREADY', '''One version of each thing. Begin from its program and make that one better; never build a second beside it.
+Before your piece leaves the house, somebody who was told nothing looks for every line under "Must be there". Something may be left out on purpose, if you say why: greenlight help masters''')
+        for m in found:
+            yield from section(f'THE MASTER {m.name}', pages.body(m.text))
 
 
 def idea(production, _, where, __):

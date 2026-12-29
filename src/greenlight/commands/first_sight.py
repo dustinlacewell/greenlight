@@ -12,12 +12,11 @@
 A stranger is a fresh agent, or a person, who has read nothing of this production. An agent that is handed the memory of the
 house is none. Your own words for them: a page `production/checks/strangers.md` with the parts Stranger, Reader, First sheet, How to ask."""
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
 from greenlight.commands._sight import page_of, shut
-from greenlight.commands._strangers import ask_reader, ask_strangers, ask_one
+from greenlight.commands._strangers import answer_from, ask_one, ask_reader, ask_strangers
 from greenlight.core import sight
 from greenlight.core.pages import count, one_line, top
 from greenlight.disk import Refusal, mark, read, write
@@ -134,10 +133,3 @@ def goes(production, film, name, *why):
 def look(production, picture, name):
     folder = Path(tempfile.mkdtemp(prefix='look-'))
     print(ask_one(production, shutil.copyfile(picture, folder / f'1{picture.suffix}')))
-
-
-def answer_from(source):
-    text = sys.stdin.read() if source == '-' else read(source)
-    if not text.strip():
-        raise Refusal('There is no answer in it.')
-    return text

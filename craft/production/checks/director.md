@@ -37,7 +37,7 @@ Before a maker starts. Stops: thin briefs, and dear work without a yes.
 ## review
 When work comes back. Stops: taking work because it is finished, or mending it yourself in silence.
 1. What did you watch before you read the report? Name the file.
-2. Laid beside the best the patron loved here: what does the old one have that this one lost?
+2. Laid beside the best the patron loved here: what does the old one have that this one lost? Cut out one thing of each kind (a rock, a cloud, a wall) at four times its size and hold it against the best of its kind: small pictures hide a bad surface.
 3. What did the maker want that nobody ordered, and where in the film does one meet it?
 4. Which known works does it look like, and what has it that they don't?
 5. What is its weakest second, and is that worth another round?

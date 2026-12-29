@@ -1,10 +1,11 @@
 """The words strangers and the reader are handed. They lie in a file, so that nobody can shade them on the way."""
 import re
+import sys
 import tempfile
 from pathlib import Path
 
 from greenlight.core import sight
-from greenlight.disk import read, write
+from greenlight.disk import Refusal, read, write
 from greenlight.video.sheet import sheets_of, sound_of
 
 STRANGER = '''You see stills of a short film, twelve on each sheet, in order: left to right, then the next row. The last file tells you what you would hear. You were told nothing about it, and that is on purpose. Look at every file, and at nothing else on this computer.
@@ -73,3 +74,9 @@ def ask_reader(production, page, call):
 
 def ask_one(production, picture):
     return hand(production, 'one stranger', filled(words(production, 'First sheet'), files=Path(picture).as_posix()), Path(picture).parent)
+
+def answer_from(source):
+    text = sys.stdin.read() if source == '-' else read(source)
+    if not text.strip():
+        raise Refusal('There is no answer in it.')
+    return text

@@ -12,7 +12,7 @@ A gate is a short list of questions. `greenlight gate GATE NAME` prints them; th
 | `close` | before the crew leaves a piece | starting from nothing each time |
 | `hour` | once an hour | going round in circles |
 
-**Two gates look for themselves.** `review` checks that the job was begun properly, that the maker wanted something, that a file named in the look-back really changed, and that the department keeps its journal and its exam. `greenlight sent` refuses a film without an open `show` gate or without strangers who saw what was meant.
+**Two gates look for themselves.** `review` checks that the job was begun properly, that the maker wanted something, that a file named in the look-back really changed, and that the department keeps its journal and its exam. `greenlight sent` refuses a film without an open `show` gate or without strangers who saw what was meant, and any piece in which something of [a master](masters.md) is lost.
 
 **Why in writing?** An agent that is asked "did you check?" says yes. One that has to name the worst second goes and looks.
 

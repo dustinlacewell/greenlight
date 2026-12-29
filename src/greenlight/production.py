@@ -20,6 +20,7 @@ DEFAULTS = {
         'areas': 'studio/areas',
         'knowledge': 'studio/knowledge',
         'stock': 'studio/stock',
+        'masters': 'studio/masters',
         'record': 'studio/record',
         'verdicts': 'studio/verdicts',
         'output': 'studio/output',
@@ -111,6 +112,8 @@ class Production:
     def knowledge(self): return self.folder('knowledge')
     @property
     def stock(self): return self.folder('stock')
+    @property
+    def masters(self): return self.folder('masters')
     @property
     def record(self): return self.folder('record')
     @property

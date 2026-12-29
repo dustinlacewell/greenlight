@@ -31,6 +31,19 @@ def sheets_of(film, folder, sheets=None):
     return [(p, 'at ' + ', '.join(clock(at / RATE) for at in chosen[k * cells:(k + 1) * cells])) for k, p in enumerate(made)]
 
 
+def large_moments(film, folder):
+    """Twelve moments on two sheets, large enough to see what things are made of, and one of quick steps. [(file, what it holds)]"""
+    seconds, folder = facts(film)['seconds'], Path(folder)
+    if not seconds:
+        raise Refusal(f'{film}: this has no length, so it is no film.')
+    six = 'scale=960:-2,format=yuvj420p,tile=2x3:padding=6'
+    ffmpeg('-i', film, '-vf', f'fps={12 / seconds:.6f}:round=up,{six}', '-frames:v', 2, f'{folder.as_posix()}/%d.jpg')
+    steps = folder / 'steps.jpg'
+    ffmpeg('-ss', f'{seconds * .38:.3f}', '-i', film, '-vf', f'fps=4,{six}', '-frames:v', 1, steps)
+    whole = [(p, 'six moments, left to right, then the next row') for p in sorted(folder.glob('[12].jpg'))]
+    return whole + [(steps, 'six pictures, a quarter of a second apart: for what has to do with movement')]
+
+
 def how_many(seconds):
     return min(10, 3 if seconds <= 20 else 3 + ceil((seconds - 20) / 12))
 

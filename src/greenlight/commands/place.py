@@ -5,6 +5,7 @@
 Names areas and pieces without a folder or without a row, and, with --heads, pages that don't say what they are."""
 import shutil
 
+from greenlight.commands._masters import standing
 from greenlight.core import pages, way
 from greenlight.core.jobs import rows
 from greenlight.disk import read
@@ -16,7 +17,7 @@ def arguments(parser):
 
 def run(production, args):
     print(f'{production.name}: {production.top}')
-    found = [*folders(production), *order(production), *pieces(production), *board(production), *(heads(production) if args.heads else [])]
+    found = [*folders(production), *order(production), *pieces(production), *board(production), *masters(production), *(heads(production) if args.heads else [])]
     for program in ('ffmpeg', 'ffprobe'):
         if not shutil.which(program):
             print(f'note: {program} is not installed; `films` and `first-sight` need it')
@@ -62,8 +63,16 @@ def board(production):
             yield f'the job {row.who} works at {row.place}, and there is no such place'
 
 
+
+def masters(production):
+    for m in standing(production):
+        for what in (m.program, m.picture):
+            if what and not (production.top / what).exists():
+                yield f'the master {m.name} names {what}, and it is not there'
+
+
 def heads(production):
-    for top in (production.vision, production.departments, production.areas, production.knowledge, production.stock, production.verdicts):
+    for top in (production.vision, production.departments, production.areas, production.knowledge, production.stock, production.masters, production.verdicts):
         for page in sorted(top.rglob('*.md')):
             for fault in pages.faults(read(page)):
                 yield f'{production.shown(page)} {fault}'

@@ -15,6 +15,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
     "areas": "studio/areas",
     "knowledge": "studio/knowledge",
     "stock": "studio/stock",
+    "masters": "studio/masters",
     "record": "studio/record",
     "verdicts": "studio/verdicts",
     "output": "studio/output",

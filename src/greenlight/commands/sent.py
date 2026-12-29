@@ -4,7 +4,7 @@
     greenlight sent                       what waits for the patron's word
 
 A choice between two or three: send them one after the other with notes that begin with `Option 1: Name.`, `Option 2: Name.`"""
-from greenlight.commands import _sight
+from greenlight.commands import _masters, _sight
 from greenlight.commands._waiting import waiting
 from greenlight.core import gates, verdicts
 from greenlight.core.pages import one_line, top
@@ -28,6 +28,8 @@ def run(production, args):
     refuse(production, path, name, note)
     line = verdicts.sent_line(production.now(), name, mark(path), note)
     rewrite(production.sent, lambda text: on_top(text or TITLE, line))
+    for words in _masters.say_it_too(production, path):
+        print('Say this too:', words)
     print(f'{name} lies before {production.patron}. Say so in one short message: what it is, and what is still rough.')
 
 
@@ -39,6 +41,8 @@ def refuse(production, path, name, note):
         raise Refusal(f'{name} was shown on {before[0].at} and is another file now. What was shown is never written over: give the new one a new name.')
     if before:
         raise Refusal(f'{name} was shown already, on {before[0].at}.')
+    if lost := _masters.shut(production, path, name):
+        raise Refusal('\n- '.join(['Not everything that was won is still there:', *lost]))
     if not gates.is_open(read(production.gates), 'show', name):
         raise Refusal(f'The gate is not open. First: greenlight gate show {name}')
     if no := _sight.shut(production, path, name):

@@ -11,7 +11,7 @@ MOMENTS = {
     'start a production': ['init', 'new', 'place'],
     'start a job': ['gate', 'board', 'begin', 'heard', 'want', 'find'],
     'during a job': ['room', 'watch'],
-    'show a thing': ['films', 'first-sight', 'sent', 'verdict', 'ask', 'look-back'],
+    'show a thing': ['films', 'first-sight', 'masters', 'sent', 'verdict', 'ask', 'look-back'],
     'the hour': ['clock', 'answer', 'pace', 'record', 'sweep', 'offer'],
     'the graphics card': ['card'],
 }

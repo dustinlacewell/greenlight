@@ -79,6 +79,25 @@ from: laid down by greenlight new
 **Looks first at:**
 '''
 
+MASTER = '''---
+what: {what}
+state: raw
+basis: seen
+from: laid down by greenlight new
+---
+# {title}
+
+places: 
+program: 
+picture: 
+
+## Must be there
+
+1.
+
+## Kept for later
+'''
+
 STOCK = '''---
 what: {what}
 state: raw

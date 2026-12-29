@@ -16,6 +16,7 @@ A few words we use in a sense of our own:
 
 - **area:** a place, a part or a chapter of the film. **Piece:** one shot, scene or sound in it.
 - **first sight:** what strangers say about a film before anybody has explained it.
+- **master:** the one standing version of a thing that the film shows more than once, with everything that was loved in it.
 - **look-back:** the page a maker writes at the end of a job: what happened, and what is different for the next maker.
 - **gate:** a list of questions that must be answered in writing before the work goes on.
 - **heart:** the patron's sign for "the right direction, compared with what I have seen so far". It does not mean "finished".
