@@ -19,7 +19,7 @@ export function LibraryPage() {
               <Link to={s.to}>
                 <Icon name={s.icon} size={20} />
                 <b>{s.name}{s.to === '/words' && !!news && <i className="news">{news === 1 ? '1 new answer' : `${news} new answers`}</i>}
-                  {s.to === '/hearts' && !!loved && <small>{loved === 1 ? '1 piece' : `${loved} pieces`}</small>}</b>
+                  {s.to === '/hearts' && !!loved && <small>{loved === 1 ? '1 thing' : `${loved} things`}</small>}</b>
                 <span>{s.says}</span>
               </Link>
             </li>

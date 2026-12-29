@@ -16,7 +16,7 @@ function Lists({ card, efforts }: { card: CardPage; efforts: EffortRow[] }) {
   const now = useNow(10_000);
   return (
     <>
-      <section data-help="The piece of work that the graphics card draws at this moment.">
+      <section data-help="What the graphics card draws at this moment.">
         <h2>Drawing now</h2>
         {card.now ? <Drawing row={card.now} name={nameOf(efforts, card.now.effort)} now={now} />
           : card.outside ? <p className="card-free">Another program holds the card. It didn’t get in line, so we don’t know what it draws.</p>
@@ -39,7 +39,7 @@ export function CookingPage() {
     <main className="cooking-page">
       <div className="cooking-column">
         <h1>Cooking</h1>
-        <p className="page-says">All pictures and films are drawn by one graphics card, one piece of work after the other.</p>
+        <p className="page-says">All pictures and films are drawn by one graphics card, one job after the other.</p>
         {got ? <Lists card={got} efforts={efforts} /> : <Waits lost={lost} />}
       </div>
     </main>

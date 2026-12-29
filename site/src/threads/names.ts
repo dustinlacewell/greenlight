@@ -12,7 +12,7 @@ export function letters(who: string): string {
   return (words.length > 1 ? words[0][0] + words[1][0] : words[0]?.slice(0, 1) ?? '').toUpperCase();
 }
 
-const KINDS: Record<string, string> = { previz: 'a rough version', test: 'a test', study: 'a study', question: 'a question', take: 'a take' };
+const KINDS: Record<string, string> = { previz: 'a rough version', test: 'a test', study: 'a study', question: 'a question', take: 'a clip' };
 /** What a post says under its maker's name. */
 export const didWhat = (kind?: string): string => (kind === 'question' ? 'asks' : `put up ${KINDS[kind ?? ''] ?? 'something'}`);
 /** The same for a whole thread; words of the patron's own need no such line. */
