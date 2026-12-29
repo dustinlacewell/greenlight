@@ -17,6 +17,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
     "knowledge": "studio/knowledge",
     "stock": "studio/stock",
     "masters": "studio/masters",
+    "words": "studio/words.md",
     "record": "studio/record",
     "verdicts": "studio/verdicts",
     "output": "studio/output",
@@ -27,6 +28,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
   "not_pieces": [],
   "talks": [],
   "read_whole": [],
+  "find": {"also": [], "not": []},
   "also": {"clock": {}, "show": []},
   "queue": {"seats": 4, "share": 25},
   "sweep": {"days": 2},
@@ -45,6 +47,9 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `talks`: session files of the director's agent, from which `greenlight record` files the crew's conversations. Empty: nothing is filed.
 - `since`: for a production that moved in with work behind it, the minute it began with greenlight, `"2027-03-02 09:00"`. `clock` and `answer` don't ask any more for older verdicts, wants and things shown; `heard` and `find` still show them. Notes are always asked for.
 - `read_whole`: pages of the vision that every maker is handed whole, in this order; the others are named with their first line. Empty: as many pages as fit into 3000 words.
+- `paths.words`: the crew's own names for things, and the signs of trouble: [the word list](formats/words.md).
+- `find.also`: pages and programs outside these folders that `greenlight find` reads, too, like `"studio/*.py"`. Of a program it reads what it says of itself.
+- `find.not`: folders that `greenlight find` leaves out, like an exam with the answers in it.
 - `also.clock`: programs of your own whose lines `greenlight clock` adds, `{"TITLE": "command"}`. They run at the top of the production.
 - `also.show`: programs of your own that look at a film when somebody asks for the questions of `greenlight gate show FILM`; `{file}` stands for the film. Empty: `greenlight films look-over`.
 - `queue.seats`: how many programs may hold the graphics card's memory at once, for programs that take their turns themselves.

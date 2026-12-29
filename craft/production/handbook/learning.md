@@ -14,6 +14,7 @@ Makers do not remember. The next one knows only what it is handed. So a lesson c
 | what holds for this film and need not hold for the next: its colours, what its patron refused | `vision/departments/D.md` |
 | what good looks like | `departments/D/checks/` |
 | a thing somebody can use as it is | `stock/` |
+| a new name for a thing, or what one sees when a fault is there | `words.md`, so that `greenlight find` leads there |
 | what the department can and can't do | `departments/D/journal.md` |
 
 - **Change the line that was wrong.** Do not add one below it.

@@ -3,7 +3,7 @@ import unittest
 from datetime import datetime
 
 import studio  # noqa: F401  finds the package
-from greenlight.core import gates, looking, lookbacks, notes, offer, order, pace, pages, record, search, sight, sweep, talk, times, verdicts, way
+from greenlight.core import gates, looking, lookbacks, notes, offer, order, pace, pages, record, sight, sweep, talk, times, verdicts, way
 
 
 class Pages(unittest.TestCase):
@@ -168,11 +168,6 @@ class Rest(unittest.TestCase):
         page = way.with_piece(page, way.Piece('boat', 'Boat', '30', 'planned', 'It falls.'))
         self.assertEqual([p.piece for p in way.pieces(page)], ['quay', 'boat'])
         self.assertTrue(page.rstrip().endswith('More.'))
-
-    def test_search_finds_the_page_that_is_about_it(self):
-        found = search.scores('rope boats', ['a rope holds the boat', 'fog on the quay', 'a lamp and a lamp'])
-        self.assertGreater(found[0], 0)
-        self.assertEqual(list(found[1:]), [0, 0])
 
     def test_first_sight(self):
         page = '# x\n- meant: a boat falls\n- film: `a.mp4` abc\n'

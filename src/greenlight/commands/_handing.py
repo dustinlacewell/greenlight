@@ -108,7 +108,7 @@ def more_of(production, name):
             yield f'- {production.shown(page)}: {production.what(page)}'
     for folder in sorted(p for p in home.glob('*') if p.is_dir() and p.name not in KNOWN and not p.name.startswith(('_', '.'))):
         if many := sum(1 for _ in folder.rglob('*.md')):
-            yield f'- {production.shown(folder)}/: {many} pages. greenlight find WORDS --in craft'
+            yield f'- {production.shown(folder)}/: {many} pages. greenlight find WORDS --more craft'
 
 
 def lessons(production, _, __, names):

@@ -22,6 +22,7 @@ DEFAULTS = {
         'knowledge': 'studio/knowledge',
         'stock': 'studio/stock',
         'masters': 'studio/masters',
+        'words': 'studio/words.md',
         'record': 'studio/record',
         'verdicts': 'studio/verdicts',
         'output': 'studio/output',
@@ -32,6 +33,7 @@ DEFAULTS = {
     'not_pieces': [],
     'talks': [],
     'read_whole': [],
+    'find': {'also': [], 'not': []},
     'also': {'clock': {}, 'show': []},
     'queue': {'seats': 4, 'share': 25},
     'sweep': {'days': 2},
@@ -119,6 +121,8 @@ class Production:
         return self.folder('in_this_film') if self.settings['paths']['in_this_film'] else self.vision / 'departments'
     @property
     def masters(self): return self.folder('masters')
+    @property
+    def words(self): return self.folder('words')
     @property
     def record(self): return self.folder('record')
     @property

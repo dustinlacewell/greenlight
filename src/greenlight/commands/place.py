@@ -6,7 +6,7 @@ Names areas and pieces without a folder or without a row, and, with --heads, pag
 import shutil
 
 from greenlight.commands._masters import standing
-from greenlight.core import pages, way
+from greenlight.core import pages, way, wordlist
 from greenlight.core.jobs import rows
 from greenlight.disk import read
 
@@ -17,7 +17,7 @@ def arguments(parser):
 
 def run(production, args):
     print(f'{production.name}: {production.top}')
-    found = [*folders(production), *for_departments(production), *order(production), *pieces(production), *board(production), *masters(production), *(heads(production) if args.heads else [])]
+    found = [*folders(production), *for_departments(production), *order(production), *pieces(production), *board(production), *masters(production), *words(production), *(heads(production) if args.heads else [])]
     for program in ('ffmpeg', 'ffprobe'):
         if not shutil.which(program):
             print(f'note: {program} is not installed; `films` and `first-sight` need it')
@@ -69,12 +69,24 @@ def board(production):
             yield f'the job {row.who} works at {row.place}, and there is no such place'
 
 
-
 def masters(production):
     for m in standing(production):
         for what in (m.program, m.picture):
             if what and not (production.top / what).exists():
                 yield f'the master {m.name} names {what}, and it is not there'
+
+
+def words(production):
+    things, signs = wordlist.parse(read(production.words))
+    names, page = {t.name for t in things}, production.shown(production.words)
+    for line in (*things, *signs):
+        for first in line.first:
+            if not production.page_named(first):
+                yield f'{page} sends people to {first}, and it is not there'
+    for thing in things:
+        for other in thing.see:
+            if other not in names:
+                yield f'{page}: {thing.name} points to `{other}`, and that has no line'
 
 
 def heads(production):
