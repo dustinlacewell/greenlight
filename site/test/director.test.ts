@@ -229,7 +229,7 @@ describe('at the door', () => {
   let end = () => {};
   beforeAll(async () => {
     own = fixture();
-    const ctx = { ...context(own.root), director: directorDoor(own.root, play.runner) };
+    const ctx = { ...context(own.root), director: directorDoor(own.root, async ({ second }) => `cache/frame-${second}.jpg`, play.runner) };
     token = ctx.director.token;
     end = ctx.director.end;
     server = serve(ctx, door, own.root);
@@ -303,7 +303,7 @@ describe('at the door', () => {
     expect(JSON.parse(body.slice(6))).toMatchObject({ token, whole: true, said: [], standing: { state: 'asleep' } });
     const said = await ask('say', { 'sec-fetch-site': 'same-origin' }, { ...hello(1), on: { thing: 'quay-gate', file: 'studio/output/opening/quay-gate/door.mp4', second: 2.5 } });
     expect(said.status).toBe(200);
-    await soon(() => expect(play.last?.sent[0]).toContain('at 2.5 s'));
+    await soon(() => expect(play.last?.sent[0]).toContain('`cache/frame-2.5.jpg`'));
     expect(readFileSync(join(own.root, talkFile()), 'utf8')).toContain('"second":2.5');
     expect(play.last.order.instructions).toMatch(/You direct a film\.[\s\S]*page "Director"/);
   });

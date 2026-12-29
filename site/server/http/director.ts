@@ -8,6 +8,7 @@ import { claude } from '../director/claude.ts';
 import { director, type Director } from '../director/director.ts';
 import { keptIn, placeIn, talkFile, talkIn } from '../director/keep.ts';
 import { mayNot } from '../director/may.ts';
+import type { MomentOf } from '../director/moment.ts';
 import type { Runner } from '../director/runner.ts';
 import { pageOf } from '../director/talk.ts';
 import { instructions } from '../director/who.ts';
@@ -39,7 +40,7 @@ function pointOf(root: string, v: unknown): Point | undefined {
   return Object.keys(point).length ? point : undefined;
 }
 
-export function directorDoor(root: string, runner: Runner = claude) {
+export function directorDoor(root: string, moment?: MomentOf, runner: Runner = claude) {
   /** One for each start of the site: a page that has it was given it by this very server. */
   const token = randomBytes(32).toString('hex');
   const lines = new Set<ServerResponse>();
@@ -47,7 +48,7 @@ export function directorDoor(root: string, runner: Runner = claude) {
   let one: Director | undefined;
   /** Made when it is first needed, once the production's settings are read. */
   const his = (): Director => (one ??= director({
-    root, runner, talk: talkIn(root), kept: keptIn(root), place: placeIn(root, where, token.slice(0, 12)), model: production.model, file: talkFile(),
+    root, runner, moment, talk: talkIn(root), kept: keptIn(root), place: placeIn(root, where, token.slice(0, 12)), model: production.model, file: talkFile(),
     instructions: () => instructions(root, production.patron, talkFile()),
   }));
 

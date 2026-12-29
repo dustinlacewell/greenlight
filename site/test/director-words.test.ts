@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Said } from '../shared/director.ts';
 import { askAddress, pointIn } from '../src/director/address.ts';
 import { filmPaths } from '../src/director/named.ts';
-import { joined, nowWords, rowsOf, workWords } from '../src/director/rows.ts';
+import { answersWords, joined, nowWords, rowsOf, workWords } from '../src/director/rows.ts';
 import { directorsEnv } from '../server/director/env.ts';
 import { forGood } from '../server/director/for-good.ts';
 import { afterCut, endOf, firstWords, handed } from '../server/director/hand.ts';
@@ -41,6 +41,7 @@ describe('what is handed to the director', () => {
     const words = handed(said('Too clean.', 'patron', { on: { thing: 'harbour/first-boat', file: 'studio/output/a.mp4', second: 12.4 }, pictures: ['studio/vision/marks/a.png'] }));
     expect(words).toBe('Too clean.\n\n[They point at harbour/first-boat, `studio/output/a.mp4`, at 12.4 s (0:12.4)]\n\n[They sent a picture. Look at it first: `studio/vision/marks/a.png`]');
   });
+  it('shows the moment of a film as a picture', () => expect(handed(said('Here.', 'patron', { on: { file: 'a.mp4', second: 1 } }), 'cache/f.jpg')).toContain('This is that moment as a picture, look at it first: `cache/f.jpg`'));
   it('gives a new one the end of the talk, never more than fits', () => {
     const long = Array.from({ length: 60 }, (_, i) => said(`m-${i}`, 'patron', { words: 'stone '.repeat(100) }));
     expect(endOf(long).length).toBeLessThan(12_001);
@@ -74,7 +75,7 @@ describe('"and don\'t ask again"', () => {
   const rule = (ruleContent?: string) => ({ type: 'addRules' as const, behavior: 'allow' as const, destination: 'localSettings' as const, rules: [{ toolName: 'Bash', ruleContent }] });
   it('says what it lets through, and holds for this session alone', () => {
     expect(forGood([rule('greenlight find:*')])).toEqual({ words: 'commands that begin with "greenlight find"', rules: [{ ...rule('greenlight find:*'), destination: 'session' }] });
-    expect(forGood([{ type: 'setMode', mode: 'acceptEdits', destination: 'session' }])?.words).toBe('every change of a file in this production');
+    expect(forGood([{ type: 'setMode', mode: 'acceptEdits', destination: 'session' }])?.words).toContain('deleting');
   });
   it('is not offered for a mode that asks nothing any more, not even beside another rule', () => {
     expect(forGood([])).toBeUndefined();
@@ -136,9 +137,11 @@ describe('the talk on the page', () => {
     const talk = [said('a', 'patron'), said('b', 'patron'), said('q', 'director', { kind: 'question' }), said('y', 'patron', { kind: 'answer', to: 'q', yes: true, words: 'Yes' }),
       said('o', 'director', { kind: 'question' }), said('c', 'director', { at: '2027-03-03 09:00', words: 'See `studio/output/x.mp4`' })];
     const rows = rowsOf(talk, new Set(['o']));
-    expect(rows.map((r) => r.is)).toEqual(['day', 'words', 'words', 'question', 'day', 'words']);
+    expect(rows.map((r) => r.is)).toEqual(['day', 'words', 'words', 'questions', 'day', 'words']);
     expect(rows[2]).toMatchObject({ goesOn: true });
-    expect(rows[3]).toMatchObject({ answer: { words: 'Yes' } });
+    expect(rows[3]).toMatchObject({ list: [{ answer: { words: 'Yes' } }] });
+    const [yes, no] = [true, false].map((v) => ({ one: said('q', 'director'), answer: said('y', 'patron', { yes: v }) }));
+    expect([answersWords([yes, yes, yes]), answersWords([yes, no, { one: yes.one }])]).toEqual(['3 questions, you said yes to all', '3 questions: 1 yes, 1 no, 1 not answered']);
     expect(rows[5]).toMatchObject({ files: ['studio/output/x.mp4'] });
   });
   it('takes each message once', () => expect(joined([said('a', 'patron')], [said('a', 'patron'), said('b', 'site')]).map((s) => s.id)).toEqual(['a', 'b']));

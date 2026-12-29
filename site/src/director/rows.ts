@@ -2,10 +2,11 @@
 import type { Said, Standing } from '../../shared/director.ts';
 import { filmPaths } from './named.ts';
 
+export interface Answered { one: Said; /** missing: never decided */ answer?: Said }
 export type Row =
   | { is: 'day'; key: string; ts: number }
   | { is: 'words'; key: string; one: Said; ts: number; /** the same person goes on, within a few minutes */ goesOn: boolean; files: string[] }
-  | { is: 'question'; key: string; one: Said; ts: number; /** missing: never decided */ answer?: Said }
+  | { is: 'questions'; key: string; list: Answered[] }
   | { is: 'note'; key: string; one: Said; ts: number };
 
 const NEAR = 5 * 60_000;
@@ -26,7 +27,10 @@ export function rowsOf(said: Said[], open: Set<string> = new Set()): Row[] {
       last = undefined;
     }
     if (one.kind === 'question') {
-      rows.push({ is: 'question', key: one.id, one, ts, answer: answers.get(one.id) });
+      const before = rows.at(-1);
+      const answered = { one, answer: answers.get(one.id) };
+      if (before?.is === 'questions') before.list.push(answered);
+      else rows.push({ is: 'questions', key: one.id, list: [answered] });
       last = undefined;
     } else if (one.who === 'site') {
       rows.push({ is: 'note', key: one.id, one, ts });
@@ -37,6 +41,14 @@ export function rowsOf(said: Said[], open: Set<string> = new Set()): Row[] {
     }
   }
   return rows;
+}
+
+/** "9 questions, you said yes to all" */
+export function answersWords(list: Answered[]): string {
+  const [yes, no] = [true, false].map((v) => list.filter((q) => q.answer?.yes === v).length);
+  const none = list.length - yes - no;
+  if (yes === list.length) return `${list.length} questions, you said yes to all`;
+  return `${list.length} questions: ${[yes && `${yes} yes`, no && `${no} no`, none && `${none} not answered`].filter(Boolean).join(', ')}`;
 }
 
 /** What comes from the server joins what is here already: each message once, in its order. */

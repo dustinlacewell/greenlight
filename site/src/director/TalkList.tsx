@@ -11,10 +11,13 @@ import { base, day, hour, length } from '../ui/format.ts';
 import { Link } from '../ui/Link.tsx';
 import { Markdown } from '../ui/Markdown.tsx';
 import type { Outgoing } from './outbox.ts';
-import { rowsOf, type Row } from './rows.ts';
+import { answersWords, rowsOf, type Answered, type Row } from './rows.ts';
 import { useFoot } from './useFoot.ts';
 
 /** What they point at. It opens there, at that second. */
+/** so many questions in a row stand open */
+const FEW = 2;
+
 export function PointWords({ on }: { on: Point }) {
   const { index } = useHere();
   const name = on.thing ? index.nameOf(on.thing) : base(on.file ?? '');
@@ -53,11 +56,19 @@ function Words({ row }: { row: Extract<Row, { is: 'words' }> }) {
     </article>
   );
 }
+function Question({ one, answer }: Answered) {
+  return <p id={one.id} className="talk-note">{one.words}. <b>{answer ? `You said: ${answer.words}` : 'Not answered'}</b></p>;
+}
+/** Many in a row are one line: a day of work has many, and the talk is what was said. */
+function Questions({ list }: { list: Answered[] }) {
+  if (list.length <= FEW) return <>{list.map((q) => <Question key={q.one.id} {...q} />)}</>;
+  return <details className="talk-questions"><summary>{answersWords(list)}</summary>{list.map((q) => <Question key={q.one.id} {...q} />)}</details>;
+}
 function One({ row }: { row: Row }) {
   if (row.is === 'day') return <h2 className="talk-day">{day(row.ts)}</h2>;
   if (row.is === 'words') return <Words row={row} />;
   if (row.is === 'note') return <p id={row.key} className="talk-note">{row.one.words}</p>;
-  return <p id={row.key} className="talk-note">{row.one.words}. <b>{row.answer ? `You said: ${row.answer.words}` : 'Not answered'}</b></p>;
+  return <Questions list={row.list} />;
 }
 
 function Sending({ one, onAgain, onDrop }: { one: Outgoing; onAgain: () => void; onDrop: () => void }) {

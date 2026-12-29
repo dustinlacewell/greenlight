@@ -32,7 +32,12 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
   // A message named in the address, from a notice perhaps.
   const named = location.hash.slice(1);
   const there = said.some((s) => s.id === named);
-  useEffect(() => { if (there) document.getElementById(named)?.scrollIntoView({ block: 'center' }); }, [named, there]);
+  useEffect(() => {
+    const it = there && document.getElementById(named);
+    if (!it) return;
+    it.closest('details')?.setAttribute('open', '');
+    it.scrollIntoView({ block: 'center' });
+  }, [named, there]);
   if (refused) return <NotHere why={`${refused[0].toUpperCase()}${refused.slice(1)}.`} />;
   const quietly = (job: Promise<void>) => void job.catch(() => { /* the line above says that the site is away */ });
   return (

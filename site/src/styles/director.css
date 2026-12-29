@@ -17,6 +17,9 @@
 .talk-day:first-child { margin-top: 0; }
 .talk-note { max-width: 60ch; margin: var(--s3) auto; font-size: var(--t2); color: var(--dim); text-align: center; overflow-wrap: anywhere; }
 .talk-note b { font-weight: 600; color: var(--text); }
+.talk-questions summary { width: fit-content; min-height: 32px; margin: var(--s2) auto; padding: 0 var(--s3); font-size: var(--t2); line-height: 32px; color: var(--dim); cursor: pointer; list-style: none; }
+.talk-questions summary::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px var(--s2); border: solid var(--dim); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+.talk-questions[open] summary::after { margin-bottom: 0; rotate: 225deg; }
 .talk-empty { max-width: 52ch; margin: auto; text-align: center; }
 .talk-empty h1 { font-size: var(--t4); }
 .talk-empty p { margin: var(--s2) 0 0; color: var(--dim); }

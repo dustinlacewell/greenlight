@@ -9,6 +9,7 @@ import { afterCut, firstWords, handed } from './hand.ts';
 import { asking, doing, openSigns } from './in-words.ts';
 import type { Keeper, Kept, Place, Talk } from './keep.ts';
 import { masked } from './mask.ts';
+import type { MomentOf } from './moment.ts';
 import type { Heard, Runner, Session } from './runner.ts';
 import { unanswered } from './talk.ts';
 import { isLostSession, kindOfError, troubleOf } from './trouble.ts';
@@ -23,6 +24,7 @@ export interface Parts {
   /** the talk's path from the top of the production */
   file: string;
   instructions(): string;
+  moment?: MomentOf;
   now?: () => Date;
 }
 type Asks = Extract<Heard, { is: 'asks' }>;
@@ -30,7 +32,7 @@ type Asks = Extract<Heard, { is: 'asks' }>;
 const STOP_WAITS = 5000;
 const newId = () => `m-${randomBytes(6).toString('hex')}`;
 
-export function director({ root, runner, talk, kept, place, model, file, instructions, now = () => new Date() }: Parts) {
+export function director({ root, runner, talk, kept, place, model, file, instructions, moment = async () => undefined, now = () => new Date() }: Parts) {
   const pages = new Set<(news: News) => void>();
   const open = new Map<string, Asks & { asked: Asked }>();
   let standing: Standing = { state: 'asleep', atWork: [], asked: [] };
@@ -145,7 +147,10 @@ export function director({ root, runner, talk, kept, place, model, file, instruc
     stand({ state: 'working', trouble: undefined });
     const here = await running();
     if (!here) return;
-    const words = [before, ...(ran && one ? [one] : unanswered(talk.read())).map(handed)].filter(Boolean).join('\n\n');
+    // A film that cannot be read keeps no words back.
+    const theirs = await Promise.all((ran && one ? [one] : unanswered(talk.read())).map(async (s) => handed(s, s.on && await moment(s.on).catch(() => undefined))));
+    if (session !== here) return;
+    const words = [before, ...theirs].filter(Boolean).join('\n\n');
     before = '';
     if (!words) return stand({ state: 'resting' });
     keep({ busy: true, makers: standing.atWork.filter((t) => t.maker).map((t) => t.what) });

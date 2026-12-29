@@ -22,13 +22,13 @@ Greenlight never holds anything that belongs to one film. A production never hol
   - `queue/` : one job at a time on the graphics card, fair order, room for the person at the screen. Optional.
   - `template/` : what `greenlight init` lays down for a new production.
 - `craft/` : the shared departments. Each has its purpose, handbook, checks and exam. General craft only.
-- `site/` : the site where the person watches, judges and reads. TypeScript. It reads a production's files and writes only verdicts, notes, answers and hearts.
+- `site/` : the site where the person watches, judges and reads. TypeScript. It reads a production's files and writes only verdicts, notes, answers, hearts and the talk with the director.
 - `docs/` : how the arrangement works, and the file formats.
 
 ## Seams
 
 1. **`greenlight.json`** is the only thing the command and the site both read to find their way. Every folder can be moved in it, so an existing production can adopt Greenlight without moving its files.
-2. **The files are the interface.** The command and the site never call each other. Both read and write the pages described in `docs/formats/`. A format changes there first, then on both sides in the same commit.
+2. **The files are the interface.** The command and the site never call each other. (The director whom the site runs is an agent like any other: it uses the command, the site does not.) Both read and write the pages described in `docs/formats/`. A format changes there first, then on both sides in the same commit.
 3. **Shared craft lies under a production's own craft.** `greenlight begin` hands a maker the shared handbook of a department first, then what this production added. A production writes only into its own layer.
 4. **Craft climbs back.** `greenlight offer PAGE` copies a page of a production into `craft/`, ready for a pull request, after a check that nothing of the film is in it. This is how one production makes the next one better.
 

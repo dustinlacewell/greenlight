@@ -16,7 +16,7 @@ function ruleWords({ toolName, ruleContent }: Rule): string {
 function wordsOf(one: PermissionUpdate): string[] | undefined {
   if (one.type === 'addRules' && one.behavior === 'allow') return one.rules.map(ruleWords);
   if (one.type === 'addDirectories') return one.directories.map((d) => `the folder ${d}`);
-  if (one.type === 'setMode' && one.mode === 'acceptEdits') return ['every change of a file in this production'];
+  if (one.type === 'setMode' && one.mode === 'acceptEdits') return ['all work on files in this production, also deleting and moving them'];
   return undefined;
 }
 

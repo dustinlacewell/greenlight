@@ -2,11 +2,11 @@
 import type { Said } from '../../shared/director.ts';
 import { lineOf, pointWords } from './talk.ts';
 
-/** `[ … ]` marks what the site adds to their words. */
-export function handed({ words, on, pictures }: Said): string {
+/** `[ … ]` marks what the site adds to their words. `moment`: the frame of the film they point at. */
+export function handed({ words, on, pictures }: Said, moment?: string): string {
   const at = on ? pointWords(on) : '';
   return [words,
-    at && `[They point at ${at}]`,
+    at && `[They point at ${at}${moment ? `. This is that moment as a picture, look at it first: \`${moment}\`` : ''}]`,
     pictures?.length && `[They sent ${pictures.length === 1 ? 'a picture' : 'pictures'}. Look at ${pictures.length === 1 ? 'it' : 'them'} first: ${pictures.map((p) => `\`${p}\``).join(', ')}]`,
   ].filter(Boolean).join('\n\n');
 }
