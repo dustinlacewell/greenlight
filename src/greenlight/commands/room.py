@@ -45,6 +45,7 @@ def say(production, page, who, words):
     day, clock = production.now().split()
     heading = '' if f'# {day}\n' in read(page) else f'# {day}\n\n'
     append(page, heading + talk.turn(clock, who, words))
+    print(f'said in {production.shown(page)}')
 
 
 def hear(production, piece, who, wait, called):
