@@ -7,7 +7,7 @@ import type { Said } from '../shared/director.ts';
 import { inWords } from '../shared/embeds.ts';
 import { askAddress, pointIn } from '../src/director/address.ts';
 import { namedIn, partsOf, shownIn } from '../src/director/parts.ts';
-import { answersWords, busy, joined, nowWords, rowsOf, workWords } from '../src/director/rows.ts';
+import { answersWords, busy, joined, nowWords, rowsOf, troubleShown, workWords } from '../src/director/rows.ts';
 import { nobodyAsked } from '../server/director/claude.ts';
 import { directorsEnv } from '../server/director/env.ts';
 import { forGood } from '../server/director/for-good.ts';
@@ -100,6 +100,14 @@ describe('trouble', () => {
     expect(troubleOf('limit', { now, until: new Date(2027, 2, 2, 18, 0).getTime() }).words).toContain('free again at 18:00');
     expect(troubleOf('limit', { now, until: new Date(2027, 2, 4, 9, 0).getTime() }).words).toContain('on Thursday 4 March at 09:00');
     expect(troubleOf('limit', { now }).words).toContain('Try again later');
+  });
+  it('does not call it an end while the director or a maker is at work', () => {
+    const trouble = troubleOf('other');
+    const maker = { id: 'm', what: 'a lantern', maker: true };
+    expect(troubleShown({ state: 'working', atWork: [], asked: [], trouble })).toBeUndefined();
+    expect(troubleShown({ state: 'resting', atWork: [maker], asked: [], trouble })?.words).toContain('makers work on');
+    expect(troubleShown({ state: 'resting', atWork: [], asked: [], trouble })).toBe(trouble);
+    expect(troubleShown({ state: 'working', atWork: [], asked: [], trouble: troubleOf('login') })?.kind).toBe('login');
   });
   it('says where to look when its program does not start', () => expect(troubleOf('program').words).toContain('host.log'));
 });

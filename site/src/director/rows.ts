@@ -1,5 +1,5 @@
 /** The talk as it stands on the page: days between the messages, and each question together with its answer. Pure. */
-import type { Said, Standing } from '../../shared/director.ts';
+import type { Said, Standing, Trouble } from '../../shared/director.ts';
 import { partsOf, type Part } from './parts.ts';
 
 export interface Answered { one: Said; /** missing: never decided */ answer?: Said }
@@ -70,6 +70,12 @@ export function nowWords({ state, doing, asked, atWork, trouble }: Standing): st
   if (atWork.some((t) => t.maker)) return 'Waits for its makers. You can write';
   if (state === 'asleep' && trouble) return 'Not running';
   return state === 'asleep' ? 'Asleep. It wakes when you write' : 'Ready';
+}
+/** An error without a name is no end while something goes on: a request is sent again by itself, and a maker that comes back wakes the director. */
+export function troubleShown({ trouble, state, atWork }: Standing): Trouble | undefined {
+  if (trouble?.kind !== 'other') return trouble;
+  if (state === 'working') return undefined;
+  return atWork.some((t) => t.maker) ? { kind: 'other', words: 'One step of the director failed. Its makers work on, and it goes on when one of them comes back or when you write.' } : trouble;
 }
 /** "2 makers and 1 program at work" */
 export function workWords(atWork: Standing['atWork']): string {

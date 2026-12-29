@@ -225,6 +225,27 @@ describe('when it goes wrong', () => {
     expect(now()).toMatchObject({ state: 'asleep', trouble: { kind: 'limit' } });
     one.end();
   });
+  it('is not troubled by a request that is sent again by itself, and writes down an error without a name', async () => {
+    const play = player();
+    const { one, now } = open(play);
+    const down = vi.spyOn(console, 'error').mockImplementation(() => {});
+    one.say('Hello', { id: id(1) });
+    await soon(() => expect(play.last?.sent).toHaveLength(1));
+    play.last.hear({ is: 'retries', error: 'unknown', text: '' });
+    expect(now().trouble).toBeUndefined();
+    play.last.hear({ is: 'retries', error: 'overloaded', text: '' });
+    expect(now().trouble?.kind).toBe('busy');
+    play.last.hear({ is: 'thinks', anew: true });
+    expect(now().trouble).toBeUndefined();
+    play.last.hear({ is: 'rests' });
+    play.last.hear({ is: 'retries', error: 'overloaded', text: '' });
+    expect(now().trouble).toBeUndefined();
+    play.last.hear({ is: 'trouble', error: 'invalid_request', text: 'the lantern is too long' });
+    expect(now().trouble?.kind).toBe('other');
+    expect(down.mock.calls.flat().join(' ')).toContain('invalid_request: the lantern is too long');
+    down.mockRestore();
+    one.end();
+  });
 });
 
 describe('at the door', () => {

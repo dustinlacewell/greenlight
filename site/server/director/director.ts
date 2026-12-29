@@ -67,6 +67,18 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   }
   const inTrouble = (kind: TroubleKind, more: Parameters<typeof troubleOf>[1] = {}) => stand({ trouble: troubleOf(kind, { now: now(), ...more }) });
 
+  /** A request that is sent again by itself is no end. Only what the patron can mend, or has to wait for, is told. */
+  function triesAgain({ error, text, until }: Extract<Heard, { is: 'retries' }>): void {
+    const kind = kindOfError(error, text);
+    if (kind !== 'other' && (kind !== 'busy' || standing.state === 'working')) inTrouble(kind, { until });
+  }
+  /** What has no name for the patron is written down with the program's own words, so that it can be found out. */
+  function stops({ error, text, until }: Omit<Extract<Heard, { is: 'trouble' }>, 'is'>): void {
+    const kind = kindOfError(error, text);
+    if (kind === 'other') console.error(`${clockText(now())} a turn ended with an error: ${error || 'no name'}: ${masked(text).slice(0, 400) || 'no words'}`);
+    inTrouble(kind, { until });
+  }
+
   const asked = () => [...open.values()].map((a) => a.asked);
   function ask(a: Asks): void {
     const wish = asking({ tool: a.tool, input: a.input, root, maker: a.maker, outside: a.outside });
@@ -99,22 +111,22 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     if ((h.is === 'thinks' && h.anew) || h.is === 'rests' || h.is === 'trouble') reaching.heard();
     if (h.is === 'session') keep({ session: h.id });
     else if (h.is === 'works') stand({ state: 'working', trouble: undefined });
-    else if (h.is === 'thinks') stand({ state: 'working', doing: undefined });
+    else if (h.is === 'thinks') stand({ state: 'working', doing: undefined, trouble: undefined });
     else if (h.is === 'writes') stand({ state: 'working', doing: writing(h.tool) });
     else if (h.is === 'says') { const words = h.words.replace(QUIET, '').trim(); if (words) write({ who: 'director', words }); }
     else if (h.is === 'does') stand({ state: 'working', doing: masked(doing(h.tool, h.input, root)) });
     else if (h.is === 'atWork') { stand({ atWork: h.list }); keep({ makers: h.list.filter((t) => t.maker).map((t) => t.what) }); }
     else if (h.is === 'asks') ask(h);
     else if (h.is === 'withdrawn') withdraw(h.id);
-    else if (h.is === 'retries') inTrouble(kindOfError(h.error, h.text), { until: h.until });
+    else if (h.is === 'retries') triesAgain(h);
     else if (h.is === 'rests') { keep({ busy: false }); stand({ state: 'resting', trouble: undefined }); }
     else if (isLostSession(h.text)) beginAnew();
-    else if (h.is === 'trouble') { keep({ busy: false }); stand({ state: 'resting' }); inTrouble(kindOfError(h.error, h.text), { until: h.until }); }
+    else if (h.is === 'trouble') { keep({ busy: false }); stand({ state: 'resting' }); stops(h); }
     else {
       // What went wrong before it ended says more than that it ended.
       const known = standing.trouble;
       gone();
-      if (!known) inTrouble(kindOfError('', h.text));
+      if (!known) stops({ error: '', text: h.text });
     }
   }
 

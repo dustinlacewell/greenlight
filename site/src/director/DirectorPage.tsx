@@ -11,6 +11,7 @@ import { DIRECTOR, pointIn } from './address.ts';
 import { NowLine } from './NowLine.tsx';
 import { outbox, useOutbox } from './outbox.ts';
 import { Questions } from './Questions.tsx';
+import { troubleShown } from './rows.ts';
 import { TalkList } from './TalkList.tsx';
 import { useTalk } from './useTalk.ts';
 import { WritingBox } from './WritingBox.tsx';
@@ -39,12 +40,13 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
     it.scrollIntoView({ block: 'center' });
   }, [named, there]);
   if (refused) return <NotHere why={`${refused[0].toUpperCase()}${refused.slice(1)}.`} />;
+  const trouble = standing && troubleShown(standing);
   const quietly = (job: Promise<void>) => void job.catch(() => { /* the line above says that the site is away */ });
   return (
     <main className="director-page">
       <TalkList said={said} earlier={earlier} standing={standing} lost={lost} sending={sending} onOlder={deeds.older} onAgain={(one) => void deeds.send(one)} onDrop={(one) => outbox.drop(one.id)} />
       <div className="talk-dock">
-        {standing?.trouble && <TroubleLine of={standing.trouble} onAgain={standing.state === 'working' ? undefined : () => quietly(deeds.again())} />}
+        {standing && trouble && <TroubleLine of={trouble} onAgain={standing.state === 'working' ? undefined : () => quietly(deeds.again())} />}
         <Questions asked={standing?.asked ?? []} onAnswer={deeds.answer} />
         <NowLine standing={standing} lost={lost} onStop={() => quietly(deeds.stop())} onStopOne={(id) => quietly(deeds.stopOne(id))} />
         <WritingBox from={from} onSend={(one) => { outbox.add(one); void deeds.send(one); }} />
