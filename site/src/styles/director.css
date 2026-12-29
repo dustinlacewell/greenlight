@@ -65,7 +65,7 @@ a.point:hover { color: var(--press); }
 .director-page .for-good { display: block; min-height: 32px; margin: var(--s2) 0 0 auto; padding: 0; border: 0; background: none; font-size: var(--t2); font-weight: 400; color: var(--press); text-align: right; white-space: normal; overflow-wrap: anywhere; }
 .director-page .for-good:hover:not(:disabled) { background: none; text-decoration: underline; text-underline-offset: 3px; }
 
-.now-line { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s2); align-items: center; min-height: 36px; font-size: var(--t2); color: var(--dim); }
+.now-line { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; gap: var(--s2); align-items: center; min-height: 36px; font-size: var(--t2); color: var(--dim); }
 .now-line p { display: flex; align-items: center; gap: var(--s2); min-width: 0; margin: 0; }
 .now-line p span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .now-line time { flex: none; color: var(--dim); }
