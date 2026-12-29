@@ -1,10 +1,12 @@
 import { readdirSync, statSync, type Dirent } from 'node:fs';
 import { join } from 'node:path';
+import { kindOf } from './kinds.ts';
 
 export interface Found { path: string; mtime: number; size: number }
 const SKIP = /^(\.|__pycache__$|tmp$|node_modules$|frames?$)/;
-/** Numbered frames of a film are not pictures of a shot. */
-const FRAME = /(^|[-_.])?\d{3,}\.[a-z]+$/i;
+const NUMBERED = /\d{3,}\.[a-z]+$/i;
+/** Numbered frames of a film are not pictures of a shot. A film may well end in a number: its width. */
+const isFrame = (name: string): boolean => NUMBERED.test(name) && kindOf(name) !== 'video';
 
 const entries = (dir: string): Dirent[] => {
   try { return readdirSync(dir, { withFileTypes: true }); } catch { return []; }
@@ -30,7 +32,7 @@ function walk(root: string, rel: string, depth: number, want: (name: string) => 
 export function expand(root: string, where: string, want: (name: string) => boolean): Found[] {
   const place = where.replace(/\/+$/, '');
   if (place.includes('..') || /^([/\\]|[a-z]:)/i.test(place)) return [];
-  const keep = (name: string) => want(name) && !FRAME.test(name);
+  const keep = (name: string) => want(name) && !isFrame(name);
   const out: Found[] = [];
   if (place.includes('*')) {
     const cut = place.lastIndexOf('/');
