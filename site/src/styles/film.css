@@ -86,6 +86,7 @@
 .said .body.open { max-height: none; mask-image: none; cursor: auto; }
 .said .title { font-weight: 600; }
 .about-file { margin: 4px 0 6px; }
+.about-file .thing-row { padding: 0; }
 .more { background: none; border: 0; padding: 2px 0; color: var(--press); text-decoration: underline; text-underline-offset: 3px; }
 .more.wide { display: block; width: 100%; padding: 12px; }
 .answer { margin: 6px 0 0; color: var(--dim); border-left: 2px solid var(--high); padding-left: 8px; }
