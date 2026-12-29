@@ -32,6 +32,7 @@ Greenlight never holds anything that belongs to one film. A production never hol
 3. **Shared craft lies under a production's own craft.** `greenlight begin` hands a maker the shared handbook of a department first, then what this production added. A production writes only into its own layer.
    Craft and film stay apart there, too: a page of a department holds no word of any one film, and what holds for this film alone lies in one page beside its vision, `studio/vision/departments/DEPARTMENT.md`. `begin` prints both. So the craft can go on to the next film, and be offered, as it is.
 4. **Craft climbs back.** `greenlight offer PAGE` copies a page of a production into `craft/`, ready for a pull request, after a check that nothing of the film is in it. This is how one production makes the next one better.
+5. **Parts travel as a kit.** What Greenlight itself never holds, like renderers and sound makers, goes from hand to hand as a folder with a `kit.json` ([its format](formats/kits.md)). `greenlight take-in KIT` lays it into the stock and the handbooks of a production. Nothing of a kit is run, and nothing is written over.
 
 ## Rules for the code
 

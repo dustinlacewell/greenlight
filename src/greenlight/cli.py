@@ -9,7 +9,7 @@ from greenlight.disk import Refusal, speak_utf8
 from greenlight.production import find
 
 MOMENTS = {
-    'start a production': ['init', 'new', 'place'],
+    'start a production': ['init', 'new', 'take-in', 'place'],
     'start a job': ['gate', 'board', 'begin', 'heard', 'want', 'find'],
     'during a job': ['room', 'feed', 'watch', 'masters'],
     'end a job': ['look-back', 'hand-in'],

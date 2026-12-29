@@ -47,6 +47,8 @@ cd my-film
 
 **Or let the site hold the director.** Its page "Director" is one lasting talk with the director of the film, with no other program open. It needs [Claude Code](https://code.claude.com/docs/en/overview) on the same computer. Each person uses their own Claude login or API key, the one their Claude Code has; Greenlight never asks for it, keeps it or offers one: see [what the Agent SDK says about it](https://code.claude.com/docs/en/agent-sdk/overview).
 
+**Somebody gave you a kit?** That is a folder with parts for film making: renderers, sound makers, camera tools, guides. `greenlight take-in KIT --look` says what would come into your production, and without `--look` it comes. Nothing of yours is written over. A kit is code and advice from somebody else, so take one only from people you trust. [How to make one](docs/formats/kits.md).
+
 What happens then is told in [the life of a piece](docs/arrangement/the-life-of-a-piece.md).
 
 ## Where things are

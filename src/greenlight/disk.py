@@ -2,6 +2,7 @@
 import contextlib
 import hashlib
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -27,13 +28,22 @@ def read(path):
 
 def write(path, text):
     """Whole or not at all: nobody ever reads half a page."""
+    _whole(path, lambda half: half.write_text(text, encoding='utf-8', newline='\n'))
+
+
+def copy(source, path):
+    """A file as it is, whole or not at all."""
+    _whole(path, lambda half: shutil.copyfile(source, half))
+
+
+def _whole(path, fill):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     half = path.with_name(f'{path.name}.{os.getpid()}.half')
-    half.write_text(text, encoding='utf-8', newline='\n')
     try:
+        fill(half)
         _patiently(lambda: os.replace(half, path))
-    except PermissionError:
+    except BaseException:
         half.unlink(missing_ok=True)
         raise
 
@@ -124,6 +134,12 @@ def mark(path):
         for block in iter(lambda: f.read(1 << 20), b''):
             h.update(block)
     return h.hexdigest()[:12]
+
+
+def mark_of_words(path):
+    """Like `mark`, but a text keeps its mark when its line ends change: git does that to files on its own."""
+    data = Path(path).read_bytes()
+    return mark(path) if b'\0' in data[:8000] else hashlib.sha1(data.replace(b'\r\n', b'\n')).hexdigest()[:12]
 
 
 def mtime(path):
