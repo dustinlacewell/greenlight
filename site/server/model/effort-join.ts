@@ -59,8 +59,9 @@ export function joiner(efforts: RawEffort[], things: Thing[]) {
         ?? (e.note?.on ? efforts.find((x) => x.where.includes(e.note!.on!))?.id : undefined)
         ?? ofAny(e.file ?? e.note?.file ?? e.note?.files?.[0]) ?? ofShots(e.links);
     },
+    /** A row that names its place belongs there; else its words tell. */
     ofHand: (row: Pick<BoardRow, 'who' | 'due' | 'scene'>, talk?: TalkRow): string | undefined =>
-      named(row.who) ?? inHand(named(row.due)) ?? (talk && ofTalk(talk)) ?? named(row.due) ?? alike(row.due) ?? efforts.find((e) => tokens(row.who).some((w) => tokens(e.name).includes(w)))?.id,
+      (row.scene.includes('/') ? ofFile(`areas/${row.scene}`) : undefined) ?? named(row.who) ?? inHand(named(row.due)) ?? (talk && ofTalk(talk)) ?? named(row.due) ?? alike(row.due) ?? efforts.find((e) => tokens(row.who).some((w) => tokens(e.name).includes(w)))?.id,
   };
 }
 export type Joiner = ReturnType<typeof joiner>;

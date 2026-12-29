@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Shot } from '../shared/effort.ts';
 import type { BoardRow, Entry } from '../shared/types.ts';
+import { withBoard } from '../server/model/board-efforts.ts';
 import { cameOut, cardOf, readTurns } from '../server/model/card-page.ts';
 import { among, chat, plainly } from '../server/model/chat.ts';
 import { joiner } from '../server/model/effort-join.ts';
@@ -206,4 +207,14 @@ test('a talk without the noise of tools: paths by their last name, no lines on t
   expect(plainly(said)).toBe('Look at b.png and notes.md.\n\nThen go on.');
   expect(chat([{ who: 'maker', hour: '02:10', text: 'Done.' }, { who: 'director', hour: '02:11', text: 'Budget: 5 minutes' }])).toEqual([{ who: 'maker', hour: '02:10', text: 'Done.' }]);
   expect(among([{ who: 'The form maker', time: '1:36', body: 'It stands.' }, { who: 'director', time: '', body: 'Good.' }])).toMatchObject([{ who: 'maker', name: 'The form maker', hour: '01:36' }, { who: 'director', hour: '' }]);
+});
+
+test('a piece with an open job is at work, whatever the page kept by hand says, and a job without a piece is one itself', () => {
+  const row = (scene: string, who: string, closed = false): BoardRow => ({ scene, who, stage: 'look', began: NOW, limit: 60, due: 'a film', closed });
+  const page = [effort('market', { state: 'paused', where: ['studio/areas/market'] }), effort('lamp', { state: 'paused', where: ['studio/areas/market/lamp'] }),
+    effort('quay', { state: 'you', where: ['studio/areas/quay'] }), effort('dune', { state: 'paused', where: ['studio/areas/dune'] })];
+  const facts = { rows: [row('market/lamp', 'one'), row('quay/boat', 'two'), row('hill/fire', 'three'), row('dune/arm', 'four', true)], next: [], waiting: [], shots: [], areas: [], departments: [] };
+  const got = withBoard(page, facts);
+  expect(got.map((e) => [e.id, e.state])).toEqual([['market', 'paused'], ['lamp', 'working'], ['quay', 'you'], ['dune', 'paused'], ['hill-fire', 'working']]);
+  expect(joiner(got, []).ofHand({ who: 'lamp maker', due: 'a film', scene: 'hill/fire' })).toBe('hill-fire');
 });
