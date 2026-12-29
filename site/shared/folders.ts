@@ -39,6 +39,7 @@ export const pages = {
   get timeline() { return `${DIR.vision}/timeline.json`; },
   get notes() { return `${DIR.vision}/notes.md`; },
   get questions() { return `${DIR.vision}/questions.md`; },
+  get cut() { return `${DIR.vision}/cut.json`; },
   get hearts() { return `${DIR.vision}/hearts.json`; },
   get marks() { return `${DIR.vision}/marks`; },
   get heartCopies() { return `${shared()}/hearts`; },

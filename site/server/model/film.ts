@@ -26,10 +26,14 @@ export function marks(src: Sources): Marks {
   };
 }
 
-function media(root: string, places: string[], mark: Marks, cap: number): Media[] {
+/** the most files of one piece that are shown */
+const OF_A_PIECE = 24;
+
+/** `used`: the files that lie in the owner's film. They are told also where newer ones have passed the most that is shown. */
+function media(root: string, places: string[], mark: Marks, cap: number, used: ReadonlySet<string> = new Set()): Media[] {
   const found = new Map(places.flatMap((p) => expand(root, p, (n) => !!kindOf(n))).map((f) => [f.path, f]));
   const all = [...found.values()].flatMap(mark);
-  return all.sort((a, b) => (b.shownAt ?? 0) - (a.shownAt ?? 0) || b.mtime - a.mtime).slice(0, cap);
+  return all.sort((a, b) => (b.shownAt ?? 0) - (a.shownAt ?? 0) || b.mtime - a.mtime).filter((m, i) => i < cap || used.has(m.path));
 }
 
 export function page(r: Reader, path: string, mtime = r.mtime(path)): Page {
@@ -60,17 +64,18 @@ export function choices(r: Reader, src: Sources): Choice[] {
   })).filter((c) => c.options.length > 1);
 }
 
-export function film(root: string, r: Reader, src: Sources, lengthOf: LengthOf): Section[] {
+export function film(root: string, r: Reader, src: Sources, lengthOf: LengthOf, used: ReadonlySet<string> = new Set()): Section[] {
   const mark = marks(src);
   const timed = (m: Media): Media => (m.kind === 'video' ? { ...m, seconds: lengthOf(m) } : m);
   const domains = new Set<string>();
   const shot = (s: RawShot): Shot => {
-    const all = media(root, s.where, mark, 160);
+    const all = media(root, s.where, mark, 160, used);
     if (s.pick && !all.some((m) => m.path === s.pick)) all.unshift(...expand(root, s.pick, (n) => !!kindOf(n)).flatMap(mark));
-    const { where, ...rest } = s;
+    const { where, pieces, ...rest } = s;
+    const inside = (pieces ?? []).map((p) => ({ name: p.name, media: media(root, p.where, mark, OF_A_PIECE, used).map(timed) })).filter((p) => p.media.length);
     const films = all.map(timed);
     const green = src.timeline.editable ? rest.green : greenOf(src.notes, s.id);
-    return { ...rest, ...(green ? { green } : {}), media: films, best: best(films, s.pick), pages: pages(root, r, where) };
+    return { ...rest, ...(green ? { green } : {}), media: films, best: best(films, s.pick), pages: pages(root, r, where), ...(inside.length ? { pieces: inside } : {}) };
   };
   const scene = (s: RawScene): Scene => {
     const shots = s.shots.map(shot);

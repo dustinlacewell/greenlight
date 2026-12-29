@@ -6,6 +6,7 @@ import type { Media, Shot, State } from '../shared/types.ts';
 import { lengths, mp4Seconds } from '../server/media/lengths.ts';
 import { assemble } from '../server/model/assemble.ts';
 import { reelOf, secondsOf } from '../src/film/reel.ts';
+import { NO_FILM } from '../src/no-film.ts';
 import { headOf } from '../src/shell/head-of.ts';
 import { fixture } from './fixture.ts';
 
@@ -53,7 +54,7 @@ describe('what is made', () => {
     scene(shot('d', 60, [film('d.mp4', 20)]), shot('again', 60, [film('d.mp4', 20)]), shot('gone', 60, [film('gone.mp4', 20)], { state: 'dropped' })),
   ];
   it('is one film of each shot: no plan, nothing refused, nothing dropped, nothing twice', () => expect(madeSeconds(scenes)).toBe(111));
-  it('is as long as what "Play what there is" plays', () => expect(secondsOf(reelOf(scenes))).toBe(madeSeconds(scenes)));
+  it('is as long as what "Play what there is" plays', () => expect(secondsOf(reelOf(NO_FILM, scenes))).toBe(madeSeconds(scenes)));
   it('is nothing for a film with no shots', () => expect(length(madeSeconds([]))).toBe('0:00'));
 });
 

@@ -1,3 +1,4 @@
+import type { SavedCut } from './cut.ts';
 import type { FeedEvent } from './feed.ts';
 import type { DirectorLine, ReadMarks } from './notices.ts';
 import type { Again } from './said.ts';
@@ -47,7 +48,10 @@ export interface Shot {
   media: Media[];
   best?: Media;
   pages: Page[];
+  /** what was made on the way to it and is no version of it, as the crew names it */
+  pieces?: Piece[];
 }
+export interface Piece { name: string; media: Media[] }
 export interface Scene {
   id: string;
   name: string;
@@ -144,6 +148,8 @@ export interface State {
   editable: boolean;
   seconds: number;
   sections: Section[];
+  /** the film as its owner puts it together: its own sections, with whole shots in them */
+  cut: SavedCut;
   entries: Entry[];
   board: BoardRow[];
   waiting: Waiting[];

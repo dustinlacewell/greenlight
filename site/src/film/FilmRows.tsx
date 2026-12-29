@@ -52,7 +52,7 @@ export function FilmRows({ film, index, seen, section, bare, marked }: ViewProps
       <header className="head">
         {!bare && <h1>{section ? section.name : 'The film'}</h1>}
         <p className="sum"><b>{length(all - have)}</b> of {length(all)} still to make.</p>
-        {!section && <PlayButton index={index} />}
+        {!section && <PlayButton film={film} index={index} />}
       </header>
       {sections.map((s) => (
         <section key={s.id}>

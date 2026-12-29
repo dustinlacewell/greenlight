@@ -160,6 +160,8 @@ class Production:
     @property
     def questions(self): return self.vision / 'questions.md'
     @property
+    def cut(self): return self.vision / 'cut.json'
+    @property
     def hearts(self): return self.vision / 'hearts.json'
     @property
     def the_work(self): return self.vision / 'the-work.md'

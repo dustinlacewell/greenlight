@@ -14,11 +14,15 @@ import { arrivedData, pictureIds, takePicture } from '../write/pictures.ts';
 import { sizeOf } from '../read/made-disk.ts';
 import { strip } from '../read/stranger-strip.ts';
 import { markRead } from '../write/bell.ts';
+import { setCut } from '../write/cut.ts';
 import { addComment } from '../write/feed.ts';
 import { setHeart } from '../write/heart.ts';
 import { addNote, closeGreenNotes } from '../write/notes.ts';
 import { Refused } from '../write/ops.ts';
 import { addReference, takeBack } from '../write/reference.ts';
+import { scrubSheet } from '../../shared/scrub.ts';
+import type { Loudness } from '../media/loudness.ts';
+import type { Scrubs } from '../media/scrub.ts';
 import type { showInFolder } from '../media/folder.ts';
 import { changeTimeline } from '../write/timeline.ts';
 import { giveVerdict } from '../write/verdict.ts';
@@ -29,7 +33,7 @@ import type { DirectorDoor } from './director.ts';
 import type { Live } from './live.ts';
 import * as send from './send.ts';
 
-export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; folder: typeof showInFolder; director: DirectorDoor }
+export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; scrubs: Scrubs; loudness: Loudness; folder: typeof showInFolder; director: DirectorDoor }
 
 export async function body(req: IncomingMessage, max = 36_000_000): Promise<any> {
   const parts: Buffer[] = [];
@@ -63,6 +67,22 @@ async function media(req: IncomingMessage, res: ServerResponse, ctx: Ctx, url: U
     const stills = kindOf(rel) === 'video' ? await ctx.sounds.info(full).then((film) => strip(ctx.root, full, film.seconds)).catch(() => undefined) : undefined;
     if (!stills) return send.json(req, res, { error: 'no stills' }, 404);
     return send.file(req, res, stills, 'image/jpeg', pictureCache(url.searchParams.get('v'), statSync(full).mtimeMs));
+  }
+  if (url.pathname === '/api/scrub' || url.pathname === '/api/scrub-sheet') {
+    // The first is told at once, from the film's head; the second is made when it is first asked for.
+    const film = kindOf(rel) === 'video' ? await ctx.sounds.info(full).catch(() => undefined) : undefined;
+    const sheet = film && scrubSheet(film);
+    if (!sheet) return send.json(req, res, { error: 'no such film' }, 404);
+    if (url.pathname === '/api/scrub') return send.json(req, res, sheet);
+    const picture = await ctx.scrubs(full, sheet);
+    if (!picture) return send.json(req, res, { error: 'it could not be read' }, 404);
+    return send.file(req, res, picture, 'image/jpeg', pictureCache(url.searchParams.get('v'), statSync(full).mtimeMs));
+  }
+  if (url.pathname === '/api/loudness') {
+    const film = kindOf(rel) === 'video' ? await ctx.sounds.info(full).catch(() => undefined) : undefined;
+    const list = film && await ctx.loudness(full, film.sound);
+    if (!list) return send.json(req, res, { error: 'it could not be read' }, 404);
+    return send.file(req, res, list, 'application/json; charset=utf-8', pictureCache(url.searchParams.get('v'), statSync(full).mtimeMs));
   }
   if (url.pathname === '/api/frame') {
     const film = kindOf(rel) === 'video' ? await ctx.sounds.info(full).catch(() => undefined) : undefined;
@@ -107,6 +127,7 @@ async function change(path: string, data: any, ctx: Ctx): Promise<unknown> {
   if (path === '/api/verdict') return once(ctx.root, data.try, () => giveVerdict(ctx.root, data));
   if (path === '/api/picture') return takePicture(ctx.root, data);
   if (path === '/api/heart') return oneAtATime(() => setHeart(ctx.root, data));
+  if (path === '/api/cut') return oneAtATime(() => setCut(ctx.root, data));
   if (path === '/api/answer') return takeAnswer(ctx.root, data);
   if (path === '/api/reference') {
     // Several pictures are several references, with the same words.
@@ -139,7 +160,7 @@ export async function api(req: IncomingMessage, res: ServerResponse, ctx: Ctx, u
       return await (version ? send.versioned(req, res, { body, version }) : send.ready(req, res, body, status));
     }
     if (url.pathname === '/api/events') return await ctx.live.listen(res);
-    if (['/api/file', '/api/thumb', '/api/film', '/api/wave', '/api/strip', '/api/frame'].includes(url.pathname)) return await media(req, res, ctx, url);
+    if (['/api/file', '/api/thumb', '/api/film', '/api/wave', '/api/strip', '/api/scrub', '/api/scrub-sheet', '/api/loudness', '/api/frame'].includes(url.pathname)) return await media(req, res, ctx, url);
     send.json(req, res, { error: 'no such door' }, 404);
   } catch (e) {
     const refused = e instanceof Refused;

@@ -1,8 +1,9 @@
 import type { Green, ShotState } from '../../shared/types.ts';
 
 export interface RawShot {
-  id: string; name: string; seconds: number; at?: number; moved?: { from: string; place: number; at?: number }; state: ShotState; line: string; where: string[]; green?: Green; pick?: string;
+  id: string; name: string; seconds: number; at?: number; moved?: { from: string; place: number; at?: number }; state: ShotState; line: string; where: string[]; green?: Green; pick?: string; pieces?: RawPiece[];
 }
+export interface RawPiece { name: string; where: string[] }
 export interface RawScene { id: string; name: string; seconds: number; domain: string; knows: string; shelf: string[]; shots: RawShot[] }
 export interface RawSection { id: string; name: string; scenes: RawScene[] }
 export interface Timeline { title: string; minutes: number; sections: RawSection[]; next: string[]; bad: string[]; /** it is kept in a timeline.json, which the site may change */ editable?: boolean }
@@ -13,6 +14,11 @@ const str = (v: unknown, or = '') => (typeof v === 'string' ? v : or);
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
 const list = (v: unknown): Loose[] => (Array.isArray(v) ? v.filter((x): x is Loose => !!x && typeof x === 'object') : []);
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/** `where`: one place, or several. A piece without a name or a place is passed over. */
+const pieces = (v: unknown): RawPiece[] => list(v)
+  .map((p) => ({ name: str(p.name), where: typeof p.where === 'string' ? [p.where] : strings(p.where) }))
+  .filter((p) => p.name && p.where.length);
 
 function shot(s: Loose, bad: string[]): RawShot[] {
   if (!str(s.id)) {
@@ -25,11 +31,11 @@ function shot(s: Loose, bad: string[]): RawShot[] {
   const moved = str(m.from) ? { from: str(m.from), place: num(m.place), at: num(m.at) || undefined } : undefined;
   return [{
     moved, id: str(s.id), name: str(s.name, str(s.id)), seconds: num(s.seconds), state, line: str(s.line),
-    where: strings(s.where), green, pick: str(s.pick) || undefined, at: num(s.at) || undefined,
+    where: strings(s.where), green, pick: str(s.pick) || undefined, at: num(s.at) || undefined, pieces: pieces(s.pieces),
   }];
 }
 
-/** film/timeline.json. A broken part is passed over with a mark; a broken file gives an empty film. */
+/** timeline.json (docs/formats/timeline.md). A broken part is passed over with a mark; a broken file gives an empty film. */
 export function readTimeline(text: string): Timeline {
   const bad: string[] = [];
   let j: Loose;

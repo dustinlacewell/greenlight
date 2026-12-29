@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { pictures } from '../media/pictures.ts';
 import { momentOf } from '../director/moment.ts';
 import { frames } from '../media/frame.ts';
+import { loudness } from '../media/loudness.ts';
+import { scrubs } from '../media/scrub.ts';
 import { sounds } from '../media/sound.ts';
 import { showInFolder } from '../media/folder.ts';
 import { answers } from './answers.ts';
@@ -29,7 +31,7 @@ export function context(root: string, folder = showInFolder): Ctx {
   const [film, small] = [live(root), pictures(root)];
   film.follow((news) => { if ('ahead' in news) small.beforehand(news.ahead); });
   const [still, heard] = [frames(root), sounds()];
-  return { root, pictures: small, frames: still, sounds: heard, folder, live: film, answers: answers(root, film), director: directorDoor(root, momentOf(root, still, heard)) };
+  return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), folder, live: film, answers: answers(root, film), director: directorDoor(root, momentOf(root, still, heard)) };
 }
 
 export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {
