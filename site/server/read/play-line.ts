@@ -4,9 +4,11 @@
  */
 import { expand } from '../media/files.ts';
 import { kindOf } from '../media/kinds.ts';
+import { production } from '../production.ts';
+import { dailiesOf } from './dailies.ts';
 import { size } from './made-disk.ts';
 import type { Sent } from './sent.ts';
-import type { RawShot } from './timeline.ts';
+import type { RawScene, RawShot } from './timeline.ts';
 
 export interface PlayFile { path: string; mtime: number; film?: boolean }
 
@@ -21,9 +23,24 @@ const filesOf = (root: string, where: string[]): PlayFile[] => where.flatMap((w)
   .filter((f) => !ASIDE.test(f.path) && (kindOf(f.path) === 'video' || (size(root, f.path)?.w ?? NARROW) >= NARROW))
   .map(({ path, mtime }) => ({ path, mtime, ...(kindOf(path) === 'video' ? { film: true } : {}) }));
 
-/** Every draft there is, oldest first. */
-export const lineOf = (root: string, shot: RawShot): PlayFile[] =>
-  [...new Map(filesOf(root, shot.where).map((f) => [f.path, f])).values()].sort((a, b) => a.mtime - b.mtime || a.path.localeCompare(b.path));
+/** A shot whose line in the timeline says that the ones above it took over from it. */
+const gaveOver = (s: RawShot) => /\babove took over from it\b/i.test(s.line);
+/** With fewer a shot has no way of its own yet; and where so many were put out to be shown, the tests stay in the workshop. */
+const ENOUGH = 4;
+
+/** Every draft there is, oldest first. A shot with few of its own begins with those of the try it took over from. */
+export function lineOf(root: string, scenes: RawScene[], shot: RawShot): PlayFile[] {
+  const folder = production.extras.dailies;
+  const put = dailiesOf(root, scenes);
+  const own = (s: RawShot) => filesOf(root, [...s.where, ...(put.get(s.id) ?? [])]);
+  const mine = own(shot);
+  const beside = scenes.find((c) => c.shots.includes(shot))?.shots ?? [];
+  const before = mine.length && mine.length < ENOUGH ? beside.slice(beside.indexOf(shot) + 1).filter(gaveOver).flatMap(own) : [];
+  const files = [...before, ...mine];
+  const all = [...new Map(files.map((f) => [f.path, f])).values()].sort((a, b) => a.mtime - b.mtime || a.path.localeCompare(b.path));
+  const shown = folder ? all.filter((f) => f.path.startsWith(`${folder}/`)) : [];
+  return shown.length >= ENOUGH ? shown : all;
+}
 
 /** Films shown at one moment were made side by side: the one they spoke about is the one that led on, so it comes last of them. */
 export function chosenLast<T extends PlayFile>(all: T[], spoken: (f: T) => boolean, sent: Sent[]): T[] {

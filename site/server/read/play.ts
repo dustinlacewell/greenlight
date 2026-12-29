@@ -24,13 +24,17 @@ const SMALL = 300;
 /** So many silent drafts have a place in forty seconds beside so many words: about 3.2 s for each of these, 0.4 s for a draft. */
 const roomBeside = (words: number) => Math.max(8, Math.floor((40 - 3.2 * words) / 0.4));
 
+/** What the verdict pages quote of them. */
+export const quoted = (root: string): Set<string> =>
+  quotesIn(list(root, DIR.verdicts).files.filter((f) => f.endsWith('.md') && f !== 'sent.md').map((f) => read(root, `${DIR.verdicts}/${f}`) ?? '').join('\n'));
+
 export function draftsOf(root: string, id: string): Play | undefined {
-  const scene = filmTree(root).sections.flatMap((s) => s.scenes).find((c) => c.shots.some((s) => s.id === id));
-  const shot = scene?.shots.find((s) => s.id === id);
-  if (!scene || !shot) return;
-  const line = lineOf(root, shot);
+  const scenes = filmTree(root).sections.flatMap((s) => s.scenes);
+  const shot = scenes.flatMap((c) => c.shots).find((s) => s.id === id);
+  if (!shot) return;
+  const line = lineOf(root, scenes, shot);
   const sent = readSent(read(root, `${DIR.verdicts}/sent.md`) ?? '').items;
-  const quotes = quotesIn(list(root, DIR.verdicts).files.filter((f) => f.endsWith('.md') && f !== 'sent.md').map((f) => read(root, `${DIR.verdicts}/${f}`) ?? '').join('\n'));
+  const quotes = quoted(root);
   const notes = readNotes(read(root, pages.notes) ?? '').items.filter((n) => n.id === id);
   const said = wordsOn(line, verdicts(root), quotes, notes, sent);
   const shown = new Set(sent.map((s) => s.file));

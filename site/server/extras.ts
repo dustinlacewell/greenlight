@@ -7,10 +7,20 @@ import { insidePath } from '../shared/folders.ts';
 export interface Extras {
   /** the page that lists which films are on YouTube: from outside they are watched there, and no film is sent from here */
   youtube?: string;
+  /** the folder that finished films are put into to be shown, whatever piece they are of (read/dailies.ts) */
+  dailies?: string;
+  /** folders from before the areas, laid out like them (shared/folders.ts) */
+  older?: string[];
 }
 
 const path = (v: unknown): string | undefined => insidePath(v) || undefined;
+const paths = (v: unknown): string[] | undefined => {
+  const all = (Array.isArray(v) ? v : []).flatMap((x) => path(x) ?? []);
+  return all.length ? all : undefined;
+};
 
 export const readExtras = (site: Record<string, unknown>): Extras => ({
   youtube: path(site['youtube']),
+  dailies: path(site['dailies']),
+  older: paths(site['older']),
 });

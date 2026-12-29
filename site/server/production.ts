@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { readExtras, type Extras } from './extras.ts';
-import { DIR, useFolders, type Folders } from '../shared/folders.ts';
+import { DIR, useFolders, useOlder, type Folders } from '../shared/folders.ts';
 
 const FILE = 'greenlight.json';
 export const PORT = 8791;
@@ -71,6 +71,7 @@ export function openProduction(env: Env = process.env, from = process.cwd()): Pr
   const read = readSettings(file ? readFileSync(file, 'utf8') : '', root, env);
   Object.assign(production, read.production);
   useFolders(read.folders);
+  useOlder(production.extras.older);
   // Small pictures are made for the browser even so: they are kept outside of the production then.
   if (production.readonly) process.env['GREENLIGHT_CACHE'] ??= join(tmpdir(), 'greenlight-site');
   return production;
@@ -82,5 +83,6 @@ export const forThread = (root: string): ThreadData => ({ root, production: { ..
 export function inThread(data: ThreadData): string {
   Object.assign(production, data.production);
   useFolders(data.folders);
+  useOlder(data.production.extras.older);
   return data.root;
 }

@@ -4,6 +4,7 @@ import { splitSaid, type Again } from '../../shared/said.ts';
 import type { Entry } from '../../shared/types.ts';
 import type { Note } from '../read/notes.ts';
 import { expand } from '../media/files.ts';
+import { olderBeside } from '../read/beside.ts';
 import { readTalk } from '../read/talk.ts';
 import { link } from './link.ts';
 import type { Reader, Sources } from './sources.ts';
@@ -12,7 +13,7 @@ const numbered = (a: string[]) => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
 
 function talkPages(root: string, r: Reader, src: Sources): Entry[] {
   const places = src.timeline.sections.flatMap((s) => s.scenes).flatMap((c) => c.shots.flatMap((s) => s.where));
-  const found = new Map([...places, DIR.areas]
+  const found = new Map([...places, DIR.areas, ...olderBeside()]
     .flatMap((p) => expand(root, p, (n) => /(^|\/)talk\.md$/.test(n))).map((f) => [f.path, f]));
   return [...found.values()].flatMap(({ path, mtime }) => {
     const said = readTalk(r.text(path));

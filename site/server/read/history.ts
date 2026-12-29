@@ -1,5 +1,5 @@
 /** Gathers History from the disk and keeps it a few seconds, however many pages look. Nothing is written. */
-import { DIR, pages } from '../../shared/folders.ts';
+import { DIR, olderFolders, pages } from '../../shared/folders.ts';
 import { filmTree } from './film-tree.ts';
 import { foldCards } from '../../shared/fold.ts';
 import { dayOf, isDay, saidKey, type Behind, type HistoryRow, type Message } from '../../shared/history.ts';
@@ -10,6 +10,7 @@ import { storiesOf } from '../model/history/stories.ts';
 import { departmentsOf } from '../model/history/departments.ts';
 import { isTry } from '../model/history/media.ts';
 import { placesOf } from '../model/history/places.ts';
+import { production } from '../production.ts';
 import { programOf } from '../model/history/programs.ts';
 import { roomOf } from '../model/history/rooms.ts';
 import { filesOf, orderRow, orders, roomRows, rowsOf, toldFiles, type HistoryFacts } from '../model/history/rows.ts';
@@ -98,7 +99,8 @@ function rowBy(facts: HistoryFacts, rows: HistoryRow[], key: string): HistoryRow
   return rows.find((r) => r.key === key) ?? rows.find((r) => r.entries?.some((id) => id === key || saidKey(id) === key)) ?? (talk && orderRow(facts, [talk]));
 }
 
-const wonPages = (root: string) => list(root, DIR.areas).folders.map((place) => ({ place, text: read(root, `${DIR.areas}/${place}/won.md`) ?? '' })).filter((p) => p.text);
+const wonPages = (root: string) => [DIR.areas, ...olderFolders()].flatMap((at) => list(root, at).folders
+  .map((place) => ({ place, at, text: read(root, `${at}/${place}/won.md`) ?? '' }))).filter((p) => p.text);
 
 /** What lies behind one row. */
 function behind(root: string, { facts, history }: Kept, day: string, key: string): Behind | undefined {
@@ -121,7 +123,7 @@ function behind(root: string, { facts, history }: Kept, day: string, key: string
   }
   const files = row.of ? filesOf(facts, row) : row.files;
   const file = row.files.at(-1)?.path;
-  const program = file && row.what !== 'made' ? programOf(file, wonPages(root), (p) => read(root, p) !== undefined) : undefined;
+  const program = file && row.what !== 'made' ? programOf(file, wonPages(root), (p) => read(root, p) !== undefined, production.extras.dailies) : undefined;
   return { ...out, files, ...(program ? { program } : {}) };
 }
 

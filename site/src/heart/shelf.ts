@@ -1,5 +1,5 @@
 /** The shelf of what they love: what stands on it, in which order, and what is said under each piece. Pure. */
-import { DIR, inAreas } from '../../shared/folders.ts';
+import { DIR, inAnyArea } from '../../shared/folders.ts';
 import { dayOf } from '../../shared/history.ts';
 import type { Heart, State } from '../../shared/types.ts';
 import type { Index } from '../film-index.ts';
@@ -27,7 +27,7 @@ export function sceneOfFile(file: string, film: State, index: Index): Place | un
     const scene = index.sceneOf(f) ?? index.scene(f);
     if (scene) return scene;
   }
-  const domain = inAreas(file)?.split('/')[0];
+  const domain = inAnyArea(file)?.split('/')[0];
   const ofDomain = index.scenes.filter((s) => s.domain === domain);
   return ofDomain.length === 1 ? ofDomain[0] : undefined;
 }

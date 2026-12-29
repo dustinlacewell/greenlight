@@ -1,5 +1,5 @@
 /** Which things of the film a piece of writing is about, found from the paths and names it carries. Pure. */
-import { inAreas } from '../../shared/folders.ts';
+import { inAnyArea } from '../../shared/folders.ts';
 import type { RawScene, RawShot, Timeline } from '../read/timeline.ts';
 
 export interface About {
@@ -40,7 +40,7 @@ function sceneMatch(scene: RawScene, first: boolean, a: About): boolean {
     if (!p) continue;
     const base = p.slice(p.lastIndexOf('/') + 1);
     if (base === scene.id || base.startsWith(`${scene.id}-`) || base.startsWith(`${scene.id}.`)) return true;
-    if (own && inAreas(p)?.startsWith(`${scene.domain}/`)) return true;
+    if (own && inAnyArea(p)?.startsWith(`${scene.domain}/`)) return true;
     if (scene.shelf.some((s) => under(p, s))) return true;
   }
   return !!a.text && /^The /.test(scene.name) && new RegExp(`\\b${escape(scene.name)}\\b`, 'i').test(a.text);

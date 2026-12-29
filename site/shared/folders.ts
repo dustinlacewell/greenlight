@@ -32,6 +32,16 @@ export function useFolders(given: Partial<Record<keyof Folders, unknown>> = {}):
   }
 }
 
+/**
+ * Folders from before the areas (`site.older` in the settings), laid out like them: `AREA/PIECE/…`. Nothing new is put
+ * there, but what lies in them is still judged, loved and spoken of, and it belongs to its area.
+ */
+let older: readonly string[] = [];
+export const olderFolders = (): readonly string[] => older;
+export function useOlder(given: unknown = []): void {
+  older = (Array.isArray(given) ? given : []).flatMap((v) => insidePath(v) || []);
+}
+
 /** Where that lies which belongs to no area. */
 const shared = () => DIR.shared_output || DIR.output;
 const open = () => `${DIR.departments}/production/open`;
@@ -109,6 +119,12 @@ export const outputOf = (name: string): string =>
 export function inAreas(path: string): string | undefined {
   const name = short(path);
   return name.startsWith('areas/') ? name.slice('areas/'.length) : undefined;
+}
+
+/** The same, also of what lies in an older folder. */
+export function inAnyArea(path: string): string | undefined {
+  const home = older.find((o) => path.startsWith(`${o}/`));
+  return inAreas(path) ?? (home && path.slice(home.length + 1));
 }
 
 /** That, or the path as it is where it lies elsewhere. */

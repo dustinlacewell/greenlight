@@ -12,10 +12,11 @@ import { inside } from '../http/safe.ts';
 import { kindOf } from '../media/kinds.ts';
 import { cut, CUT, type Grid } from '../model/made-sheet.ts';
 import type { MadePic } from '../model/made-types.ts';
+import { dailiesBeside, olderBeside } from './beside.ts';
 import { list, mtime, roots } from './studio-disk.ts';
 
 /** What the studio may read, and the places more that hold the works' pictures and their words. */
-const madeRoots = (): string[] => [...roots(), DIR.output, DIR.verdicts];
+const madeRoots = (): string[] => [...roots(), DIR.output, DIR.verdicts, ...olderBeside(), ...dailiesBeside()];
 
 const within = (rel: string) => !rel.split('/').includes('..') && madeRoots().some((r) => rel === r || rel.startsWith(`${r}/`));
 

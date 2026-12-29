@@ -1,4 +1,4 @@
-import { inAreas } from '../../shared/folders.ts';
+import { inAnyArea } from '../../shared/folders.ts';
 import { readChanges, readLearned, type NamedChange } from './lookback-changes.ts';
 import { frontMatter } from './text.ts';
 
@@ -29,7 +29,7 @@ export function readLookBack(text: string): LookBack {
     department: head['department'] ?? '',
     ...(learned ? { learned } : {}),
     changes: readChanges(body),
-    places: [...text.matchAll(/(?<![\w/.-])[\w-]+(?:\/[\w.-]+)+/g)].map((m) => m[0].replace(/[./]+$/, '')).filter((p) => inAreas(p) !== undefined),
+    places: [...text.matchAll(/(?<![\w/.-])[\w-]+(?:\/[\w.-]+)+/g)].map((m) => m[0].replace(/[./]+$/, '')).filter((p) => inAnyArea(p) !== undefined),
   };
 }
 

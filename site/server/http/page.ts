@@ -8,6 +8,6 @@ const escaped = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 export function withProduction(html: string, home = true): string {
   const { name, patron, readonly, extras } = production;
   const away = !!extras.youtube && !home;
-  const told = escaped(JSON.stringify({ name, patron, readonly, away, folders: DIR }));
+  const told = escaped(JSON.stringify({ name, patron, readonly, away, folders: DIR, older: extras.older }));
   return html.replace(/<title>[^<]*<\/title>/, () => `<title>${escaped(name)} · Greenlight</title>\n    <meta name="production" content="${told}" />`);
 }
