@@ -17,13 +17,13 @@ PLAYER = '''
 import sys, time
 sys.path.insert(0, sys.argv[1])
 from pathlib import Path
-from greenlight.disk import append
+from greenlight.disk import append_line
 from greenlight.queue.line import Line
 folder, name, seconds = Path(sys.argv[2]), sys.argv[3], float(sys.argv[4])
 with Line(folder / 'q').turn(name, 'work'):
-    append(folder / 'story', f'{name} in\\n')
+    append_line(folder / 'story', f'{name} in\\n')
     time.sleep(seconds)
-    append(folder / 'story', f'{name} out\\n')
+    append_line(folder / 'story', f'{name} out\\n')
 '''
 
 

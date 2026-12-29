@@ -4,13 +4,14 @@ import importlib
 import sys
 
 from greenlight import __version__
+from greenlight.commands import _feed
 from greenlight.disk import Refusal, speak_utf8
 from greenlight.production import find
 
 MOMENTS = {
     'start a production': ['init', 'new', 'place'],
     'start a job': ['gate', 'board', 'begin', 'heard', 'want', 'find'],
-    'during a job': ['room', 'watch'],
+    'during a job': ['room', 'feed', 'watch'],
     'show a thing': ['films', 'first-sight', 'sent', 'verdict', 'ask', 'look-back'],
     'the hour': ['clock', 'answer', 'pace', 'record', 'sweep', 'offer'],
     'the graphics card': ['card'],
@@ -70,7 +71,9 @@ def run(name, argv):
     args.command = command
     try:
         production = None if getattr(module, 'WITHOUT_PRODUCTION', False) else find()
-        return module.run(production, args) or 0
+        code = module.run(production, args) or 0
+        _feed.beneath(production)
+        return code
     except Refusal as no:
         print(no, file=sys.stderr)
         return 1

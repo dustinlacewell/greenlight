@@ -1,0 +1,43 @@
+# The feed of a piece
+
+`areas/AREA/PIECE/room/feed.jsonl`: what makers put up on a piece while they work, and what everybody said beneath it. An area and a folder below a piece may have one too. One line is one event, newest last. It is only ever added to. Written by `greenlight feed`, and by the site when the patron comments.
+
+```json
+{"id": "rope-light-1", "when": "2027-03-02T14:03:05", "who": "rope-light", "what": "post", "kind": "test", "file": "studio/output/harbour/first-boat/rope-1.mp4", "words": "The rope alone, wet. Is it heavy enough?"}
+{"id": "sound-2-1", "when": "2027-03-02T14:09:41", "who": "sound-2", "what": "comment", "of": "rope-light-1", "at": 2.5, "words": "It slackens here and I hear nothing"}
+{"id": "patron-4", "when": "2027-03-02T14:20:12", "who": "patron", "what": "comment", "of": "rope-light-1", "to": "sound-2-1", "words": "I like that nothing is heard", "pictures": ["studio/vision/marks/harbour-first-boat/2027-03-02-1420-picture-k3f9aa.jpg"]}
+{"id": "rope-light-2", "when": "2027-03-02T14:31:00", "who": "rope-light", "what": "took", "of": "patron-4"}
+```
+
+| key | what stands there |
+|---|---|
+| `id` | Who, and the how-manieth event of theirs in any feed. No two are the same. |
+| `when` | Local time, with seconds. |
+| `who` | A job, `director`, or `patron`. The patron is always `patron` here, whatever `greenlight.json` calls them. |
+| `what` | `post`, `comment`, or `took`: "this comment changed my work". |
+| `kind` | Of a post: `previz`, `test`, `study`, `question` or `take`. |
+| `file` | Of a post: what it shows. Missing if there is nothing to show. |
+| `words` | One line. |
+| `of` | Of a comment: the post it stands under. Of a `took`: the comment. |
+| `to` | Of a comment: the comment it answers, under the same post. |
+| `at` | Of a comment: the second of the film it speaks of. |
+| `pictures` | Of a comment: pictures that came with it, see [marks](marks.md). |
+
+- A key with nothing to say is left out. A reader passes over keys and events it doesn't know, and over a line that is broken.
+- `@NAME` in the words calls a job or a department, wherever they work.
+- A post also stands in [the talk](room-talk.md) of the piece.
+
+## For writers
+
+- Add a line in one write to a file opened only for appending. No line may be lost when many write at once.
+- Before you look for the next free `id`, take the lock `CACHE/greenlight/feed/WHO.json.lock`, and keep it until the line is written ([page heads](page-heads.md) says how a lock works).
+
+## Who is told of what
+
+At once: the maker of a post, of every comment beneath it. The writer of a comment, of an answer to it. Who is called by name. And on a piece one follows: everything the patron and the director say.
+
+Together, every quarter of an hour at most or when one posts something oneself: the other posts and comments on the pieces one follows. One line for each post, five lines at most.
+
+Who runs `greenlight begin` on a piece or posts there follows it. The lines stand beneath the answer of every `greenlight` command in a shell that has `GREENLIGHT_ME=NAME`, or come with `greenlight feed waiting NAME`.
+
+`CACHE/greenlight/feed/WHO.json` holds what a maker follows and was told. If it is lost, they are told again.

@@ -10,4 +10,4 @@ What costs most is an agent with a long past, since it sends all of it again wit
 
 **The hour.** `greenlight clock` names what waits: words of the patron nobody answered, late jobs, open requests, silent departments. Then `greenlight gate hour` asks what the patron can look at now that they couldn't an hour ago.
 
-**While you wait** for something long, `greenlight watch` ends as soon as the patron writes, grades or gives a heart.
+**While you wait** for something long, `greenlight watch` ends as soon as the patron writes, comments, grades, gives a heart or brings a file. It hands out each thing once.

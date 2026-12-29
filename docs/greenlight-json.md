@@ -49,8 +49,9 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `sweep.days`: how long a scratch file in `cache` stays after its last change before `greenlight sweep` may delete it.
 - `site.port`: where the site listens.
 
-## Three names in the environment
+## Four names in the environment
 
 - `GREENLIGHT_PRODUCTION`: the folder of the production, wherever you stand.
 - `GREENLIGHT_CONFIG`: a settings file that lies outside the production, for one you may not or do not want to change. Without `GREENLIGHT_PRODUCTION` the folder of that file is the production.
+- `GREENLIGHT_ME`: the name of the maker who works in this shell. Every command then shows beneath its answer what the others said to them ([the feed](formats/feed.md)).
 - `GREENLIGHT_CRAFT`: another folder in place of the shared craft that came with the command.

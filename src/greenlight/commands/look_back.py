@@ -5,8 +5,9 @@
     greenlight look-back --of DEPARTMENT    the open lines of one department
 
 Answer an open line with `greenlight answer SIGN "changed: FILE"`."""
+from greenlight.commands import _feed
 from greenlight.commands._unready import look_back
-from greenlight.core import jobs, lookbacks
+from greenlight.core import feed, jobs, lookbacks, told
 from greenlight.core.signs import sign
 from greenlight.disk import Refusal, read, write
 
@@ -32,7 +33,18 @@ def run(production, args):
         return 0
     missing = look_back(production, args.job, production.when(begun.at).timestamp())
     print(*(missing or ['It is whole.']), sep='\n')
+    never_opened(production, args.job)
     return bool(missing)
+
+
+def never_opened(production, job):
+    """Comments on their own posts that nobody opened. Shown, and no answer is demanded."""
+    events = _feed.events(production)
+    posts = {e.id: e for e in events}
+    left = told.unopened(events, job, _feed.marks(production, job)['opened'])
+    if left:
+        print(f'\nComments on your posts that you never opened. No answer is demanded. greenlight feed open {job} ID')
+        print(*(f'- {e.who} on {feed.label(posts[e.of])}: {e.words}  [{e.of}]' for e in left), sep='\n')
 
 
 def open_lines(production, names):
