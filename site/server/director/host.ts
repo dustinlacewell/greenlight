@@ -9,6 +9,7 @@ import { writeWhole } from '../write/atomic.ts';
 import { claude } from './claude.ts';
 import { director } from './director.ts';
 import { house } from './house.ts';
+import { keepHearing } from './hears.ts';
 import { keepTheHour } from './hour.ts';
 import { hostFile, keptIn, talkFile, talkIn, type Host } from './keep.ts';
 import { lineOfProduction } from './link.ts';
@@ -26,13 +27,15 @@ const one = director({
   moment: momentOf(root, frames(root), sounds()),
   instructions: () => instructions(root, { patron, talk: talkFile(), vision: DIR.vision, reads, asks }),
 });
+let stopHearing = () => {};
 try {
-  const here = await house(one, { line: lineOfProduction(root), version: process.argv[2] ?? versionOf(settingsOf(root)), ended: () => { say('ends: nothing was in hand'); process.exit(0); } });
+  const here = await house(one, { line: lineOfProduction(root), version: process.argv[2] ?? versionOf(settingsOf(root)), ended: () => { stopHearing(); say('ends: nothing was in hand'); process.exit(0); } });
   for (const end of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(end, () => here.end());
   writeWhole(hostFile(root), `${JSON.stringify({ pid: process.pid, folder: join(import.meta.dirname, '..', '..', '..'), since: clockText(new Date()) } satisfies Host)}\n`);
   say('begins');
   one.wake();
   keepTheHour({ root, tell: one.wakeWith });
+  stopHearing = keepHearing({ root, tell: one.wakeWith });
 } catch (e) {
   // Two sites asked for it at the same moment: the other one is enough.
   if ((e as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw e;

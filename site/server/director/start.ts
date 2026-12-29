@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, globSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { Way } from './far.ts';
+import { hears } from './hears.ts';
 import { hourPage } from './hour.ts';
 import { cutOff, hostLog, keptIn, talkIn } from './keep.ts';
 import { lineOfProduction } from './link.ts';
@@ -45,7 +46,7 @@ export function wayTo(root: string): Way {
     line: () => lineOfProduction(root),
     version: () => version,
     start: () => startHost(root, version),
-    // Whoever is to be woken every hour must be there to be woken.
-    owed: () => !!hourPage(root) || cutOff(keptIn(root).read(), talkIn(root).read()),
+    // Whoever is to be woken by the hour or by the pages must be there to be woken.
+    owed: () => !!hourPage(root) || hears(root) || cutOff(keptIn(root).read(), talkIn(root).read()),
   };
 }
