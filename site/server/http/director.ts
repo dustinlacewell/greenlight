@@ -60,10 +60,11 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
     const words = typeof data.words === 'string' ? data.words.trim() : '';
     if (words.length > MOST_WORDS) throw new Refused('that is too long for one message');
     if (!isName(data.id)) throw new Refused('a message has an id');
+    if (data.to !== undefined && !isName(data.to)) throw new Refused('that is not a message one can reply to');
     const on = pointOf(root, data.on);
     const pictures = layPictures(root, on?.thing ?? 'film', clockText(new Date()), data.pictures);
     if (!words && !pictures.length) throw new Refused('the message is empty');
-    return { said: await one.say(words, { id: data.id, ...(pictures.length ? { pictures } : {}), ...(on ? { on } : {}) }) };
+    return { said: await one.say(words, { id: data.id, ...(pictures.length ? { pictures } : {}), ...(on ? { on } : {}), ...(data.to ? { to: data.to } : {}) }) };
   }
   async function change(what: string, data: any): Promise<object> {
     if (what === 'say') return say(data);

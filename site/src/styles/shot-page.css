@@ -10,7 +10,7 @@
 /* Laid into its frame, so that its own size never counts: whole, in the page and on the whole screen. */
 .sp-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--well); }
 .sp-sound { position: absolute; inset: 0; width: min(560px, 80%); margin: auto; }
-.sp .ed-glass .heart > span { background: none; }
+.sp .ed-glass :is(.heart, .folder-round) > span { background: none; }
 .sp .ed-glass.is-drawn .ed-over { display: none; }
 .sp-ink { position: absolute; inset: 0; }
 .sp-ink .mk-picture { height: 100%; background: none; }
@@ -22,9 +22,9 @@
 .is-away .away-bar a { pointer-events: auto; background: var(--shade-deep); }
 .is-away .away-bar .open-yt { display: none; }
 .sp .is-away .ed-over { inset: 0 0 auto auto; padding: 6px; opacity: 1; background: none; }
-.sp .is-away .ed-over > :not(.heart) { display: none; }
-.sp .is-away .ed-over .heart { pointer-events: auto; }
-.sp .is-away .heart > span { background: var(--shade-deep); }
+.sp .is-away .ed-over > :not(.heart, .folder-round) { display: none; }
+.sp .is-away .ed-over :is(.heart, .folder-round) { pointer-events: auto; }
+.sp .is-away :is(.heart, .folder-round) > span { background: var(--shade-deep); }
 
 .sp .ed-tools { justify-content: flex-end; }
 .sp .ed-key[hidden] { display: none; }

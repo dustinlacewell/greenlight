@@ -16,5 +16,6 @@
 .mosaic-large:hover > span { background: var(--ink); }
 /* While it plays its own controls stand at the foot. */
 .is-playing .heart-over > .heart.heart.heart.heart.heart { inset: 0 44px auto auto; }
+.is-playing .heart-over > .folder-round.folder-round.folder-round.folder-round.folder-round { inset: 0 88px auto auto; }
 .mosaic figcaption { margin: 6px 2px var(--s2); font-size: var(--t2); line-height: 1.4; color: var(--dim); overflow-wrap: anywhere; }
 .mosaic-sound p, .mosaic p.mosaic-missing { margin: 0; font-size: var(--t2); color: var(--dim); }

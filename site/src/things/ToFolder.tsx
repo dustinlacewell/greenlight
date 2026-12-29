@@ -3,15 +3,34 @@ import { useState } from 'react';
 import { atHome } from '../../shared/home.ts';
 import { post } from '../api.ts';
 import { Icon } from '../deck/icons.tsx';
+import { kindOfPath } from '../shot/kind.ts';
 import { browserName } from './browser-name.ts';
 
-export function ToFolder({ file }: { file: string }) {
+const LOST = 'It could not be shown';
+
+function useFolder(file: string) {
   const [lost, setLost] = useState(false);
-  if (!atHome(location.hostname)) return null;
   const show = () => { setLost(false); post('folder', { file }).catch(() => setLost(true)); };
+  return { lost, show, name: `Show in ${browserName(navigator.platform)}` };
+}
+
+export function ToFolder({ file }: { file: string }) {
+  const { lost, show, name } = useFolder(file);
+  if (!atHome(location.hostname)) return null;
   return (
     <button type="button" className="to-folder" title="Show this file in its folder on this computer" onClick={show}>
-      <Icon name="folder" size={18} />{lost ? 'It could not be shown' : `Show in ${browserName(navigator.platform)}`}
+      <Icon name="folder" size={18} />{lost ? LOST : name}
+    </button>
+  );
+}
+
+/** The same as a small round beside the heart of a film. A picture or a sound has none. */
+export function FolderRound({ file }: { file: string }) {
+  const { lost, show, name } = useFolder(file);
+  if (!atHome(location.hostname) || kindOfPath(file) !== 'video') return null;
+  return (
+    <button type="button" className="folder-round" data-lost={lost || undefined} title={lost ? LOST : name} aria-label={lost ? LOST : name} onClick={show}>
+      <span><Icon name="folder" size={18} /></span>
     </button>
   );
 }

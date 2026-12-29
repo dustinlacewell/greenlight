@@ -13,6 +13,7 @@ import { useShowing } from '../shot/away.ts';
 import { Ink } from './Ink.tsx';
 import type { Lying } from './lying.ts';
 import { useStage } from './use.ts';
+import { FolderRound } from '../things/ToFolder.tsx';
 
 const LARGE = 1280;
 
@@ -46,6 +47,7 @@ export function Picture({ thing: { media, title } }: { thing: Lying & { media: M
     <>
       <p className="ed-where"><b>{title}</b></p>
       {!production.readonly && <Heart file={media.path} name={title} main />}
+      <FolderRound file={media.path} />
       {film && <SoundSign quiet={stage.quiet} onPress={() => stage.mute()} />}
       <FullSign />
     </>

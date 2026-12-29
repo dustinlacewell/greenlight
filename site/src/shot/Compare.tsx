@@ -12,6 +12,7 @@ import { useShowing } from './away.ts';
 import { playsHere } from './showing.ts';
 import { fromVideo } from './playback.ts';
 import { useSync } from './sync.ts';
+import { FolderRound } from '../things/ToFolder.tsx';
 
 export function Compare({ film, index, route, steering, shot }: ViewProps & { shot: Shot }) {
   const paths = route.query.getAll('v').slice(0, 4);
@@ -49,7 +50,7 @@ export function Compare({ film, index, route, steering, shot }: ViewProps & { sh
                   shot.pick === m.path ? 'The pick is taken back.' : `${'ABCD'[i]} is the pick.`)}>
                 {shot.pick === m.path ? '✓ The pick' : 'Choose this'}
               </button>}
-              <Heart file={m.path} />
+              <Heart file={m.path} /><FolderRound file={m.path} />
             </figcaption>
           </figure>
           );

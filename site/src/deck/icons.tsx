@@ -19,6 +19,7 @@ const ICON = {
   strip: 'M3 8h18v8H3zM9 8v8M15 8v8',
   tree: 'M4 5h7M9 12h11M9 19h11M5 8v11h1M5 12h1',
   send: 'M4 12h15M13 6l6 6-6 6',
+  reply: 'M10 6l-6 6 6 6M4 12h9a7 7 0 017 7',
   next: 'M6 6l7 6-7 6M17 6v12',
   onward: 'M9 5l7 7-7 7',
   days: 'M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM4 10h16M8 3v4M16 3v4',

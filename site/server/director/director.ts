@@ -4,7 +4,7 @@
  * program of its own (host.ts), so that the site can be started again beneath it.
  */
 import { randomBytes } from 'node:crypto';
-import type { Asked, News, Point, Said, Standing, TroubleKind } from '../../shared/director.ts';
+import type { Asked, News, Said, Standing, TroubleKind } from '../../shared/director.ts';
 import { clockText } from '../write/notes.ts';
 import { afterCut, firstWords, handed } from './hand.ts';
 import { asking, doing, openSigns, writing } from './in-words.ts';
@@ -12,6 +12,7 @@ import { QUIET } from './hour.ts';
 import { cutOff, type Keeper, type Kept, type Talk } from './keep.ts';
 import { masked } from './mask.ts';
 import type { MomentOf } from './moment.ts';
+import type { SayMore } from './link.ts';
 import { reach } from './reach.ts';
 import type { Heard, Runner, Session } from './runner.ts';
 import { unanswered } from './talk.ts';
@@ -180,7 +181,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
 
   return {
     /** Writes it down, then hands it on. The same `id` sent again changes nothing. */
-    say(words: string, more: { id: string; pictures?: string[]; on?: Point }): Said {
+    say(words: string, more: SayMore): Said {
       const known = talk.read().find((s) => s.id === more.id);
       if (known) return known;
       const said = write({ who: 'patron', words, ...more });

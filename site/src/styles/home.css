@@ -52,7 +52,7 @@ video.hm-video.hm-video { width: calc(100% + var(--s4) * 2); height: auto; max-h
 .hm-gone { padding: var(--s4) 0 0; font-size: var(--t2); color: var(--faint); }
 .hm-before { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); margin: var(--s2) 0 0; padding: 0; list-style: none; }
 .hm-under { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin: var(--s1) 0 0 -6px; }
-.home .hm-under .heart > span { background: none; }
+.home .hm-under :is(.heart, .folder-round) > span { background: none; }
 .home .hm-under .hm-count { display: flex; align-items: center; gap: var(--s2); min-height: 32px; padding: 0 var(--s2); border: 0; border-radius: 8px; background: none; font-size: var(--t2); color: var(--dim); }
 .home .hm-under .hm-count:hover { background: var(--raised); color: var(--text); }
 .hm-post .th-rest { margin: var(--s1) 0 var(--s3); }

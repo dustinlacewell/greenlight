@@ -18,6 +18,7 @@ import { OneSaid } from '../threads/OneSaid.tsx';
 import { countOf } from '../ui/format.ts';
 import { Link } from '../ui/Link.tsx';
 import { Screen } from './Screen.tsx';
+import { FolderRound } from '../things/ToFolder.tsx';
 
 const FEW = 2;
 
@@ -42,7 +43,7 @@ export function Post({ thread }: { thread: Thread }) {
       <OneSaid said={first} did={didOf(thread)} onSecond={toSecond} at={threadAt(first.id)} />
       {file && <Screen file={file} from={from} onPlay={(second) => setFrom({ second })} />}
       <div className="hm-under">
-        {file && kindOfPath(file) !== 'audio' && <Heart file={file} />}
+        {file && kindOfPath(file) !== 'audio' && <><Heart file={file} /><FolderRound file={file} /></>}
         <button type="button" className="hm-count" onClick={() => setTo(first)}><Icon name="words" size={18} />{rest.length ? countOf(rest.length, 'comment') : 'Comment'}</button>
       </div>
       <Comments thread={thread} to={to} onTo={setTo} onSecond={toSecond} few={FEW} />

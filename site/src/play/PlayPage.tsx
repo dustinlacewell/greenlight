@@ -18,6 +18,7 @@ import { reelHere } from './playable.ts';
 import { production } from '../production.ts';
 import { TubeFilms } from './TubeFilms.tsx';
 import { useMarking } from './useMarking.ts';
+import { FolderRound } from '../things/ToFolder.tsx';
 
 export function PlayPage({ film, index }: { film: State; index: Index }) {
   // Held as it was at the start: a mark or a new film must not move what is running.
@@ -74,7 +75,7 @@ function Playing({ film, reel }: { film: State; reel: Reel }) {
         )}
       </div>
       {done ? <End reel={reel} onAgain={() => jump(0)} />
-        : <Rail wide={{ grade: marking.grade, onGrade: marking.mark, skip: { onBack: back, onNext: next } }} onClose={leave}><Heart file={clip.media.path} main /></Rail>}
+        : <Rail wide={{ grade: marking.grade, onGrade: marking.mark, skip: { onBack: back, onNext: next } }} onClose={leave}><Heart file={clip.media.path} main /><FolderRound file={clip.media.path} /></Rail>}
     </div>
   );
 }

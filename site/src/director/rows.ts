@@ -1,11 +1,12 @@
 /** The talk as it stands on the page: days between the messages, and each question together with its answer. Pure. */
 import type { Said, Standing, Trouble } from '../../shared/director.ts';
+import { replyIn, type Quote } from '../../shared/reply.ts';
 import { partsOf, type Part } from './parts.ts';
 
 export interface Answered { one: Said; /** missing: never decided */ answer?: Said }
 export type Row =
   | { is: 'day'; key: string; ts: number }
-  | { is: 'words'; key: string; one: Said; ts: number; /** the same person goes on, within a few minutes */ goesOn: boolean; /** and nothing of theirs follows at once: the hour stands under this one */ ends: boolean; parts: Part[] }
+  | { is: 'words'; key: string; one: Said; ts: number; /** the same person goes on, within a few minutes */ goesOn: boolean; /** and nothing of theirs follows at once: the hour stands under this one */ ends: boolean; /** what it replies to */ quote?: Quote; parts: Part[] }
   | { is: 'questions'; key: string; list: Answered[] }
   | { is: 'note'; key: string; one: Said; ts: number };
 
@@ -38,7 +39,8 @@ export function rowsOf(said: Said[], open: Set<string> = new Set()): Row[] {
     } else {
       const [before, goesOn] = [rows.at(-1), last?.who === one.who && ts - timeOf(last.at) < NEAR];
       if (goesOn && before?.is === 'words') before.ends = false;
-      rows.push({ is: 'words', key: one.id, one, ts, goesOn, ends: true, parts: one.who === 'director' ? partsOf(one.words) : [{ is: 'text', text: one.words }] });
+      const { quote, words } = replyIn(one);
+      rows.push({ is: 'words', key: one.id, one, ts, goesOn, ends: true, ...(quote ? { quote } : {}), parts: one.who === 'director' ? partsOf(words) : [{ is: 'text', text: words }] });
       last = one;
     }
   }

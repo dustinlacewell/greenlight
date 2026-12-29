@@ -50,7 +50,7 @@ export function useTalk(): Talk {
         outbox.mark(one.id);
         try {
           const pictures = await bring(one.pictures);
-          const { said: written } = await post('say', { id: one.id, words: one.words, on: one.on, pictures });
+          const { said: written } = await post('say', { id: one.id, words: one.words, to: one.to, on: one.on, pictures });
           setSaid((here) => joined(here, [written]));
           outbox.drop(one.id);
           settle(one.pictures);

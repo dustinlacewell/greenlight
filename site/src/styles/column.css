@@ -50,6 +50,8 @@
 .on-card { position: relative; }
 .on-card > .heart-over { bottom: auto; aspect-ratio: 2.39; }
 .on-card > .heart-over > .heart.heart.heart.heart.heart { opacity: 0; }
+.on-card > .heart-over > .folder-round.folder-round.folder-round.folder-round.folder-round { opacity: 0; }
+.on-card:is(:hover, :focus-within) > .heart-over > .folder-round.folder-round.folder-round.folder-round.folder-round { opacity: 1; }
 .on-card:is(:hover, :focus-within) > .heart-over > .heart.heart.heart.heart.heart, .on-card > .heart-over > .heart.heart.heart.heart.heart[aria-pressed=true] { opacity: 1; }
 /* Where everything is loved, the one that is not any more shows it. */
 .loved .on-card:not(:hover, :focus-within) > .heart-over > .heart.heart.heart.heart.heart { opacity: 0; }

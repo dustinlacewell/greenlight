@@ -8,7 +8,7 @@ import { production } from '../production.ts';
 import { kindOfPath } from '../shot/kind.ts';
 import { nameOfFile } from '../things/file-facts.ts';
 import { useHere } from '../things/here.tsx';
-import { ToFolder } from '../things/ToFolder.tsx';
+import { FolderRound, ToFolder } from '../things/ToFolder.tsx';
 import { press, useHeart } from './store.ts';
 import '../styles/heart.css';
 
@@ -34,8 +34,8 @@ export function HeartSign({ file }: { file?: string }) {
   return useHeart(file) ? <span className="heart-over"><span className="heart-sign" role="img" aria-label="You love it"><Icon name="heart" size={12} /></span></span> : null;
 }
 
-/** Over the box around it, at its bottom right. */
-export const HeartOver = (props: Props) => <span className="heart-over"><Heart {...props} /></span>;
+/** Over the box around it, at its bottom right, and beside it the way to the folder of a film. */
+export const HeartOver = (props: Props) => <span className="heart-over"><FolderRound file={props.file} /><Heart {...props} /></span>;
 
 /** Around a picture that is a link or a button of its own. Without a file it is only the picture. */
 export const HeartOn = ({ file, name, children, className }: { file?: string; name?: string; children: ReactNode; className?: string }) => (

@@ -10,8 +10,9 @@ export interface Said {
   who: 'patron' | 'director' | 'site';
   words: string;
   kind?: 'question' | 'answer';
-  /** of an answer: the question, and which it was */
+  /** of an answer: the question; of a message: the one it replies to, whose words stand quoted before its own (shared/reply.ts) */
   to?: string;
+  /** of an answer: which it was */
   yes?: boolean;
   pictures?: string[];
   on?: Point;

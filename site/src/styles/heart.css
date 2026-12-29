@@ -41,3 +41,13 @@
 .mk-bar > .to-folder + .heart { margin-left: 0; }
 .rail > .heart { align-self: center; justify-self: center; }
 .heart-unsaved { z-index: 80; }
+
+/* The way to the folder of a film: the same round, beside the heart. */
+.folder-round.folder-round.folder-round.folder-round.folder-round { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-height: none; margin: 0; padding: 0;
+  border: 0; border-radius: 8px; outline-offset: -2px; background: none; color: var(--text); box-shadow: none; cursor: pointer; }
+.folder-round > span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--shade-deep); }
+.folder-round:hover > span { background: var(--ink); }
+.folder-round.folder-round.folder-round.folder-round.folder-round[data-lost] { color: var(--v-refused); }
+.heart-over > .folder-round.folder-round.folder-round.folder-round.folder-round { position: absolute; right: 44px; bottom: 0; pointer-events: auto; }
+.rail > .folder-round { align-self: center; justify-self: center; }
+@container (max-width: 179.9px) { .heart-over > .folder-round.folder-round.folder-round.folder-round.folder-round { display: none; } }

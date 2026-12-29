@@ -56,6 +56,7 @@ export function useFoot(box: RefObject<HTMLDivElement | null>, inner: RefObject<
   const bringTo = useCallback((one: HTMLElement) => {
     rests.current = false;
     one.scrollIntoView({ block: 'center' });
+    one.animate([{ opacity: .3 }, { opacity: 1 }], 700);
     look();
   }, [look]);
   return { away, toFoot, holding, bringTo };

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { Point } from '../../shared/director.ts';
 import { keep, kept } from '../deck/kept.ts';
 
-export interface Outgoing { id: string; words: string; on?: Point; pictures?: string[]; wrong?: string }
+export interface Outgoing { id: string; words: string; /** the message it replies to */ to?: string; on?: Point; pictures?: string[]; wrong?: string }
 const NAME = 'director.outbox';
 let all: Outgoing[] = kept<Outgoing[]>(NAME, []);
 const listeners = new Set<() => void>();

@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { News, Point, Said, Standing } from '../../shared/director.ts';
 
-export interface SayMore { id: string; pictures?: string[]; on?: Point }
+export interface SayMore { id: string; pictures?: string[]; on?: Point; /** the message it replies to */ to?: string }
 type Soon<T> = T | Promise<T>;
 /** What the site sees of the director, whether it runs beside it or, in a test, in the same program. */
 export interface Talker {

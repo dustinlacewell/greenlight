@@ -8,6 +8,7 @@ import { countOf, hour, hours } from '../ui/format.ts';
 import { Link } from '../ui/Link.tsx';
 import { plain } from '../ui/words.ts';
 import { Screen } from './Screen.tsx';
+import { FolderRound } from '../things/ToFolder.tsx';
 
 const BEFORE = 4;
 
@@ -30,7 +31,7 @@ export function MadePost({ story, made, day }: { story: Story; made: Beat[]; day
       <Screen file={file.path} mtime={file.mtime} from={from} onPlay={(second) => setFrom({ second, beat: last })} />
       {made.length > 1 && <ul className="hm-before">{made.slice(-1 - BEFORE, -1).reverse().map((b) => <li key={b.file!.path}><AnyFile file={b.file!.path} as="still" /></li>)}</ul>}
       <div className="hm-under">
-        <Heart file={file.path} />
+        <Heart file={file.path} /><FolderRound file={file.path} />
         <Link className="hm-count" to={historyAt({ day, story: story.id })}>The whole story</Link>
       </div>
     </article>
