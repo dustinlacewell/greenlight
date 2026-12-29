@@ -27,12 +27,12 @@ beforeEach(() => rmSync(at, { force: true }));
 
 const written = () => JSON.parse(readFileSync(at, 'utf8'));
 const clip = (id: string, shot = 'quay-gate', more: Partial<CutClip> = {}): CutClip => ({ id, shot, ...more });
-const one = (clips: CutClip[], stands: Cut['stands'] = {}): Cut => ({ sections: [{ id: 'one', name: 'One', clips }], stands });
+const one = (clips: CutClip[], stands: Cut['stands'] = {}): Cut => ({ scenes: [{ id: 'one', name: 'One', clips }], stands });
 const send = (cut: Cut, stamp = '') => setCut(f.root, { ...cut, stamp }).stamp;
 
 describe('the file', () => {
   it('is not there at first: the scenes of the list stand, all empty', () =>
-    expect(assemble(f.root).cut).toEqual({ sections: [{ id: 'opening', name: 'The opening', clips: [] }], stands: {}, stamp: '' }));
+    expect(assemble(f.root).cut).toEqual({ scenes: [{ id: 'opening', name: 'The opening', clips: [] }], stands: {}, stamp: '' }));
   it('is written whole, and read back with its stamp', () => {
     const cut = one([clip('x', 'second-door'), clip('y', 'quay-gate', { from: 1, to: 2.5 }), clip('z', 'quay-gate', { file: `${LIES}/trial.mp4` })], { 'quay-gate': DOOR });
     const stamp = send(cut);
@@ -44,9 +44,9 @@ describe('the file', () => {
     expect(() => send(one([]))).toThrow('another window');
     f.put(pages.cut, JSON.stringify({ version: 2, ...one([]) }));
     expect(() => send(one([clip('y')]), stamp)).toThrow('another window');
-    expect(written().sections[0].clips).toEqual([]);
+    expect(written().scenes[0].clips).toEqual([]);
     send(one([clip('y')]), assemble(f.root).cut.stamp);
-    expect(written().sections[0].clips).toEqual([clip('y')]);
+    expect(written().scenes[0].clips).toEqual([clip('y')]);
   });
   it('takes only shots of the film, films of their own, and as standing only takes that were shown', () => {
     const no = (cut: unknown, why = '') => expect(() => send(cut as Cut)).toThrow(why);
@@ -54,18 +54,18 @@ describe('the file', () => {
     no(one([clip('x', 'second-door', { file: DOOR })]), 'does not belong');
     no(one([clip('x', 'quay-gate', { file: `${LIES}/door.png` })]), 'does not belong');
     no(one([clip('x', 'quay-gate', { file: '../../outside.mp4' })]), 'does not belong');
-    no(one([], { 'quay-gate': `${LIES}/trial.mp4` }), 'Only a take');
-    no(one([], { 'quay-gate': `${LIES}/door.png` }), 'Only a take');
-    no(one([], { 'second-door': DOOR }), 'Only a take');
+    no(one([], { 'quay-gate': `${LIES}/trial.mp4` }), 'Only a clip');
+    no(one([], { 'quay-gate': `${LIES}/door.png` }), 'Only a clip');
+    no(one([], { 'second-door': DOOR }), 'Only a clip');
     expect(existsSync(at)).toBe(false);
   });
   it.each([
-    ['two clips of one name', { sections: [...one([clip('x')]).sections, { id: 'two', name: 'Two', clips: [clip('x')] }], stands: {} }],
-    ['two sections of one name', { sections: [...one([]).sections, ...one([]).sections], stands: {} }],
-    ['a section without a name', { sections: [{ id: 'one', name: ' ', clips: [] }], stands: {} }],
+    ['two clips of one name', { scenes: [...one([clip('x')]).scenes, { id: 'two', name: 'Two', clips: [clip('x')] }], stands: {} }],
+    ['two scenes of one name', { scenes: [...one([]).scenes, ...one([]).scenes], stands: {} }],
+    ['a scene without a name', { scenes: [{ id: 'one', name: ' ', clips: [] }], stands: {} }],
     ['a trim without a length', one([clip('x', 'quay-gate', { from: 2, to: 2 })])],
     ['a trim before the start', one([clip('x', 'quay-gate', { from: -1 })])],
-    ['shots in place of clips', { sections: [{ id: 'one', name: 'One', clips: ['quay-gate'] }], stands: {} }],
+    ['shots in place of clips', { scenes: [{ id: 'one', name: 'One', clips: ['quay-gate'] }], stands: {} }],
     ['nothing', {}],
   ])('has a shape: not %s', (_, cut) => {
     expect(() => send(cut as Cut)).toThrow('not an order');
@@ -78,10 +78,10 @@ describe('the file', () => {
     send(next, assemble(f.root).cut.stamp);
     expect(written()).toEqual({ version: 2, ...next });
   });
-  it.each(['{"version": 2, "sections": [', '{"scenes": {"opening": []}}'])('that can\'t be read is told and never written over: %s', (text) => {
+  it.each(['{"version": 2, "scenes": [', '{"sections": {"opening": []}}'])('that can\'t be read is told and never written over: %s', (text) => {
     f.put(pages.cut, text);
     const state = assemble(f.root);
-    expect([state.cut.sections.length, state.unread.some((w) => w.includes('cut.json'))]).toEqual([1, true]);
+    expect([state.cut.scenes.length, state.unread.some((w) => w.includes('cut.json'))]).toEqual([1, true]);
     expect(() => send(one([]), state.cut.stamp)).toThrow('broken');
     expect(readFileSync(at, 'utf8')).toBe(text);
   });
@@ -110,12 +110,12 @@ it('a film that lies in the owner\'s film is told, however many newer ones there
 it('a shot in the list of shots may have pieces, and a clip may be one of them', () => {
   const g = fixture();
   g.put('studio/output/fog/drift.mp4', 'film');
-  g.put(pages.timeline, JSON.stringify({ sections: [{ id: 's', name: 'S', scenes: [{ id: 'c', name: 'C', shots: [
+  g.put(pages.timeline, JSON.stringify({ scenes: [{ id: 's', name: 'S', scenes: [{ id: 'c', name: 'C', shots: [
     { id: 'a', name: 'A', pieces: [{ name: 'The fog', where: 'studio/output/fog' }, { name: 'Nothing yet', where: ['studio/output/none'] }, { where: 'x' }] }] }] }] }));
   const [a] = assemble(g.root).sections[0].scenes[0].shots;
   expect(a.pieces?.map((p) => [p.name, p.media.map((m) => m.path)])).toEqual([['The fog', ['studio/output/fog/drift.mp4']]]);
   expect(a.media).toEqual([]);
   setCut(g.root, { ...one([clip('x', 'a', { file: 'studio/output/fog/drift.mp4' })]), stamp: '' });
-  expect(assemble(g.root).cut.sections[0].clips).toHaveLength(1);
+  expect(assemble(g.root).cut.scenes[0].clips).toHaveLength(1);
   g.remove();
 });

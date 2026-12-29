@@ -11,8 +11,8 @@ const still = (path: string): Media => ({ path, kind: 'image', mtime: 9, size: 1
 const shot = (id: string, media: Media[] = [], more: Partial<Shot> = {}): Shot => ({ id, name: id, seconds: 99, state: 'test', line: '', media, pages: [], ...more });
 const scene = (id: string, ...shots: Shot[]): Scene => ({ id, name: id, seconds: 300, domain: id, knows: '', shots, shelf: [] });
 /** A clip by its shot alone, or whole. */
-const cut = (sections: Record<string, (string | Omit<CutClip, 'id'>)[]>, stands: Cut['stands'] = {}): Cut => ({ stands,
-  sections: Object.entries(sections).map(([id, clips]) => ({ id, name: id, clips: clips.map((c, i) => ({ id: `${id}${i}`, ...(typeof c === 'string' ? { shot: c } : c) })) })) });
+const cut = (scenes: Record<string, (string | Omit<CutClip, 'id'>)[]>, stands: Cut['stands'] = {}): Cut => ({ stands,
+  scenes: Object.entries(scenes).map(([id, clips]) => ({ id, name: id, clips: clips.map((c, i) => ({ id: `${id}${i}`, ...(typeof c === 'string' ? { shot: c } : c) })) })) });
 const heart = (file: string, same = true): Heart => ({ file, at: '', same });
 
 describe('the takes of a shot', () => {
@@ -40,13 +40,13 @@ const scenes = [
 
 describe('the film in time', () => {
   const time = filmTime(cut({ one: ['c', 'none', 'b'], empty: [], two: ['gone', { shot: 'a', from: 2, to: 9 }, 'out', 'b'] }), scenes);
-  it('each section and each clip has its start and its length; what is gone is passed over', () => {
-    expect(time.sections.map((s) => [s.section.id, s.start, s.seconds])).toEqual([['one', 0, 10], ['empty', 10, 0], ['two', 10, 11]]);
-    expect(clipsOf(time).map((c) => [c.shot.id, c.section, c.start, c.seconds])).toEqual([['c', 'one', 0, 6], ['none', 'one', 6, 0], ['b', 'one', 6, 4], ['a', 'two', 10, 7], ['b', 'two', 17, 4]]);
+  it('each scene and each clip has its start and its length; what is gone is passed over', () => {
+    expect(time.scenes.map((s) => [s.scene.id, s.start, s.seconds])).toEqual([['one', 0, 10], ['empty', 10, 0], ['two', 10, 11]]);
+    expect(clipsOf(time).map((c) => [c.shot.id, c.scene, c.start, c.seconds])).toEqual([['c', 'one', 0, 6], ['none', 'one', 6, 0], ['b', 'one', 6, 4], ['a', 'two', 10, 7], ['b', 'two', 17, 4]]);
     expect([time.seconds, time.unsure]).toEqual([21, false]);
   });
   const one = (clip: Omit<CutClip, 'id'>, stands?: Cut['stands']) => clipsOf(filmTime(cut({ one: [clip] }, stands), scenes)).map((c) => [c.film?.path, c.from, c.seconds])[0];
-  it('a clip follows the take that stands, or is the film it was given: a take, a piece or a test', () => {
+  it('a clip follows the take that stands, or is the film it was given: another try, or a part', () => {
     expect(one({ shot: 'b' }, { b: 'b.mp4' })).toEqual(['b.mp4', 0, 2.5]);
     expect(one({ shot: 'b', file: 'b2.mp4' }, { b: 'b.mp4' })).toEqual(['b2.mp4', 0, 4]);
     expect([one({ shot: 'a', file: 'fog.mp4' }), one({ shot: 'b', file: 'try.mp4' })]).toEqual([['fog.mp4', 0, 3], ['try.mp4', 0, 7]]);

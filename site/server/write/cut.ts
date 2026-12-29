@@ -32,15 +32,15 @@ function check(root: string, was: Cut | undefined, next: Cut): void {
   const shots = new Map(filmTree(root).sections.flatMap((s) => s.scenes).flatMap((c) => c.shots.map((s) => [s.id, s])));
   const belongs = (shot: string, file: string): boolean => shots.has(shot) && filmsIn(root, shots.get(shot)!).has(file);
   const nameOf = (c: CutClip) => `${c.shot}|${c.file ?? ''}`;
-  const had = new Set(was?.sections.flatMap((s) => s.clips.map(nameOf)));
-  for (const clip of next.sections.flatMap((s) => s.clips).filter((c) => !had.has(nameOf(c)))) {
+  const had = new Set(was?.scenes.flatMap((s) => s.clips.map(nameOf)));
+  for (const clip of next.scenes.flatMap((s) => s.clips).filter((c) => !had.has(nameOf(c)))) {
     if (!shots.has(clip.shot)) throw new Refused('There is no such shot in the film.');
     if (clip.file && !belongs(clip.shot, clip.file)) throw new Refused('That film does not belong to the shot.');
   }
   const chosen = Object.entries(next.stands).filter(([shot, file]) => was?.stands[shot] !== file);
   if (!chosen.length) return;
   const shown = new Set(readSent(reader(root).text(pages.sent)).items.map((s) => s.file));
-  if (chosen.some(([shot, file]) => !shown.has(file) || !belongs(shot, file))) throw new Refused('Only a take that was shown can stand for its shot.');
+  if (chosen.some(([shot, file]) => !shown.has(file) || !belongs(shot, file))) throw new Refused('Only a clip that was shown can stand for its shot.');
 }
 
 /** `stamp`: the one the window had read. Answers with the new one. */

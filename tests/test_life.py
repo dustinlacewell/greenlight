@@ -301,7 +301,7 @@ class Life(studio.Studio):
             write(self.top / 'cache' / name, 'x')
             os.utime(self.top / 'cache' / name, (1e9, 1e9))
         self.write('studio/vision/cut.json', json.dumps({
-            'version': 2, 'sections': [{'id': 'one', 'name': 'One', 'clips': [{'id': 'a', 'shot': 'a', 'file': 'cache/clip.mp4'}]}],
+            'version': 2, 'scenes': [{'id': 'one', 'name': 'One', 'clips': [{'id': 'a', 'shot': 'a', 'file': 'cache/clip.mp4'}]}],
             'stands': {'a': 'cache/stands.mp4'}}))
         self.yes('sweep', '--do')
         self.assertEqual(sorted(p.name for p in (self.top / 'cache').glob('*.mp4')), ['clip.mp4', 'stands.mp4'])

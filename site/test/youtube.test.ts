@@ -72,7 +72,7 @@ describe('how a film is shown', () => {
     expect(reelOf(NO_FILM, scenes)).toMatchObject({ clips: [{ media: { path: CLIP } }], held: false });
     expect(reelOf(NO_FILM, scenes, (m) => playsHere(showing(m.kind, true)))).toEqual({ clips: [], held: true });
     const shot = scenes.flatMap((c) => c.shots).find((x) => x.media.some((m) => m.path === CLIP))!;
-    const cut = { version: 2 as const, stamp: 'x', stands: {}, sections: [{ id: 's', name: 'One', clips: [{ id: 'c', shot: shot.id, file: CLIP }] }] };
+    const cut = { version: 2 as const, stamp: 'x', stands: {}, scenes: [{ id: 's', name: 'One', clips: [{ id: 'c', shot: shot.id, file: CLIP }] }] };
     expect(reelOf({ cut, hearts: [] }, scenes, () => false)).toEqual({ clips: [], held: true });
   });
 });

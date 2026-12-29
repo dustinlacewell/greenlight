@@ -88,7 +88,7 @@ def named_paths(production):
 def in_the_film(production):
     """The films of the owner's cut.json. A broken one stops the sweep: nobody knows what it names."""
     cut = json.loads(read(production.cut) or '{}')
-    clips = [c for s in cut.get('sections', []) for c in s.get('clips', [])]
+    clips = [c for s in cut.get('scenes', []) for c in s.get('clips', [])]
     return {c['file'] for c in clips if c.get('file')} | set(cut.get('stands', {}).values())
 
 

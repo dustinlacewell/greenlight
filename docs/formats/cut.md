@@ -1,11 +1,13 @@
 # The film as its owner puts it together
 
-`vision/cut.json`: one timeline. Its sections and the clips in them, first to last, and which take stands for each shot.
+`vision/cut.json`: one timeline. Its scenes and the clips in them, first to last, and which clip stands for each shot.
+
+The words: the film is the whole. A scene is one part of it, and clips go into it. A shot is one thing we set out to film. A clip is one video file of a shot: the whole shot, another try, or a part of it.
 
 ```json
 {
  "version": 2,
- "sections": [
+ "scenes": [
   {
    "id": "the-harbour",
    "name": "The harbour",
@@ -23,23 +25,23 @@
 ```
 
 - `version`: of this shape. The site reads 2.
-- `sections`: the owner's own. They add, name, move and remove them. They need not be the scenes of the list of shots (`timeline.md`).
+- `scenes`: the owner's own. They add, name, move and remove them. They need not be the scenes of the list of shots (`timeline.md`).
 - `clips`: each has an `id` of its own in the whole film, and the id of its `shot`. The same shot or film may lie in the film more than once.
-- `file`: may be missing. Without it the clip follows the take that stands for its shot. With it the clip is that film: a take, a piece or a test of the shot.
+- `file`: may be missing. Without it the clip follows the film that stands for its shot. With it the clip is that film: the whole shot, another try, or a part of it.
 - `from`, `to`: may be missing. The seconds of the film where a trimmed clip begins and ends.
-- `stands`: the id of a shot, and the take the owner chose to stand for it.
+- `stands`: the id of a shot, and the film the owner chose to stand for it.
 
 The site alone writes it, for the owner. No command writes it, and no maker does.
 
-While there is no file, the sections are the scenes of the list of shots, in their order, all empty.
+While there is no file, the scenes are those of the list of shots, in their order, all empty.
 
 ## What stands for a shot
 
-A take is a film of the shot that was shown to the owner (`sent-list.md`). A picture, a sound, a trial that was not shown and everything in the `pieces` of a shot is no take.
+Only a film of the shot that was shown to the owner can (`sent-list.md`). A picture, a sound, a trial that was not shown and everything in the `pieces` of a shot never does.
 
-1. The take the owner chose.
-2. Else the newest take with a heart.
-3. Else the newest take.
+1. The one the owner chose.
+2. Else the newest with a heart.
+3. Else the newest.
 
 ## How long it is
 
