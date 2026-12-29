@@ -1,5 +1,5 @@
 /** The front of a department: known by its work first. Its best piece, what it brought last, what it can and can't do, what it quarrels about, what it dug up. */
-import type { ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import type { Room } from '../../../server/departments/shapes.ts';
 import { Mark } from '../../ui/Mark.tsx';
 import { Plate } from '../../lines/Plate.tsx';
@@ -7,10 +7,11 @@ import { useRow } from '../../things/along.ts';
 import { roomAt, type Whose } from '../address.ts';
 import { Go } from '../Go.tsx';
 import { Prose } from '../reading/Prose.tsx';
-import { Doing } from '../AllRooms.tsx';
-import { shotOf } from '../shot-of.ts';
+import { faceUrl } from '../../screen/sheets.ts';
+import { mediaOfPic, shotOf } from '../shot-of.ts';
 import { Digs } from './Digs.tsx';
 import { Bench } from './Bench.tsx';
+import { Doing } from './Doing.tsx';
 import { Quarrel } from './Quarrel.tsx';
 import { Skills } from './Skills.tsx';
 import './front.css';
@@ -19,7 +20,8 @@ function Top({ room, whose }: { room: Room; whose: Whose }) {
   const { best } = room;
   return (
     <header className={`fr-top${best ? '' : ' bare'}`} data-title={room.name}>
-      {best && <div className="fr-best"><Plate shot={shotOf(best)} name={best.name} width={1600} /></div>}
+      {/* The large picture takes a moment to be made: until it is there the small one stands under it. */}
+      {best && <div className="fr-best" style={{ '--face': `url("${faceUrl(mediaOfPic(best))}")` } as CSSProperties}><Plate shot={shotOf(best)} name={best.name} width={1600} /></div>}
       <div className="fr-name">
         <h1>{room.name}</h1>
         <p>{room.question}</p>
@@ -43,18 +45,18 @@ function Lacks({ room }: { room: Room }) {
   );
 }
 
-/** `shelves`: on a phone they stand among the parts of the front. */
-export function Front({ room, whose, shelves }: { room: Room; whose: Whose; shelves?: ReactNode }) {
-  useRow([room.best, ...room.skills.map((s) => s.picture)].flatMap((p) => (p ? [p.path] : [])));
+export function Front({ room, whose }: { room: Room; whose: Whose }) {
+  useRow([room.best, ...room.bench.map((b) => b.picture), ...room.skills.map((s) => s.picture)].flatMap((p) => (p ? [p.path] : [])));
+  const bare = !room.best && !room.question && !room.doing && !room.after && !room.bench.length && !room.skills.length && !room.lacks.length && !room.rung && !room.quarrel && !room.finds.length;
   return (
     <div className="fr">
       <Top room={room} whose={whose} />
       <Bench of={room.bench} />
       <Skills of={room.skills} whose={whose} />
-      {shelves}
       <Lacks room={room} />
       {room.quarrel && <Quarrel of={room.quarrel} whose={whose} />}
       <Digs of={room.finds} whose={whose} />
+      {bare && <p className="part-none">This department has made nothing yet.</p>}
     </div>
   );
 }

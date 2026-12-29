@@ -5,8 +5,8 @@ import { go } from '../route.ts';
 export interface Came { came?: string }
 export const cameFrom = (): string | undefined => (history.state as Came | null)?.came;
 
-/** What the page one is on is called: its own title on the page. */
-const here = () => document.querySelector('.dp [data-title]')?.getAttribute('data-title') ?? undefined;
+/** What the page one is on is called: its own title on the page, the innermost. */
+const here = () => [...document.querySelectorAll('.col-main [data-title]')].at(-1)?.getAttribute('data-title') ?? undefined;
 
 export function Go({ to, onClick, ...rest }: ComponentPropsWithRef<'a'> & { to: string }) {
   return (

@@ -1,6 +1,6 @@
 /* Cooking: three lists under each other in one column. */
-.cooking-page, .library-page { height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--main); border-radius: 8px; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
-.cooking-column, .library-column { width: min(100%, 928px); margin: 0 auto; padding: var(--s5) var(--s5) var(--s6); }
+.cooking-page { height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--main); border-radius: 8px; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.cooking-column { width: min(100%, 928px); margin: 0 auto; padding: var(--s5) var(--s5) var(--s6); }
 .page-says { margin: var(--s2) 0 0; color: var(--dim); }
 .cooking-column h2 { display: flex; gap: var(--s2); margin: var(--s5) 0 var(--s2); color: var(--text); font-size: var(--t4); }
 .cooking-column h2 i { font-style: normal; font-weight: 400; color: var(--faint); }
@@ -32,8 +32,8 @@
 .card-all { display: block; min-height: 44px; margin-top: var(--s2); color: var(--press); }
 
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .cooking-page, .library-page { border-radius: 0; background: var(--bg); }
-  .cooking-column, .library-column { padding: var(--s3) var(--s4) var(--s5); }
+  .cooking-page { border-radius: 0; background: var(--bg); }
+  .cooking-column { padding: var(--s3) var(--s4) var(--s5); }
   .card-row { grid-template: auto auto / 96px minmax(0, 1fr); row-gap: 0; }
   .card-row > :first-child { grid-row: 1 / 3; }
   .card-row .job-name { align-self: end; }

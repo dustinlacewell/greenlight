@@ -13,13 +13,11 @@ export function TalkGroups({ talks, open, at }: { talks: StudioTalk[]; open?: st
     if (!next.delete(key)) next.add(key);
     return next;
   });
-  if (!talks.length) return <p className="nothing-yet">No talks.</p>;
   return byPlace(talks).map((g) => {
     const on = shown.has(g.key);
     return (
       <section key={g.key} className="studio-group">
-        <button aria-expanded={on} onClick={() => flip(g.key)}>
-          <i>{on ? '▾' : '▸'}</i>
+        <button type="button" className="part-row" aria-expanded={on} onClick={() => flip(g.key)}>
           <b>{g.title}</b>
           <span>{g.talks.length} {g.talks.length === 1 ? 'talk' : 'talks'}</span>
           <time>{when(stamp(g.talks[0].start))}</time>

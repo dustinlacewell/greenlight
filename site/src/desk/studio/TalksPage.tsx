@@ -2,13 +2,12 @@
 import { useEffect, useState } from 'react';
 import type { StudioTalks } from '../../../shared/types.ts';
 import { go } from '../../route.ts';
-import { Panel } from '../../ui/Panel.tsx';
+import { PartHead } from '../../ui/PartHead.tsx';
 import { talksAt } from './address.ts';
 import { Reader } from './Reader.tsx';
 import { TalkGroups } from './TalkGroups.tsx';
 import { TalkRows } from './TalkRows.tsx';
 import { useStudio } from './useStudio.ts';
-import { Waiting } from './Waiting.tsx';
 
 export function TalksPage({ query, stamp }: { query: URLSearchParams; stamp: unknown }) {
   const q = query.get('q') ?? '';
@@ -24,19 +23,15 @@ export function TalksPage({ query, stamp }: { query: URLSearchParams; stamp: unk
   const { data, failed } = useStudio<StudioTalks>(`/api/studio/talks?q=${encodeURIComponent(q)}`, stamp);
   const count = !data ? undefined : q ? `${data.talks.length} of ${data.all}` : data.all;
   return (
-    <div className={`studio-split${page ? ' reading' : ''}`}>
-      <Panel main name="All talks" icon="words" count={count} className="studio-list" help="Every talk between the director and a maker. Type to search.">
-        <div className="studio-search">
-          <input type="search" value={typed} placeholder="Search the talks" aria-label="Search the talks" data-hold={typed ? '' : undefined}
-            onChange={(e) => setTyped(e.target.value)} />
-        </div>
-        {!data ? <Waiting failed={failed} />
-          : data.talks.length === 0 && q ? <p className="nothing-yet">No talk has “{q}”.</p>
-            : q ? <TalkRows talks={data.talks} open={page} at={(p) => talksAt(p, q)} />
-              : <TalkGroups talks={data.talks} open={page} at={(p) => talksAt(p, q)} />}
-      </Panel>
-      {page ? <Reader path={page} close={talksAt(undefined, q)} stamp={stamp} />
-        : <p className="studio-pick">Pick a talk at the left.</p>}
+    <div data-help="Every talk between the director and a maker. Type to search.">
+      <PartHead name="All talks" count={count || undefined}>
+        <input type="search" value={typed} placeholder="Search the talks" aria-label="Search the talks" data-hold={typed ? '' : undefined} onChange={(e) => setTyped(e.target.value)} />
+      </PartHead>
+      {!data ? <p className="part-none">{failed ?? 'Opening…'}</p>
+        : !data.talks.length ? <p className="part-none">{q ? `No talk has “${q}”.` : 'No talks yet.'}</p>
+          : q ? <div className="talk-found"><TalkRows talks={data.talks} open={page} at={(p) => talksAt(p, q)} /></div>
+            : <TalkGroups talks={data.talks} open={page} at={(p) => talksAt(p, q)} />}
+      {page && <Reader key={page} path={page} close={talksAt(undefined, q)} stamp={stamp} />}
     </div>
   );
 }

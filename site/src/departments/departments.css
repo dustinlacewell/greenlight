@@ -1,193 +1,113 @@
-/* The departments (src/departments): the list of them, and a workshop with its shelves at the left. Colours: styles/colour.css.
-   Measures: styles/base.css. A phone's rules stand at the end. */
+/* The departments (src/departments): their cards, and what stands on the parts of one. The column, the heads and the cards are
+   those of every place with parts (styles/column.css). A phone's rules stand at the end. */
 .dp { min-width: 0; color: var(--text); }
-.dp:not(.phone) { height: 100%; }
 :where(.dp) ul { list-style: none; margin: 0; padding: 0; }
-.dp :is(h1, h2, h3) small { font-weight: 400; font-size: var(--t2); color: var(--faint); margin-left: var(--s2); }
+.dp :is(h1, h2, h3) small { margin-left: var(--s2); font-weight: 400; font-size: var(--t2); color: var(--faint); }
 .dp h2 { margin: 0 0 var(--s2); font-size: var(--t4); color: var(--text); line-height: 1.3; }
-.dp section + section { margin-top: var(--s5); }
-.dp-quiet, .dp-waits { color: var(--dim); }
-.dp-waits { padding: var(--s3) 0; }
-.dp-say { margin-top: auto; padding: var(--s3) 0; }
+.dp-quiet { color: var(--dim); }
 
 /* The search: one line, the glass in it. */
 .dp-search { position: relative; display: block; margin: 0; }
-.dp-search input { width: 100%; height: 38px; padding: 0 var(--s3) 0 38px; border-radius: 8px; font-size: var(--t3); }
+.dp-search input { width: 100%; height: 38px; padding: 0 var(--s3) 0 38px; border-radius: 10px; font-size: var(--t3); }
 .dp-search svg { position: absolute; left: 11px; top: 10px; fill: none; stroke: var(--dim); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.part-acts .dp-search input { width: 360px; }
 
-/* All departments. */
-.dp-list { height: 100%; overflow-y: auto; padding: var(--s4) var(--s5) var(--s5); background: var(--main); border-radius: 8px;
-  scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
-.dp-list > * { max-width: 1240px; margin-inline: auto; }
-.dp-list > header { display: grid; grid-template-columns: auto minmax(0, 360px) minmax(0, 1fr); align-items: center; gap: var(--s5); margin-bottom: var(--s3); }
-.dp-list > header > a { justify-self: end; color: var(--press); }
-.dp-list > header > a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.dp-row { display: grid; grid-template-columns: 96px 150px minmax(0, 1fr) minmax(0, 380px); align-items: center; gap: var(--s4); min-height: 62px; padding: 3px var(--s3) 3px 3px;
-  border-top: 1px solid var(--line); }
-.dp-row:hover { background: var(--raised); }
-.dp-row > b { font-size: var(--t4); font-weight: 600; }
-.dp-row-pic { width: 96px; height: 54px; border-radius: 4px; overflow: hidden; }
-.dp-row-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.dp-row-asks { font-size: var(--t3); line-height: 1.35; }
-.dp-doing { font-size: var(--t2); line-height: 1.35; color: var(--dim); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.dp-doing small { display: flex; align-items: center; gap: var(--s1); font-size: var(--t1); color: var(--faint); }
+/* All departments: large cards over the whole width, four of them at most in a line. */
+.col-main .dp-cards { grid-template-columns: repeat(auto-fill, minmax(max(300px, 25% - 16px), 1fr)); gap: 26px 16px; }
+.dp-card { display: block; }
+.dp-card b { display: block; padding: 9px 3px 0; font-size: 17px; line-height: 1.3; }
+.ed-card.dp-card > span { display: block; padding: 0 3px; font-size: var(--t2); line-height: 1.45; color: var(--dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ed-card.dp-card > .blank + span { padding-top: 11px; }
+.dp-known { margin: 34px 0 0; }
 
-/* A workshop: 264 px of shelves, and the reading region. */
-.dp-room { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: var(--s2); height: 100%; }
-.dp-side { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: var(--s3); background: var(--panel); border-radius: 8px;
-  scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
-.dp-side > * { flex: none; }
-.dp-side > h2 { margin: var(--s2) 0 var(--s3); }
-.dp-side > .dp-say { flex: none; margin-top: auto; padding: var(--s4) 0 0; }
-.dp-up { color: var(--dim); font-size: var(--t2); }
-.dp-up:hover { color: var(--text); }
-.dp-side > :is(.dp-parts, .dp-fields) { margin-top: var(--s3); }
-:is(.dp-parts, .dp-fields) a { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); padding: 7px var(--s3); border-radius: 6px; }
-:is(.dp-parts, .dp-fields) a:hover { background: var(--raised); }
-:is(.dp-parts, .dp-fields) a[aria-current] { background: var(--high); color: var(--text); box-shadow: inset 4px 0 var(--text); font-weight: 600; }
-:is(.dp-parts, .dp-fields) small { font-size: var(--t2); font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
-.dp-parts > li > a { font-size: var(--t3); }
-.dp-parts > li > a.none { color: var(--faint); }
-.dp-fields a { padding-block: 5px; font-size: var(--t2); color: var(--dim); }
-.dp-parts .dp-fields { margin: 2px 0 var(--s2) var(--s3); }
-
-.dp-main { min-width: 0; min-height: 0; overflow-y: auto; padding: var(--s4) var(--s6) var(--s6); background: var(--main); border-radius: 8px;
-  scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
-.dp-alone { height: 100%; padding: var(--s4) var(--s6); background: var(--main); border-radius: 8px; }
 .dp-crumbs { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s5); min-height: 24px; margin-bottom: var(--s3); font-size: var(--t2); color: var(--dim); }
-.dp-crumbs nav { min-width: 0; }
-.dp-crumbs nav a:hover { color: var(--text); }
-.dp-crumbs nav a + a::before { content: '/'; margin: 0 var(--s2); color: var(--faint); }
 .desk .dp-crumbs .dp-back, .dp-back { flex: none; max-width: 420px; padding: 0; border: 0; background: none; color: var(--press); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .desk .dp-crumbs .dp-back:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
-.dp-title { display: flex; align-items: baseline; gap: var(--s3); margin-bottom: var(--s4); }
-.dp-title h1 { overflow-wrap: anywhere; }
-.dp-title small { color: var(--dim); font-size: var(--t2); }
 
-/* Who they are: their words at a comfortable measure, the plain facts beside them. */
-.dp-asks { max-width: 760px; margin: 0 0 var(--s5); font-size: var(--t4); line-height: 1.4; }
-.dp-asks a, .dp-lead a, .dp-who-says > p a { color: var(--press); }
-.dp-asks a { font-size: var(--t3); }
-.dp-who { display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 280px); gap: var(--s6); }
-.dp-who-says > .dp-quiet { margin: var(--s4) 0; }
-.dp-who aside h2 { font-size: var(--t3); }
-.dp-who aside p { margin: 0; color: var(--dim); line-height: 1.5; }
-.dp-who aside .dp-fields { margin: 0 calc(-1 * var(--s3)); }
-.dp-who aside .dp-doing { font-size: var(--t3); color: var(--text); -webkit-line-clamp: unset; }
-.dp-who aside .dp-doing small { font-size: var(--t2); margin: 0; }
+.dp-doing { display: block; font-size: var(--t3); line-height: 1.35; }
+.dp-doing small { display: flex; align-items: center; gap: var(--s1); font-size: var(--t2); color: var(--faint); }
+
+/* The fields as cards of words. */
+.dp-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--s3); }
+.dp-field { display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; gap: var(--s2) var(--s3); height: 100%; min-height: 116px; padding: 14px var(--s4) var(--s4); border-radius: 12px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
+.dp-field:hover { background: var(--grain), var(--raised); }
+.dp-field b { font-size: 17px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.dp-field small { padding-top: 2px; font-size: var(--t2); color: var(--faint); font-variant-numeric: tabular-nums; }
+.dp-field span { grid-column: 1 / -1; font-size: var(--t2); line-height: 1.4; color: var(--dim); }
+.dp-field em { display: block; font-style: normal; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* What they say to the others: the room, then their words, each with its hour. */
-.dp-says { max-width: 820px; }
 .dp-says > section + section { margin-top: var(--s5); }
 .dp-saying { margin: 0 0 var(--s4); }
 .dp-saying > header { display: grid; gap: 2px; margin-bottom: var(--s1); }
 .dp-saying h3 { margin: 0; font-size: var(--t3); }
 .dp-saying header small { font-size: var(--t2); color: var(--dim); }
-.dp-saying ul { margin: 0; padding: 0; list-style: none; }
-.dp-saying li > a { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--s3); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3)); border-radius: 6px; }
-.dp-saying li > a:hover { background: var(--raised); }
+.dp-saying li > a { display: grid; grid-template-columns: 72px minmax(0, 860px); gap: var(--s3); padding: var(--s2) var(--s3); margin: 0 calc(-1 * var(--s3)); border-radius: 9px; }
+.dp-saying li > a:hover { background: var(--touch); }
 .dp-saying time { padding-top: 2px; font-size: var(--t2); color: var(--dim); white-space: nowrap; }
 .dp-saying li p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
-.dp-orders { max-width: 820px; margin: var(--s5) 0 0; padding-top: var(--s4); border-top: 1px solid var(--line); }
-.dp-orders a, .dp-who-says section > p > a { color: var(--press); }
+.dp-orders { margin: var(--s5) 0 0; }
+.dp-orders a, .dp-asks a { color: var(--press); }
 
-/* Finds: the name first, then the sentence. */
-.dp-finds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1) var(--s4); margin: 0 calc(-1 * var(--s3)); }
-.dp-finds li > a, .dp-finds li:not(:has(> a)) { display: block; height: 100%; padding: var(--s2) var(--s3); border-radius: 6px; }
-.dp-finds li > a:hover { background: var(--raised); }
+/* A field: what it claims, its finds, its contents as in the front of a book. */
+.dp-asks { max-width: 860px; margin: 0 0 var(--s5); font-size: var(--t4); line-height: 1.4; }
+.dp-asks a { font-size: var(--t3); }
+.dp-finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s1) var(--s4); margin: 0 calc(-1 * var(--s3)); }
+.dp-finds li > a, .dp-finds li:not(:has(> a)) { display: block; height: 100%; padding: var(--s2) var(--s3); border-radius: 9px; }
+.dp-finds li > a:hover { background: var(--touch); }
 .dp-finds b { display: block; font-weight: 600; line-height: 1.35; }
 .dp-finds span { display: block; margin-top: 2px; font-size: var(--t2); line-height: 1.45; color: var(--dim); }
-.dp-who .dp-finds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.dp-field { padding-top: var(--s4); border-top: 1px solid var(--line); }
-.dp-field h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.dp-main .dp-field + .dp-field { margin-top: var(--s4); }
-
-/* The contents of a field, as in the front of a book. */
-.dp-contents { columns: 3; column-gap: var(--s5); }
-.dp-contents section { break-inside: avoid; margin: 0 0 var(--s5) !important; }
+.dp-contents { columns: 280px; column-gap: var(--s5); }
+.dp-contents section { break-inside: avoid; margin: 0 0 var(--s5); }
 .dp-contents section:has(li:nth-child(14)) { break-inside: auto; }
 .dp-contents h3 { margin: 0 0 var(--s1); font-size: var(--t3); break-after: avoid; }
 .dp-contents a { display: block; padding: 3px 0; line-height: 1.35; font-size: var(--t2); color: var(--dim); overflow-wrap: anywhere; }
 .dp-contents a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
-/* Pages on a shelf. */
-.dp-main .dp-shelf + .dp-shelf, .dp-main > .dp-argument + .dp-shelf { margin-top: var(--s6); }
-.dp-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s5); }
-.dp-lines li > :is(a, div) { display: block; height: 100%; padding: var(--s2) 0; border-top: 1px solid var(--line); }
-.dp-lines li > a:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.dp-lines b { display: block; font-weight: 600; line-height: 1.35; }
-.dp-lines span { display: block; font-size: var(--t2); line-height: 1.4; color: var(--dim); }
-.dp-argument { max-width: 720px; }
-
-/* Tools: the proof, the name, the sentence. */
-.dp-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s4); margin-bottom: var(--s5); }
-.dp .dp-tools li > :is(a, button) { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; white-space: normal; }
-.dp-tools img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; margin-bottom: var(--s2); background: var(--raised); }
-.dp-tools :is(a, button):hover b { text-decoration: underline; text-underline-offset: 3px; }
-.dp-tools b { display: block; font-weight: 600; }
-.dp-tools span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: var(--t2); line-height: 1.4; color: var(--dim); }
-
-/* Work: its pictures, four in a line. */
-.dp-pics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s3); }
-.dp .dp-pics button { display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--raised); }
-.dp-pics img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-.dp-shelf h2 small a { color: var(--press); }
+/* Pages without a picture, on a shelf. */
+.dp-lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s1) var(--s4); margin: 0 calc(-1 * var(--s3)); }
+.ed-set + .dp-lines { margin-top: var(--s4); }
+.dp-line { display: block; height: 100%; padding: 9px var(--s3); border-radius: 9px; }
+a.dp-line:hover { background: var(--touch); }
+.dp-line b { display: block; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.dp-line span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--t2); line-height: 1.4; color: var(--dim); }
+.dp-argument { max-width: 780px; }
+.dp-argument + .part-group { margin-top: 34px; }
+.part-group > h2 small a { color: var(--press); }
 
 /* What was found. */
-.dp-results { max-width: 820px; }
-.dp-list > .dp-results { margin-left: max(0px, calc((100% - 1240px) / 2)); margin-top: var(--s4); }
-.dp-found li > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s4); padding: var(--s3); margin: 0 calc(-1 * var(--s3)); border-radius: 6px; }
-.dp-found li > a:hover { background: var(--raised); }
+.dp-results > section + section { margin-top: 34px; }
+.dp-found li > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s4); padding: var(--s3); margin: 0 calc(-1 * var(--s3)); border-radius: 9px; }
+.dp-found li > a:hover { background: var(--touch); }
 .dp-found b { font-weight: 600; }
 .dp-found small { font-size: var(--t2); color: var(--faint); }
-.dp-found span { grid-column: 1 / -1; font-size: var(--t2); line-height: 1.5; color: var(--dim); }
+.dp-found span { grid-column: 1 / -1; max-width: 860px; font-size: var(--t2); line-height: 1.5; color: var(--dim); }
 .dp mark { background: none; color: var(--text); font-weight: 700; }
 
-/* A narrower desk gives up a column, never the measure. */
-@media (max-width: 1240px) {
-  .dp-row { grid-template-columns: 96px 140px minmax(0, 1fr) minmax(0, 280px); }
-  .dp-main { padding-inline: var(--s5); }
-  .dp-who { grid-template-columns: minmax(0, 1fr); }
-  .dp-finds, .dp-tools, .dp-contents { grid-template-columns: repeat(2, minmax(0, 1fr)); columns: 2; }
-}
-
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .dp { height: 100%; overflow-x: hidden; overflow-y: auto; padding: var(--s2) var(--s2) var(--s6); overflow-wrap: anywhere; }
-  .dp-list { height: auto; overflow: visible; padding: 0; background: none; }
-  .dp-list > header { grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin-bottom: var(--s4); }
-  .dp-list > header > a { justify-self: start; padding: var(--s2) 0; }
-  .dp-row { grid-template-columns: 96px minmax(0, 1fr); gap: 2px var(--s3); align-items: start; min-height: 0; padding: var(--s3) 0; }
-  .dp-row-pic { grid-row: 1 / span 3; }
-  .dp-row-asks { font-size: var(--t3); }
-  .dp-doing { -webkit-line-clamp: 2; }
-  .dp-search input { height: 46px; font-size: 16px; }
-  .dp-search svg { top: 14px; }
+  .dp { overflow-wrap: anywhere; }
   .dp-search { margin-bottom: var(--s4); }
-  .dp-list > header .dp-search { margin-bottom: 0; }
-  .dp-crumbs { display: block; margin-bottom: var(--s2); }
-  .dp-crumbs nav a, .dp .dp-back { display: inline-block; padding: var(--s2) 0; font-size: var(--t3); }
-  .dp .dp-back { display: block; max-width: 100%; min-height: 0; text-align: left; }
-  .dp > .dp-title, .dp-read .dp-title { display: block; margin-bottom: var(--s3); }
-  .dp-title small { display: block; margin: var(--s1) 0 0; }
-  .dp-asks { margin-bottom: var(--s4); }
-  .dp > .dp-doing { margin-bottom: var(--s4); font-size: var(--t3); -webkit-line-clamp: unset; }
-  .dp > .dp-doing small { font-size: var(--t2); }
-  .dp-parts { margin: 0 0 var(--s5); }
-  .dp-parts a, .dp-fields a { min-height: 48px; align-items: center; padding: var(--s2) 0; border-radius: 0; border-bottom: 1px solid var(--line); font-size: var(--t3); color: var(--text); }
-  .dp-parts > li:first-child { display: none; }
-  .dp-parts small::after, .dp-who .dp-fields small::after { content: ' ›'; color: var(--dim); }
-  .dp-saying li > a { padding: var(--s3) 0; margin: 0; border-bottom: 1px solid var(--line); }
-  .dp-orders a, .dp-who-says section > p > a { display: inline-block; padding: var(--s2) 0; }
-  .dp-who { display: block; }
-  .dp-who aside { margin-top: var(--s5); }
-  .dp-who aside .dp-fields { margin: 0; }
-  .dp-finds, .dp-who .dp-finds, .dp-lines { grid-template-columns: minmax(0, 1fr); }
-  .dp-finds { margin: 0; }
+  .part-acts .dp-search { flex: 1; margin: 0; }
+  .dp-search input, .part-acts .dp-search input { width: 100%; height: 46px; font-size: 16px; }
+  .dp-search svg { top: 14px; }
+  .col-main .dp-cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4) var(--s3); }
+  .dp-card b { font-size: var(--t3); }
+  .ed-card.dp-card > .blank + span { padding-top: 11px; }
+.dp-known { margin-top: var(--s5); }
+  .dp-home { margin: var(--s1) 0 var(--s4); }
+  .dp-home h1 { margin: 0; font-size: var(--t5); }
+  .dp-home p { margin: var(--s1) 0 0; line-height: 1.4; color: var(--dim); }
+  .dp-say { padding: var(--s5) 0 0; }
+  .dp-crumbs { align-items: center; min-height: 0; margin: 0; gap: var(--s3); }
+  .dp .dp-back { min-width: 0; min-height: 44px; flex: 0 1 auto; font-size: var(--t2); }
+  .dp-fields { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .dp-field { min-height: 0; padding: var(--s3) var(--s4); }
+  .dp-saying li > a { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: var(--s3) 0; margin: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+  .dp-orders a { display: inline-block; padding: var(--s3) 0; }
+  .dp-finds, .dp-lines { grid-template-columns: minmax(0, 1fr); margin: 0; }
   .dp-finds li > a, .dp-finds li:not(:has(> a)) { padding: var(--s2) 0; }
+  .dp-line { min-height: 44px; padding: var(--s3) 0; border-radius: 0; border-top: 1px solid var(--line); }
   .dp-contents { columns: 1; }
-  .dp-contents a { padding: var(--s2) 0; font-size: var(--t3); }
-  .dp-lines li > :is(a, div) { padding: var(--s3) 0; }
-  .dp-tools { grid-template-columns: minmax(0, 1fr); }
-  .dp-pics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dp-found li > a { grid-template-columns: minmax(0, 1fr); padding: var(--s3) 0; margin: 0; border-bottom: 1px solid var(--line); }
+  .dp-contents a { padding: 12px 0; font-size: var(--t3); }
+  .dp-found li > a { grid-template-columns: minmax(0, 1fr); padding: var(--s3) 0; margin: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
 }

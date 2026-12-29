@@ -21,15 +21,14 @@ import { madeBy, talksCount } from './works.ts';
 /** Who is at work is told by the queue and the board; without them the page stands as well. */
 const liveOf = (root: string): Promise<Live[]> => rightNow(root).then((n) => n.makers, () => []);
 
+/** Each by the picture that stands large on its own page. */
 export async function allRooms(root: string): Promise<AllRooms> {
-  const live = await liveOf(root);
-  const talks = talkRows(root);
-  const made = madeInAreas(root);
   const fields = list(root, DIR.knowledge).folders;
-  return {
-    rows: depts(root).map((d) => ({ id: d.id, name: d.name, question: d.question, doing: doingOf(root, d, live, talks), picture: lastPicture(root, d, made) })),
-    fields: fields.length, pages: (await Promise.all(fields.map((f) => fieldName(root, f)))).reduce((n, f) => n + f.pages, 0),
-  };
+  const rows = await Promise.all(depts(root).map(async (d) => {
+    const picture = bestPiece(root, d, await skillsIn(root, d)) ?? (await benchOf(root, d, 1))[0]?.picture;
+    return { id: d.id, name: d.name, question: d.question, ...(picture ? { picture: { path: picture.path, mtime: picture.mtime } } : {}) };
+  }));
+  return { rows, fields: fields.length, pages: (await Promise.all(fields.map((f) => fieldName(root, f)))).reduce((n, f) => n + f.pages, 0) };
 }
 
 const MARKS = ['refused', 'mixed', 'liked', 'loved'];
@@ -39,7 +38,7 @@ export function bestOf(skills: Skill[]): Skill | undefined {
   return skills.filter((s) => s.picture).reduce<Skill | undefined>((a, b) => (a && worth(a) >= worth(b) ? a : b), undefined);
 }
 
-function bestPiece(root: string, d: Dept, skills: Skill[], bench: Bench[]): Room['best'] {
+function bestPiece(root: string, d: Dept, skills: Skill[], bench: Bench[] = []): Room['best'] {
   const best = bestOf(skills);
   if (best) return { ...best.picture!, name: best.name, ...(best.words ? { words: best.words } : {}), ...(best.grade ? { grade: best.grade } : {}) };
   return lastPicture(root, d, madeInAreas(root)) ?? bench[0]?.picture;

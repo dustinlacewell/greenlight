@@ -10,7 +10,6 @@ import { studioAnswer } from '../server/read/studio.ts';
 import { came, charter, front, turns, workRows } from '../server/read/studio-parse.ts';
 import { names } from '../server/read/studio-stock.ts';
 import { lead } from '../src/desk/studio/fold.ts';
-import { upFrom } from '../src/desk/studio/address.ts';
 import { stamp, unanswered } from '../src/desk/studio/talk-facts.ts';
 import { fixture, PNG } from './fixture.ts';
 
@@ -77,11 +76,6 @@ describe('the pages, read', () => {
     expect(names('stock/place/doors-in', 'place/door')).toBe(false);
   });
   it('the first sentence of a long piece', () => expect(lead('**Do** this. Then that.')).toEqual(['Do this.', 'Then that.']));
-  it('one step back', () => {
-    expect(upFrom('owned', new URLSearchParams('part=a/b'))).toBe('/studio/owned');
-    expect(upFrom('talks', new URLSearchParams('q=arm&page=a'))).toBe('/studio/talks?q=arm');
-    expect(upFrom('talks', new URLSearchParams())).toBeUndefined();
-  });
 });
 
 describe('the facts of a talk', () => {

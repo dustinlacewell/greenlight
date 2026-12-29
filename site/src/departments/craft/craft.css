@@ -1,5 +1,5 @@
 /* A technique (src/departments/craft): the picture at the left, what it is at the right, short pieces below. */
-.cr { display: grid; grid-template-columns: minmax(0, 17fr) minmax(0, 10fr); gap: var(--s5); max-width: 1120px; margin: 0 auto; }
+.cr { display: grid; grid-template-columns: minmax(0, 17fr) minmax(0, 10fr); gap: var(--s5); }
 .dp .cr section { margin: 0; }
 .cr > section, .cr.bare > .cr-says { grid-column: 1 / -1; }
 .cr-stage { min-width: 0; }
@@ -7,7 +7,6 @@
 .cr-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s1); margin-top: var(--s1); }
 .cr-strip button, .desk .cr-strip button, .desk .cr-strip button:hover:not(:disabled) { display: block; width: 100%; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 4px; background: none; }
 .cr-strip button[aria-pressed=true] { outline: 2px solid var(--text); outline-offset: -2px; }
-.cr-says .dp-title { margin-bottom: var(--s2); }
 .cr-says h1 { line-height: 1.2; }
 .cr-what { margin: 0; font-size: var(--t4); line-height: 1.4; }
 .cr.bare .cr-what { max-width: 30em; font-size: var(--t5); line-height: 1.35; }
@@ -28,18 +27,16 @@
 .cr-pieces { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--s5); }
 .cr-pieces p { max-width: 42em; margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
 .cr-whole > .dp-prose { max-width: 720px; margin-top: var(--s4); }
-.cr-beside { padding-top: var(--s5); border-top: 1px solid var(--line); }
-.cr-beside ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
 
+@container page (max-width: 900px) { .cr { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .cr { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
-  .cr-stage { margin: 0 calc(-1 * var(--s2)); }
+  .cr-stage { margin: 0 calc(-1 * var(--s3)); }
   .cr-stage .plate, .desk .cr-stage .plate { border-radius: 0; }
-  .cr-strip { padding: 0 var(--s2); }
+  .cr-strip { padding: 0 var(--s3); }
   .cr-steps ol { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
   .cr-steps li span { font-size: var(--t3); }
   .cr-pieces { grid-auto-flow: row; }
   .cr-whole > button { width: 100%; min-height: 44px; }
   .cr-used a { display: flex; align-items: center; min-height: 44px; }
-  .cr-beside ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); }
-}
+  }

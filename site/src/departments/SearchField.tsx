@@ -24,6 +24,8 @@ export function SearchField({ dept, words, label }: { dept?: string; words: stri
     handedOn = document.activeElement === field.current && !(dept ? address().startsWith(searchAt('', dept)) : /^\/departments\/?(\?|$)/.test(address()));
     // Each letter is another address, and only the first of them a step for Back.
     go(to, /[?&]q=/.test(address()), history.state);
+    // Where the field itself stays, nothing is handed on.
+    setTimeout(() => { if (field.current) handedOn = false; });
   };
   return (
     <form className="dp-search" role="search" onSubmit={(e) => { e.preventDefault(); ask(typed); (e.currentTarget.elements[0] as HTMLElement).blur(); }}>

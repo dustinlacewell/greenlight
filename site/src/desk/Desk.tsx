@@ -10,9 +10,8 @@ import { NoticesPage } from '../bell/NoticesPage.tsx';
 import { CookingPage } from '../cooking/CookingPage.tsx';
 import { DirectorPage } from '../director/DirectorPage.tsx';
 import { DepartmentsPage } from '../departments/index.ts';
-import { ShelfPage } from '../heart/ShelfPage.tsx';
 import { HistoryPage } from '../history/HistoryPage.tsx';
-import { LibraryPage } from '../library/LibraryPage.tsx';
+import { LibraryPlace } from '../library/LibraryPlace.tsx';
 import { HomePage } from '../home/HomePage.tsx';
 import { WorkPage } from '../now/WorkPage.tsx';
 import { Toast } from '../shell/Toast.tsx';
@@ -25,17 +24,14 @@ import { Help } from './Help.tsx';
 import { JudgePage } from './judge/JudgePage.tsx';
 import { judgeKeysTold } from './judge/keys.ts';
 import { placeOf, type Place } from './places.ts';
-import { MadeList } from './made/MadeList.tsx';
-import { StudioPage } from './studio/StudioPage.tsx';
-import { WordsPlace } from './words/WordsPlace.tsx';
 
 interface Props { film: State; index: Index; route: Route; seen: Seenness; steering: Steering; lost: boolean }
 
-/** The page of each place in the table (places.ts), and behind the Library's rows a page of its own each. */
+/** The page of each place in the table (places.ts), and what stands behind a place on a page of its own. */
 const PAGES: Record<Place, (p: ViewProps) => ReactNode> = {
-  home: HomePage, judge: JudgePage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, library: LibraryPage, director: DirectorPage,
+  home: HomePage, judge: JudgePage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, library: LibraryPlace, director: DirectorPage,
 };
-const BEHIND: Partial<Record<Route['view'], (p: ViewProps) => ReactNode>> = { work: WorkPage, days: HistoryPage, day: HistoryPage, words: WordsPlace, studio: StudioPage, made: MadeList, hearts: ShelfPage, notifications: NoticesPage };
+const BEHIND: Partial<Record<Route['view'], (p: ViewProps) => ReactNode>> = { work: WorkPage, days: HistoryPage, day: HistoryPage, notifications: NoticesPage };
 
 export function Desk({ film, index, route, seen, steering, lost }: Props) {
   const place = placeOf(route);

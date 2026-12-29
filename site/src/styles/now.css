@@ -91,7 +91,7 @@
 
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .now-page { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 0; }
-  .app.place-phone > main:has(.home, .history, .cooking-page, .library-page) { padding: 0; }
+  .app.place-phone > main:has(.home, .history, .cooking-page) { padding: 0; }
   .effort-list { overflow: visible; background: none; border-radius: 0; }
   .effort-group h2 { min-height: 44px; padding-inline: var(--s4); }
   .effort-group h2 button { min-height: 44px; }

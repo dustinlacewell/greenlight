@@ -1,6 +1,7 @@
 /** A department's own pages on their shelves. */
 import { DIR } from '../../shared/folders.ts';
 import { read } from '../read/studio-disk.ts';
+import { facesOf } from './craft.ts';
 import { type Dept } from './house.ts';
 import { journalOf } from './journal.ts';
 import { leavesOf } from './leaves.ts';
@@ -24,12 +25,17 @@ const BOOKS = ['handbook', 'techniques', 'masters'];
 /** Pages that have a part of the department's page to themselves. */
 const ELSEWHERE = /^(department|work)\.md$|^(handbook|techniques|masters|checks)\//;
 
+/** What can be looked at stands first on its shelf. */
+export const seenFirst = <T extends { picture?: unknown }>(all: T[]): T[] => [...all.filter((x) => x.picture), ...all.filter((x) => !x.picture)];
+
 export async function shelfOf(root: string, d: Dept, part: PartId): Promise<Shelves> {
   const home = `${DIR.departments}/${d.id}/${part}`;
   const pages = (await leavesOf(root, `${DIR.departments}/${d.id}`)).filter((p) => p.path.startsWith(`${home}/`)).map(line);
   // The handbook's front page is called like its department.
   const front = pages.findIndex((p) => p.path === `${home}/${d.id}.md`);
-  return { shelves: shelvesOf(front > 0 ? [pages[front], ...pages.filter((_, i) => i !== front)] : pages, home) };
+  const ordered = front > 0 ? [pages[front], ...pages.filter((_, i) => i !== front)] : pages;
+  const faces = part === 'techniques' ? await facesOf(root, d.id) : undefined;
+  return { shelves: shelvesOf(ordered.map((p) => { const picture = faces?.get(p.path); return picture ? { ...p, picture } : p; }), home) };
 }
 
 const THINKING: [string, RegExp][] = [

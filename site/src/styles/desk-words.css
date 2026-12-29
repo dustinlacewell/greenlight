@@ -1,13 +1,9 @@
-/* Your words: what you said at the left of each pair, what came of it at the right; the form beside them. The same rows on a phone. */
-.page-words { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 27vw, 380px); grid-template-rows: minmax(0, 1fr); gap: var(--s2); height: 100%; }
+/* Your words: what you said at the left of each pair, what came of it at the right; under each other where there is no room. */
 .said-came { container-type: inline-size; }
-.filters { display: flex; gap: 2px; margin-right: var(--s1); }
+.filters { display: flex; gap: 2px; }
 .filters span { margin-left: var(--s2); color: var(--faint); }
-.pair-heads, .word-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s5); padding-inline: var(--s4); }
-.pair-heads { position: sticky; top: 0; z-index: 2; padding-block: var(--s1); background: var(--main); border-bottom: 1px solid var(--line);
-  font-size: var(--t1); color: var(--faint); }
-.said-came .day { margin: 0; padding: var(--s4) var(--s4) var(--s2); font-size: var(--t4); border-bottom: 1px solid var(--high); }
-.word-pair { padding-block: var(--s3); border-bottom: 1px solid var(--line); }
+.word-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s5); padding: var(--s4); border-radius: 12px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
+.word-pair + .word-pair { margin-top: 10px; }
 .pair-said { min-width: 0; }
 .pair-said header { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s1) var(--s3); }
 .pair-said header a { font-weight: 600; font-size: var(--t2); }
@@ -16,51 +12,37 @@
 .pair-words { margin: var(--s1) 0 0; overflow-wrap: anywhere; white-space: pre-line; }
 .pair-about { list-style: none; margin: var(--s1) 0 0; padding: 0; }
 .pair-words.quiet { color: var(--faint); }
-.pair-came { display: flex; align-items: flex-start; gap: var(--s3); min-width: 0; padding-left: var(--s4); border-left: 2px solid var(--line); }
+.pair-came { display: flex; align-items: flex-start; gap: var(--s3); min-width: 0; padding-left: var(--s5); border-left: 1px solid var(--line); }
 .pair-came > div:not(.pair-still) { flex: 1; min-width: 0; }
-.pair-still { flex: 0 0 128px; }
+.pair-still { flex: 0 0 160px; }
 .said-came .pair-came .came { margin: 0; padding: 0; border: 0; }
 .said-came .pair-came.open .unanswered { margin: 0; }
 .said-came .pair-came .came + .unanswered { margin-top: var(--s2); }
 @container (max-width: 680px) {
-  .pair-heads { display: none; }
-  .word-pair { grid-template-columns: minmax(0, 1fr); row-gap: var(--s2); }
+  .word-pair { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); padding: var(--s3) var(--s4); }
+  .pair-came { padding: var(--s3) 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .pair-still { flex-basis: 96px; }
 }
 
-.say { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding: var(--s3); }
+/* Something they brought: taken back by the words under it. */
+.card-says.used { color: var(--faint); }
+.desk .ref-turn, .ref-turn { display: block; height: auto; min-height: 0; margin: 2px 3px 0; padding: 2px 0; border: 0; background: none; box-shadow: none; color: var(--faint); font-size: var(--t2); font-weight: 400; }
+.desk .ref-turn:hover, .ref-turn:hover { background: none; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+.say { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s2) var(--s4) var(--s4); }
 .say :is(label, .say-words) { display: grid; gap: var(--s1); min-width: 0; }
 .say :is(label, .say-words) > span { font-size: var(--t2); color: var(--dim); }
 .say :is(select, textarea, input[type=url]) { width: 100%; min-width: 0; }
 .say textarea { resize: vertical; font-size: var(--t3); }
-.say .dropbox { padding: var(--s3); font-size: var(--t2); color: var(--dim); border-radius: 6px; }
+.say .dropbox { padding: var(--s5) var(--s3); font-size: var(--t3); color: var(--dim); border-radius: 10px; }
 .say .say-send { min-height: 44px; font-weight: 700; }
-.say button.say-send.ready { background: var(--text); border-color: var(--text); color: var(--bg); }
+.say button.say-send.ready { background: var(--text); border-color: var(--text); color: var(--ink); }
 .say-said { margin: 0; min-height: 22px; font-size: var(--t2); color: var(--text); }
-.showed > .panel-body { padding: 0 var(--s4) var(--s4); }
-.desk .showed > .panel-body > .nothing-yet { padding: var(--s4) 0; }
 
-/* On a phone: the list, one button under it, and the form as a sheet over both. */
-.words-phone { position: relative; display: flex; flex-direction: column; gap: var(--s2); min-height: 0; margin-inline: calc(-1 * var(--s2)); }
-.words-phone > :is(.said-came, .showed) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--main); }
-.words-phone > .filters { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); margin: 0 var(--s2); }
-.words-phone > .filters button { min-height: 40px; padding: 0 2px; border-radius: 8px; font-size: var(--t2); line-height: 1.2; background: none; border-color: var(--line); color: var(--dim); }
-.words-phone > .filters button.on { border-color: var(--faint); color: var(--text); font-weight: 600; }
-.words-phone > .filters span { display: inline-block; margin-left: 6px; font-weight: 400; }
-.words-phone .word-pair { padding-inline: var(--s3); }
-.words-phone .said-came .day { padding-inline: var(--s3); }
-.words-phone .pair-came { padding-left: var(--s3); }
-.words-phone > .showed { padding: 0 var(--s3); }
-.words-phone .showed .ref-list li:not(.dropped) { grid-template-columns: 104px minmax(0, 1fr); align-items: start; padding: var(--s3) 0; }
-.words-phone .showed .ref-list .not-this { grid-column: 2; justify-self: start; min-height: 44px; padding: 0; }
-.words-phone .nothing-yet { padding: var(--s4) var(--s3); margin: 0; }
-.say-open { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 48px; margin: 0 var(--s2) var(--s2); border-radius: 12px;
-  background: var(--high); border: 1px solid var(--edge); font-weight: 650; }
-.say-sheet { position: fixed; inset: 0; z-index: 40; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); background: var(--panel);
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-.say-sheet header { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 var(--s2) 0 var(--s3); border-bottom: 1px solid var(--line); }
-.say-sheet header button { min-width: 88px; min-height: 44px; border-radius: 12px; }
-.say-sheet h1 { font-size: var(--t4); }
-.say-sheet .say { align-content: start; overflow-y: auto; }
-.say-sheet .say :is(select, input[type=url], .say-send) { min-height: 48px; }
-.say-sheet .dropbox { padding: var(--s5) var(--s3); font-size: var(--t3); }
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .part-acts > .filters { flex: 1; display: grid; grid-template-columns: auto auto minmax(0, auto); gap: 2px; }
+  .part-acts > .filters button { min-height: 44px; padding: 0 var(--s2); font-size: var(--t2); line-height: 1.2; }
+  .part-acts > .filters span { margin-left: var(--s1); }
+  .ref-turn { min-height: 44px; }
+  .say :is(select, input[type=url], .say-send) { min-height: 48px; font-size: 16px; }
+}

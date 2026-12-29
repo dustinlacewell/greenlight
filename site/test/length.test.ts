@@ -1,6 +1,6 @@
 /** One length for a shot on every page: the film's own, a plan told as a plan, never "0:00"; and one sum of what is made. */
 import { setTimeout as wait } from 'node:timers/promises';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { headLength, length, listLength } from '../shared/length.ts';
 import type { Media, Shot, State } from '../shared/types.ts';
 import { lengths, mp4Seconds } from '../server/media/lengths.ts';
@@ -96,7 +96,7 @@ describe('the lengths of the films, on the server', () => {
     const files = Array.from({ length: 9 }, (_, i) => ({ path: `${i}.mp4`, mtime: 1, size: 1 }));
     expect(files.map(of)).toEqual(files.map(() => undefined));
     files.map(of);
-    await wait(100);
+    await vi.waitFor(() => expect(told).toBe(9), 10_000);
     expect(files.map(of)).toEqual(files.map(() => 12));
     expect([asked, most, told]).toEqual([9, 4, 9]);
   });
@@ -104,11 +104,10 @@ describe('the lengths of the films, on the server', () => {
     let next = 10;
     const of = lengths('/work/x', () => {}, async () => next);
     of({ path: 'a', mtime: 1, size: 1 });
-    await wait(5);
+    await vi.waitFor(() => expect(of({ path: 'a', mtime: 1, size: 1 })).toBe(10));
     next = 20;
     expect(of({ path: 'a', mtime: 2, size: 1 })).toBe(10);
-    await wait(5);
-    expect(of({ path: 'a', mtime: 2, size: 1 })).toBe(20);
+    await vi.waitFor(() => expect(of({ path: 'a', mtime: 2, size: 1 })).toBe(20));
   });
   it('are nothing for a file that is not there, and nobody is told', async () => {
     let told = 0;
