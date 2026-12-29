@@ -28,6 +28,7 @@ HOLDS = 'GREENLIGHT_HOLDS'      # LINE|TURN, set for what runs inside a turn, so
 LOOK_EVERY = .25
 LOG_KEPT = 2500
 SAY_AGAIN = 60
+LOOKS, A_MOMENT = 5, .01
 
 
 def line(name='card', production=None):
@@ -57,9 +58,13 @@ class Line:
 
     def holding(self):
         """{who, what, since} of the program at work, or None"""
-        if not is_held(self.holder):
-            return None
-        return self.written() or dict(who='somebody', what='', since=self.clock())
+        for _ in range(LOOKS):
+            if not is_held(self.holder):
+                return None
+            if written := self.written():
+                return written
+            time.sleep(A_MOMENT)        # held and empty: most likely somebody only looks at it, as we do
+        return dict(who='somebody', what='', since=self.clock())
 
     def written(self):
         """What the holder has written about itself; also what is left of one that died"""
