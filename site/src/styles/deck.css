@@ -1,183 +1,20 @@
-/* Judge on the phone. One thing, its name, the answers under the thumb. */
+/* A phone before the film's words are here: the shapes of what will come (deck/Loading.tsx). */
 .deck-app { position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) calc(54px + env(safe-area-inset-bottom));
   grid-template-columns: minmax(0, 1fr); background: var(--bg); font-size: 15px; line-height: 1.4; overflow: hidden;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .deck-app button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
 .deck-app .deck { position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-/* the film's own light in the room around it */
-.deck-app .deck .glow { position: absolute; left: -60px; top: 0; width: calc(100% + 120px); height: 78%; object-fit: cover; filter: blur(46px) saturate(1.2);
-  opacity: .32; pointer-events: none; -webkit-mask-image: linear-gradient(var(--well) 35%, transparent); mask-image: linear-gradient(var(--well) 35%, transparent); }
-.deck-app .deck > :not(.glow) { position: relative; }
+.deck-app .deck > * { position: relative; }
 
 .deck-app .count { display: flex; align-items: center; gap: 12px; height: 48px; flex: none; padding: 0 16px; }
 .deck-app .count .segs { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .deck-app .segs b { height: 4px; border-radius: 2px; background: var(--high); }
-.deck-app .segs b.done { background: var(--faint); }
-.deck-app .segs b.here { background: var(--text); }
-.deck-app .count span { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.deck-app .count .bell { margin-right: -12px; }
-.deck-app .count .later { min-height: 48px; min-width: 56px; padding: 0 8px; background: none; border: 0; color: var(--dim); }
-
 .deck-app .dcard { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.deck-app .dcard.enter { animation: slide-in 280ms cubic-bezier(.2, .8, .2, 1); }
-@keyframes slide-in { from { transform: translateX(100%); } }
-.deck-app .room { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
-.deck-app .room > * { flex: none; }
-
-.deck-app .moments { position: relative; margin-inline: auto; width: 100%; display: flex; flex-direction: column; gap: 2px; }
-.deck-app .moment { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: var(--well); overflow: hidden; opacity: 1; }
-.deck-app .moment img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.deck-app .moment time { position: absolute; left: 8px; bottom: 6px; padding: 1px 7px; border-radius: 6px; background: var(--shade); font-variant-numeric: tabular-nums; }
-.deck-app .moment .play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: var(--shade);
-  border: 1.5px solid var(--text); display: grid; place-items: center; }
-
+.deck-app .room { flex: 1; min-height: 0; overflow: hidden; }
 .deck-app .name { padding: 8px 16px 4px; }
-.deck-app .name h1 { font-size: var(--t5); line-height: 34px; font-weight: 650; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.deck-app .name h1.long { font-size: var(--t4); line-height: 26px; }
-.deck-app .name p { margin: 0; color: var(--dim); line-height: 22px; }
-.deck-app .name .kicker { color: var(--needs); font-weight: 700; margin-bottom: 4px; }
-
 .deck-app .answers { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 6px 12px 10px; }
-.deck-app .answers.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.deck-app .btn { height: 72px; padding: 0 2px; border-radius: 18px; background: var(--main); border: 1px solid var(--edge); display: flex;
-  flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 600; white-space: nowrap; }
-.deck-app .btn:active { background: var(--high); }
-/* a phone keeps the hover on the button last tapped: it must not look like the next one's mark */
-.deck-app .answers .btn:hover:not(.on):not(:active) { background: var(--main); }
-/* a verdict's sign has its colour; a yes, a no and a later are plain */
-.deck-app .btn svg { color: var(--v, var(--text)); }
-/* these answers have no colour of their own: gold says that one of them is awaited */
-.deck-app :is(.answers.three, .two) .btn { border-color: var(--needs); }
-.deck-app .btn.deed { flex-direction: row; gap: 10px; background: var(--needs); border-color: var(--needs); color: var(--ink); font-size: var(--t4); }
-.deck-app .btn.deed svg { color: var(--ink); }
-.deck-app .btn.quiet { color: var(--dim); background: transparent; }
 
-/* a film playing: large, at the top, and nothing over it */
-.deck-app .screen { width: 100%; background: var(--well); }
-/* got ready behind the pictures, unseen, so that the tap is the one that plays */
-.deck-app .screen.warm { position: absolute; left: 0; top: 0; z-index: -1; opacity: 0; pointer-events: none; }
-/* what was answered, on its way out */
-.deck-app .deck > .leaving { position: absolute; margin: 0; pointer-events: none; z-index: 9; animation: none; }
-.deck-app .screen video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; min-height: 0; max-height: none; }
-.deck-app .screen .elsewhere { padding: 16px; margin: 0; color: var(--dim); }
-.deck-app .screen .elsewhere .button { display: inline-flex; align-items: center; min-height: 48px; }
-
-.deck-app .whole { display: flex; justify-content: center; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; overflow: hidden; }
-.deck-app .stage-mid { display: flex; align-items: center; min-height: 0; }
-.deck-app .stage-mid .whole { position: relative; max-height: 100%; }
-.deck-app .whole img { display: block; width: 100%; max-height: 100%; object-fit: contain; }
-.deck-app .zoom { position: absolute; right: 8px; bottom: 8px; width: 48px; height: 48px; border-radius: 50%; background: var(--shade); display: grid; place-items: center; }
-
-:is(.deck-app, .opened) .sound { display: flex; flex-direction: column; justify-content: center; gap: 24px; min-height: 250px; }
-:is(.deck-app, .opened) .wave { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; align-items: center; height: 45%; min-height: 110px;
-  margin: 0 16px; touch-action: pan-y; }
-:is(.deck-app, .opened) .wave b { border-radius: 3px; background: var(--faint); }
-:is(.deck-app, .opened) .wave b.seen { background: var(--text); }
-:is(.deck-app, .opened) .playrow { display: grid; grid-template-columns: 1fr 96px 1fr; align-items: center; gap: 16px; }
-:is(.deck-app, .opened) .playrow button { grid-column: 2; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: var(--shade);
-  border: 1.5px solid var(--text); }
-:is(.deck-app, .opened) .playrow span { font-size: var(--t4); font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-.deck-app .room.idea { justify-content: flex-end; position: relative; }
-.deck-app .idea .dimmed { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 60%; object-fit: cover; opacity: .45;
-  -webkit-mask-image: linear-gradient(var(--well) 60%, transparent); mask-image: linear-gradient(var(--well) 60%, transparent); }
-.deck-app .idea .name { position: relative; margin-top: auto; padding: 120px 40px 12px; }
-.deck-app .idea .name .words { font-size: var(--t4); line-height: 29px; margin-top: 12px; color: var(--text); }
-
-.deck-app .room.asking .name { margin-top: auto; }
-.deck-app .asking .name h1 { margin-bottom: 4px; }
-.deck-app .two { flex: none; display: grid; gap: 10px; padding: 12px 12px 12px; }
-.deck-app .two .btn { height: auto; min-height: 84px; align-items: flex-start; text-align: left; padding: 10px 18px; gap: 2px; font-size: var(--t4);
-  white-space: normal; position: relative; }
-.deck-app .two .btn small { font-size: var(--t3); color: var(--dim); font-weight: 400; }
-.deck-app .two .btn i { position: absolute; top: -11px; right: 16px; font-style: normal; font-size: var(--t3); background: var(--edge); color: var(--text);
-  padding: 0 10px; border-radius: 10px; line-height: 22px; }
-
-/* a choice: the options stand side by side and are swiped; under them what each wears, then the word, Done, the marks */
-.deck-app .dcard.is-choice .room { justify-content: center; }
-.deck-app .dcard.is-choice .room.playing { justify-content: flex-start; }
-.deck-app .dcard.is-choice .room.small { flex: 0 0 auto; height: 136px; }
-.deck-app .dcard.is-choice .room.small .option-page { height: 136px; }
-.deck-app .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 0; }
-.deck-app .track::-webkit-scrollbar { display: none; }
-.deck-app .option-page { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; min-width: 0; }
-.deck-app .option-page + .option-page { box-shadow: -4px 0 0 var(--bg); }
-.deck-app .option-page > .whole img { max-height: 42dvh; }
-.deck-app .dcard.is-choice > :not(.room) { flex: none; }
-.deck-app .tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(88px, 1fr); gap: 6px; overflow-x: auto; scrollbar-width: none;
-  position: relative; padding: 8px 12px 0; }
-.deck-app .tiles button { display: flex; flex-direction: column; min-width: 0; padding: 0; border-radius: 12px; border: 2px solid var(--edge); background: var(--main);
-  overflow: hidden; }
-.deck-app .tiles button.here { border-color: var(--text); }
-.deck-app .tiles .tile-still { display: block; width: 100%; height: 44px; object-fit: cover; opacity: .6; text-align: center; line-height: 44px; }
-.deck-app .tiles .here .tile-still { opacity: 1; }
-.deck-app .tiles .wears { display: flex; align-items: center; justify-content: center; gap: 4px; height: 26px; width: 100%; font-weight: 650; white-space: nowrap;
-  color: var(--dim); }
-.deck-app .tiles .has-mark .wears { color: var(--v); }
-.deck-app .dcard.is-choice .name { padding-top: 6px; }
-.deck-app .name .says { color: var(--text); margin-top: 2px; line-height: 20px; }
-.deck-app .dcard.is-choice .name .kicker { margin: 0; color: var(--dim); font-weight: 400; font-size: var(--t2); line-height: 18px; }
-/* The keyboard is up: the film small, its name, the word and Done stand above it; the rest comes under them. */
-.deck-app .dcard.is-choice .room.small ~ .name > :not(h1) { display: none; }
-.deck-app .dcard.is-choice .room.small ~ :is(.tiles, .answers) { order: 1; }
-.deck-app .dcard.is-choice .name h1 { font-size: var(--t4); line-height: 26px; }
-/* the bar of the card before lies over the foot of the film, above the small stills */
-.deck-app .dcard.is-choice .name .undobar { bottom: calc(100% + 90px); }
-.deck-app .dcard.is-choice .room.playing ~ .name { display: flex; flex-direction: column; }
-.deck-app .dcard.is-choice .room.playing ~ .name .undobar { position: static; order: 1; margin: 8px -4px 0; }
-.deck-app .on-all textarea { display: block; width: calc(100% - 24px); margin: 2px 12px 0; height: 48px; resize: none; overflow: hidden; border-radius: 14px;
-  background: var(--main); border: 1.5px solid var(--edge); padding: 10px 14px; font-size: var(--t4); line-height: 26px; }
-.deck-app .on-all textarea::placeholder { color: var(--dim); }
-.deck-app .on-all textarea:focus { height: 90px; overflow: auto; outline: none; border-color: var(--press); }
-/* its room is kept from the start, so that nothing moves when Done comes */
-.deck-app .finish { height: 68px; padding: 8px 12px 0; }
-.deck-app .finish p { margin: 0; line-height: 60px; text-align: center; color: var(--dim); }
-.deck-app .finish .btn.done { width: 100%; height: 60px; flex-direction: row; align-items: baseline; justify-content: center; gap: 12px; line-height: 58px;
-  font-size: var(--t5); border: 2px solid var(--needs); background: none; color: var(--needs); }
-.deck-app .finish .btn.done.deed { background: var(--needs); color: var(--ink); }
-.deck-app .finish .btn.done small { font-size: var(--t3); font-weight: 600; }
-.deck-app .answers .btn.on { border: 2px solid var(--v, var(--text)); background: var(--high); color: var(--v, var(--text)); }
-
-/* after a tap: the chip, the field, all of it above the keyboard */
-.deck-app .after { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 10px; overflow-y: auto; animation: rise 220ms ease-out; }
-@keyframes rise { from { transform: translateY(24px); opacity: 0; } }
-.deck-app .after > * { flex: none; }
-.deck-app .after .picture { display: block; width: 100%; max-height: 163px; object-fit: contain; }
-.deck-app .after.typing .picture { max-height: 136px; }
-.deck-app .after .given { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 0 12px 0 16px; }
-.deck-app .after .given b { font-size: var(--t4); line-height: 24px; font-weight: 650; overflow-wrap: anywhere; }
-.deck-app .after .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin: 0; padding: 4px 16px 4px 12px;
-  border-radius: 20px; background: var(--main); border: 1.5px solid var(--v, var(--faint)); color: var(--v, var(--text)); font-weight: 700; font-size: var(--t4); }
-.deck-app .after .say-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; margin: 0 12px; }
-.deck-app .after .say-row .done { height: auto; min-height: 52px; border-radius: 14px; }
-.deck-app .after textarea { min-width: 0; height: 52px; resize: none; border-radius: 14px; background: var(--main); border: 1.5px solid var(--edge);
-  padding: 12px 14px; font-size: var(--t4); line-height: 26px; }
-.deck-app .after textarea::placeholder { color: var(--dim); }
-.deck-app .after textarea:focus-visible { outline: none; }
-.deck-app .after.typing textarea { height: 96px; border-color: var(--press); }
-/* what the thumb uses stands at the foot; while they type it moves up, clear of the keyboard */
-.deck-app .after .thumbside { display: flex; flex-direction: column; gap: 10px; margin-top: auto; padding-bottom: 10px; }
-.deck-app .after.typing .thumbside { margin-top: 0; }
-.deck-app .why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 12px; }
-.deck-app .why p { grid-column: 1 / -1; margin: 0; padding: 0 4px; color: var(--dim); }
-.deck-app .why .btn { height: 64px; font-size: var(--t4); }
-.deck-app .why .btn:last-child:nth-child(even) { grid-column: 1 / -1; }
-.deck-app .under { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; margin: 0 12px; }
-.deck-app .under > span { color: var(--dim); padding-left: 4px; }
-.deck-app .under .btn { flex-direction: row; height: 48px; border-radius: 14px; }
-
-/* Undo, and what is said once: over the foot of the picture, just above the name, within the thumb's reach */
-.deck-app .deck .name { position: relative; }
-.deck-app .name .undobar { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 6px); min-height: 52px; z-index: 7; display: flex; align-items: center; gap: 10px;
-  padding-left: 14px; border-radius: 14px; background: var(--high); box-shadow: 0 8px 24px var(--shade); }
-.deck-app .undobar span { text-align: left; flex: 1; min-width: 0; padding: 6px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.deck-app .undobar button { min-height: 52px; min-width: 88px; background: none; border: 0; color: var(--press); font-weight: 700; font-size: var(--t4); }
-/* while a film plays nothing lies over it: the bar stands under the name */
-.deck-app .screen:not(.warm) ~ .name, .deck-app .done .name { display: flex; flex-direction: column; }
-.deck-app .screen:not(.warm) ~ .name .undobar, .deck-app .done .name .undobar { position: static; order: 1; margin: 12px -4px 0; }
-.deck-app .done .name { text-align: center; padding-top: 16px; }
-.deck-app .done .name p { font-size: var(--t4); }
 .deck-app .offline { display: flex; align-items: center; gap: 10px; margin: 0 12px 6px; padding-left: 14px; border-radius: 14px; background: var(--high); z-index: 8; }
 .deck-app .offline span { flex: 1; padding: 6px 0; }
 .deck-app .offline button { min-height: 48px; min-width: 76px; background: none; border: 0; color: var(--press); font-weight: 700; }
@@ -188,87 +25,7 @@
 .deck-app .loading .bar-small { height: 18px; width: 44%; }
 .deck-app .loading .answers i { height: 72px; border-radius: 18px; }
 
-/* Turned sideways: the film fills the screen and the answers stand beside it. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .deck-app { grid-template-rows: minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom); }
   .deck-app .tabbar { display: none; }
-  .deck-app .deck .count { position: absolute; top: 0; right: 0; width: 176px; padding: 0 10px; justify-content: space-between; z-index: 3; }
-  .deck-app .count .segs { display: none; }
-  .deck-app .dcard { display: grid; grid-template-columns: minmax(0, 1fr) 176px; grid-template-rows: minmax(0, 1fr); }
-  .deck-app .room { justify-content: center; }
-  /* the film gives up a strip at its foot, and the sentence about it stands there */
-  .deck-app .room .name { padding: 6px 16px 4px; }
-  .deck-app .room .name :is(h1, h1.long) { font-size: var(--t3); line-height: 20px; }
-  .deck-app .room .name .says { font-size: var(--t3); line-height: 20px; margin: 0; }
-  .deck-app .room .name p:not(.says, .kicker) { display: none; }
-  .deck-app .room.idea .name, .deck-app .room.asking .name, .deck-app .room.done .name { padding: 8px 16px; }
-  .deck-app .room.idea .name > *, .deck-app .room.asking .name > *, .deck-app .room.done .name > * { display: block; }
-  .deck-app .moments, .deck-app .screen { width: 100%; max-width: calc((100dvh - env(safe-area-inset-bottom)) * 16 / 9); margin: 0 auto; }
-  .deck-app .answers, .deck-app .answers.three, .deck-app .two { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(48px, 68px); align-content: center; padding: 48px 10px 8px; }
-  .deck-app .answers .btn { height: 100%; flex-direction: row; gap: 10px; border-radius: 14px; }
-  .deck-app .two { grid-auto-rows: auto; }
-  /* the bar stands at the foot of the answers' column, which makes room for it */
-  .deck-app .deck .name .undobar, .deck-app .screen:not(.warm) ~ .name .undobar { position: fixed; display: flex; margin: 0; left: auto; right: 4px; width: 168px; bottom: 4px;
-    gap: 4px; padding-left: 10px; }
-  .deck-app .name .undobar button { min-width: 56px; font-size: var(--t3); }
-  .deck-app .deck:has(.undobar) .answers, .deck-app .deck:has(.undobar) .two { padding-bottom: 62px; }
-  .deck-app .room.done .name { display: flex; }
-  /* a choice sideways: the film, its small stills and name on the left; the word, Done and the marks on the right */
-  .deck-app .dcard.is-choice { grid-template-rows: minmax(0, 1fr) auto auto auto; grid-template-columns: minmax(0, 1fr) 232px; }
-  .deck-app .dcard.is-choice > .room { grid-column: 1; grid-row: 1; overflow: hidden; }
-  .deck-app .dcard.is-choice > .tiles { grid-column: 1; grid-row: 2 / 4; align-self: center; padding: 4px 8px; }
-  .deck-app .dcard.is-choice > .name { grid-column: 1; grid-row: 4; padding: 0 8px 6px; }
-  .deck-app .dcard.is-choice > .name :is(h1, .kicker) { display: none; }
-  .deck-app .dcard.is-choice > .name .says { font-size: var(--t3); line-height: 20px; margin: 0; }
-  .deck-app .dcard.is-choice > .on-all { grid-column: 2; grid-row: 2; align-self: end; }
-  .deck-app .dcard.is-choice > .finish { grid-column: 2; grid-row: 3 / 5; align-self: end; height: 66px; padding-top: 6px; }
-  .deck-app .dcard.is-choice .finish .btn.done { height: 52px; line-height: 50px; gap: 8px; }
-  .deck-app .dcard.is-choice .finish p { line-height: 22px; }
-  .deck-app .dcard.is-choice .on-all textarea { font-size: 16px; }
-  .deck-app .dcard.is-choice > .answers { grid-column: 2; grid-row: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 44px 10px 0; align-content: end; }
-  .deck-app .dcard.is-choice .tiles .tile-still { height: 32px; line-height: 32px; }
-  /* after a tap: what was answered on the left, the ready reasons on the right under the other thumb */
-  .deck-app .after { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); align-content: start; }
-  .deck-app .after > .picture, .deck-app .after > .chip { grid-column: 1; }
-  .deck-app .after .chip { justify-self: start; }
-  .deck-app .after .thumbside { grid-column: 2; grid-row: 1 / 4; margin: 0; padding: 48px 0 8px; justify-content: flex-end; gap: 6px; }
-  .deck-app .why .btn { height: 52px; }
-  .deck-app .why p { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .deck-app .dcard.enter { animation: fade 120ms ease-out; }
-  .deck-app .after { animation: none; }
-}
-@keyframes fade { from { opacity: 0; } }
-
-/* "All judged": one film, when the next comes, and what came of their words */
-.deck-app .outcomes { padding: 8px 12px 24px; display: flex; flex-direction: column; gap: 8px; }
-.deck-app .outcomes h2 { margin: 8px 4px 0; color: var(--dim); }
-.deck-app .outcomes a { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 16px; background: var(--main); }
-.deck-app .outcomes small { font-size: var(--t3); color: var(--dim); font-weight: 650; }
-.deck-app .outcomes span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; padding: 0 10px; border-block: 6px solid transparent; border-radius: 12px; }
-.deck-app .outcomes .mine { align-self: flex-end; max-width: 90%; background: var(--high); }
-.deck-app .outcomes .mine b { color: var(--v); }
-.deck-app .outcomes .ours { align-self: flex-start; max-width: 90%; background: var(--bg); }
-.deck-app .outcomes .none { background: none; color: var(--dim); border: 0; }
-
-/* Their own words, on every card: as near as its buttons and as easy to hit. */
-.deck-app .own-words { flex: none; display: flex; gap: 8px; padding: 0 12px 10px; }
-.deck-app .own-words textarea { flex: 1; min-width: 0; height: 52px; resize: none; overflow: hidden; padding: 13px 16px; border-radius: 16px;
-  border: 1.5px solid var(--edge); background: var(--main); color: var(--text); font-size: 17px; line-height: 24px; }
-.deck-app .own-words textarea::placeholder { color: var(--dim); }
-.deck-app .own-words textarea:focus { height: 96px; overflow: auto; outline: none; border-color: var(--press); }
-.deck-app .own-words .own-send { flex: none; align-self: stretch; min-width: 84px; border-radius: 16px; background: var(--needs); border-color: var(--needs);
-  color: var(--ink); font-size: 17px; font-weight: 700; }
-.deck-app .dcard:has(> .own-words) > :is(.answers, .two) { padding-bottom: 8px; }
-/* While they write, the picture and the name are small at the top, the field and Send right under them, above the keyboard; the marks follow. */
-@media (orientation: portrait) {
-  .deck-app .dcard:has(.own-words textarea:focus) > .room { flex: 0 0 auto; height: 180px; overflow: hidden; }
-  .deck-app .dcard:has(.own-words textarea:focus) > .room :is(.name > :not(h1), .zoom) { display: none; }
-  .deck-app .dcard:has(.own-words textarea:focus) > :is(.answers, .two) { order: 1; }
-}
-@media (orientation: landscape) and (max-height: 500px) {
-  .deck-app .dcard > .own-words { grid-column: 2; align-self: end; }
-  .deck-app .own-words textarea::placeholder { font-size: var(--t2); }
 }

@@ -20,8 +20,6 @@ export type Room = 'desk' | 'tall' | 'wide';
 
 interface Props {
   room: Room;
-  /** on an upright phone, begin with the picture turned and large */
-  large?: boolean;
   frame: FrameState;
   shape: number;
   /** of a film; without them it is a picture, which can be looked at more closely */
@@ -37,8 +35,8 @@ interface Props {
   onBack: () => void;
 }
 
-export function MarkScreen({ room, large, frame, shape, steps, onNear, drawing, words, pics, onDrawing, onWords, onSend, onBack }: Props) {
-  const [big, setBig] = useState(!!large);
+export function MarkScreen({ room, frame, shape, steps, onNear, drawing, words, pics, onDrawing, onWords, onSend, onBack }: Props) {
+  const [big, setBig] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const going = useRef(false);
   const turned = !!steps && big && room === 'tall';

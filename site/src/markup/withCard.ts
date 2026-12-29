@@ -8,7 +8,7 @@ import type { Steering } from '../steering.ts';
 import { draftOn, dropDraft, keepDraft, markKey, type Draft } from './drafts.ts';
 import { sendFrame } from './sending.ts';
 
-export { useDrawnOn } from './drafts.ts';
+export { useDrawnOn, useFramesOn } from './drafts.ts';
 
 /** `share`: how many go together. The request must stay small enough to outlive its page. */
 const drawnOf = (d: Draft, share = 1): Drawn =>

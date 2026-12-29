@@ -7,11 +7,12 @@ import { PATRON } from '../shared/feed.ts';
 vi.hoisted(() => { (globalThis as { window?: unknown }).window = { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) }; });
 import { isShotPage } from '../src/desk/film/FilmPage.tsx';
 import { parse } from '../src/route.ts';
-import { shotKeys, shotKeysTold } from '../src/shot/page/keys.ts';
+import { roomKeys } from '../src/room/keys.ts';
+import { shotKeysTold } from '../src/shot/page/keys.ts';
 import { pairOf } from '../src/shot/page/More.tsx';
-import { lettersOf, pressed, ready, type Given } from '../src/shot/page/say.ts';
+import { lettersOf, pressed, ready, type Given } from '../src/room/say.ts';
 import { shelfOf } from '../src/shot/page/shelf.ts';
-import { about, postsOf, spokenAt } from '../src/shot/page/spoken.ts';
+import { about, postsOf, spokenAt } from '../src/room/spoken.ts';
 
 describe('what is sent when Send is pressed', () => {
   const send = (more: Partial<Given>) => lettersOf({ film: true, words: false, drawn: false, waits: false, ...more });
@@ -24,7 +25,7 @@ describe('what is sent when Send is pressed', () => {
     ['words', { words: true, second: 4 }, ['note']],
     ['words about what waits in Judge', { words: true, waits: true }, ['answer']],
     ['a drawing on a film', { drawn: true, words: true, second: 4 }, ['frame']],
-    ['a mark and a drawing on a film', { drawn: true, grade: 'liked' }, ['mark', 'frame']],
+    ['a mark and a drawing on a film', { drawn: true, grade: 'liked' }, ['frame', 'mark']],
     ['a drawing on a still', { film: false, drawn: true }, ['frame']],
     ['a mark and a drawing on a still', { film: false, drawn: true, grade: 'liked' }, ['answer']],
   ])('%s', (_, given, letters) => expect(send(given)).toEqual(letters));
@@ -66,13 +67,13 @@ describe('the keys of the page', () => {
     vi.stubGlobal('document', { querySelector: () => (over ? {} : null) });
     const did: string[] = [];
     const stage = { second: 5, play: () => did.push('play'), seek: (to: number) => did.push(`seek ${to}`), mute: () => did.push('mute') };
-    shotKeys({ stage: stage as never, step: (by) => did.push(`step ${by}`), whole: () => did.push('whole'), write: () => did.push('write'), letGo: () => holds })(
+    roomKeys({ stage: stage as never, step: (by) => did.push(`step ${by}`), whole: () => did.push('whole'), write: () => did.push('write'), letGo: () => holds, pen: () => did.push('pen'), send: () => did.push('send') })(
       { key, target: { matches: (s: string) => !!on && s.includes(on) }, preventDefault: () => did.push('taken'), ...more } as unknown as KeyboardEvent);
     return did.join(', ');
   };
   it('run the film, go a second, and go to the next one', () =>
-    expect([' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'm', 'f', 'n', 'x'].map((k) => press(k))).toEqual(
-      ['taken, play', 'taken, seek 4', 'taken, seek 6', 'taken, step -1', 'taken, step 1', 'taken, mute', 'taken, whole', 'taken, write', '']));
+    expect([' ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'm', 'f', 'n', 'd', 'Enter', 'x'].map((k) => press(k))).toEqual(
+      ['taken, play', 'taken, seek 4', 'taken, seek 6', 'taken, step -1', 'taken, step 1', 'taken, mute', 'taken, whole', 'taken, write', 'taken, pen', 'taken, send', '']));
   it('are silent while one writes, with Ctrl, and under a menu or the help', () => expect([press(' ', 'textarea'), press('m', '', { ctrlKey: true }), press('m', '', {}, true)]).toEqual(['', '', '']));
   it('leave Space to a button that has the focus', () => expect(press(' ', 'button:focus-visible')).toBe(''));
   it('keep Escape from the site only where something was let go', () => expect([press('Escape', '', {}, false, true), press('Escape')]).toEqual(['taken', '']));

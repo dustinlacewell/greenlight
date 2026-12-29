@@ -1,7 +1,6 @@
 /** An answer is never lost: the phone's side, with a made-up storage and a made-up line to the server. */
 import { describe, expect, it } from 'vitest';
 import type { Reply } from '../shared/types.ts';
-import { inTurn } from '../src/deck/cards.ts';
 import { outbox } from '../src/deck/outbox.ts';
 
 const reply = (id: string, words = ''): Reply =>
@@ -87,12 +86,5 @@ describe('the answer', () => {
     await box.flush();
     await box.flush();
     expect([got, box.queue().map((r) => r.id)]).toEqual([['good'], ['bad']]);
-  });
-});
-
-describe('the row of cards', () => {
-  it('leaves out what is answered and puts what was passed at the end', () => {
-    const cards = ['a', 'b', 'c', 'd'].map((key) => ({ key }));
-    expect(inTurn(cards, new Set(['c']), ['b', 'a']).map((c) => c.key)).toEqual(['d', 'b', 'a']);
   });
 });

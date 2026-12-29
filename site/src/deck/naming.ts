@@ -6,9 +6,6 @@ const upper = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** "Low. The boat lies on its side." is called "Low": the first words of the note the option came with. */
 export const optionName = (note: string): string => upper(/^(.*?)\s*(?:[.:;!?](?=\s|$)|$)/s.exec(note.trim())?.[1] ?? '');
 
-/** What the note says after the name: whole sentences, where the option has a name. */
-export const optionWords = (note: string): string => upper(note.trim().slice(optionName(note).length).replace(/^\s*[.:;!?]\s*/, '').trim());
-
 /**
  * A choice is called by its scene where it decides the scene: its shot is the only one there that takes time. A study
  * beside the scene's own shot is called by its own name.

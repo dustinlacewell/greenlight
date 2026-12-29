@@ -1,14 +1,5 @@
 /* Their last word, and the sheet that goes on with it. The same at the desk and on a phone. */
-.lastword { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'top go' 'words go'; align-items: center; column-gap: 12px;
-  width: 100%; min-height: 64px; margin: 0 0 12px; padding: 10px 14px; text-align: left; border-radius: 14px; background: var(--main);
-  border: 1px solid var(--edge); color: var(--text); line-height: 1.35; }
-.lastword small { grid-area: top; color: var(--dim); }
 /* cut to its end by the words themselves (deck/last.ts) */
-.lastword span { grid-area: words; min-width: 0; overflow-wrap: anywhere; }
-.lastword em { grid-area: go; font-style: normal; font-weight: 700; color: var(--press); white-space: nowrap; }
-.lastword.half { border-color: var(--text); }
-.lastword.slim { min-height: 56px; margin: 0 0 8px; padding: 6px 12px; }
-.lastword.slim span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .goon { position: fixed; inset: 0; z-index: 60; background: var(--shade); display: flex; justify-content: center; align-items: flex-start;
   padding: env(safe-area-inset-top) 0 0; }
@@ -23,7 +14,6 @@
 @media (min-width: 800px) { .goon { padding-top: 12vh; } .goon > div { border: 1px solid var(--edge); border-radius: 18px; } }
 
 .word-mark { color: var(--dim); font-size: .85em; }
-.is-done .lastword { margin: 0 12px 12px; width: auto; }
 
 /* What came of a verdict: brighter than the words it answers, because it is the news. New once: white. */
 .came { display: block; margin: 0 0 var(--s2); padding: var(--s1) 0 var(--s1) var(--s3); border-left: 2px solid var(--high); color: var(--text); }

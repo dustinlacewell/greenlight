@@ -3,7 +3,6 @@ import { joinWords } from '../../shared/drawn.ts';
 import type { Grade, Reply, State } from '../../shared/types.ts';
 import { answered, box, newId, UNDO_MS, useBox } from '../deck/box.ts';
 import { keep, kept } from '../deck/kept.ts';
-import { asideKey } from '../deck/Words.tsx';
 import { giveMark, takeMark, wornBy } from '../deck/worn.ts';
 import type { Clip } from '../film/reel.ts';
 import { giveBack, takeWith } from '../markup/withCard.ts';
@@ -15,10 +14,11 @@ function give(film: State, { shot, media, domain }: Clip, grade: Grade): void {
   const waits = film.waiting.find((w) => w.type === 'showing' && w.file === media.path);
   const card = waits ? `showing:${waits.file}:${waits.ts}` : `shot:${media.path}`;
   giveMark(media.path, shot.id, grade);
-  // A drawing on the picture goes with its mark; the words typed beside it wait where words about this shot are written.
+  // A drawing on the picture goes with its mark; the words typed beside it wait in the box of the shot's page.
   const { words, drawn, pictures } = takeWith(media.path, '');
-  givePictures(asideKey(shot.name), pictures);
-  if (words) keep(asideKey(shot.name), joinWords(words, kept(asideKey(shot.name), '')));
+  const page = `shot:${shot.id}`;
+  givePictures(page, pictures);
+  if (words) keep(page, joinWords(words, kept(page, '')));
   box.hold({ id: newId(), at: Date.now(), card, words: '', drawn, kind: 'verdict', file: media.path, grade, place: domain, thing: shot.id, title: `${shot.name}: ${base(media.path)}` } as Reply);
   if (waits) answered.add(card);
 }

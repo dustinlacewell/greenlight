@@ -4,7 +4,7 @@
   background: var(--well); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .screen.full .film-box { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .screen.screen.full .film-box video { display: block; width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; }
-/* Held upright and asked for: the whole of it is drawn turned, so that it works with rotation locked too. */
+/* Held upright: the whole of it is drawn turned, so that it works with rotation locked too. */
 @media (orientation: portrait) {
   .screen.full { inset: auto; top: 0; left: 100vw; width: 100dvh !important; height: 100vw; transform-origin: 0 0; transform: rotate(90deg);
     padding: env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top); }
@@ -17,6 +17,3 @@
 .screen .rail .mark svg { color: var(--v); }
 .screen .rail .mark.on { border: 2px solid var(--v); background: var(--high); color: var(--v); }
 .screen .rail .shut { flex: none; height: 52px; background: none; border-color: transparent; color: var(--dim); }
-.screen .rail .place { flex: none; display: flex; height: 52px; }
-
-.deck-app .count .turn { min-width: 48px; min-height: 48px; margin-right: -10px; padding: 0; display: grid; place-items: center; background: none; border: 0; }

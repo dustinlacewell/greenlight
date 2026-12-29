@@ -73,15 +73,6 @@ export function versionsOf(thing: string, index: Index, but: string[] = []): Med
   });
 }
 
-/** The files of a thing that wait for their word. */
-export function waitingFiles(film: Pick<State, 'waiting' | 'choices' | 'asks'>, thing: string): string[] {
-  return [
-    ...film.waiting.filter((w) => w.thing === thing).flatMap((w) =>
-      (w.type === 'choice' ? film.choices.find((c) => c.thing === thing)?.options.map((o) => o.media.path) ?? [] : w.file ? [w.file] : [])),
-    ...film.asks.flatMap((a) => (a.about === thing && a.picture ? [a.picture.path] : [])),
-  ];
-}
-
 /** The card a file waits on: its own, or that of the choice it is an option of. */
 export const cardWith = (file: string, cards: Card[]): Card | undefined =>
   cards.find((c) => ('file' in c && c.file === file) || (c.type === 'choice' && c.options.some((o) => o.media.path === file)));

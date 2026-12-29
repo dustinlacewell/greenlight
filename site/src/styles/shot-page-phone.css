@@ -28,7 +28,7 @@
   .cutroom.cutroom .sp-foot :is(.sp-pen, .pic-add) { width: 44px; height: 44px; }
   .cutroom.cutroom .sp-foot .sp-send { height: 44px; }
   .cutroom.cutroom .sp-at { height: 44px; border-radius: 22px; }
-  .cutroom.cutroom .sp-write .undo-line button { min-height: 44px; padding: 0 12px; }
+  .cutroom.cutroom .undo-line button { min-height: 44px; padding: 0 12px; }
   .sp-shelf { order: 7; overflow: visible; padding: 20px 12px 4px; }
   .sp-shelf h3 { margin: 0 0 6px; }
   .sp .ed-set { display: flex; gap: 10px; margin: 0 -12px 10px; padding: 3px 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }

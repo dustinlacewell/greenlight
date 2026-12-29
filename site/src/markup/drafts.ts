@@ -44,11 +44,16 @@ export const draftAt = (file: string, second?: number): Draft | undefined => all
 /** The unfinished one on a picture that has something to send; none for a film. */
 const ready = (d: Draft) => d.second === undefined && (linesOf(d.drawing).length > 0 || !!d.words.trim() || !!d.pictures?.length);
 export const draftOn = (picture: string): Draft | undefined => all().findLast((d) => d.file === picture && ready(d));
+/** The one on a frame of a film that has lines. */
+export const frameOn = (film: string): Draft | undefined => all().findLast((d) => d.file === film && d.second !== undefined && linesOf(d.drawing).length > 0);
 
 const listen = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 /** The newest unfinished one on this film. */
-export const useUnfinished = (file: string): Draft | undefined =>
-  useSyncExternalStore(listen, () => all().findLast((d) => d.file === file));
+export const unfinishedOn = (file: string): Draft | undefined => all().findLast((d) => d.file === file);
+export const useUnfinished = (file: string): Draft | undefined => useSyncExternalStore(listen, () => unfinishedOn(file));
 /** How many of these pictures have one that would go with their card. */
 export const useDrawnOn = (files: string[]): number =>
   useSyncExternalStore(listen, () => files.filter((file) => draftOn(file)).length);
+/** How many of these films have a frame that was drawn on. */
+export const useFramesOn = (files: string[]): number =>
+  useSyncExternalStore(listen, () => files.filter((file) => frameOn(file)).length);

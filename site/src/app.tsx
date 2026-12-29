@@ -4,15 +4,14 @@ import { useEffect, useMemo } from 'react';
 import { standsAlone } from '../shared/early.ts';
 import type { State } from '../shared/types.ts';
 import { useFilm } from './api.ts';
-import { ChoosePage } from './choose/ChoosePage.tsx';
-import { BetLine } from './desk/bet/BetLine.tsx';
-import { answered, box, useBox, useSending, wanted } from './deck/box.ts';
-import { cardsOf, inTurn } from './deck/cards.ts';
-import { Deck } from './deck/Deck.tsx';
+import { useSending } from './deck/box.ts';
 import { GoOn } from './deck/GoOn.tsx';
 import { Loading } from './deck/Loading.tsx';
 import { Tabs } from './deck/Tabs.tsx';
 import { Desk } from './desk/Desk.tsx';
+import { JudgePage } from './desk/judge/JudgePage.tsx';
+import { judgeKeysTold } from './desk/judge/keys.ts';
+import { useQueue } from './desk/judge/useQueue.ts';
 import { StudioPage } from './desk/studio/StudioPage.tsx';
 import { PlayMade } from './desk/play/PlayMade.tsx';
 import { StrangerPage } from './desk/stranger/StrangerPage.tsx';
@@ -33,7 +32,7 @@ import { indexOf } from './film-index.ts';
 import { NO_FILM } from './no-film.ts';
 import { useKeys } from './keys.ts';
 import { useRenewal } from './renew.ts';
-import { go, useRoute } from './route.ts';
+import { useRoute } from './route.ts';
 import { useSeen } from './seen.ts';
 import { useSteering } from './steering.ts';
 import { HereProvider, type Here } from './things/here.tsx';
@@ -66,24 +65,14 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   const open = ofAThing ? route.id : 'film';
   const seen = useSeen(film, index, open);
   const phone = usePhone();
-  useBox();
-  const waiting = inTurn(cardsOf(film, index), new Set([...answered, ...box.cards()]), []).length;
+  const waiting = useQueue(film, index).length;
   useEffect(() => {
     const where = pageOf(route)?.name ?? placeRow(placeOf(route)).name;
     const what = route.view === 'play' ? 'The film so far' : ofAThing ? index.nameOf(route.id) : where;
     document.title = `${waiting ? `(${waiting}) ` : ''}${what} · ${production.name}`;
   }, [route.view, route.id, waiting, ofAThing, index, film.title]);
   useKeys(route, index, steering.undo);
-  // On a phone a choice that waits is judged on its card in Judge: the address leads there.
-  const asked = phone && route.view === 'choose' ? cardsOf(film, index).find((c) => c.type === 'choice' && c.thing === route.id)?.key : undefined;
-  useEffect(() => {
-    if (!asked) return;
-    wanted.card = asked;
-    go('/judge', true);
-  }, [asked]);
-  if (asked) return null;
   if (route.view === 'play') return <PlayPage film={film} index={index} />;
-  if (phone && route.view === 'judge') return <div className="deck-app"><BetLine film={film} slip idle={!waiting} /><Deck film={film} index={index} lost={lost} /></div>;
   // 800 px and wider, and not a phone on its side: the desk.
   if (!phone) return <Desk film={film} index={index} route={route} seen={seen} steering={steering} lost={lost} />;
   if (route.view === 'home') return <PlacePhone on="home" days><HomePage route={route} /><Toast steering={steering} /></PlacePhone>;
@@ -102,6 +91,7 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
     return <div className="app ed-phone"><main><FilmEditor film={film} scene={route.view === 'scene' ? route.id : undefined} /></main><Tabs on="film" /><KeySheet keys={keysTold(production.readonly)} /><Toast steering={steering} /></div>;
   }
   const one = { film, index, route, seen, steering, lost };
+  if (route.view === 'judge' || route.view === 'choose') return <div className="app ed-phone"><main><JudgePage {...one} /></main><Tabs on="judge" /><KeySheet keys={judgeKeysTold(production.readonly)} /><Toast steering={steering} /></div>;
   // Turned sideways it is still the shot's page: the film on it must not be made anew.
   const shot = route.view === 'shot' ? index.shot(route.id) : undefined;
   if (shot && route.query.has('play')) return <div className="app pm-phone"><PlayMade key={shot.id} shot={shot} film={film} /></div>;
@@ -111,8 +101,7 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   return (
     <div className={`app view-${route.view}`}>
       <PhoneHead film={film} route={route} lost={lost} />
-      {route.view === 'choose' ? <ChoosePage key={route.id} film={film} index={index} shot={route.id} steering={steering} />
-        : <main className="columns"><div className="region middle">{two ? <Compare {...one} shot={two} /> : <NotThere />}</div></main>}
+      <main className="columns"><div className="region middle">{two ? <Compare {...one} shot={two} /> : <NotThere />}</div></main>
       <Tabs on={placeOf(route)} />
       <KeySheet />
       <Toast steering={steering} />

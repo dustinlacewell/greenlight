@@ -33,18 +33,3 @@ export function MarkFrame({ file, stop }: Props) {
 export function MarkPicture({ file }: { file: string }) {
   return <Bar file={file} drawing={useDrawing(file)} says="Draw on this picture" title="Mark a spot on this picture and write about it" />;
 }
-
-/** The same beside a film that fills the phone. */
-export function MarkInRail({ file, stop }: Props) {
-  const { begin, unfinished, undo } = useDrawing(file, stop);
-  return (
-    <>
-      <div className="rail-pair">
-        {undo ? <button className="draw" onClick={undo}><small>Sent</small><span>Undo</span></button>
-          : <button className="draw" aria-label="Draw on this frame" onClick={begin}><Icon name="pen" size={24} /><span>Draw</span></button>}
-        <Heart file={file} main />
-      </div>
-      {!undo && unfinished && <button className="draw-on" aria-label="Go on with the unfinished drawing" onClick={unfinished.open}>Go on</button>}
-    </>
-  );
-}

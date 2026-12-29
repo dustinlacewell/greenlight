@@ -9,7 +9,7 @@
   .phone-head > div { flex: 1; min-width: 0; padding: 4px 0; line-height: 1.4; }
   .phone-head h1 { font-size: var(--t4); line-height: 24px; font-weight: 700; overflow-wrap: anywhere; }
   .phone-head p, .phone-head > div > a { display: block; margin: 0; color: var(--dim); font-weight: 650; }
-  .phone-head .back { flex: none; width: 48px; height: 48px; padding: 0 0 8px; background: none; border: 0; font-size: var(--t5); }
+  .phone-head .back { flex: none; margin-top: 14px; width: 48px; height: 48px; padding: 0 0 8px; background: none; border: 0; font-size: var(--t5); }
   .phone-head .ref-button { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 48px; padding: 0 16px;
     border-radius: 24px; background: var(--main); border: 1px solid var(--edge); font-weight: 600; white-space: pre; }
   .phone-head.deeper-page .ref-button { padding: 0; }

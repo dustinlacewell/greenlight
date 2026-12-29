@@ -1,4 +1,4 @@
-/** The row of what waits for their word: what each asks, and which one stands in front. Pure. */
+/** The row of what waits for their word: what each asks. Pure. */
 import type { Grade } from '../../../shared/types.ts';
 import type { Card } from '../../deck/cards.ts';
 import { plain } from '../../ui/words.ts';
@@ -22,25 +22,18 @@ function apart(card: Shown, cards: Card[]): string | undefined {
   return `${A[card.type]}, ${alike.findIndex((c) => c.key === card.key) + 1} of ${alike.length}`;
 }
 
-/** The few words of a row. `cards`: the whole row of what waits. */
+/** What is asked of one that came alone. */
+const ASK = 'How is it?';
+
+/** The few words of a card in the row. `cards`: the whole row of what waits. */
 export const askedOf = (card: Card, cards: Card[] = []): string => (card.type === 'choice' ? `Pick among ${card.options.length}`
-  : card.type === 'idea' ? 'Make it?' : card.type === 'question' ? 'A question' : apart(card, cards) ?? 'How is it?');
+  : card.type === 'idea' ? 'Make it?' : card.type === 'question' ? 'A question' : apart(card, cards) ?? ASK);
+/** Under its card on the shelf: nothing, where it is asked as every one is. */
+export const lineOf = (card: Card, cards: Card[]): string | undefined => { const asked = askedOf(card, cards); return asked === ASK ? undefined : asked; };
 
 /** What is asked about a thing that was shown, and what they said of it before. */
-export const askAbout = (worn?: Grade, asked = 'How is this one?'): string => (worn ? `You said ${worn}. Still so?` : asked);
+export const askAbout = (worn?: Grade): string => (worn ? `You said ${worn}. Still so?` : ASK);
 
-/** The head of the main panel. `worn`: the mark a film wears already. */
-export const questionOf = (card: Card, worn?: Grade): string => (card.type === 'choice' ? 'Which of these are good?'
-  : card.type === 'idea' ? 'Shall we make this?' : card.type === 'question' ? 'We ask you'
-    : askAbout(worn, card.type === 'sound' ? 'How does this sound?' : undefined));
-
-/** The one asked for; else the one that stood in front, so that nothing new slides in under their hand; else the first. */
-export const frontOf = <T extends { key: string }>(left: T[], asked?: string | null, held?: string): T | undefined =>
-  left.find((c) => c.key === asked) ?? left.find((c) => c.key === held) ?? left[0];
-
-/** The key one row further, going round. */
-export function stepped(left: { key: string }[], from: string, by: number): string | undefined {
-  if (!left.length) return undefined;
-  const at = left.findIndex((c) => c.key === from);
-  return left[(Math.max(0, at) + by + left.length) % left.length].key;
-}
+/** Beside the picture. `worn`: the mark a film wears already. */
+export const questionOf = (card: Card, worn?: Grade): string => (card.type === 'choice' ? 'Pick one' : card.type === 'idea' ? 'Make it?'
+  : card.type === 'question' ? (card.media ? card.title : 'Which one?') : askAbout(worn));

@@ -33,7 +33,7 @@ export function HeartSign({ file }: { file?: string }) {
 }
 
 /** Over the box around it, at its bottom right. */
-export const HeartOver = (props: Props) => <span className="heart-over"><Heart {...props} /></span>;
+const HeartOver = (props: Props) => <span className="heart-over"><Heart {...props} /></span>;
 
 /** Around a picture that is a link or a button of its own. Without a file it is only the picture. */
 export const HeartOn = ({ file, name, children, className }: { file?: string; name?: string; children: ReactNode; className?: string }) => (
