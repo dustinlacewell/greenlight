@@ -15,7 +15,7 @@ export function ThinkingPart({ whose }: { whose: Whose }) {
     <>
       {got.argument && <section className="dp-argument"><h2>What they argue about now</h2><Prose text={got.argument.text} links={got.argument.links} whose={whose} ours /></section>}
       {!got.journal && <p className="dp-quiet">This department keeps no journal yet.</p>}
-      {got.shelves.length ? <Shelves shelves={got.shelves} whose={whose} /> : <p className="nothing-yet">{partRow('thinking').empty}</p>}
+      {got.shelves.length ? <Shelves shelves={got.shelves} whose={whose} /> : <p className="part-none">{partRow('thinking').empty}</p>}
     </>
   );
 }

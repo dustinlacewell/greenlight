@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { above, addressOf, fieldAt, parseAt, pathOf, roomAt, searchAt, THESIS } from '../src/departments/address.ts';
+import { above, addressOf, fieldAt, frontAt, isFront, parseAt, pathOf, roomAt, searchAt, THESIS } from '../src/departments/address.ts';
 import { stepsOf } from '../src/departments/Crumbs.tsx';
 import { marked } from '../src/departments/found.ts';
 import { blocksOf, cells } from '../src/departments/reading/blocks.ts';
@@ -29,12 +29,18 @@ describe('addresses', () => {
     expect(above(parseAt(roomAt('sound', 'thinking', 'journal')))).toBe('/departments/sound/thinking');
     expect(above(parseAt(fieldAt('sea', 'sound', 'a/x')))).toBe('/departments/sound/research/sea');
     expect(above(parseAt(fieldAt('sea')))).toBe('/departments/research');
+    expect(above(parseAt(fieldAt('')))).toBe('/library');
     expect(above(parseAt('/departments'))).toBeUndefined();
+  });
+  it('the front has an address of its own, for a phone', () => {
+    expect([isFront(frontAt('sound')), isFront(roomAt('sound'))]).toEqual([true, false]);
+    expect(parseAt(frontAt('sound'))).toEqual(parseAt(roomAt('sound')));
   });
   it('a search', () => expect([searchAt('a & b', 'sound'), searchAt('')]).toEqual(['/departments/sound?q=a%20%26%20b', '/departments']));
   it('the way to a page is named in words', () => {
     const room = { id: 'sound', name: 'Sound', fields: [{ id: 'sea', name: 'Sea', pages: 3 }] };
     expect(stepsOf(parseAt('/departments/sound/research/sea/a/x'), room, '').map((s) => s.name)).toEqual(['Departments', 'Sound', 'Research', 'Sea']);
+    expect(stepsOf(parseAt('/departments/research/sea/a/x'), undefined, '', () => 'Sea').map((s) => s.name)).toEqual(['Library', 'What we know', 'Sea']);
   });
 });
 

@@ -33,7 +33,7 @@ export function Skills({ of, whose }: { of: Skill[]; whose: Whose }) {
   return (
     <section>
       <h2>What they can do</h2>
-      <ul className="fr-cards is-skills">{(all ? some : some.slice(0, FEW)).map((s) => <li key={s.name}><One s={s} whose={whose} /></li>)}</ul>
+      <ul className="fr-cards">{(all ? some : some.slice(0, FEW)).map((s) => <li key={s.name}><One s={s} whose={whose} /></li>)}</ul>
       {!all && some.length > FEW && <button type="button" className="fr-all" onClick={() => setAll(true)}>Show all {some.length}</button>}
     </section>
   );

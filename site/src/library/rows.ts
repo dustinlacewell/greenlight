@@ -1,18 +1,38 @@
-/** What lies in the Library: one row each, a name and one sentence. Pure. */
-import type { IconName } from '../deck/icons.tsx';
+/** The parts of the Library, in one table: its column, a phone's list, the titles of the pages and the places are drawn from it. Pure. */
 import { RESEARCH } from '../departments/address.ts';
-import { production } from '../production.ts';
 import { OWNED, TALKS } from '../desk/studio/address.ts';
+import { production } from '../production.ts';
+import type { Route } from '../route.ts';
 
-export interface Shelf { to: string; name: string; icon: IconName; says: string }
+export type ShelfId = 'hearts' | 'said' | 'showed' | 'eye' | 'made' | 'owned' | 'known' | 'talks';
+export interface Shelf { id: ShelfId; to: string; name: string }
 
 export const SHELVES: Shelf[] = [
-  { to: '/hearts', name: 'What you love', icon: 'heart', says: 'Every picture, film and sound you gave a heart.' },
-  { to: '/words', name: 'Your words', icon: 'words', says: 'Everything you said, and beside each what came of it.' },
-  { to: '/words/showed', name: 'What you showed us', icon: 'eye', says: 'The pictures and links you brought, and what we took from them.' },
-  ...(production.bets ? [{ to: '/words/eye', name: 'Do they know your eye?', icon: 'check', says: 'What the crew bet you would choose, and how often it was right.' } as const] : []),
-  { to: '/film/made', name: 'How it was made', icon: 'made', says: 'For each shot, the steps and the pictures on the way to it.' },
-  { to: OWNED, name: 'What we own', icon: 'deck', says: 'The tools, places, stones and sounds we have built and can use again.' },
-  { to: RESEARCH, name: 'What we know', icon: 'tree', says: 'What we looked up about nature, music and film, with where it comes from.' },
-  { to: TALKS, name: 'All talks', icon: 'queue', says: 'Every conversation between the director and the makers, day by day.' },
+  { id: 'hearts', to: '/hearts', name: 'What you love' },
+  { id: 'said', to: '/words', name: 'Your words' },
+  { id: 'showed', to: '/words/showed', name: 'What you showed us' },
+  ...(production.bets ? [{ id: 'eye', to: '/words/eye', name: 'Do they know your eye?' } as const] : []),
+  { id: 'made', to: '/film/made', name: 'How it was made' },
+  { id: 'owned', to: OWNED, name: 'What we own' },
+  { id: 'known', to: RESEARCH, name: 'What we know' },
+  { id: 'talks', to: TALKS, name: 'All talks' },
 ];
+
+export const shelfRow = (id: ShelfId): Shelf => SHELVES.find((s) => s.id === id)!;
+
+/** The part an address opens; none where it is no page of the Library. The Library itself opens the first. */
+export function shelfAt({ view, id }: Pick<Route, 'view' | 'id'>): ShelfId | undefined {
+  if (view === 'library' || view === 'hearts') return 'hearts';
+  if (view === 'words') return id === 'showed' || (id === 'eye' && production.bets) ? id : 'said';
+  if (view === 'made') return 'made';
+  if (view === 'studio') return id === 'owned' ? 'owned' : 'talks';
+  return view === 'departments' && id === 'research' ? 'known' : undefined;
+}
+
+/** The address of the list that stands, without what is only opened beside it. */
+export function listAt(url: string): string {
+  const [path, search = ''] = url.split('?', 2);
+  const query = new URLSearchParams(search);
+  for (const beside of ['page', 'part', 'to', 'open', 'called']) query.delete(beside);
+  return query.size ? `${path}?${query}` : path;
+}

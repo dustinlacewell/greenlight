@@ -1,61 +1,44 @@
-/** The left region: whose workshop this is, the search through all of it, and its shelves with what each holds. */
+/** The parts of a department and the fields of the research, as rows for the column at the left (ui/Column.tsx). */
 import { useEffect, useRef } from 'react';
-import type { FieldName, Room } from '../../server/departments/shapes.ts';
+import type { FieldName, Fields as Got, Room } from '../../server/departments/shapes.ts';
 import { SayOn } from '../things/SayOn.tsx';
-import { DEPARTMENTS, fieldAt, RESEARCH, roomAt, type At } from './address.ts';
+import { Column, type ColumnRow } from '../ui/Column.tsx';
+import { DEPARTMENTS, fieldAt, frontAt, roomAt, type At } from './address.ts';
+import { door, useDoor } from './data.ts';
 import { Go } from './Go.tsx';
 import { PARTS } from './names.ts';
 import { SearchField } from './SearchField.tsx';
+import { useStands } from './useStands.ts';
 
 export function Fields({ fields, on, dept }: { fields: FieldName[]; on?: string; dept?: string }) {
   const list = useRef<HTMLUListElement>(null);
   // Forty-three do not fit: the one that is open is never below the edge.
   useEffect(() => { if (on) list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); }, [on]);
   return (
-    <ul className="dp-fields" ref={list}>
+    <ul className="col-sub" ref={list}>
       {fields.map((f) => <li key={f.id}><Go to={fieldAt(f.id, dept)} aria-current={on === f.id ? 'page' : undefined}><span>{f.name}</span><small>{f.pages}</small></Go></li>)}
     </ul>
   );
 }
 
-/** The parts, one below the other; the fields stand under Research while one is in it. */
-export function Parts({ room, at, searching }: { room: Room; at?: At; searching?: boolean }) {
-  const field = at?.part === 'research' ? at.rest.split('/')[0] : '';
-  return (
-    <ul className="dp-parts">
-      {PARTS.map(({ id, name }) => {
-        const count = id === 'who' ? undefined : room.counts[id];
-        const on = !searching && at?.part === id && !(id === 'research' && field);
-        return (
-          <li key={id}>
-            <Go to={roomAt(room.id, id)} aria-current={on ? 'page' : undefined} className={count === 0 ? 'none' : ''}><span>{name}</span>{count !== undefined && <small>{count}</small>}</Go>
-            {id === 'research' && at?.part === 'research' && !searching && <Fields fields={room.fields} on={field} dept={room.id} />}
-          </li>
-        );
-      })}
-    </ul>
-  );
+const fieldIn = (at: At) => (at.part === 'research' ? at.rest.split('/')[0] : '');
+
+/** All fields, below "What we know" in the Library. */
+export function KnownFields() {
+  const { at } = useStands();
+  const fields = useDoor<Got>(door.research).got?.fields;
+  return fields ? <Fields fields={fields} on={fieldIn(at)} /> : null;
 }
+
+/** On a phone they are the first page of a department, and its front is one of them. */
+export const partRows = (room: Room, phone = false): ColumnRow[] =>
+  PARTS.map(({ id, name }) => ({ id, name, to: phone && id === 'who' ? frontAt(room.id) : roomAt(room.id, id), count: id === 'who' ? undefined : room.counts[id] }));
 
 export function RoomSide({ room, at, words }: { room: Room; at: At; words: string }) {
+  const field = fieldIn(at);
+  const rows = partRows(room).map((r) => (r.id === 'research' && at.part === 'research' && !words ? { ...r, under: <Fields fields={room.fields} on={field} dept={room.id} /> } : r));
   return (
-    <nav className="dp-side" aria-label={room.name}>
-      <Go to={DEPARTMENTS} className="dp-up">‹ Departments</Go>
-      <h2>{room.name}</h2>
-      <SearchField dept={room.id} words={words} label="Search all of this" />
-      <Parts room={room} at={at} searching={!!words} />
-      <div className="dp-say"><SayOn thing={room.id} /></div>
-    </nav>
-  );
-}
-
-export function ResearchSide({ fields, on, words }: { fields?: FieldName[]; on: string; words: string }) {
-  return (
-    <nav className="dp-side" aria-label="All research">
-      <Go to={DEPARTMENTS} className="dp-up">‹ Departments</Go>
-      <h2><Go to={RESEARCH}>All research</Go></h2>
-      <SearchField words={words} label="Search everything" />
-      {fields && <Fields fields={fields} on={on} />}
-    </nav>
+    <Column name={room.name} by={Go} rows={rows} on={words || field ? undefined : at.part} up={<Go to={DEPARTMENTS} className="col-up">‹ Departments</Go>}
+      search={<SearchField dept={room.id} words={words} label="Search all of this" />} foot={<SayOn thing={room.id} />} help="Everything this department keeps. Press a part to open it beside this." />
   );
 }

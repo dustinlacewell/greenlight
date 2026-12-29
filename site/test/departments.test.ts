@@ -150,6 +150,26 @@ describe('the doors', () => {
     const got = await page('studio/departments/sound/techniques/how-to-ring.md');
     expect(got).toMatchObject({ title: 'Ring a bell', links: { 'studio/knowledge/sea/a/deep/cranes': { title: 'Cranes', kind: 'page' } } });
   });
+  it('sends with a page of the craft all it is gone through with, what can be looked at first', async () => {
+    const at = 'studio/departments/light/';
+    f.put(`${at}techniques/a-plain-one.md`, '# A plain one\n');
+    f.put(`${at}techniques/lamps/one-lamp.md`, '# One lamp\n\nSee `studio/stock/light/lamp/proof.png`.');
+    f.put(`${at}techniques/z-last.md`, '# Last\n');
+    f.put(`${at}handbook/alone.md`, '# Alone\n');
+    f.put(`${at}work.md`, '# Work\n\n- stock/light | lamps\n');
+    f.put('studio/stock/light/lamp/card.md', '# Lamp\n');
+    f.put('studio/stock/light/lamp/proof.png', PNG);
+    f.put('studio/stock/light/bare/card.md', '# Bare\n');
+    const among = async (path: string, of = '') => (await ask(`/page?path=${encodeURIComponent(path)}${of}`)).among;
+    const names = (a: { shelves: { pages: { title: string }[] }[] }) => a.shelves.flatMap((s) => s.pages.map((p) => p.title));
+    const techniques = await among(`${at}techniques/z-last.md`);
+    expect(techniques.name).toBe('Techniques');
+    expect(names(techniques).sort()).toEqual(['A plain one', 'Last', 'One lamp']);
+    expect(names((await ask('/light/techniques')))).toEqual(names(techniques));
+    expect(await among(`${at}handbook/alone.md`)).toBeUndefined();
+    expect(names(await among('studio/stock/light/lamp/card.md', '&of=light'))).toEqual(['Lamp', 'Bare']);
+    expect(await among('studio/stock/light/lamp/card.md')).toBeUndefined();
+  });
   it('finds words in the own pages and in the research', async () => {
     const got = await ask('/search?q=crane&in=sound');
     expect(got.research[0]).toMatchObject({ title: 'Cranes', place: 'Sea · Deep', found: 'A crane sings at night.' });

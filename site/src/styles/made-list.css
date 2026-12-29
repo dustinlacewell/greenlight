@@ -1,43 +1,8 @@
-/* How it was made: a table of shots. Four columns at the desk; on a phone the shot above, its three ways under it. */
-.made-list { min-height: 0; }
-.ml-none { margin: 0; padding: var(--s4); color: var(--dim); max-width: 60ch; }
-.ml-heads, .ml-row { display: grid; grid-template-columns: minmax(230px, 1.1fr) repeat(3, minmax(0, 1fr)); gap: var(--s4); padding: 0 var(--s4); }
-.ml-heads { position: sticky; top: 0; z-index: 1; padding-block: var(--s2); background: var(--main); border-bottom: 1px solid var(--line); font-size: var(--t2); color: var(--dim); }
-.ml-rows { margin: 0; padding: 0; list-style: none; }
-.ml-row { padding-block: var(--s2); border-bottom: 1px solid var(--line); align-items: stretch; }
-.ml-row > div { min-width: 0; display: grid; }
-.ml-shot, .ml-way { display: grid; align-items: center; gap: var(--s3); min-width: 0; padding: var(--s1); border-radius: 6px; line-height: 1.4; }
-.ml-shot { grid-template-columns: 112px minmax(0, 1fr); }
-.ml-shot .thumb { display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--raised); }
-.ml-shot .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ml-shot b, .ml-shot small { display: block; overflow-wrap: anywhere; }
-.ml-shot b { font-weight: 600; }
-.ml-shot small { font-size: var(--t2); color: var(--dim); }
-.ml-way { grid-template-columns: 80px minmax(0, 1fr); }
-button.ml-way { background: none; border: 0; text-align: left; color: var(--dim); }
-button.ml-way:disabled { opacity: 1; }
-.ml-way b { display: none; }
-.ml-way .ml-line { grid-column: 2; font-size: var(--t2); color: var(--dim); overflow-wrap: anywhere;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.ml-shut .ml-line { grid-column: 1 / -1; }
-.ml-pic { display: block; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--raised); }
-.ml-pic .made-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ml-shot:hover, .ml-way:hover:not(:disabled) { background: var(--raised); }
-.ml-way:hover:not(:disabled) .ml-line { color: var(--text); }
-
-@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .made-list { height: 100%; }
-  .ml-heads { display: none; }
-  .ml-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); padding: var(--s3) var(--s2); }
-  .ml-shot { grid-column: 1 / -1; }
-  .ml-way { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--s2); min-height: 44px; }
-  .ml-way b { display: block; font-size: var(--t2); font-weight: 600; line-height: 1.3; }
-  .ml-way .ml-line { display: none; }
-  .ml-shut .ml-line { display: block; }
-}
-
-/* On its side: the shot at the left, its three ways beside it, so that more than one stands in sight. */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .ml-row { grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)); }
-  .ml-shot { grid-column: auto; grid-template-columns: minmax(0, 1fr); align-content: start; }
-}
+/* How it was made: under the card of a shot, its ways to look behind it, one below the other. */
+.ml-ways { margin: 4px 0 0; padding: 0; list-style: none; }
+.ml-ways :is(a, button), .desk .ml-ways button { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; height: auto; min-height: 32px; margin: 0; padding: 4px var(--s2); border: 0; border-radius: 7px; background: none; box-shadow: none;
+  text-align: left; font-size: var(--t3); font-weight: 400; color: var(--dim); white-space: normal; }
+.ml-ways :is(a, button):hover:not(:disabled) { background: var(--touch); color: var(--text); }
+.ml-ways button:disabled { opacity: 1; color: var(--faint); }
+.ml-ways small { font-size: var(--t2); color: var(--faint); font-variant-numeric: tabular-nums; }
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) { .ml-ways :is(a, button) { min-height: 44px; padding-inline: 4px; } }

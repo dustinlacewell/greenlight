@@ -4,7 +4,7 @@
  *   /api/departments/<id>                     one, its front and what each part holds
  *   /api/departments/<id>/<part>              one part
  *   /api/departments/research[/<field>]       all fields, or one
- *   /api/departments/page?path=               a page
+ *   /api/departments/page?path=[&of=<id>]     a page, among those of its part
  *   /api/departments/search?q=[&in=<id>]      words in all of it
  */
 import { theses } from '../read/studio-know.ts';
@@ -35,7 +35,7 @@ const PARTS: Record<string, (root: string, d: Dept) => Promise<unknown>> = {
 
 async function make(root: string, [first, second]: string[], q: URLSearchParams): Promise<unknown> {
   if (!first) return allRooms(root);
-  if (first === 'page') return pageOf(root, q.get('path') ?? '');
+  if (first === 'page') return pageOf(root, q.get('path') ?? '', q.get('of') ?? undefined);
   if (first === 'side-by-side') return theses(root);
   if (first === 'research') return second ? fieldOf(root, second) : { ...(await fields(root, fieldsOf(root))), across: !!theses(root).whole };
   const d = deptOf(root, first === 'search' ? q.get('in') ?? '' : first);

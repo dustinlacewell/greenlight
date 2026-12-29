@@ -5,8 +5,8 @@ import { judgedToday } from '../src/desk/judge/judged.ts';
 import { stillPicked } from '../src/desk/judge/picked.ts';
 import { askAbout } from '../src/desk/judge/queue.ts';
 import { frontOf, stepped } from '../src/desk/judge/queue.ts';
-import { pageOf, PARTS, PLACES, placeOf } from '../src/desk/places.ts';
-import { SHELVES } from '../src/library/rows.ts';
+import { pageNamed, PLACES, placeOf } from '../src/desk/places.ts';
+import { listAt, shelfAt, SHELVES } from '../src/library/rows.ts';
 import { shotStanding, standingWords } from '../src/desk/standing.ts';
 import { byDay, pairsOf } from '../src/desk/words/pairs.ts';
 import { parse } from '../src/route.ts';
@@ -37,7 +37,7 @@ describe('how a shot stands', () => {
 describe('the places', () => {
   const at = (path: string, search = '') => {
     const route = parse(path, search);
-    return [placeOf(route), pageOf(route)?.name];
+    return [placeOf(route), pageNamed(route)];
   };
   it('has all that is worked on at "/", Judge at "/judge" and the film at "/film"', () => {
     expect(at('/')).toEqual(['home', undefined]);
@@ -46,12 +46,21 @@ describe('the places', () => {
     expect(at('/film')).toEqual(['film', undefined]);
     expect(at('/shot/s')).toEqual(['film', undefined]);
   });
-  it('opens each place, each part and each row of the Library at its own address', () => {
+  it('opens each place, and each part of the Library at its own address', () => {
     for (const place of PLACES) expect(at(place.to)[0]).toBe(place.id);
-    for (const part of [...PARTS.words, ...PARTS.studio]) expect(at(part.to)).toEqual(['library', part.name]);
-    for (const shelf of SHELVES) expect(at(shelf.to)[0]).toBe(shelf.name === 'What we know' ? 'departments' : 'library');
+    for (const shelf of SHELVES) expect(at(shelf.to)).toEqual(['library', shelf.name]);
+    expect(at('/departments/research/tides/a/x')).toEqual(['library', 'What we know']);
+    expect(at('/departments/light')).toEqual(['departments', undefined]);
   });
-  it('opens the first page where the address names none it knows', () => expect(at('/words/nothing')).toEqual(['library', 'What you said']));
+  it('the Library itself opens what they love, under its own name', () => {
+    expect(shelfAt(parse('/library', ''))).toBe('hearts');
+    expect(at('/library')).toEqual(['library', undefined]);
+  });
+  it('opens the first page where the address names none it knows', () => expect(at('/words/nothing')).toEqual(['library', 'Your words']));
+  it('a list is the same one whatever is opened beside it', () => {
+    expect(listAt('/studio/talks?q=arm&page=a')).toBe('/studio/talks?q=arm');
+    expect(listAt('/studio/owned?part=a/b')).toBe('/studio/owned');
+  });
   it('names each place once', () => expect(new Set(PLACES.map((p) => p.to)).size).toBe(PLACES.length));
 });
 

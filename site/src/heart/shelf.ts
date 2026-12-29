@@ -1,15 +1,13 @@
-/** The shelf of what they love: what stands on it, in which order, and what is said under each piece. Pure. */
+/** The shelf of what they love: what stands on it, in which order, and what each piece is called. Pure. */
 import { DIR, inAnyArea } from '../../shared/folders.ts';
-import { dayOf } from '../../shared/history.ts';
 import type { Heart, State } from '../../shared/types.ts';
 import type { Index } from '../film-index.ts';
-import { historyAt, saidAt } from '../history/address.ts';
 import { kindOfPath } from '../shot/kind.ts';
 import { factsOf } from '../things/file-facts.ts';
-import { day } from '../ui/format.ts';
 import { placesOf, shownOf, type Place } from './hearts.ts';
 
-const isIt = (a: Heart, b: Heart) => a.file === b.file && a.copy === b.copy && (a.at === b.at || a.same === b.same);
+/** Two that both look as the file does now are one, though the first was given before copies were kept. */
+const isIt = (a: Heart, b: Heart) => a.file === b.file && ((a.same && b.same) || (a.copy === b.copy && (a.at === b.at || a.same === b.same)));
 
 /** What stands stays where it is while the page is open, also when its heart is taken back; what is new comes on top. */
 export const onShelf = (stood: Heart[], now: Heart[]): Heart[] => [
@@ -42,22 +40,17 @@ export interface Piece {
   name: string;
   /** its scene, where the name does not say it already */
   place?: string;
-  /** the day it was judged, or got its heart; and where History tells of it */
-  day: string;
-  to: string;
   scene?: Place;
 }
 
-export function pieceOf(h: Heart, film: State, index: Index, now = Date.now()): Piece {
-  const { name, media, said } = factsOf(h.file, film, index);
+export function pieceOf(h: Heart, film: State, index: Index): Piece {
+  const { name, media } = factsOf(h.file, film, index);
   const found = sceneOfFile(h.file, film, index);
   const scene = found && { id: found.id, name: found.name };
-  // The scene is said once: in the line under the name.
+  // The scene is said once.
   const own = scene && name.startsWith(`${scene.name} · `) ? name.slice(scene.name.length + 3) : name;
-  const judged = said.find((e) => e.file === h.file && (e.grade === 'loved' || e.grade === 'liked'));
-  const at = judged?.ts ?? new Date(h.at.replace(' ', 'T')).getTime();
   return { key: `${h.copy ?? h.file}|${h.at}`, shown: shownOf(h), mtime: h.same ? media.mtime : 0, kind: kindOfPath(h.file), name: own,
-    place: scene && scene.name !== own ? scene.name : undefined, day: day(at, now), to: judged ? saidAt(dayOf(at), judged.id) : historyAt({ day: dayOf(at), row: `heart:${h.at.slice(11, 16)}` }), scene };
+    place: scene && scene.name !== own ? scene.name : undefined, scene };
 }
 
 export interface Shelved { pieces: Piece[]; /** the menu; empty where there is nothing to choose */ places: Place[]; /** the one that is chosen */ on?: string }

@@ -1,26 +1,40 @@
-/** What we own: what they loved, what can be used again, and what each scene starts with. */
-import { useState } from 'react';
-import type { Shelf } from '../../../server/read/studio-shapes.ts';
-import { LovedRow } from './LovedRow.tsx';
+/** What we own: every part that can be used again as a card, what the film uses first. The menu shows what one scene has. A press opens a part beside them. */
+import type { Shelf, ShelfPart } from '../../../server/read/studio-shapes.ts';
+import { go } from '../../route.ts';
+import { Blank } from '../../screen/Blank.tsx';
+import { Link } from '../../ui/Link.tsx';
+import { PartHead } from '../../ui/PartHead.tsx';
+import { SceneMenu } from '../../ui/SceneMenu.tsx';
+import { ownedAt } from './address.ts';
+import { Face } from './Face.tsx';
+import { ownedIn } from './owned.ts';
 import { PartCard } from './PartCard.tsx';
-import { PartsGrid } from './PartsGrid.tsx';
-import { SceneStacks } from './SceneStacks.tsx';
 import { useStudio } from './useStudio.ts';
-import { Waiting } from './Waiting.tsx';
+
+const One = ({ p, open, to }: { p: ShelfPart; open: boolean; to: string }) => (
+  <li>
+    <Link to={to} className={`ed-card own-part${open ? ' open' : ''}`} title={p.name} aria-current={open || undefined}>
+      {p.proof ? <i><Face path={p.proof} v={p.mtime} width={480} /></i> : <Blank>{p.name}</Blank>}
+      {p.proof && <p><b>{p.name}</b></p>}
+    </Link>
+  </li>
+);
 
 export function OwnedPage({ query, stamp }: { query: URLSearchParams; stamp: unknown }) {
-  const part = query.get('part') ?? undefined;
   const { data, failed } = useStudio<Shelf>('/api/studio/shelf', stamp);
-  const [lit, setLit] = useState<string>();
-  if (!data) return <Waiting failed={failed} />;
+  const { groups, places, on, count } = ownedIn(data, query.get('scene') ?? undefined);
+  const part = query.get('part') ?? undefined;
   return (
-    <div className="own-room">
-      <div className="own" data-help="What you loved and whether it is kept, the parts, and what each scene has so far. A press opens a thing.">
-        {data.loved.length > 0 && <LovedRow loved={data.loved} />}
-        <PartsGrid parts={data.parts} lit={part ?? lit} onLight={setLit} />
-        <SceneStacks shelf={data} lit={part ?? lit} onLight={setLit} />
-      </div>
-      {part && <PartCard id={part} stamp={stamp} />}
+    <div data-help="The parts that can be used again, and which of them the film uses. A press opens one.">
+      <PartHead name="What we own" count={count || undefined}><SceneMenu places={places} on={on} onPick={(id) => go(ownedAt(part, id), true)} /></PartHead>
+      {!count && <p className="part-none">{data ? 'No part is on the shelf yet.' : failed ?? 'Opening…'}</p>}
+      {groups.map((g) => (
+        <section key={g.name} className="part-group">
+          <h2>{g.name}</h2>
+          <ul className="ed-set">{g.parts.map((p) => <One key={p.id} p={p} open={p.id === part} to={ownedAt(p.id, on)} />)}</ul>
+        </section>
+      ))}
+      {part && <PartCard key={part} id={part} name={data?.parts.find((p) => p.id === part)?.name} stamp={stamp} close={ownedAt(undefined, on)} />}
     </div>
   );
 }

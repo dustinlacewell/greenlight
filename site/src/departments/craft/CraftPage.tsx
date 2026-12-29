@@ -7,11 +7,10 @@ import { hours } from '../../ui/format.ts';
 import { Link } from '../../ui/Link.tsx';
 import { Mark } from '../../ui/Mark.tsx';
 import { Thumb } from '../../ui/Thumb.tsx';
-import { addressOf, type Whose } from '../address.ts';
-import { Go } from '../Go.tsx';
+import type { Whose } from '../address.ts';
 import { Prose } from '../reading/Prose.tsx';
 import { shotOf } from '../shot-of.ts';
-import { Title } from '../Title.tsx';
+import { PartHead } from '../../ui/PartHead.tsx';
 import './craft.css';
 
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -29,23 +28,16 @@ function Stage({ of, name }: { of: Shown[]; name: string }) {
   );
 }
 
-const Beside = ({ of, whose }: { of: Craft['beside']; whose?: Whose }) => (
-  <section className="cr-beside">
-    <h2>More of their techniques</h2>
-    <ul>{of.map((b) => <li key={b.path}><Go to={addressOf(b.path, whose)!} className="fr-card">{b.picture && <Thumb path={b.picture.path} v={b.picture.mtime} width={480} />}<b>{b.title}</b>{b.what && <span>{upper(b.what)}</span>}</Go></li>)}</ul>
-  </section>
-);
-
 export function CraftPage({ page, craft, whose }: { page: Page; craft: Craft; whose?: Whose }) {
   const [reads, setReads] = useState(false);
-  const { pictures, eye, pieces, steps, beside } = craft;
+  const { pictures, eye, pieces, steps } = craft;
   const used = [...new Map(pictures.flatMap((p) => (p.shot ? [[p.shot.name, p.shot] as const] : []))).values()];
   useRow(pictures.map((p) => p.path));
   return (
     <article className={`cr${pictures.length ? '' : ' bare'}`}>
       {pictures.length > 0 && <Stage of={pictures} name={page.title} />}
       <div className="cr-says">
-        <Title says={page.title} />
+        <PartHead name={page.title} />
         {page.what && <p className="cr-what">{upper(page.what)}</p>}
         {(craft.grade || craft.words) && <p className="cr-said">{craft.grade && <Mark grade={craft.grade} said />}{craft.words && <q>{craft.words}</q>}</p>}
         {eye && <div className="cr-eye"><h2>What you see</h2><p>{hours(eye)}</p></div>}
@@ -57,7 +49,6 @@ export function CraftPage({ page, craft, whose }: { page: Page; craft: Craft; wh
         <button type="button" aria-expanded={reads} onClick={() => setReads(!reads)}>{reads ? 'Put the recipe away' : 'Read the whole recipe'}</button>
         {reads && <Prose text={page.text} links={page.links ?? {}} whose={whose} ours />}
       </section>
-      {beside.length > 0 && <Beside of={beside} whose={whose} />}
     </article>
   );
 }

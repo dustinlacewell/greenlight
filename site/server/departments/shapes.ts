@@ -12,7 +12,7 @@ export interface Said { path: string; text: string; links: Links }
 
 /** `live`: somebody is at it now. `next`: the rung its own journal names. `last`: what it worked on, ended `at`. */
 export interface Doing { kind: 'live' | 'next' | 'last'; says: string; at?: number }
-export interface Row { id: string; name: string; question: string; doing?: Doing; picture?: Pic }
+export interface Row { id: string; name: string; question: string; picture?: Pic }
 export interface AllRooms { rows: Row[]; fields: number; pages: number }
 
 /** One thing it can do, with its best piece and what the patron said of that. `at`: the page that tells how. */
@@ -49,9 +49,12 @@ export interface Room {
   fields: FieldName[];
 }
 
-export interface PageLine { path: string; title: string; what?: string }
+/** `picture`: a page one can know by a picture. */
+export interface PageLine { path: string; title: string; what?: string; picture?: Pic }
 export interface Shelf { name: string; pages: PageLine[] }
 export interface Shelves { shelves: Shelf[] }
+/** The pages one goes through: a part of a department with all its shelves, or a chapter. */
+export interface Among extends Shelves { name: string }
 export interface Thinking extends Shelves { argument?: Said; journal: boolean }
 
 export interface Find { name: string; says: string; path?: string; /** the name of the field, where finds of several stand together */ field?: string }
@@ -81,14 +84,14 @@ export interface Page extends Said {
   title: string; what?: string; mtime: number;
   picture?: Pic;
   /** the pages it stands among */
-  among?: Shelf;
+  among?: Among;
   /** a technique, as something one can look at */
   craft?: Craft;
 }
 
 export interface Shown extends Pic { /** the shot it belongs to */ shot?: { name: string; to: string } }
-/** `eye`: what it does to who looks. `beside`: other techniques of the house, those with a picture first. */
-export interface Craft { pictures: Shown[]; eye?: string; pieces: Told[]; steps?: { name: string; items: Told[] }; grade?: Grade; words?: string; beside: { path: string; title: string; what?: string; picture?: Pic }[] }
+/** `eye`: what it does to who looks. */
+export interface Craft { pictures: Shown[]; eye?: string; pieces: Told[]; steps?: { name: string; items: Told[] }; grade?: Grade; words?: string }
 
 export interface Hit { path: string; title: string; place: string; found: string }
 export interface Hits { words: string[]; own: Hit[]; research: Hit[]; ownAll: number; researchAll: number }

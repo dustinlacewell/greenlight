@@ -1,4 +1,4 @@
-/** A technique as something one can look at: its pictures and where they were used, its short words, and its neighbours. */
+/** A technique as something one can look at: its pictures and where they were used, and its short words. */
 import { DIR, long, short } from '../../shared/folders.ts';
 import { placesIn } from '../read/history.ts';
 import { list, mtime, read } from '../read/studio-disk.ts';
@@ -23,11 +23,12 @@ function picturesIn(root: string, path: string): Pic[] {
   return [...new Set([...named, ...proofs])].map((p) => pic(root, p));
 }
 
-const faces = keeper<Craft['beside']>(60_000);
-const facesOf = (root: string, id: string) => faces(`${root}|${id}`, async () => (await leavesOf(root, `${DIR.departments}/${id}/techniques`)).map((l) => {
+const faces = keeper<Map<string, Pic>>(60_000);
+/** The first picture of each technique of a department, by its page. */
+export const facesOf = (root: string, id: string) => faces(`${root}|${id}`, async () => new Map((await leavesOf(root, `${DIR.departments}/${id}/techniques`)).flatMap((l) => {
   const picture = picturesIn(root, l.path)[0];
-  return { path: l.path, title: l.title, ...(l.what ? { what: l.what } : {}), ...(picture ? { picture } : {}) };
-}).sort((a, b) => +!!b.picture - +!!a.picture));
+  return picture ? [[l.path, picture] as const] : [];
+})));
 
 export async function craftOf(root: string, path: string): Promise<Craft | undefined> {
   const id = /^departments\/([\w-]+)\/techniques\//.exec(short(path))?.[1];
@@ -39,9 +40,5 @@ export async function craftOf(root: string, path: string): Promise<Craft | undef
     return { ...p, ...(at ? { shot: { name: at.name, to: at.to! } } : {}) };
   });
   const skill = (await skillsIn(root, d)).find((s) => s.at === path);
-  // The next ones in its own order come first, so that who goes on sees them all.
-  const all = await facesOf(root, d.id);
-  const at = all.findIndex((x) => x.path === path);
-  const beside = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))].sort((a, b) => +!!b.picture - +!!a.picture).slice(0, 4);
-  return { pictures, ...craftWords(headOf(read(root, path) ?? '', path).text), ...(skill?.grade ? { grade: skill.grade } : {}), ...(skill?.words ? { words: skill.words } : {}), beside };
+  return { pictures, ...craftWords(headOf(read(root, path) ?? '', path).text), ...(skill?.grade ? { grade: skill.grade } : {}), ...(skill?.words ? { words: skill.words } : {}) };
 }

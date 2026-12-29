@@ -1,16 +1,24 @@
-/* A page, to be read: 680 px of text, and at its right the pages it stands among. */
-.dp-read { display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 240px); gap: var(--s6); align-items: start; }
-.dp-read.alone { grid-template-columns: minmax(0, 720px); }
-.dp-read .dp-title { margin-bottom: var(--s2); }
+/* A page, to be read: at its left the pages one goes through, then 720 px of text. */
+.dp-read { container: page / inline-size; display: grid; grid-template: "all page" auto / 236px minmax(0, 1fr); gap: var(--s6); align-items: start; }
+.dp-read.alone { grid-template: "page" auto / minmax(0, 1fr); }
+.dp-read > article { grid-area: page; min-width: 0; }
+.dp-words { max-width: 720px; }
+.dp-read .part-head { margin-bottom: var(--s2); }
 .dp-what { margin: 0 0 var(--s4); color: var(--dim); font-size: var(--t3); }
-.dp-read > aside { position: sticky; top: 0; max-height: calc(100dvh - 130px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
-.dp-read > aside h2 { font-size: var(--t2); color: var(--dim); }
-.dp-read > aside a { display: block; padding: 5px var(--s2); border-left: 2px solid var(--line); font-size: var(--t2); line-height: 1.35; color: var(--dim); overflow-wrap: anywhere; }
-.dp-read > aside a:hover { color: var(--text); }
-.dp-read > aside a[aria-current] { color: var(--text); border-left-color: var(--text); font-weight: 600; }
-.dp-next { display: block; margin-top: var(--s6); padding: var(--s3) 0; border-top: 1px solid var(--edge); font-size: var(--t4); }
-.dp-next small { display: block; font-size: var(--t2); color: var(--dim); }
-.dp-next:hover { text-decoration: underline; text-underline-offset: 4px; }
+.dp-browse { grid-area: all; position: sticky; top: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); max-height: calc(100dvh - 120px); }
+.dp-browse > header { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px 30px; align-items: center; gap: 2px; margin-bottom: var(--s2); }
+.dp .dp-browse h2 { margin: 0; font-size: var(--t3); }
+.dp-browse > header small { margin: 0 2px 0 var(--s2); font-size: var(--t2); color: var(--faint); font-variant-numeric: tabular-nums; }
+.dp-browse > header > :is(a, span) { display: grid; place-items: center; height: 34px; padding-bottom: 3px; border-radius: 9px; font-size: 22px; line-height: 1; }
+.dp-browse > header > a:hover { background: var(--touch); }
+.dp-browse > header > span { color: var(--faint); opacity: .4; }
+.dp-among { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.dp-among h3 { margin: var(--s3) 0 var(--s1) var(--s2); font-size: var(--t1); font-weight: 600; color: var(--faint); }
+.dp-among a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s2); padding: 6px var(--s2); border-radius: 9px; font-size: var(--t2); line-height: 1.35; color: var(--dim); overflow-wrap: anywhere; }
+.dp-among a > :only-child { grid-column: 1 / -1; }
+.dp-among img { width: 62px; height: 26px; border-radius: 4px; object-fit: cover; background: var(--well); }
+.dp-among a:hover { background: var(--touch); color: var(--text); }
+.dp-among a[aria-current] { background: var(--hole); box-shadow: var(--sunk); color: var(--text); font-weight: 600; }
 
 .dp-prose { font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
 .dp-prose > :first-child { margin-top: 0; }
@@ -31,7 +39,7 @@
 .dp-prose :is(a, .dp-link):hover { text-decoration: underline; text-underline-offset: 3px; }
 .dp .dp-prose .dp-link { display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--press); text-align: left; }
 .dp-prose blockquote { margin: 0 0 var(--s3); padding-left: var(--s4); border-left: 3px solid var(--high); color: var(--dim); }
-.dp-prose pre { margin: 0 0 var(--s4); padding: var(--s3); border-radius: 6px; background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t2); line-height: 1.5; }
+.dp-prose pre { margin: 0 0 var(--s4); padding: var(--s3); border-radius: 9px; background: var(--hole); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t2); line-height: 1.5; }
 .dp-prose pre code { padding: 0; background: none; }
 .dp-prose hr { margin: var(--s5) 0; border: 0; border-top: 1px solid var(--line); }
 
@@ -50,13 +58,18 @@
 .dp-table.wide th a { color: var(--press); }
 .dp-under { max-width: 760px; color: var(--dim); line-height: 1.5; }
 
-@media (max-width: 1240px) { .dp-read { grid-template-columns: minmax(0, 720px); } .dp-read > aside { position: static; max-height: none; max-width: 720px; } }
+@media (max-width: 1240px) { .dp-read { grid-template-columns: 200px minmax(0, 1fr); gap: var(--s5); } }
 
 /* A phone: each row of a table is a small list, every cell under the name of its column. */
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .dp-read, .dp-read.alone { display: block; }
-  .dp-read > aside { margin-top: var(--s5); }
-  .dp-read > aside a { padding: var(--s3) var(--s3); font-size: var(--t3); }
+  /* Which of them it is stands above the page, all of them below it. */
+  .dp-read, .dp-read.alone { display: flex; flex-direction: column; align-items: stretch; gap: var(--s4); }
+  .dp-browse { display: contents; }
+  .dp-browse > header { order: -1; grid-template-columns: minmax(0, 1fr) auto 44px 44px; margin: 0; }
+  .dp-browse > header > :is(a, span) { height: 44px; }
+  .dp-among { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
+  .dp-among a { min-height: 44px; padding: var(--s2) 0; font-size: var(--t3); }
+  .dp-among a[aria-current] { padding-inline: var(--s2); }
   .dp-prose { font-size: 17px; }
   .dp-prose h3 { font-size: 17px; }
   .dp-prose :is(ul, ol) { padding-left: 20px; }

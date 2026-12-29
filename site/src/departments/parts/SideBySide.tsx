@@ -3,17 +3,17 @@ import type { Theses } from '../../../server/read/studio-shapes.ts';
 import { fieldAt } from '../address.ts';
 import { useDoor } from '../data.ts';
 import { Go } from '../Go.tsx';
-import { Title } from '../Title.tsx';
+import { PartHead } from '../../ui/PartHead.tsx';
 import { Waits } from '../Waits.tsx';
 
 export function SideBySide() {
   const asked = useDoor<Theses>('/api/departments/side-by-side');
   if (!asked.got) return <Waits asked={asked} />;
   const { whole } = asked.got;
-  if (!whole) return <p className="nothing-yet">No page across the fields is written yet.</p>;
+  if (!whole) return <p className="part-none">No page across the fields is written yet.</p>;
   return (
     <>
-      <Title says={whole.title} />
+      <PartHead name={whole.title} />
       <div className="dp-table wide">
         <table>
           <thead><tr><th scope="col">Field</th>{whole.columns.map((c) => <th scope="col" key={c}>{c}</th>)}</tr></thead>

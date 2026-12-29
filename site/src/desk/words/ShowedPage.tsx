@@ -1,20 +1,21 @@
-/** What you showed us: every picture and link they brought, newest first, and the form to bring another. */
-import type { ViewProps } from '../../film/view.ts';
-import { RefList } from '../../refs/RefList.tsx';
-import { usePhone } from '../../ui/useNarrow.ts';
-import { Panel } from '../../ui/Panel.tsx';
-import { WithForm } from './WithForm.tsx';
+/** What you showed us: every picture and link they brought as a card, the newest first, and the form to bring another. */
+import type { PartProps } from '../../library/part.ts';
+import { RefCard } from '../../refs/RefCard.tsx';
+import { useRow } from '../../things/along.ts';
+import { PartHead } from '../../ui/PartHead.tsx';
+import { SayBeside, SayButton } from './SayBeside.tsx';
 
-export function ShowedPage({ film, index, route, steering }: Omit<ViewProps, 'seen'>) {
-  const phone = usePhone();
-  const list = film.references.length ? <RefList references={film.references} index={index} steering={steering} />
-    : <p className="nothing-yet">You have shown us nothing yet.</p>;
+const AT = '/words/showed';
+
+export function ShowedPage({ film, index, route, steering }: PartProps) {
+  const all = film.references;
+  useRow(all.flatMap((r) => (r.picture && !r.dropped ? [r.picture] : [])));
   return (
-    <WithForm film={film} index={index} route={route} at="/words/showed" name="Show us something" help="Bring a picture or a link, and say why." first="picture">
-      {phone ? <div className="showed">{list}</div> : (
-        <Panel main icon="deck" name="What you showed us" className="showed" count={film.references.length || undefined}
-          help="Pictures and links you brought, newest first, and what the crew used them for.">{list}</Panel>
-      )}
-    </WithForm>
+    <div data-help="Pictures and links you brought, newest first, and what the crew used them for.">
+      <PartHead name="What you showed us" count={all.filter((r) => !r.dropped).length || undefined}><SayButton at={AT} name="Show us something" /></PartHead>
+      {all.length ? <ul className="ed-set">{all.map((r) => <li key={r.page}><RefCard reference={r} index={index} steering={steering} /></li>)}</ul>
+        : <p className="part-none">You have shown us nothing yet.</p>}
+      <SayBeside film={film} index={index} route={route} at={AT} name="Show us something" first="picture" />
+    </div>
   );
 }

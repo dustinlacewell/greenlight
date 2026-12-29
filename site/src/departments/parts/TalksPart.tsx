@@ -33,10 +33,10 @@ export function TalksPart({ whose, orders }: { whose: Whose; orders?: boolean })
   const asked = useDoor<Talks>(door.part(whose.id, 'talks'));
   if (!asked.got) return <Waits asked={asked} />;
   const { says, orders: given } = asked.got;
-  if (orders) return given.length ? <TalkRows talks={given} at={(path) => withThing(pageOf(address()), talkThing(path))} /> : <p className="nothing-yet">No orders yet.</p>;
+  if (orders) return given.length ? <TalkRows talks={given} at={(path) => withThing(pageOf(address()), talkThing(path))} /> : <p className="part-none">No orders yet.</p>;
   return (
     <>
-      {says.length ? <Days says={says} /> : <p className="nothing-yet">{given.length ? 'They have not spoken with the others yet.' : partRow('talks').empty}</p>}
+      {says.length ? <Days says={says} /> : <p className="part-none">{given.length ? 'They have not spoken with the others yet.' : partRow('talks').empty}</p>}
       {given.length > 0 && <p className="dp-orders"><Go to={roomAt(whose.id, 'talks', 'orders')}>{ORDERS} ({given.length})</Go></p>}
     </>
   );

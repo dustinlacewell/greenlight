@@ -42,7 +42,7 @@ export function Results({ words, dept, whose, of }: { words: string; dept?: stri
   const research = <Group key="research" name="In the research" hits={got.research} all={got.researchAll} words={got.words} whose={whose} />;
   return (
     <div className="dp-results" data-title={`what was found for “${words}”`}>
-      {got.own.length + got.research.length ? [research, own] : <p className="nothing-yet">Nothing in {of} has {words.includes(' ') ? 'all these words' : `“${words}”`}.</p>}
+      {got.own.length + got.research.length ? [research, own] : <p className="part-none">Nothing in {of} has {words.includes(' ') ? 'all these words' : `“${words}”`}.</p>}
     </div>
   );
 }

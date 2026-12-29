@@ -13,20 +13,16 @@ import { GoOn } from './deck/GoOn.tsx';
 import { Loading } from './deck/Loading.tsx';
 import { Tabs } from './deck/Tabs.tsx';
 import { Desk } from './desk/Desk.tsx';
-import { StudioPage } from './desk/studio/StudioPage.tsx';
 import { PlayMade } from './desk/play/PlayMade.tsx';
 import { StrangerPage } from './desk/stranger/StrangerPage.tsx';
-import { pageOf, placeOf, placeRow } from './desk/places.ts';
-import { WordsPlace } from './desk/words/WordsPlace.tsx';
-import { MadeList } from './desk/made/MadeList.tsx';
+import { pageNamed, placeOf, placeRow } from './desk/places.ts';
 import { NoticesPage } from './bell/NoticesPage.tsx';
 import { CookingPage } from './cooking/CookingPage.tsx';
 import { DirectorPage } from './director/DirectorPage.tsx';
 import { DepartmentsPage } from './departments/index.ts';
 import { HeartKey } from './heart/HeartKey.tsx';
-import { ShelfPage } from './heart/ShelfPage.tsx';
 import { HistoryPage } from './history/HistoryPage.tsx';
-import { LibraryPage } from './library/LibraryPage.tsx';
+import { LibraryPlace } from './library/LibraryPlace.tsx';
 import { HomePage } from './home/HomePage.tsx';
 import { WorkPage } from './now/WorkPage.tsx';
 import { indexOf } from './film-index.ts';
@@ -69,7 +65,7 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   useBox();
   const waiting = inTurn(cardsOf(film, index), new Set([...answered, ...box.cards()]), []).length;
   useEffect(() => {
-    const where = pageOf(route)?.name ?? placeRow(placeOf(route)).name;
+    const where = pageNamed(route) ?? placeRow(placeOf(route)).name;
     const what = route.view === 'play' ? 'The film so far' : ofAThing ? index.nameOf(route.id) : where;
     document.title = `${waiting ? `(${waiting}) ` : ''}${what} · ${production.name}`;
   }, [route.view, route.id, waiting, ofAThing, index, film.title]);
@@ -88,16 +84,12 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   if (!phone) return <Desk film={film} index={index} route={route} seen={seen} steering={steering} lost={lost} />;
   if (route.view === 'home') return <PlacePhone on="home" days><HomePage route={route} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'work') return <><WorkPage route={route} /><Toast steering={steering} /></>;
+  if (placeOf(route) === 'library') return <PlacePhone on="library"><LibraryPlace film={film} index={index} route={route} steering={steering} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'departments') return <PlacePhone on="departments"><DepartmentsPage /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'day' || route.view === 'days') return <PlacePhone on="home"><HistoryPage route={route} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'cooking') return <PlacePhone on="cooking"><CookingPage /></PlacePhone>;
-  if (route.view === 'library') return <PlacePhone on="library"><LibraryPage /></PlacePhone>;
   if (route.view === 'director') return <PlacePhone on="director"><DirectorPage route={route} /></PlacePhone>;
-  if (route.view === 'studio') return <PlacePhone on="library"><StudioPage film={film} index={index} route={route} seen={seen} steering={steering} /></PlacePhone>;
-  if (route.view === 'words') return <PlacePhone on="library"><WordsPlace film={film} index={index} route={route} steering={steering} /></PlacePhone>;
-  if (route.view === 'hearts') return <PlacePhone on="library"><ShelfPage route={route} /></PlacePhone>;
   if (route.view === 'notifications') return <PlacePhone><NoticesPage film={film} index={index} route={route} /><Toast steering={steering} /></PlacePhone>;
-  if (route.view === 'made') return <PlacePhone on="library"><MadeList film={film} index={index} /></PlacePhone>;
   if (route.view === 'film' || route.view === 'scene') {
     return <div className="app ed-phone"><main><FilmEditor film={film} scene={route.view === 'scene' ? route.id : undefined} /></main><Tabs on="film" /><KeySheet keys={keysTold(production.readonly)} /><Toast steering={steering} /></div>;
   }
