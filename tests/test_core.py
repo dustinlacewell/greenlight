@@ -21,6 +21,7 @@ class Pages(unittest.TestCase):
         now = datetime(2027, 1, 2, 9, 0)
         self.assertEqual(times.when('12-30 10:00', now), datetime(2026, 12, 30, 10))
         self.assertEqual(times.when('01-01 10:00', now), datetime(2027, 1, 1, 10))
+        self.assertEqual(times.when('01-02 09:30', now), datetime(2027, 1, 2, 9, 30), 'planned for the next half hour')
         self.assertIsNone(times.when('soon', now))
 
 

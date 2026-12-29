@@ -36,6 +36,8 @@ def show(production):
 def late(production, row):
     began = production.when(row.began)
     minutes = times.minutes_between(began, production.clock()) if began else 0
+    if minutes < 0:
+        return f', begins in {-minutes} minutes'
     return f', LATE by {minutes - row.minutes} minutes' if minutes > row.minutes else f', {minutes} of {row.minutes} minutes'
 
 
