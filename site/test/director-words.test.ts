@@ -4,14 +4,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Said } from '../shared/director.ts';
+import { inWords } from '../shared/embeds.ts';
 import { askAddress, pointIn } from '../src/director/address.ts';
-import { filmPaths } from '../src/director/named.ts';
+import { namedIn, partsOf, shownIn } from '../src/director/parts.ts';
 import { answersWords, joined, nowWords, rowsOf, workWords } from '../src/director/rows.ts';
 import { nobodyAsked } from '../server/director/claude.ts';
 import { directorsEnv } from '../server/director/env.ts';
 import { forGood } from '../server/director/for-good.ts';
 import { afterCut, endOf, firstWords, handed } from '../server/director/hand.ts';
-import { asking, doing } from '../server/director/in-words.ts';
+import { asking, doing, writing } from '../server/director/in-words.ts';
 import { cutOff } from '../server/director/keep.ts';
 import { masked } from '../server/director/mask.ts';
 import { mayNot, type Caller } from '../server/director/may.ts';
@@ -177,7 +178,7 @@ describe('the talk on the page', () => {
     expect(rows[3]).toMatchObject({ list: [{ answer: { words: 'Yes' } }] });
     const [yes, no] = [true, false].map((v) => ({ one: said('q', 'director'), answer: said('y', 'patron', { yes: v }) }));
     expect([answersWords([yes, yes, yes]), answersWords([yes, no, { one: yes.one }])]).toEqual(['3 questions, you said yes to all', '3 questions: 1 yes, 1 no, 1 not answered']);
-    expect(rows[5]).toMatchObject({ files: ['studio/output/x.mp4'] });
+    expect(rows[5]).toMatchObject({ parts: [{ is: 'text' }, { is: 'shown', of: [{ file: 'studio/output/x.mp4' }] }] });
   });
   it('takes each message once', () => expect(joined([said('a', 'patron')], [said('a', 'patron'), said('b', 'site')]).map((s) => s.id)).toEqual(['a', 'b']));
   it('says in one line what goes on', () => {
@@ -187,11 +188,30 @@ describe('the talk on the page', () => {
     expect(workWords([maker, { ...maker, maker: false }, { ...maker, maker: false }])).toBe('1 maker and 2 programs at work');
   });
   it('shows only pictures and films of the production', () => {
-    expect(filmPaths('`a/b.png` `../x/c.png` `C:/x/d.png` `/etc/e.png` `notes.md` `a/b.png`')).toEqual(['a/b.png']);
+    expect(namedIn('`a/b.png` `../x/c.png` `C:/x/d.png` `/etc/e.png` `notes.md` `a/b.png`')).toEqual(['a/b.png']);
   });
   it('carries what is pointed at in its address', () => {
     const on = { thing: 'harbour/first-boat', file: 'studio/output/a b.mp4', second: 12.4 };
     expect(pointIn(new URL(askAddress(on), 'http://x').searchParams)).toEqual(on);
     expect(pointIn(new URLSearchParams('at=3'))).toBeUndefined();
   });
+});
+
+describe('what a message shows', () => {
+  const of = (words: string) => partsOf(words).map((p) => (p.is === 'text' ? p.text : p.of));
+  it('stands where the director put it, and lines after one another are one group', () => {
+    expect(of('Two of them:\n\n![The gull](a/gull.png)\n\n![](a/tilt.mp4#t=12.4)\n\nWhich one?')).toEqual([
+      'Two of them:', [{ file: 'a/gull.png', caption: 'The gull', meant: true }, { file: 'a/tilt.mp4', at: 12.4, meant: true }], 'Which one?']);
+    expect(shownIn(partsOf('![x](a/b.png) ![y](a/c.png)'))).toEqual(['a/b.png', 'a/c.png']);
+  });
+  it('takes a line of nothing but names for pictures, and shows what a sentence names at the foot, once', () => {
+    expect(of('Look:\n- `a/b.png`, `a/c.png`\nIt is `a/d.mp4`, not `a/b.png`.')).toEqual(['Look:', [{ file: 'a/b.png' }, { file: 'a/c.png' }], 'It is `a/d.mp4`, not `a/b.png`.', [{ file: 'a/d.mp4' }]]);
+  });
+  it('leaves code alone, and shows nothing from outside the production', () => {
+    expect(of('```\n![x](a/b.png)\n`a/b.png`\n```')).toEqual(['```\n![x](a/b.png)\n`a/b.png`\n```']);
+    expect(of('![a cat](https://x.y/cat.png)')).toEqual(['a cat `https://x.y/cat.png`']);
+    expect(of('![](../b/c.png)')).toEqual(['`../b/c.png`']);
+  });
+  it('is told in words where only words stand', () => expect(inWords('Here:\n\n![The gull](a/b.png)\n![](a/c.png)')).toBe('Here:\n\nThe gull\na picture'));
+  it('says what it writes while a step is not known yet', () => expect([undefined, 'Bash', 'Write', 'Agent', 'Read'].map(writing)).toEqual(['Writes to you', 'Writes a command', 'Writes a file', 'Writes to a maker', 'Thinks']));
 });

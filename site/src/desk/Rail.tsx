@@ -1,9 +1,10 @@
 /**
  * The rail at the left of the desk. Its regions, from the top: the name of the site and of the production; the places,
- * each with what it counts; at the foot the bell and "?".
+ * each with what it counts; at the foot the pace of the week's tokens, the bell and "?".
  */
 import type { State } from '../../shared/types.ts';
 import { production, SITE } from '../production.ts';
+import { PaceSign } from '../allowance/PaceSign.tsx';
 import { Bell } from '../bell/Bell.tsx';
 import { Icon } from '../deck/icons.tsx';
 import { HOME } from '../home/address.ts';
@@ -35,6 +36,7 @@ export function Rail({ film, place, lost, onHelp }: Props) {
       <footer>
         {lost && <p className="hot">No line. Trying again.</p>}
         {film.unread.length > 0 && <p className="unread" title={film.unread.join('\n')}>{unreadWords(film.unread)}</p>}
+        <PaceSign />
         <Bell />
         <button className="help-button" title="What is where (?)" aria-label="What is where" onClick={onHelp}>?</button>
       </footer>

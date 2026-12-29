@@ -31,6 +31,14 @@ export function doing(tool: string, input: Input, root: string): string {
   return 'Works';
 }
 
+/** While it still writes what a step needs; what the step is for is known only at its end. Without a tool it writes to the patron. */
+export function writing(tool?: string): string {
+  if (!tool) return 'Writes to you';
+  if (isShell(tool)) return 'Writes a command';
+  if (isMaker(tool)) return 'Writes to a maker';
+  return ['Write', 'Edit', 'NotebookEdit'].includes(tool) ? 'Writes a file' : 'Thinks';
+}
+
 /** Signs that show nothing, or turn the order of the others around, are written out: what they read is what is done. */
 const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u00ad\u061c\u115f\u1160\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]|[\u{e0000}-\u{e0fff}]/gu;
 export const openSigns = (s: string): string => s.replace(/\r\n/g, '\n').replace(HIDDEN, (c) => `\\u{${c.codePointAt(0)!.toString(16)}}`);

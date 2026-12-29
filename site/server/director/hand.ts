@@ -3,11 +3,13 @@ import type { Said } from '../../shared/director.ts';
 import { lineOf, pointWords } from './talk.ts';
 
 /** `[ … ]` marks what the site adds to their words. `moment`: the frame of the film they point at. */
-export function handed({ words, on, pictures }: Said, moment?: string): string {
+/** `atIt`: it is in the middle of its work. The words reach it between two steps, beside what the last one brought. */
+export function handed({ words, on, pictures }: Said, moment?: string, atIt = false): string {
   const at = on ? pointWords(on) : '';
   return [words,
     at && `[They point at ${at}${moment ? `. This is that moment as a picture, look at it first: \`${moment}\`` : ''}]`,
     pictures?.length && `[They sent ${pictures.length === 1 ? 'a picture' : 'pictures'}. Look at ${pictures.length === 1 ? 'it' : 'them'} first: ${pictures.map((p) => `\`${p}\``).join(', ')}]`,
+    atIt && '[The site: they wrote this while you work. Answer it now, in a sentence or two, before your next step. Then go on with your work.]',
   ].filter(Boolean).join('\n\n');
 }
 

@@ -16,6 +16,10 @@ export interface Order {
 export type Heard =
   | { is: 'session'; id: string }
   | { is: 'works' }
+  /** it thinks: no step runs, and nothing is being written yet */
+  | { is: 'thinks' }
+  /** it writes: to the patron, or, with `tool`, what that step will need. A long page takes minutes */
+  | { is: 'writes'; tool?: string }
   | { is: 'says'; words: string }
   | { is: 'does'; tool: string; input: Record<string, unknown> }
   | { is: 'atWork'; list: AtWork[] }

@@ -20,6 +20,7 @@ import { setHeart } from '../write/heart.ts';
 import { addNote, closeGreenNotes } from '../write/notes.ts';
 import { Refused } from '../write/ops.ts';
 import { addReference, takeBack } from '../write/reference.ts';
+import type { Allowance } from '../../shared/allowance.ts';
 import { scrubSheet } from '../../shared/scrub.ts';
 import type { Loudness } from '../media/loudness.ts';
 import type { Scrubs } from '../media/scrub.ts';
@@ -33,7 +34,7 @@ import type { DirectorDoor } from './director.ts';
 import type { Live } from './live.ts';
 import * as send from './send.ts';
 
-export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; scrubs: Scrubs; loudness: Loudness; folder: typeof showInFolder; director: DirectorDoor }
+export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; scrubs: Scrubs; loudness: Loudness; allowance: () => Promise<Allowance | undefined>; folder: typeof showInFolder; director: DirectorDoor }
 
 export async function body(req: IncomingMessage, max = 36_000_000): Promise<any> {
   const parts: Buffer[] = [];
@@ -163,6 +164,7 @@ export async function api(req: IncomingMessage, res: ServerResponse, ctx: Ctx, u
       const { status, body, version } = await ctx.answers.at(url);
       return await (version ? send.versioned(req, res, { body, version }) : send.ready(req, res, body, status));
     }
+    if (url.pathname === '/api/allowance') return send.json(req, res, { allowance: production.readonly ? undefined : await ctx.allowance() });
     if (url.pathname === '/api/events') return await ctx.live.listen(res);
     if (['/api/file', '/api/thumb', '/api/film', '/api/wave', '/api/strip', '/api/scrub', '/api/scrub-sheet', '/api/loudness', '/api/frame'].includes(url.pathname)) return await media(req, res, ctx, url, home);
     send.json(req, res, { error: 'no such door' }, 404);

@@ -11,6 +11,8 @@ import { loudness } from '../media/loudness.ts';
 import { scrubs } from '../media/scrub.ts';
 import { sounds } from '../media/sound.ts';
 import { showInFolder } from '../media/folder.ts';
+import { allowance } from '../allowance/allowance.ts';
+import { askClaude } from '../allowance/ask.ts';
 import { answers } from './answers.ts';
 import { api, type Ctx } from './api.ts';
 import { CACHE } from './cache.ts';
@@ -33,7 +35,7 @@ export function context(root: string, folder = showInFolder): Ctx {
   const [film, small] = [live(root), pictures(root)];
   film.follow((news) => { if ('ahead' in news) small.beforehand(news.ahead); });
   const [still, heard] = [frames(root), sounds()];
-  return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), folder, live: film, answers: answers(root, film), director: directorDoor(root) };
+  return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), allowance: allowance(() => askClaude(root)), folder, live: film, answers: answers(root, film), director: directorDoor(root) };
 }
 
 export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {

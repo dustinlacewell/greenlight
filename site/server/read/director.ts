@@ -1,5 +1,6 @@
 /** What the director wrote to the patron on the page "Director" (docs/formats/directors-talk.md), for the bell. No page there: nothing. */
 import { DIR } from '../../shared/folders.ts';
+import { inWords } from '../../shared/embeds.ts';
 import type { DirectorLine } from '../../shared/notices.ts';
 import { stamp } from './text.ts';
 
@@ -16,7 +17,7 @@ export function directorLines(page: string): DirectorLine[] {
     if (!m || typeof m !== 'object') continue;
     if (m.who === 'patron') turn++;
     if (m.who !== 'director' || typeof m.id !== 'string' || typeof m.at !== 'string') continue;
-    out.push({ id: m.id, ts: stamp(m.at), words: String(m.words ?? ''), turn, ...(m.kind === 'question' ? { asks: true } : {}) });
+    out.push({ id: m.id, ts: stamp(m.at), words: inWords(String(m.words ?? '')), turn, ...(m.kind === 'question' ? { asks: true } : {}) });
   }
   return out.slice(-NEWEST);
 }

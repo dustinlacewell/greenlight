@@ -1,9 +1,8 @@
 /** The talk: theirs on the right, the director's on the left, days between, the newest at the foot. */
-import { useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import type { Point, Said, Standing } from '../../shared/director.ts';
-import { thumbUrl } from '../api.ts';
-import { SentPictures } from '../pictures/SentPictures.tsx';
-import { kindOfPath } from '../shot/kind.ts';
+import { Mosaic } from '../mosaic/Mosaic.tsx';
+import { useRow } from '../things/along.ts';
 import { useHere } from '../things/here.tsx';
 import { OpenLink } from '../things/OpenLink.tsx';
 import { fileThing } from '../things/thing.ts';
@@ -11,13 +10,14 @@ import { base, day, hour, length } from '../ui/format.ts';
 import { Link } from '../ui/Link.tsx';
 import { Markdown } from '../ui/Markdown.tsx';
 import type { Outgoing } from './outbox.ts';
+import { shownIn } from './parts.ts';
 import { answersWords, rowsOf, type Answered, type Row } from './rows.ts';
 import { useFoot } from './useFoot.ts';
 
-/** What they point at. It opens there, at that second. */
 /** so many questions in a row stand open */
 const FEW = 2;
 
+/** What they point at. It opens there, at that second. */
 export function PointWords({ on }: { on: Point }) {
   const { index } = useHere();
   const name = on.thing ? index.nameOf(on.thing) : base(on.file ?? '');
@@ -30,29 +30,15 @@ function PointLink({ on }: { on: Point }) {
     : <Link className="point" to={index.href(on.thing!)}><PointWords on={on} /></Link>;
 }
 
-/** A film or picture the director names, to look at. One that is not there is not shown. */
-function NamedFile({ path }: { path: string }) {
-  const [gone, setGone] = useState(false);
-  if (gone) return null;
-  const kind = kindOfPath(path);
-  return (
-    <OpenLink className={`named is-${kind}`} thing={fileThing(path)} title={path}>
-      {kind !== 'audio' && <img src={thumbUrl(path, undefined, 780)} alt="" loading="lazy" onError={() => setGone(true)} />}
-      <span>{base(path)}</span>
-    </OpenLink>
-  );
-}
-
 function Words({ row }: { row: Extract<Row, { is: 'words' }> }) {
-  const { one, ts, goesOn, files } = row;
+  const { one, ts, goesOn, ends, parts } = row;
   const mine = one.who === 'patron';
   return (
     <article id={one.id} className={`msg${mine ? ' mine' : ''}${goesOn ? ' goes-on' : ''}`}>
       {one.on && <PointLink on={one.on} />}
-      {mine ? one.words && <p className="typed">{one.words}</p> : <Markdown own text={one.words} />}
-      <SentPictures of={one.pictures} />
-      {files.length > 0 && <div className="named-files">{files.map((p) => <NamedFile key={p} path={p} />)}</div>}
-      <time className="msg-time">{hour(ts)}</time>
+      {!!one.pictures?.length && <Mosaic of={one.pictures.map((file) => ({ file }))} most={300} name="A picture you sent" />}
+      {parts.map((p, i) => (p.is === 'shown' ? <Mosaic key={i} of={p.of} /> : p.text && <div key={i} className="bubble">{mine ? <p className="typed">{p.text}</p> : <Markdown own text={p.text} />}</div>))}
+      {ends && <time className="msg-time">{hour(ts)}</time>}
     </article>
   );
 }
@@ -75,8 +61,10 @@ function Sending({ one, onAgain, onDrop }: { one: Outgoing; onAgain: () => void;
   return (
     <article className="msg mine sending">
       {one.on && <span className="point"><PointWords on={one.on} /></span>}
-      {one.words && <p className="typed">{one.words}</p>}
-      {!!one.pictures?.length && <p className="typed">{one.pictures.length === 1 ? '1 picture' : `${one.pictures.length} pictures`}</p>}
+      <div className="bubble">
+        {one.words && <p className="typed">{one.words}</p>}
+        {!!one.pictures?.length && <p className="typed">{one.pictures.length === 1 ? '1 picture' : `${one.pictures.length} pictures`}</p>}
+      </div>
       {one.wrong
         ? <div className="not-sent" role="alert"><span>Not sent. {one.wrong}</span><button type="button" onClick={onAgain}>Send again</button><button type="button" onClick={onDrop}>Throw away</button></div>
         : <time className="msg-time">On its way</time>}
@@ -90,7 +78,10 @@ export function TalkList({ said, earlier, standing, sending, onOlder, onAgain, o
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const { away, toFoot, holding } = useFoot(box, inner);
-  const rows = rowsOf(said, new Set(standing?.asked.map((a) => a.id)));
+  const asked = standing?.asked;
+  const rows = useMemo(() => rowsOf(said, new Set(asked?.map((a) => a.id))), [said, asked]);
+  // What is opened large steps on to the next picture of the talk.
+  useRow(useMemo(() => rows.flatMap((r) => (r.is === 'words' ? [...(r.one.pictures ?? []), ...shownIn(r.parts)] : [])), [rows]));
   return (
     <div className="talk-region" data-help="All that you and the director said to each other. It stays, also when the site is started again.">
       <div className="talk-scroll" ref={box} tabIndex={0} aria-label="The talk">
