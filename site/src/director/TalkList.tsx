@@ -46,7 +46,7 @@ function Words({ row }: { row: Extract<Row, { is: 'words' }> }) {
   return (
     <article id={one.id} className={`msg${mine ? ' mine' : ''}${goesOn ? ' goes-on' : ''}`}>
       {one.on && <PointLink on={one.on} />}
-      {mine ? one.words && <p className="typed">{one.words}</p> : <Markdown text={one.words} />}
+      {mine ? one.words && <p className="typed">{one.words}</p> : <Markdown own text={one.words} />}
       <SentPictures of={one.pictures} />
       {files.length > 0 && <div className="named-files">{files.map((p) => <NamedFile key={p} path={p} />)}</div>}
       <time className="msg-time">{hour(ts)}</time>

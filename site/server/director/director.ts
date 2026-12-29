@@ -26,6 +26,8 @@ export interface Parts {
   now?: () => Date;
 }
 type Asks = Extract<Heard, { is: 'asks' }>;
+/** the program answers a stop at once, and what he had said by then comes a moment later */
+const STOP_WAITS = 5000;
 const newId = () => `m-${randomBytes(6).toString('hex')}`;
 
 export function director({ root, runner, talk, kept, place, model, file, instructions, now = () => new Date() }: Parts) {
@@ -34,6 +36,8 @@ export function director({ root, runner, talk, kept, place, model, file, instruc
   let standing: Standing = { state: 'asleep', atWork: [], asked: [] };
   let session: Session | undefined;
   let starting: Promise<Session | undefined> | undefined;
+  /** they pressed Stop, and the end of his turn has not come yet */
+  let turnEnds: (() => void) | undefined;
   /** what the next session must be told before their words */
   let before = '';
 
@@ -84,6 +88,7 @@ export function director({ root, runner, talk, kept, place, model, file, instruc
     void handOver();
   }
   function hear(h: Heard): void {
+    if (h.is === 'rests' || h.is === 'trouble' || h.is === 'ended') turnEnds?.();
     if (h.is === 'session') keep({ session: h.id });
     else if (h.is === 'works') stand({ state: 'working', trouble: undefined });
     else if (h.is === 'says') write({ who: 'director', words: h.words });
@@ -151,6 +156,11 @@ export function director({ root, runner, talk, kept, place, model, file, instruc
   const inLine = (job: () => Promise<void>) => { line = line.then(job).catch((e) => { console.error('the director:', (e as Error).message); stand({ state: session ? 'resting' : 'asleep' }); inTrouble('other'); }); };
 
   return {
+    /** Why nothing can be said here: another site has the director. Words written here would lie in the talk with nobody to answer them. */
+    taken(): string | undefined {
+      const holder = session ? undefined : place.other();
+      return holder && troubleOf('taken', { where: holder.where }).words;
+    },
     /** Writes it down, then hands it on. The same `id` sent again changes nothing. */
     say(words: string, more: { id: string; pictures?: string[]; on?: Point }): Said {
       const known = talk.read().find((s) => s.id === more.id);
@@ -171,9 +181,15 @@ export function director({ root, runner, talk, kept, place, model, file, instruc
       return true;
     },
     async stop(): Promise<void> {
-      if (!session || standing.state !== 'working') return;
+      if (!session || standing.state !== 'working' || turnEnds) return;
+      const [ends, mine] = [new Promise<void>((r) => { turnEnds = r; }), session];
+      let late: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await mine.stop();
+        await Promise.race([ends, new Promise((r) => { late = setTimeout(r, STOP_WAITS); })]);
+      } finally { clearTimeout(late); turnEnds = undefined; }
       write({ who: 'site', words: 'You stopped the director.' });
-      await session.stop();
+      if (session !== mine) return;
       keep({ busy: false });
       stand({ state: 'resting' });
     },

@@ -11,13 +11,16 @@ export function handed({ words, on, pictures }: Said): string {
   ].filter(Boolean).join('\n\n');
 }
 
-const MOST = 24;
-const SIGNS = 8000;
-/** The end of a talk, as it stands in its file, in so many signs at most. */
+const MOST = 60;
+const SIGNS = 12_000;
+/** One long answer must not push out all that was said before it. */
+const LONGEST = 500;
+const short = (said: Said): Said => (said.words.length > LONGEST ? { ...said, words: `${said.words.slice(0, LONGEST)} (it goes on)` } : said);
+/** The end of a talk, line by line as in its file, in so many signs at most. */
 export function endOf(talk: Said[]): string {
   let text = '';
   for (const said of talk.slice(-MOST).reverse()) {
-    const line = lineOf(said);
+    const line = lineOf(short(said));
     if (text.length + line.length > SIGNS) break;
     text = line + text;
   }
@@ -28,7 +31,7 @@ export function endOf(talk: Said[]): string {
 export function firstWords(talk: Said[], file: string): string {
   const end = endOf(talk);
   return end
-    ? `[The site: you are new here. Another director talked with them before you. Begin as your instructions say a session begins, then answer. This is the end of the talk so far; the rest is in \`${file}\`.]\n\n${end}`
+    ? `[The site: you are new here. Another director talked with them before you. Begin as your instructions say a session begins, then answer. This is only the end of the talk, and long messages are cut. The whole of it is in \`${file}\`: read there before you say that something was not said.]\n\n${end}`
     : '[The site: this is the first talk. Begin as your instructions say a session begins, then answer.]';
 }
 

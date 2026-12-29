@@ -47,10 +47,11 @@ export function joined(here: Said[], came: Said[]): Said[] {
 }
 
 /** The one quiet line. */
-export function nowWords({ state, doing, asked, atWork }: Standing): string {
+export function nowWords({ state, doing, asked, atWork, trouble }: Standing): string {
   if (asked.length) return 'Waits for your answer';
   if (state === 'working') return doing ?? 'Thinks';
   if (atWork.some((t) => t.maker)) return 'Waits for its makers. You can write';
+  if (state === 'asleep' && trouble) return 'Not running';
   return state === 'asleep' ? 'Asleep. It wakes when you write' : 'Ready';
 }
 /** "2 makers and 1 program at work" */

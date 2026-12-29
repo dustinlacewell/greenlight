@@ -65,6 +65,8 @@ export function directorDoor(root: string, runner: Runner = claude) {
     const words = typeof data.words === 'string' ? data.words.trim() : '';
     if (words.length > MOST_WORDS) throw new Refused('that is too long for one message');
     if (!isName(data.id)) throw new Refused('a message has an id');
+    const taken = his().taken();
+    if (taken) throw new Refused(taken);
     const on = pointOf(root, data.on);
     const pictures = layPictures(root, on?.thing ?? 'film', clockText(new Date()), data.pictures);
     if (!words && !pictures.length) throw new Refused('the message is empty');

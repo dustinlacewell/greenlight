@@ -100,8 +100,11 @@ describe('the talk', () => {
     await one.stop();
     one.say('Go', { id: id(1) });
     await soon(() => expect(play.last?.sent).toHaveLength(1));
-    await one.stop();
-    expect([play.last.stopped, now().state, words().at(-1)]).toEqual([1, 'resting', 'site: You stopped the director.']);
+    const done = [one.stop(), one.stop()];
+    play.last.hear({ is: 'says', words: 'Half a' });
+    play.last.hear({ is: 'rests' });
+    await Promise.all(done);
+    expect([play.last.stopped, now().state, words().slice(-2)]).toEqual([1, 'resting', ['director: Half a', 'site: You stopped the director.']]);
     one.end();
   });
   it('never writes down a key he repeats', async () => {
@@ -206,6 +209,7 @@ describe('when it goes wrong', () => {
     await soon(() => expect(a.last?.sent).toHaveLength(1));
     const second = open(b, 'second');
     expect(second.now().trouble).toMatchObject({ kind: 'taken' });
+    expect([first.one.taken(), second.one.taken()]).toEqual([undefined, expect.stringContaining('http://first')]);
     second.one.again();
     await soon(() => expect(second.now().trouble?.words).toContain('http://first'));
     expect(b.starts).toHaveLength(0);
@@ -284,6 +288,14 @@ describe('at the door', () => {
     expect([await say({ words: ' ' }), await say({ id: 'x' }), await say({ words: 'x'.repeat(20_001) }), await say({ on: { file: '../../secret.png' } }), await say({ on: { file: 'studio/none.png' } }),
       await say({ on: { thing: '../a' } }), await say({ on: { second: -1 } }), await say({ pictures: ['no-such-picture'] }), (await ask('answer', {}, { id: id(1), yes: 'yes' })).status, (await ask('answer', {}, { id: id(1), yes: true })).status, (await ask('nothing', {}, {})).status])
       .toEqual(Array(11).fill(400));
+    nothing();
+  });
+  it('nothing is written while another site has the director', async () => {
+    const other = placeIn(own.root, 'http://127.0.0.1:1', 'other');
+    other.take(() => {});
+    const { status, body } = await ask('say', {}, hello(1));
+    other.leave();
+    expect([status, body]).toEqual([400, expect.stringContaining('runs already')]);
     nothing();
   });
   it('the page of this site gets through, and its words are written and handed over', async () => {

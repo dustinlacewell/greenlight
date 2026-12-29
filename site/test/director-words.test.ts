@@ -43,7 +43,8 @@ describe('what is handed to the director', () => {
   });
   it('gives a new one the end of the talk, never more than fits', () => {
     const long = Array.from({ length: 60 }, (_, i) => said(`m-${i}`, 'patron', { words: 'stone '.repeat(100) }));
-    expect(endOf(long).length).toBeLessThan(8001);
+    expect(endOf(long).length).toBeLessThan(12_001);
+    expect(endOf([said('early', 'patron'), said('m', 'director', { words: 'x'.repeat(50_000) })])).toMatch(/early[\s\S]*\(it goes on\)/);
     expect(endOf(long)).toContain('m-59');
     expect(firstWords([], 'x.jsonl')).not.toContain('Another director');
   });
