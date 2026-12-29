@@ -19,7 +19,8 @@ import { Toast } from '../shell/Toast.tsx';
 import { Rail } from './Rail.tsx';
 import { production } from '../production.ts';
 import { keysTold } from '../editor/keys.ts';
-import { FilmPage, ofAShot } from './film/FilmPage.tsx';
+import { shotKeysTold } from '../shot/page/keys.ts';
+import { FilmPage, isShotPage } from './film/FilmPage.tsx';
 import { Help } from './Help.tsx';
 import { JudgePage } from './judge/JudgePage.tsx';
 import { placeOf, type Place } from './places.ts';
@@ -47,14 +48,16 @@ export function Desk({ film, index, route, seen, steering, lost }: Props) {
     return () => window.removeEventListener('keydown', on);
   }, []);
   const Page = BEHIND[route.view] ?? PAGES[place];
-  const atFilm = place === 'film' && !ofAShot(route);
+  const atShot = isShotPage(route) && !!index.shot(route.id);
+  const atFilm = place === 'film' && ['film', 'scene'].includes(route.view);
+  const keys = atFilm ? keysTold : atShot ? shotKeysTold : undefined;
   return (
-    <div className={`desk${route.view === 'home' ? ' at-home' : atFilm ? ' at-film' : ''}`}>
+    <div className={`desk${route.view === 'home' ? ' at-home' : atFilm ? ' at-film' : atShot ? ' at-shot' : ''}`}>
       <Rail film={film} place={route.view === 'notifications' ? undefined : place} lost={lost} onHelp={() => setHelp(true)} />
       <main className="desk-page">
         <Page film={film} index={index} route={route} seen={seen} steering={steering} />
       </main>
-      {help && <Help onClose={closeHelp} keys={atFilm ? keysTold(production.readonly) : undefined} />}
+      {help && <Help onClose={closeHelp} keys={keys?.(production.readonly)} />}
       <Toast steering={steering} />
     </div>
   );

@@ -4,22 +4,26 @@
  */
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { State } from '../../shared/types.ts';
+import { Said } from '../cut/Said.tsx';
+import { wholeScreen } from '../screen/Glass.tsx';
+import { Menu } from '../screen/Menu.tsx';
 import { Bar } from './Bar.tsx';
 import { climb } from './climb.ts';
 import { takeHands } from './hand.ts';
 import { filmKeys } from './keys.ts';
 import { Library } from './Library.tsx';
 import { Line } from './Line.tsx';
-import { Menu } from './Menu.tsx';
 import { Picture } from './Picture.tsx';
-import { Said } from './Said.tsx';
-import { theEditor } from './use.ts';
+import { theEditor, useEditor } from './use.ts';
 import '../styles/editor.css';
 import '../styles/editor-line.css';
 import '../styles/editor-shots.css';
 import '../styles/editor-phone.css';
 
-const wholeScreen = () => { if (document.fullscreenElement) void document.exitFullscreen(); else document.querySelector('.ed-glass')?.requestFullscreen?.().catch(() => {}); };
+function Asked() {
+  const editor = useEditor();
+  return editor.menu ? <Menu {...editor.menu} onShut={() => editor.shut()} /> : null;
+}
 
 export function FilmEditor({ film, scene }: { film: State; scene?: string }) {
   const root = useRef<HTMLDivElement>(null);
@@ -32,14 +36,14 @@ export function FilmEditor({ film, scene }: { film: State; scene?: string }) {
     return () => { hands(); climbs(); removeEventListener('keydown', keys); editor.leave(); };
   }, [editor]);
   return (
-    <div className={`ed${editor.fixed ? ' is-fixed' : ''}`} ref={root}>
+    <div className={`ed cutroom${editor.fixed ? ' is-fixed' : ''}`} ref={root}>
       <div className="ed-way">
         <div className="ed-room">
-          <div className="ed-stage"><Picture whole={wholeScreen} /><Bar /><Line /></div>
+          <div className="ed-stage"><Picture /><Bar /><Line /></div>
           <Library />
         </div>
       </div>
-      <Menu />
+      <Asked />
       <Said />
     </div>
   );

@@ -13,17 +13,16 @@ import { fileThing } from '../things/thing.ts';
 import { length } from '../ui/format.ts';
 import { isPhone } from '../ui/useNarrow.ts';
 import { NEW_SCENE, nudged, putAt, sceneNudged } from './drop.ts';
-import { keeper, onKept } from './keeper.ts';
+import { keeper, onKept } from '../cut/keeper.ts';
 import { boxAt, cuts, fitScale, layOut, MOST, secondOf, timeAt, xOf, type Box, type Layout } from './layout.ts';
-import { makeScreen } from './screen.ts';
-import { onSheets } from './sheets.ts';
+import { makeScreen } from '../screen/screen.ts';
+import { onSheets } from '../screen/sheets.ts';
+import type { Asked, Row, Rows } from '../screen/Menu.tsx';
 import { EVERY, tilesOf, type Tile, type Wanted } from './tiles.ts';
 
 /** `run`: every frame while it plays, else each time one is elsewhere. `film`: anything else. */
 type Channel = 'film' | 'run';
 export type Over = { tile: Tile; second: number } | { time: number };
-export interface Row { text: string; key?: string; do: () => void }
-export type Rows = (Row | null)[];
 /** `shot`: whose page its name opens */
 export interface Seen { media?: Media; second: number; shot?: string; name: string; sub: string }
 
@@ -51,7 +50,7 @@ export class Editor {
   /** the clip whose edge is in the hand, and the second it shows */
   trimmed?: { id: string; second: number };
   naming?: { id: string; fresh: boolean };
-  menu?: { rows: Rows; x: number; y: number };
+  menu?: Asked;
   quiet = false;
   wanted: Wanted = EVERY;
   width = 0;
@@ -92,10 +91,7 @@ export class Editor {
   get playing(): boolean { return this.screen.playing; }
   get canUndo(): boolean { return keeper.canUndo; }
   get canRedo(): boolean { return keeper.canRedo; }
-  get said(): string { return keeper.said; }
-  get stuck(): boolean { return keeper.stuck; }
   get cut(): Cut { return keeper.now; }
-  hush(): void { keeper.hush(); }
   /** The page is left: where one was stays. */
   leave(): void { this.screen.stop(); [this.over, this.menu, this.naming, this.view] = [undefined, undefined, undefined, undefined]; }
 

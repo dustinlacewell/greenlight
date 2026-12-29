@@ -47,6 +47,3 @@
 .deck-app .on-all { padding: 2px 12px 0; }
 .deck-app .own-words .pic-field { flex: 1; }
 .deck-app .own-words:has(.pics-under) .own-send { height: 52px; }
-.page-phone .say .field .pic-field { flex: 1; min-width: 140px; }
-.page-phone .say .pics-under { padding: 0 var(--s3) var(--s2); }
-.page-phone .say .pic-add { right: var(--s1); }

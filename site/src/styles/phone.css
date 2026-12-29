@@ -5,27 +5,19 @@
   .columns > .region { overflow: visible; border: 0 !important; }
   .columns.one > .region { padding: 14px 10px; }
 
-  .row { min-height: 44px; }
-  .row.d2 { grid-template-columns: 64px minmax(0, 1fr) 42px 58px; min-height: 52px; padding-left: 20px; }
-
   .page { padding: 14px 12px 24px; }
   h1 { font-size: var(--t5); }
   .head { grid-template-columns: minmax(0, 1fr); }
   .head .acts { grid-column: 1; grid-row: auto; margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; }
-  /* A choice that waits has a line of its own, over the two quiet buttons. */
-  .head .acts .to-choose { grid-column: 1 / -1; text-align: center; min-height: 44px; }
   .meta { flex-wrap: wrap; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .stage { height: auto; min-height: 0; margin: 0 -12px; border-radius: 0; }
-  .empty-stage { min-height: 160px; padding: 24px 12px; margin: 0 0 16px; border-radius: 6px; }
   .toast { bottom: calc(70px + env(safe-area-inset-bottom)); }
   .frame, .stage.video .frame { width: 100%; height: auto; }
   .frame img, .frame video, .stage.video video { width: 100%; height: auto; max-height: 62vh; }
   .stage.video video { min-height: 56vw; }
   .stage-tools { top: 4px; right: 4px; }
-  .caption { flex-wrap: wrap; }
-  .verdict { grid-template-columns: minmax(0, 1fr); }
-  .verdict input, .green input { min-height: 46px; }
+  .green input { min-height: 46px; }
   .grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .green .grades { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grades button { min-width: 0; min-height: 48px; padding: 6px 2px; }
@@ -34,38 +26,13 @@
   .order span, .order .drop { grid-column: 1 / -1; margin: 0; }
   .versions button { min-height: 44px; }
   .sheet { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .bin-head { grid-template-columns: 76px minmax(0, 1fr) 30px 12px; grid-template-rows: auto auto; gap: 0 10px; min-height: 60px; }
-  .bin-head .thumb { grid-row: 1 / 3; }
-  .bin-head b { align-self: end; }
-  .bin-head > em { grid-column: 2; grid-row: 2; align-self: start; justify-self: end; }
-  .bin-head .count { grid-column: 3; grid-row: 1 / 3; }
-  .bin-head::after { grid-column: 4; grid-row: 1 / 3; }
-  .bin-head time { grid-column: 2; grid-row: 2; align-self: start; text-align: left; }
   .wall { grid-template-columns: minmax(0, 1fr); }
   .wall.n3 video, .wall.n3 img, .wall.n4 video, .wall.n4 img { max-height: none; }
   .ref-list li { grid-template-columns: 104px minmax(0, 1fr); }
   .ref-list .not-this { grid-column: 2; justify-self: end; min-height: 44px; margin: -8px 0 -4px; }
   .ref-list li.dropped { grid-template-columns: minmax(0, 1fr) auto; }
   .talk { display: flex; flex-direction: column; border-top: 1px solid var(--line) !important; }
-  /* The box for a note comes before what was said: it belongs under the film, not forty entries below it. */
-  .talk .notebox { order: -1; }
   .talk > * { flex: none; }
-  .said-list { overflow: visible; }
-  .notebox textarea, .notebox button { min-height: 46px; }
 
   .hour h3 { top: -1px; }
 }
-/* The scene's time under a thumb: shown only where the film's timeline is not. */
-.scenetime { margin: 0 0 14px; user-select: none; }
-.scenetime p { margin: 0; }
-.scenetime .of { color: var(--dim); font-size: var(--t3); }
-.scenetime .lane { position: relative; height: 56px; margin: 6px 0; background: var(--raised); border-radius: 4px; }
-.scenetime .lane > * { position: absolute; top: 0; bottom: 0; }
-.scenetime .lane i { display: grid; place-content: center; overflow: hidden; color: var(--faint); font-size: var(--t2); font-style: normal;
-  border: 1px dashed var(--faint); border-radius: 4px; }
-/* The finger drags the shot, not the page. */
-.scenetime .lane button { min-width: 44px; padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; touch-action: none; font-size: var(--t3); }
-.scenetime .lane button.mine { border-color: var(--text); }
-.scenetime .lane button.lifted { z-index: 1; background: var(--text); color: var(--ink); }
-.scenetime .when { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-variant-numeric: tabular-nums; }
-.scenetime .when button { min-height: 44px; }

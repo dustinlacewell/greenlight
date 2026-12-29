@@ -50,9 +50,6 @@
 .desk .shot-tabs a[href$="?play"]:only-child { background: var(--raised); color: var(--text); }
 .desk .shot-tabs a[href$="?play"]:only-child:hover { background: var(--high); }
 
-.play-line { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; margin: 8px 12px 0; border-radius: 12px; background: var(--main);
-  border: 1px solid var(--edge); font-weight: 600; }
-
 /* The phone, upright: the picture across, their words under it, the strip at the foot under the thumb. */
 .app.pm-phone { display: block; height: 100dvh; background: var(--well); padding-top: env(safe-area-inset-top); }
 .pm-phone .pm-tabs.pm-tabs { display: none; }

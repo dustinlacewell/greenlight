@@ -1,11 +1,11 @@
 /** All the shots there are, scene by scene: found by words, by scene, or by not being in the film yet. A tile is a shot, and shows its current version. */
 import { memo, useMemo, useSyncExternalStore } from 'react';
 import type { Media } from '../../shared/types.ts';
-import { scrubCell } from '../../shared/scrub.ts';
 import { length } from '../ui/format.ts';
+import { Face } from '../screen/Face.tsx';
+import { sheetOf } from '../screen/sheets.ts';
+import { Sign } from '../screen/signs.tsx';
 import type { Editor } from './editor.ts';
-import { faceUrl, sheetOf } from './sheets.ts';
-import { Sign } from './signs.tsx';
 import { find, shelves, type Tile } from './tiles.ts';
 import { useEditor } from './use.ts';
 
@@ -13,21 +13,10 @@ import { useEditor } from './use.ts';
 const secondOn = ({ over, alone }: Editor, shot: string): number | undefined =>
   (over && 'tile' in over && over.tile.shot.id === shot ? over.second : alone?.tile.shot.id === shot ? alone.second : undefined);
 
-/** Its small picture; its own frames as soon as one is on it, with a line where one is. */
-function Face({ editor, shot, film }: { editor: Editor; shot: string; film: Media }) {
+/** Its small picture, drawn anew only when this very shot is looked at. */
+function Looked({ editor, shot, film }: { editor: Editor; shot: string; film: Media }) {
   useSyncExternalStore((f) => editor.on('run', f), () => `${secondOn(editor, shot)} ${!!sheetOf(film)}`, () => '');
-  const second = secondOn(editor, shot);
-  const sheet = second === undefined ? undefined : sheetOf(film);
-  const cell = sheet && scrubCell(sheet.grid, second!);
-  const share = (n: number, of: number) => (of > 1 ? (100 * n) / (of - 1) : 0);
-  return (
-    <i>
-      <img src={faceUrl(film)} alt="" loading="lazy" decoding="async" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }} />
-      {sheet && cell && <s style={{ aspectRatio: `${sheet.grid.width} / ${sheet.grid.height}`, backgroundImage: `url("${sheet.url}")`, backgroundSize: `${sheet.grid.columns * 100}% ${sheet.grid.rows * 100}%`,
-        backgroundPosition: `${share(cell.column, sheet.grid.columns)}% ${share(cell.row, sheet.grid.rows)}%` }} />}
-      {second !== undefined && !!film.seconds && <em style={{ left: `${100 * Math.min(1, second / film.seconds)}%` }} />}
-    </i>
-  );
+  return <i><Face film={film} second={secondOn(editor, shot)} /></i>;
 }
 
 const Card = memo(function Card({ editor, tile, inFilm, open }: { editor: Editor; tile: Tile; inFilm: boolean; open: boolean }) {
@@ -36,7 +25,7 @@ const Card = memo(function Card({ editor, tile, inFilm, open }: { editor: Editor
   return (
     <div className={`ed-card${film ? '' : ' bare'}${inFilm ? ' in' : ''}${open ? ' open' : ''}`} tabIndex={0} role="button" data-shot={shot.id}
       aria-label={[shot.name, film ? long : 'not filmed yet', inFilm ? 'in the film' : ''].filter(Boolean).join(', ')} title={inFilm ? `${shot.name}. In the film` : shot.name}>
-      {film ? <Face editor={editor} shot={shot.id} film={film} /> : <i>Not filmed yet</i>}
+      {film ? <Looked editor={editor} shot={shot.id} film={film} /> : <i>Not filmed yet</i>}
       {open && !editor.fixed && <button className="ed-put" aria-label="Put it into the film" onClick={() => editor.add(tile)}><Sign name="plus" /></button>}
       <p><b>{shot.name}</b><span>{long}</span></p>
     </div>

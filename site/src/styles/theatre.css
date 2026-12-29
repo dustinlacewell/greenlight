@@ -20,17 +20,3 @@
 .screen .rail .place { flex: none; display: flex; height: 52px; }
 
 .deck-app .count .turn { min-width: 48px; min-height: 48px; margin-right: -10px; padding: 0; display: grid; place-items: center; background: none; border: 0; }
-.page-phone .more-btn svg { display: block; margin: 0 auto; }
-
-/* A shot sideways, when the film is closed: the film and its versions on the left, the talk and the answers on the right. */
-@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .page-phone { font-size: var(--t3); }
-  .page-phone.shot-phone { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
-  .shot-phone > .phone-head { grid-column: 1; grid-row: 1; }
-  .shot-phone > .above { grid-column: 1; grid-row: 2 / 5; min-height: 0; }
-  .shot-phone > .tk-tabs { grid-column: 2; grid-row: 1; }
-  .shot-phone > .talk-list { grid-column: 2; grid-row: 2 / 4; }
-  .shot-phone > .foot { grid-column: 2; grid-row: 4; }
-  .shot-phone .face { max-height: calc(100dvh - 140px); }
-  .shot-phone .answers .btn { height: 56px; gap: 0; }
-}

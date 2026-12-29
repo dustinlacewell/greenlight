@@ -2,16 +2,14 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Media } from '../../shared/types.ts';
-import { takeArrival } from '../shot/arrival.ts';
 import { Moments } from './Moments.tsx';
 import { grow } from './motion.ts';
 import type { Wide } from './Rail.tsx';
 import { Screen, type ScreenHandle } from './Screen.tsx';
 
-/** `film`: what is in front is a film, so it may run as soon as the card stands. */
-export function usePlaying(film = true) {
+export function usePlaying() {
   const screen = useRef<ScreenHandle>(null);
-  const [second, setSecond] = useState<number | undefined>(() => (film && takeArrival() ? 0 : undefined));
+  const [second, setSecond] = useState<number>();
   /** All of it happens inside the tap: a phone lets a film sound only then. */
   const play = (s: number, from: DOMRect) => {
     flushSync(() => setSecond(s));

@@ -59,13 +59,6 @@
 .tk-head .opened-lead > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .tk-scroll .thing-rows { margin: 0 calc(-1 * var(--s3)); }
 
-/* A panel at the desk. */
-.talk.talk-tabbed, .desk .talking .talk.talk-tabbed { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-.talk-tabbed > .tk-tabs { grid-row: 1; }
-.talk-tabbed > .said-list, .talk-tabbed > .said-scroll { grid-row: 2; min-height: 0; overflow-y: auto; }
-.said-scroll { padding: 0 var(--s3) var(--s4); }
-.said-scroll > .hy-none { margin: var(--s4) 0; }
-
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .opened.is-picture .opened-body, .opened.is-clip .opened-body, .opened.is-sound .opened-body { grid-template-columns: minmax(0, 1fr); }
   /* The talk must keep room under the picture. */

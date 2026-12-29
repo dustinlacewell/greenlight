@@ -2,6 +2,7 @@
 import type { Entry } from '../../shared/types.ts';
 import { goOn } from '../deck/goOn.ts';
 import { lastWord, wordMark } from '../deck/last.ts';
+import { production } from '../production.ts';
 import { Clip } from '../things/Clip.tsx';
 import { useHere } from '../things/here.tsx';
 import { clipAfter } from '../film/came.ts';
@@ -16,7 +17,7 @@ export function OwnWord({ e }: { e: Entry }) {
       {mark && <p className="th-did">{mark}</p>}
       {e.note?.before && <p className="th-did">Answered before you finished it: {plain(e.note.before)}</p>}
       {e.note && !e.note.done && <p className="th-did">The director has not answered yet.</p>}
-      {e.links[0] && e === lastWord(index.talk(e.links[0])) && <button type="button" className="th-reply" onClick={() => goOn(e.again!)}>Go on writing</button>}
+      {!production.readonly && e.links[0] && e === lastWord(index.talk(e.links[0])) && <button type="button" className="th-reply" onClick={() => goOn(e.again!)}>Go on writing</button>}
     </>
   );
 }

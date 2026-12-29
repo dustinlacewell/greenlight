@@ -1,0 +1,68 @@
+/* The page of a shot: at the left the picture, how it runs, its strip and the shelf; at the right the talk (shot-talk.css). The picture, the bar and the cards
+   are those of the Film page (glass.css). `sp-` is this page's own. A phone: shot-page-phone.css. */
+.desk.at-shot > .desk-page { padding: 0; }
+.sp { --say: 384px; --gap: 18px; container-type: size; height: 100%; }
+.sp { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--say); gap: var(--gap); padding-right: 12px; }
+.sp-left { min-width: 0; min-height: 0; display: grid; grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr); }
+/* As large as the width lets it, and the shelf keeps a row in sight. */
+.sp .ed-view { height: min((100cqw - var(--say) - var(--gap) - 12px) / 2.39 + 14px, 100cqh - 384px); min-height: 150px; }
+.sp .ed-where b { font-weight: 650; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+.sp-still { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--well); }
+.sp-sound { position: absolute; inset: 0; width: min(560px, 80%); margin: auto; }
+.sp .ed-glass .heart > span { background: none; }
+.sp .ed-glass.is-drawn .ed-over { display: none; }
+.sp-ink { position: absolute; inset: 0; }
+.sp-ink .mk-picture { height: 100%; background: none; }
+.sp-ink .mk-frame { background: none; }
+/* YouTube's player has buttons of its own at its foot: ours stand in the corner above. */
+.is-away .away { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: 100%; }
+.is-away .away > :is(.youtube, .still) { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; }
+.is-away .away-bar { position: relative; z-index: 1; grid-area: 1 / 1; align-self: end; padding: 10px; pointer-events: none; }
+.is-away .away-bar a { pointer-events: auto; background: var(--shade-deep); }
+.is-away .away-bar .open-yt { display: none; }
+.sp .is-away .ed-over { inset: 0 0 auto auto; padding: 6px; opacity: 1; background: none; }
+.sp .is-away .ed-over > :not(.heart) { display: none; }
+.sp .is-away .ed-over .heart { pointer-events: auto; }
+.sp .is-away .heart > span { background: var(--shade-deep); }
+
+.sp .ed-tools { justify-content: flex-end; }
+.sp .ed-key[hidden] { display: none; }
+.cutroom.cutroom .sp-current { height: 36px; padding: 0 12px; border-radius: 10px; font-weight: 600; font-size: 14px; white-space: nowrap; color: var(--text); background: var(--touch); }
+.cutroom.cutroom .sp-current:hover { background: var(--veil); }
+
+/* the clip from its start to its end */
+.sp-strip { position: relative; height: 88px; }
+.sp-run { position: relative; height: 100%; border-radius: 12px; background: var(--hole); box-shadow: var(--sunk); overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
+.sp-run.pulls { cursor: ew-resize; }
+.sp-run canvas { position: absolute; top: 0; }
+.sp .ed-playhead { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--bright); border-radius: 1px; pointer-events: none; box-shadow: 0 0 0 1px var(--shade-thin); z-index: 3; }
+.sp .ed-playhead::before { content: ''; position: absolute; top: 0; left: -5px; width: 12px; height: 14px; border-radius: 3px 3px 6px 6px; background: var(--bright); box-shadow: 0 1px 3px var(--well); }
+.sp-skim { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--here); pointer-events: none; z-index: 2; }
+.cutroom.cutroom .sp-face { position: absolute; z-index: 4; bottom: 3px; display: grid; place-items: center; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; font-size: 11px; box-shadow: 0 0 0 2px var(--hole), 0 2px 5px var(--well); transition: scale .15s; }
+.cutroom.cutroom .sp-face:is(:hover, .now) { scale: 1.2; }
+
+/* the versions, and what was made on the way */
+.sp-shelf { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; padding: 18px 8px 40px 4px; }
+.sp-shelf h2 { margin: 0 0 10px; font-size: 17px; font-weight: 700; letter-spacing: 0; }
+.sp-shelf h3 { margin: 0 0 9px; font-size: 14px; font-weight: 600; color: var(--dim); }
+.sp-subject + .sp-subject { margin-top: 20px; }
+.sp-shelf > * + h2, .sp-behind:not(:first-child) { margin-top: 30px; }
+.sp .ed-set { grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); }
+.sp .ed-card { cursor: pointer; scroll-margin: 40px 0; }
+.sp .ed-card u { position: absolute; z-index: 1; left: 6px; bottom: 6px; padding: 0 6px; border-radius: 5px; background: var(--text); color: var(--ink); font-weight: 650; font-size: 12px; line-height: 20px; text-decoration: none; }
+.sp .ed-card.bare i { display: grid; place-items: center; background: var(--hole); box-shadow: var(--sunk); color: var(--faint); }
+.sp .ed-card .sp-mark { margin: 1px 0 0 auto; color: var(--v); }
+.sp-mark svg { display: block; }
+.cutroom.cutroom .sp-all { margin-top: 12px; padding: 7px 12px; border-radius: 9px; background: var(--touch); color: var(--dim); font-size: 14px; font-weight: 600; }
+.cutroom.cutroom .sp-all:hover { color: var(--text); background: var(--veil); }
+.sp-behind .ref-list { max-width: 760px; }
+
+/* nothing was made of it yet */
+.sp-unfilmed { align-content: center; justify-items: center; gap: 16px; }
+.cutroom.cutroom .sp-unfilmed button { height: 42px; padding: 0 18px; border-radius: 12px; font-weight: 600; color: var(--text); background: var(--grain), var(--raised); box-shadow: var(--stands); }
+.cutroom.cutroom .sp-unfilmed button:hover { background: var(--grain), var(--high); }
+.sp.is-still .sp-left { grid-template-rows: auto auto minmax(0, 1fr); }
+.sp.is-bare .sp-left { grid-template-rows: auto minmax(0, 1fr); }
+
+@media (max-width: 1180px) { .sp { --say: 320px; --gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .sp, .sp * { transition: none !important; } }

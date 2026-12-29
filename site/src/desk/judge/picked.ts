@@ -12,10 +12,11 @@ export const stillPicked = (was: Kept | undefined, worn?: Grade): Grade | undefi
 
 /** undefined: nothing pressed; null: the mark it wears was taken off here. `forget`: it has been sent. */
 export function usePicked(file: string, worn?: Grade): [Grade | null | undefined, (to?: Grade | null) => void, () => void] {
-  const [picked, setPicked] = useState<Grade | null | undefined>(() => stillPicked(kept<Kept | undefined>(key(file), undefined), worn));
+  const [own, setOwn] = useState<{ file: string; picked: Grade | null | undefined }>();
+  const picked = own?.file === file ? own.picked : stillPicked(kept<Kept | undefined>(key(file), undefined), worn);
   const pick = (to?: Grade | null) => {
     keep(key(file), to ? { grade: to, over: worn } : undefined);
-    setPicked(to);
+    setOwn({ file, picked: to });
   };
   return [picked, pick, () => pick(undefined)];
 }

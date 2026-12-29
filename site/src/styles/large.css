@@ -1,0 +1,8 @@
+/* A large picture with its name under it. */
+.large { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s3); align-items: baseline; margin-bottom: var(--s3); }
+.large .thumb { grid-column: 1 / -1; margin-bottom: var(--s2); background: var(--well); }
+.large .thumb.film::after { right: auto; bottom: auto; left: 50%; top: 50%; translate: -40% -50%; border-left-width: 28px; border-block-width: 18px; }
+.large:hover .thumb { outline: 2px solid var(--text); }
+.large b { font-size: var(--t5); font-weight: 600; line-height: 1.2; }
+.large em { font-style: normal; color: var(--v, var(--text)); }
+.large > span:last-child { grid-column: 1 / -1; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

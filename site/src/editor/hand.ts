@@ -8,7 +8,7 @@ import { dropped, edgeMoved, sameOrder, without, type Held } from './drop.ts';
 import { EDGE, type Editor } from './editor.ts';
 import type { Layout } from './layout.ts';
 import { timeAt } from './layout.ts';
-import { faceUrl } from './sheets.ts';
+import { faceUrl } from '../screen/sheets.ts';
 import type { Tile } from './tiles.ts';
 
 const LONG_PRESS = 280;

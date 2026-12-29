@@ -4,9 +4,9 @@ import { length } from '../ui/format.ts';
 import type { Editor } from './editor.ts';
 import { boxAt, xOf, type Box, type Head } from './layout.ts';
 import { paintClip, paintMap, paintRuler } from './paint.ts';
-import { clock } from './ruler.ts';
-import { RANK, toneOfFilm, wantFace, wantSheet, wantWave } from './sheets.ts';
-import { Sign } from './signs.tsx';
+import { clock } from '../screen/clock.ts';
+import { RANK, toneOfFilm, wantFace, wantSheet, wantWave } from '../screen/sheets.ts';
+import { Sign } from '../screen/signs.tsx';
 import { useEditor } from './use.ts';
 
 const toned = (tone: string | undefined, left: number, width: number) => ({ left, width, ...(tone ? { '--tone': tone } : {}) }) as CSSProperties;

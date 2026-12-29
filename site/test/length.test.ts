@@ -1,7 +1,7 @@
 /** One length for a shot on every page: the film's own, a plan told as a plan, never "0:00"; and one sum of what is made. */
 import { setTimeout as wait } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
-import { headLength, length, listLength, madeSeconds } from '../shared/length.ts';
+import { headLength, length, listLength } from '../shared/length.ts';
 import type { Media, Shot, State } from '../shared/types.ts';
 import { lengths, mp4Seconds } from '../server/media/lengths.ts';
 import { assemble } from '../server/model/assemble.ts';
@@ -53,9 +53,7 @@ describe('what is made', () => {
     scene(shot('a', 75, [film('new.mp4', 50, { shownAt: 9 }), film('loved.mp4', 91, { grade: 'loved' })]), shot('b', 40), shot('c', 30, [film('no.mp4', 30, { grade: 'refused' })])),
     scene(shot('d', 60, [film('d.mp4', 20)]), shot('again', 60, [film('d.mp4', 20)]), shot('gone', 60, [film('gone.mp4', 20)], { state: 'dropped' })),
   ];
-  it('is one film of each shot: no plan, nothing refused, nothing dropped, nothing twice', () => expect(madeSeconds(scenes)).toBe(111));
-  it('is as long as what "Play what there is" plays', () => expect(secondsOf(reelOf(NO_FILM, scenes))).toBe(madeSeconds(scenes)));
-  it('is nothing for a film with no shots', () => expect(length(madeSeconds([]))).toBe('0:00'));
+  it('is one film of each shot: no plan, nothing refused, nothing dropped, nothing twice', () => expect(secondsOf(reelOf(NO_FILM, scenes))).toBe(111));
 });
 
 describe('the lengths of the films, on the server', () => {

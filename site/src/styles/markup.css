@@ -107,10 +107,9 @@
 .opened-stage:has(> .mk-bar) > .picture-room { height: calc(100cqh - var(--bar)); }
 .opened-stage:has(> .mk-bar) .picture-room:not(.real) .picture-whole img { max-height: calc(100cqh - var(--bar)); }
 .opened-stage.fills:has(> .mk-bar) .picture-room:not(.real) .picture-whole img { width: min(100cqw, (100cqh - var(--bar)) / var(--tall)); }
-.shot-page .part > .mk-bar { margin-top: var(--s2); }
 .fit-stage .option .mk-bar { justify-content: center; min-height: 48px; }
 .choose-wall .option .mk-bar { padding: var(--s2) var(--s3) 0; }
-.screen > .mk-bar, .deck-app .room > .mk-bar, .stage-phone > .mk-bar { padding: 0 var(--s3); }
+.screen > .mk-bar, .deck-app .room > .mk-bar { padding: 0 var(--s3); }
 .st-stage .mk-bar { display: none; }
 /* On the phone's Judge the line with Undo lies over the foot of the picture: never over this button. */
 @media (orientation: portrait) {

@@ -13,8 +13,3 @@ export function PlayTab({ id, on }: { id: string; on?: boolean }) {
   if (!on && !offered) return null;
   return <Link to={`/shot/${encodeURIComponent(id)}?play`} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}><Icon name="play" size={12} />{NAME}</Link>;
 }
-
-/** On a phone's page of a shot: one line across. */
-export const PlayLine = ({ id }: { id: string }) => (
-  useOffered(id) ? <Link to={`/shot/${encodeURIComponent(id)}?play`} className="play-line"><Icon name="play" size={16} />{NAME}</Link> : null
-);

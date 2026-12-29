@@ -28,9 +28,3 @@ export const headLength = (shot: Pick<Shot, 'seconds'>, onScreen?: Media): strin
 
 /** In a list: the film it is known by, else a film of it they have had, else the plan. `front`: the picture it is known by. */
 export const listLength = (shot: Shot, front?: Media): string => ofFilm(front) || ofFilm(filmsOf(shot)[0]) || planned(shot);
-
-/** Seconds of film there are to watch: the one film of each shot that "Play what there is" plays. One film in two shots counts once. */
-export function madeSeconds(scenes: Pick<Scene, 'shots'>[]): number {
-  const films = scenes.flatMap((c) => c.shots).filter((s) => s.state !== 'dropped').flatMap((s) => filmsOf(s).slice(0, 1));
-  return [...new Map(films.map((m) => [m.path, m.seconds ?? 0])).values()].reduce((n, s) => n + s, 0);
-}

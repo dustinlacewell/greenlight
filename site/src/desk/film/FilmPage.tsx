@@ -1,91 +1,36 @@
-/** The film, put together by its owner; and a shot of it, between the list of all of them and the talk about it. */
-import { madeSeconds } from '../../../shared/length.ts';
-import { useEffect, useState } from 'react';
-import type { Mark, ViewProps } from '../../film/view.ts';
-import { NotThere } from '../../film/NotThere.tsx';
-import { Talk } from '../../film/Talk.tsx';
-import { Tree } from '../../film/Tree.tsx';
-import { Compare } from '../../shot/Compare.tsx';
-import { Timeline } from '../../timeline/Timeline.tsx';
+/** The film, put together by its owner; a shot of it; and the pages that belong to a shot, each of them whole. */
+import type { Shot } from '../../../shared/types.ts';
 import { FilmEditor } from '../../editor/FilmEditor.tsx';
-import { go, type Route } from '../../route.ts';
-import { seekOn } from '../../shot/on-screen.ts';
-import { open } from '../../things/open.ts';
-import { fileThing } from '../../things/thing.ts';
-import { length } from '../../ui/format.ts';
+import { NotThere } from '../../film/NotThere.tsx';
+import type { ViewProps } from '../../film/view.ts';
+import type { Route } from '../../route.ts';
+import { Compare } from '../../shot/Compare.tsx';
+import { ShotPage } from '../../shot/page/ShotPage.tsx';
 import { Panel } from '../../ui/Panel.tsx';
-import { useQueue } from '../judge/JudgePage.tsx';
 import { MadeDesk } from '../made/MadeDesk.tsx';
 import { PlayMade } from '../play/PlayMade.tsx';
 import { StrangerPage } from '../stranger/StrangerPage.tsx';
-import { makingOf, waitsOf, type Marked } from '../standing.ts';
-import { Crumbs, type Step } from './Crumbs.tsx';
-import { ShotDesk } from './ShotDesk.tsx';
 
-const TOP: Step = { to: '/film', name: 'The film' };
+type At = Pick<Route, 'view' | 'query'>;
+/** What is told of a shot in its address, beside what stands on its screen. */
+const BESIDE = ['made', 'play', 'stranger'];
+/** The page of a shot itself fills the desk, as the page of the film does. */
+export const isShotPage = ({ view, query }: At): boolean => view === 'shot' && !BESIDE.some((k) => query.has(k));
 
-function Main(props: ViewProps & { mark?: Mark; setMark: (m?: Mark) => void; marked: Marked }) {
-  const { film, index, route, mark, setMark } = props;
+const SideBySide = ({ shot, ...props }: ViewProps & { shot: Shot }) => (
+  <Panel main icon="film" className="stand" name="Side by side" help="Versions side by side. Choose one."><Compare {...props} shot={shot} /></Panel>
+);
+
+function OfAShot(props: ViewProps) {
+  const { film, index, route } = props;
   const shot = index.shot(route.id);
-  if (route.view === 'shot' && shot) return <ShotDesk key={route.id} {...props} shot={shot} mark={mark} onMark={setMark} />;
-  const panel = (steps: Step[], help: string, children: React.ReactNode) => (
-    <Panel main icon="film" className="stand" name={<Crumbs steps={steps} />} help={help}>{children}</Panel>
-  );
-  if (route.view === 'compare' && shot) {
-    return panel([TOP, { to: `/shot/${encodeURIComponent(shot.id)}`, name: shot.name }, { to: `/shot/${encodeURIComponent(shot.id)}/compare`, name: 'Side by side' }],
-      'Versions side by side. Choose one.', <Compare {...props} shot={shot} />);
-  }
-  return panel([TOP], 'Nothing is at this address.', <NotThere />);
+  if (!shot) return <Panel main icon="film" name="The film" help="Nothing is at this address."><NotThere /></Panel>;
+  if (route.view === 'compare') return <SideBySide {...props} shot={shot} />;
+  if (route.query.has('play')) return <PlayMade key={shot.id} shot={shot} film={film} />;
+  if (route.query.has('stranger')) return <StrangerPage key={shot.id} shot={shot} asked={route.query.get('stranger')} />;
+  if (route.query.has('made')) return <MadeDesk key={shot.id} shot={shot} film={film} />;
+  return <ShotPage key={shot.id} {...props} shot={shot} />;
 }
-
-/** A shot has a page of its own; every other address of the film opens the film itself. */
-export const ofAShot = ({ view }: Pick<Route, 'view'>): boolean => view === 'shot' || view === 'compare';
 
 export const FilmPage = (props: ViewProps) =>
-  (ofAShot(props.route) ? <ShotPlace {...props} /> : <FilmEditor film={props.film} scene={props.route.view === 'scene' ? props.route.id : undefined} />);
-
-function ShotPlace(props: ViewProps) {
-  const { film, index, route, seen, steering } = props;
-  const [mark, setMark] = useState<Mark>();
-  const about = route.id || 'film';
-  useEffect(() => {
-    setMark(undefined);
-    document.querySelector('.page-film .stand .panel-body')?.scrollTo(0, 0);
-  }, [about, route.view]);
-  const marked = { waits: waitsOf(useQueue(film, index)), making: makingOf(film) };
-  const empty = film.seconds - madeSeconds(index.scenes);
-  const name = index.nameOf(about);
-  const made = route.view === 'shot' && route.query.has('made') ? index.shot(route.id) : undefined;
-  const played = route.view === 'shot' && route.query.has('play') ? index.shot(route.id) : undefined;
-  if (played) return <PlayMade key={played.id} shot={played} film={film} />;
-  const watched = route.view === 'shot' && route.query.has('stranger') ? index.shot(route.id) : undefined;
-  if (watched) return <StrangerPage key={watched.id} shot={watched} asked={route.query.get('stranger')} />;
-  if (made) return <MadeDesk key={made.id} shot={made} film={film} />;
-  /** A film of this shot comes to its own place at the left; any other opens over the page. */
-  const bring = (file: string, second?: number) => {
-    const own = index.shot(about)?.media.some((m) => m.path === file);
-    if (!own) return open(fileThing(file, { at: second }));
-    if (second !== undefined && seekOn(file, second)) return;
-    go(`/shot/${encodeURIComponent(about)}?v=${encodeURIComponent(file)}${second === undefined ? '' : `&t=${second}`}`, true);
-  };
-  return (
-    <div className="page-film">
-      <Panel name={`The ${Math.round(film.seconds / 60)} minutes`} icon="strip" className="whole-time" count={`${length(empty)} still to make`}
-        help="The whole film, true to length. Click a scene or a shot. Drag a shot to move it in its time."
-        actions={<ul className="strip-key" aria-label="What the strip shows">
-          <li><i className="k-film" />a film</li><li><i className="k-plan" />planned</li><li><i className="k-empty" />nothing yet</li><li><i className="k-waits" />waits for you</li>
-        </ul>}>
-        <Timeline film={film} index={index} chosen={about} seen={seen} steering={steering} waits={marked.waits} />
-      </Panel>
-      <Panel name="Scenes and shots" icon="tree" className="list" help="Every scene and shot of the film. Click one to open it.">
-        <div className="tree-heads" aria-hidden="true"><span>Name</span><span>Length</span><span>State</span></div>
-        <Tree film={film} index={index} chosen={about} seen={seen} marked={marked} />
-      </Panel>
-      <Main {...props} mark={mark} setMark={setMark} marked={marked} />
-      <Panel name={`Talk about: ${name}`} icon="words" className="talking" help={`What was said about ${name}, newest first. Write at the foot.`}>
-        <Talk key={about} film={film} index={index} thing={about} mark={mark} clearMark={() => setMark(undefined)} since={seen.sinceOpen} steering={steering}
-          landed={route.query.get('said') ?? undefined} onFile={bring} />
-      </Panel>
-    </div>
-  );
-}
+  (['shot', 'compare'].includes(props.route.view) ? <OfAShot {...props} /> : <FilmEditor film={props.film} scene={props.route.view === 'scene' ? props.route.id : undefined} />);
