@@ -22,6 +22,8 @@ export interface ShotContext extends ViewProps {
   shot: Shot;
   scene: Scene;
   media?: Media;
+  /** the second a link asked for: the film stands there and waits */
+  at?: number;
   choose: (path: string) => void;
   /** the card this very file waits on, where it waits */
   card?: string;
@@ -49,9 +51,9 @@ export const SHOT_PARTS: ShotPart[] = [
     id: 'watch', name: 'Watch', icon: 'play', help: 'The film of this shot. Click the picture to hang a note on a spot.',
     count: ({ media }) => media && (media.shownAt ? `shown to you ${when(media.shownAt)}` : `made ${when(media.mtime)}${media.grade ? '' : ', not shown to you'}`),
     there: () => true,
-    Body: ({ film, index, shot, scene, media, mark, onMark }) => (media
-      ? <Player key={media.path} media={media} notes={index.talk(shot.id).filter((e) => e.note)}
-        mark={mark} onMark={onMark} />
+    Body: ({ film, index, shot, scene, media, mark, onMark, at }) => (media
+      ? <Player key={`${media.path}:${at ?? ''}`} media={media} notes={index.talk(shot.id).filter((e) => e.note)}
+        mark={mark} onMark={onMark} start={at} still />
       : <div className="stage empty-stage"><p>No film yet.</p><p>It is planned for {scene.name}{shot.seconds > 0 && `, ${planned(shot)} long`}.</p></div>),
   },
   {

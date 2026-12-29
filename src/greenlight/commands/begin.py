@@ -4,6 +4,7 @@
     greenlight begin JOB - production          work on the production itself
 
 It is the first thing every maker runs. It is long: a copy lies in the cache, for a window that cuts long texts off. The review gate stays shut for a job that never began."""
+from greenlight.commands import _feed
 from greenlight.commands._begun import note
 from greenlight.commands._handing import (departments, house, idea, lessons, masters, own_words, patron_said, place,
                                           vision)
@@ -30,6 +31,8 @@ def run(production, args):
     if where != '-' and UNFILLED in read(production.the_work):
         raise Refusal(f'Nobody has said yet what this film is. First fill in {production.shown(production.the_work)} with {production.patron}.')
     note(production, args.job, where, args.departments)
+    if where != '-':
+        _feed.follow(production, args.job, where, args.departments)
     parts = (vision, place, masters, patron_said, idea, departments, house, lessons, own_words)
     text = '\n'.join(line for part in parts for line in part(production, args.job, where, args.departments))
     copy = production.own_cache / 'begin' / f'{args.job}.txt'

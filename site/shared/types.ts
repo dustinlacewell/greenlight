@@ -1,3 +1,5 @@
+import type { FeedEvent } from './feed.ts';
+import type { DirectorLine, ReadMarks } from './notices.ts';
 import type { Again } from './said.ts';
 import type { Line } from './strokes.ts';
 export type { Again };
@@ -63,7 +65,7 @@ export interface Section { id: string; name: string; scenes: Scene[] }
 export interface Came { words: string; ts: number }
 /** `marked`: the picture of the frame with their drawing on it. */
 /** `on`: what the note is on where that is no thing of the film: this site itself. */
-export interface NoteMark { on?: string; marked?: string; second?: number; x?: number; y?: number; file?: string; files?: string[]; done: boolean; answer?: string; finished?: string; before?: string }
+export interface NoteMark { on?: string; marked?: string; second?: number; x?: number; y?: number; file?: string; files?: string[]; done: boolean; answer?: string; /** when it was answered, where the line says so */ answered?: number; finished?: string; before?: string }
 export interface Entry {
   id: string;
   kind: TalkKind;
@@ -161,6 +163,12 @@ export interface State {
   references: Reference[];
   /** what the patron loves, newest first */
   hearts: Heart[];
+  /** what the makers put up on the pieces, and all that was said beneath, oldest first */
+  feed: FeedEvent[];
+  /** what the director wrote to them on the page "Director" */
+  director: DirectorLine[];
+  /** what the patron has read of what the bell told */
+  bell: ReadMarks;
   /** pages or lines that could not be read, one short sentence each */
   unread: string[];
 }

@@ -105,7 +105,6 @@
 .desk .said.k-patron header b { color: var(--text); font-weight: 700; }
 .desk .said header :is(span, time) { font-size: var(--t1); }
 .desk .notebox { padding: var(--s2) var(--s3) var(--s3); background: var(--raised); }
-.desk .note-name { display: block; font-size: var(--t2); font-weight: 600; }
 .desk .notebox textarea { resize: none; font-size: var(--t2); }
 .desk .notebox button.primary:disabled { display: none; }
 .desk .marked { color: var(--text); font-size: var(--t2); }

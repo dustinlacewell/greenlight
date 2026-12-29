@@ -15,6 +15,7 @@ import { usePictures } from '../../pictures/usePictures.ts';
 import { length } from '../../ui/format.ts';
 import type { Steering } from '../../steering.ts';
 import { GREEN_WORDS } from '../../ui/green.ts';
+import { WrittenTo } from '../../things/WrittenTo.tsx';
 import { Link } from '../../ui/Link.tsx';
 import type { useAnswering } from './tapped.ts';
 
@@ -103,6 +104,7 @@ export function Foot({ shot, media, light, answering, asked, stop, steering }: P
   return (
     <footer className={writingNow ? 'foot writing' : 'foot'}>
       {undoable && <div className="took"><span>{undoable.said}.</span><button onClick={() => { const was = answering.undo(); if (was?.words) setWords(was.words); pics.give(was?.pictures); }}>Undo</button></div>}
+      {writingNow && <WrittenTo thing={shot} file={media?.path} />}
       <div className="say">
         <Link to={`/words/showed?to=${shot}`} className="clip" aria-label="Show us something for this shot">+</Link>
         <div className="field">

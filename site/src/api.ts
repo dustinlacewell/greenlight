@@ -19,10 +19,10 @@ let onWay = 0;
 /** how many changes are on their way to the server */
 export const posting = () => onWay;
 
-const WORDS = ['note', 'verdict', 'reference'];
+const WORDS = ['note', 'comment', 'verdict', 'reference'];
 
 /** Words go after the pictures they name, and under one name until they have arrived. */
-export async function post<T = unknown>(path: 'op' | 'note' | 'verdict' | 'reference' | 'heart' | 'folder', body: unknown): Promise<T> {
+export async function post<T = unknown>(path: 'op' | 'note' | 'comment' | 'read' | 'verdict' | 'reference' | 'heart' | 'folder', body: unknown): Promise<T> {
   if (!WORDS.includes(path)) return send(path, body);
   const pictures = (body as { pictures?: string[] }).pictures ?? [];
   const what = `${path} ${JSON.stringify(body)}`;

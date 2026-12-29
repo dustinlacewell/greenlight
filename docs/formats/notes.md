@@ -11,13 +11,13 @@ from: written by the site as they are typed
 ---
 # Notes
 
-- [x] 2027-03-01 18:20 | harbour/quay | Picked option 2 of 2: I like that I don't know how big it is yet -> The fog stays. The lamp comes a second earlier.
+- [x] 2027-03-01 18:20 | harbour/quay | Picked option 2 of 2: I like that I don't know how big it is yet -> The fog stays. The lamp comes a second earlier. (2027-03-01 19:05)
 - [ ] 2027-03-02 14:06 | harbour/first-boat | @12.4s The gull is too clean [on `studio/output/harbour/first-boat/tilt-2.mp4`]
 - [ ] 2027-03-02 14:09 | harbour/first-boat | @12.400s What is this? [on `studio/output/harbour/first-boat/tilt-2.mp4`] {marked studio/vision/marks/harbour-first-boat/2027-03-02-1409-at-12s-wqgfhh.png}
 - [ ] 2027-03-02 21:30 | film | Could the whole film be quieter than this?
 ```
 
-A line: `- [ ] TIME | ABOUT | WORDS`, and once it is answered `- [x] TIME | ABOUT | WORDS -> ANSWER`.
+A line: `- [ ] TIME | ABOUT | WORDS`, and once it is answered `- [x] TIME | ABOUT | WORDS -> ANSWER (TIME)`.
 
 - `ABOUT`: `film`, an area, or `AREA/PIECE`. Old productions may use a bare name of a shot.
 - `WORDS`, in this order, each part optional but not all of them:
@@ -28,5 +28,6 @@ A line: `- [ ] TIME | ABOUT | WORDS`, and once it is answered `- [x] TIME | ABOU
   5. `` [on `FILE`]`` or several files with commas
   6. `{marked PATH}` a frame they drew on, see [marks](marks.md)
   7. `{picture PATH}` a picture they sent, once for each
-- `ANSWER`: what came of it, in plain words for the patron. The first ` -> ` after the time and the name divides the words from the answer; the site writes a ` -> ` in their own words as `→`.
+- `ANSWER`: what came of it, in plain words for the patron. The first ` -> ` after the time and the name divides the words from the answer; the site writes a ` -> ` in their own words as `→`. The time at its end says when the answer came; old answers have none.
+- A note that answers an earlier one begins with `Reply to TIME "FIRST WORDS": `, the time and the first words of what it answers. The site shows it beneath that one.
 - `[ ]` with no answer waits for the director. `greenlight clock` names it.

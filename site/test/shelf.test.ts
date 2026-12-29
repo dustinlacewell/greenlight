@@ -36,7 +36,7 @@ describe('what stands on the shelf', () => {
 
 describe('a piece', () => {
   it('is the file while it looks the same, with the scene said once', () =>
-    expect(piece(heart(DOOR))).toMatchObject({ shown: DOOR, mtime: 7, kind: 'video', name: 'The quay gate', place: 'The opening', day: 'Yesterday', to: '/history/2026-12-27?row=heart:04:14' }));
+    expect(piece(heart(DOOR))).toMatchObject({ shown: DOOR, mtime: 7, kind: 'video', name: 'The quay gate', place: 'The opening', day: 'Yesterday', to: '/day/2026-12-27?row=heart:04:14' }));
   it('is its copy once the file has changed or gone, under the name it had', () =>
     expect(piece(heart(DOOR, { same: false, copy: 'c/1.mp4' }))).toMatchObject({ shown: 'c/1.mp4', mtime: 0, name: 'The quay gate' }));
   it('shows nothing where there is no copy either, and still says what it was', () =>
@@ -49,7 +49,7 @@ describe('a piece', () => {
     const said = { id: 'verdict:market:115:Buoy close-up', kind: 'patron', who: '', ts: new Date(2026, 11, 25).getTime(), when: '2026-12-25', title: 'Buoy close-up', body: 'LIKE A REAL TIDE',
       grade: 'loved', links: ['market'], file: 'studio/output/film/market-shed-near-1.png' } as Entry;
     const judged = { ...film, entries: [said] } as State;
-    expect(pieceOf(heart(said.file!), judged, indexOf(judged), NOON)).toMatchObject({ name: 'Buoy close-up', place: 'Market', to: '/history/2026-12-25?row=said:verdict:market:Buoy+close-up' });
+    expect(pieceOf(heart(said.file!), judged, indexOf(judged), NOON)).toMatchObject({ name: 'Buoy close-up', place: 'Market', to: '/day/2026-12-25?row=said:verdict:market:Buoy+close-up' });
   });
   it('that the film knows no more is placed by its folders; a word two scenes share places nothing', () => {
     const of = (file: string) => sceneOfFile(file, film, index)?.id;

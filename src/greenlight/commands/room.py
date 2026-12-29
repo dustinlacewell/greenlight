@@ -42,10 +42,15 @@ def say(production, page, who, words):
         raise Refusal('Say something: greenlight room AREA/PIECE say WHO "..."')
     if pages.count(words) > talk.MOST_WORDS and who != 'director':
         raise Refusal(f'{pages.count(words)} words. One idea a turn, {talk.MOST_WORDS} words at most.')
+    put(production, page, who, words)
+    print(f'said in {production.shown(page)}')
+
+
+def put(production, page, who, words):
+    """A turn, at the end of the talk"""
     day, clock = production.now().split()
     heading = '' if f'# {day}\n' in read(page) else f'# {day}\n\n'
     append_line(page, heading + talk.turn(clock, who, words))
-    print(f'said in {production.shown(page)}')
 
 
 def hear(production, piece, who, wait, called):

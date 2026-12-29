@@ -1,5 +1,5 @@
 /**
- * Shift+1 to 8 the places, R a picture or a link (? shows them all), Esc one level up, J and K through the shots,
+ * Shift+1 to 7 the places, R a picture or a link (? shows them all), Esc one level up, J and K through the shots,
  * N to write, ctrl+z to take back. At the desk 1 to 4 alone are the marks, and the row of Judge has J and K for itself.
  */
 import { useEffect } from 'react';
@@ -30,7 +30,7 @@ export function useKeys(route: Route, index: Index, undo: () => void) {
         if (route.view === 'compare') go(`/shot/${encodeURIComponent(route.id)}`);
         else if (route.view === 'shot') go(`/scene/${encodeURIComponent(index.sceneOf(route.id)?.id ?? '')}`);
         else if (['scene', 'section', 'made'].includes(route.view)) go('/film');
-        else if (route.view !== 'now' || route.id) go('/');
+        else if (route.view !== 'home') go('/');
       }
     };
     window.addEventListener('keydown', on);

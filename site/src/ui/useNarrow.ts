@@ -23,3 +23,11 @@ const turned = (on: () => void) => {
 };
 /** A phone however it is held: turned sideways it is wider than a narrow page and still a phone. */
 export const usePhone = () => useSyncExternalStore(turned, () => phone.matches);
+
+const wide = window.matchMedia('(min-width: 1000px)');
+const widened = (on: () => void) => {
+  wide.addEventListener('change', on);
+  return () => wide.removeEventListener('change', on);
+};
+/** A desk with room for a column beside the feed of Home. */
+export const useWide = () => useSyncExternalStore(widened, () => wide.matches);

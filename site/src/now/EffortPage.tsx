@@ -1,4 +1,4 @@
-/** One effort: its head, its four tabs, and at the bottom, always in sight, the field for a word about it. */
+/** One effort: its head, its tabs, and at the bottom, always in sight, the field for a word about it. */
 import { useLayoutEffect, useRef } from 'react';
 import type { EffortRow } from '../../shared/effort.ts';
 import { go } from '../route.ts';
@@ -10,17 +10,19 @@ import { effortAt, tabOf, TABS, type Tab } from './address.ts';
 import { AllTab } from './AllTab.tsx';
 import { EffortHead } from './EffortHead.tsx';
 import { MediaTab } from './MediaTab.tsx';
+import { PostsTab, usePosts } from './PostsTab.tsx';
 import { TalkTab } from './TalkTab.tsx';
 import { WordsTab } from './WordsTab.tsx';
 
 export interface TabProps { row: EffortRow; read?: string }
-const PAGES: Record<Tab, (p: TabProps) => React.ReactNode> = { all: AllTab, media: MediaTab, talk: TalkTab, words: WordsTab };
+const PAGES: Record<Tab, (p: TabProps) => React.ReactNode> = { all: AllTab, posts: PostsTab, media: MediaTab, talk: TalkTab, words: WordsTab };
 
 const Tabs = ({ row, on }: { row: EffortRow; on: Tab }) => {
-  const count: Partial<Record<Tab, number>> = row.has;
+  const posts = usePosts(row).length;
+  const count: Partial<Record<Tab, number>> = { ...row.has, posts };
   return (
     <nav className="effort-tabs" aria-label={`Parts of ${row.name}`}>
-      {TABS.map((t) => (
+      {TABS.filter((t) => t.id !== 'posts' || posts || on === 'posts').map((t) => (
         <Link key={t.id} to={effortAt(row.id, t.id)} className={t.id === on ? 'on' : ''} aria-current={t.id === on ? 'page' : undefined}>
           {t.name}{!!count[t.id] && <i>{count[t.id]}</i>}
         </Link>
@@ -56,7 +58,7 @@ export function EffortPage({ row, tab, read }: { row: EffortRow; tab?: string; r
         <div className={`effort-tab is-${on}`}><Page row={row} read={read} /></div>
       </div>
       <footer className="effort-say" data-help="What you write here goes to the director, as a note about this effort.">
-        <NoteField key={row.id} thing={row.thing ?? 'film'} draft={`effort|${row.id}`} says={(words) => sayingOn(row.name, words)} ask="Say something about this" />
+        <NoteField key={row.id} thing={row.thing ?? 'film'} draft={`effort|${row.id}`} called={row.name} says={(words) => sayingOn(row.name, words)} ask="Say something about this" />
       </footer>
     </main>
   );

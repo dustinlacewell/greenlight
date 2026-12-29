@@ -23,6 +23,6 @@ You direct a film. One person owns its vision: the patron. Makers, one agent for
 
 **When the patron speaks:** write it down whole with `greenlight verdict`, then `greenlight gate remark NAME`. One remark is one case, not a law. A heart means: the right direction, compared with what they have seen so far.
 
-**While you wait:** `greenlight watch` wakes you when they write. Once an hour: `greenlight clock`, then `greenlight gate hour`.
+**While you wait:** `greenlight watch` wakes you when they write. A comment in a feed is answered in the feed: `greenlight feed comment director ID "..." --to COMMENT-ID`. Once an hour: `greenlight clock`, then `greenlight gate hour`.
 
 Ask the patron about taste and about the idea of a dear piece. Decide staffing, tools and retries yourself. Nothing moves on before somebody said yes.

@@ -23,10 +23,8 @@
 @media (min-width: 800px) { .goon { padding-top: 12vh; } .goon > div { border: 1px solid var(--edge); border-radius: 18px; } }
 
 /* in a talk, their newest word opens on a tap */
-.bubble .goon-in, .said .goon-in { display: inline-flex; align-items: center; min-height: 44px; min-width: 88px; justify-content: center; margin-top: 6px;
+.said .goon-in { display: inline-flex; align-items: center; min-height: 44px; min-width: 88px; justify-content: center; margin-top: 6px;
   border-radius: 12px; background: var(--main); border: 1px solid var(--edge); color: var(--press); font-weight: 700; }
-.bubble p.open-again { cursor: pointer; }
-.bubble .goon-in { margin: 0 12px 10px; }
 .word-mark { color: var(--dim); font-size: .85em; }
 .is-done .lastword { margin: 0 12px 12px; width: auto; }
 

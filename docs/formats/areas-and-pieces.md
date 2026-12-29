@@ -8,6 +8,7 @@ A film is made of **areas** (a place, a part, a chapter), and an area of **piece
 | `areas/AREA/won.md` | What was loved here and must not be lost. |
 | `areas/AREA/PIECE/idea.md` | The piece in one plain sentence, what the film needs there, what the patron said of it. |
 | `areas/AREA/PIECE/room/talk.md` | [The talk](room-talk.md) of all departments about it. |
+| `areas/AREA/PIECE/room/feed.jsonl` | [The feed](feed.md): what was put up while it was made, and the comments. |
 
 The way through:
 

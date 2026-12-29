@@ -3,10 +3,14 @@ import type { State } from '../../shared/types.ts';
 import type { HashOf } from '../media/hash.ts';
 import type { LengthOf } from '../media/lengths.ts';
 import { effortsIn } from '../read/efforts-now.ts';
+import { readBell } from '../read/bell.ts';
+import { directorLines, directorPage } from '../read/director.ts';
+import { feedPages, readFeeds } from '../read/feeds.ts';
 import { asks } from './asks.ts';
 import { waiting } from './day.ts';
 import { choices, film } from './film.ts';
 import { hearts } from './hearts.ts';
+import { link } from './link.ts';
 import { references } from './references.ts';
 import { reader, sources } from './sources.ts';
 import { talk } from './talk.ts';
@@ -27,6 +31,9 @@ export function assemble(root: string, now = new Date(), lengthOf: LengthOf = ()
     lastHourGate: src.gates.filter((g) => g.task === 'hour').map((g) => g.ts).sort((a, b) => b - a)[0],
     references: references(r),
     hearts: hearts(r, hashOf),
+    feed: readFeeds(feedPages(root), r.text, (page) => link(src.timeline, { source: page })),
+    director: directorLines(r.text(directorPage())),
+    bell: readBell(root) ?? { since: now.getTime(), read: {} },
     unread: [...new Set(r.unread)],
   };
 }

@@ -36,7 +36,7 @@ def of_notes(production):
     for n in notes.notes(read(page)):
         if not n.answer and n.line.startswith('- [ ]'):
             yield Open('note', sign(n.line), f'{n.about}: {n.words} ({n.at})',
-                       lambda words, n=n: replace_line(page, n.line, notes.answered(n.line, words)))
+                       lambda words, n=n: replace_line(page, n.line, notes.answered(n.line, words, production.now())))
 
 
 def of_verdicts(production):

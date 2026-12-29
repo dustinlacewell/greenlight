@@ -49,7 +49,15 @@ const HEADS = [
   /^Answered ".*?": .*?(?:: |$)/,
   /^(?:Make it|Not yet|No)(?:: |$)/,
   /^(?:loved|liked|mixed|refused)(?:: |$)/,
+  /^Reply to \d{4}-\d\d-\d\d(?: \d\d:\d\d)?(?: "[^"]*")?(?:: |$)/,
 ];
+
+/** What a line that answers an earlier one begins with. `begins`: the first words of what it answers (threads.ts, `quoted`). */
+export const replyHead = (when: string, begins: string): string => `Reply to ${when}${begins ? ` "${begins}"` : ''}: `;
+export function answering(words: string): { when: string; begins?: string } | undefined {
+  const m = /^Reply to (\d{4}-\d\d-\d\d(?: \d\d:\d\d)?)(?: "([^"]*)")?(?:: |$)/.exec(words);
+  return m ? { when: m[1], ...(m[2] ? { begins: m[2] } : {}) } : undefined;
+}
 
 export function splitSaid(words: string): { head: string; said: string } {
   for (const form of HEADS) {

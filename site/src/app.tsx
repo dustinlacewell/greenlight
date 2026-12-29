@@ -18,6 +18,7 @@ import { StrangerPage } from './desk/stranger/StrangerPage.tsx';
 import { pageOf, placeOf, placeRow } from './desk/places.ts';
 import { WordsPlace } from './desk/words/WordsPlace.tsx';
 import { MadeList } from './desk/made/MadeList.tsx';
+import { NoticesPage } from './bell/NoticesPage.tsx';
 import { CookingPage } from './cooking/CookingPage.tsx';
 import { DirectorPage } from './director/DirectorPage.tsx';
 import { DepartmentsPage } from './departments/index.ts';
@@ -25,7 +26,8 @@ import { HeartKey } from './heart/HeartKey.tsx';
 import { ShelfPage } from './heart/ShelfPage.tsx';
 import { HistoryPage } from './history/HistoryPage.tsx';
 import { LibraryPage } from './library/LibraryPage.tsx';
-import { NowPage } from './now/NowPage.tsx';
+import { HomePage } from './home/HomePage.tsx';
+import { WorkPage } from './now/WorkPage.tsx';
 import { indexOf } from './film-index.ts';
 import { NO_FILM } from './no-film.ts';
 import { useKeys } from './keys.ts';
@@ -80,15 +82,17 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   if (phone && route.view === 'judge') return <div className="deck-app"><Deck film={film} index={index} lost={lost} /></div>;
   // 800 px and wider, and not a phone on its side: the desk.
   if (!phone) return <Desk film={film} index={index} route={route} seen={seen} steering={steering} lost={lost} />;
-  if (route.view === 'now') return route.id ? <><NowPage route={route} /><Toast steering={steering} /></> : <PlacePhone on="now"><NowPage route={route} /></PlacePhone>;
+  if (route.view === 'home') return <PlacePhone on="home" days><HomePage route={route} /><Toast steering={steering} /></PlacePhone>;
+  if (route.view === 'work') return <><WorkPage route={route} /><Toast steering={steering} /></>;
   if (route.view === 'departments') return <PlacePhone on="departments"><DepartmentsPage /><Toast steering={steering} /></PlacePhone>;
-  if (route.view === 'history') return <PlacePhone on="history"><HistoryPage route={route} /><Toast steering={steering} /></PlacePhone>;
+  if (route.view === 'day' || route.view === 'days') return <PlacePhone on="home"><HistoryPage route={route} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'cooking') return <PlacePhone on="cooking"><CookingPage /></PlacePhone>;
   if (route.view === 'library') return <PlacePhone on="library"><LibraryPage /></PlacePhone>;
   if (route.view === 'director') return <PlacePhone on="director"><DirectorPage route={route} /></PlacePhone>;
   if (route.view === 'studio') return <PlacePhone on="library"><StudioPage film={film} index={index} route={route} seen={seen} steering={steering} /></PlacePhone>;
   if (route.view === 'words') return <PlacePhone on="library"><WordsPlace film={film} index={index} route={route} steering={steering} /></PlacePhone>;
   if (route.view === 'hearts') return <PlacePhone on="library"><ShelfPage route={route} /></PlacePhone>;
+  if (route.view === 'notifications') return <PlacePhone><NoticesPage film={film} index={index} route={route} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'made') return <PlacePhone on="library"><MadeList film={film} index={index} /></PlacePhone>;
   // A shot and a scene have pages of their own on a phone, without the bar of tabs.
   const one = { film, index, route, seen, steering, lost };
@@ -117,7 +121,7 @@ export function App() {
   const phone = usePhone();
   useSending();
   useRenewal();
-  const alone = standsAlone(useRoute().view === 'history' ? location.pathname : '');
+  const alone = standsAlone(useRoute().view === 'day' ? location.pathname : '');
   const shown = film ?? (alone ? NO_FILM : undefined);
   if (!shown && phone) return <Loading lost={lost} />;
   if (!shown) return <div className="waiting-room">{lost ? 'The server does not answer.' : 'Opening the film…'}</div>;

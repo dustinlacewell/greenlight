@@ -3,6 +3,8 @@ import re
 from dataclasses import dataclass
 
 NOTE = re.compile(r'^- \[( |x)\] (\S+ \S+) \| ([^|]+?) \| (.*)$')
+# when the answer came; older answers have no time
+ANSWERED_AT = re.compile(r' \(\d{4}-\d\d-\d\d \d\d:\d\d\)$')
 
 
 @dataclass
@@ -28,12 +30,12 @@ def notes(page):
     for line in page.split('\n'):
         if m := NOTE.match(line):
             words, _, answer = m[4].partition(' -> ')
-            out.append(Note(m[2], m[3], words, answer if m[1] == 'x' else '', line))
+            out.append(Note(m[2], m[3], words, ANSWERED_AT.sub('', answer) if m[1] == 'x' else '', line))
     return out
 
 
-def answered(line, answer):
-    return line.replace('- [ ]', '- [x]', 1) + f' -> {answer}'
+def answered(line, answer, at):
+    return line.replace('- [ ]', '- [x]', 1) + f' -> {answer} ({at})'
 
 
 def question(at, sign, asked, first, second, pick, about, picture=''):

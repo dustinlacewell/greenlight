@@ -172,8 +172,19 @@ class Production:
     def won(self, area): return self.areas / area / 'won.md'
     def idea(self, piece): return self.areas / piece / 'idea.md'
     def talk(self, piece): return self.areas / piece / 'room/talk.md'
+    def feed(self, piece): return self.areas / piece / 'room/feed.jsonl'
+    def told(self, who): return self.own_cache / 'feed' / f'{who}.json'
     def heard(self, piece, who): return self.areas / piece / f'room/.heard-{who}'
     def journal(self, department): return self.departments / department / 'journal.md'
+
+    def feeds(self):
+        """[(place, page)] of every feed there is, down to a folder below a folder of a piece"""
+        found = [p for deep in range(1, 5) for p in self.areas.glob('/'.join(['*'] * deep) + '/room/feed.jsonl')]
+        return [(p.parents[1].relative_to(self.areas).as_posix(), p) for p in sorted(found)]
+
+    def brought(self):
+        """What the patron laid into the intake"""
+        return [p for p in sorted(self.folder('intake').rglob('*')) if p.is_file() and not p.name.startswith('.') and p.suffix not in ('.half', '.lock')]
 
     def verdict_pages(self):
         return [p for p in sorted(self.verdicts.glob('*.md')) if p.name != 'sent.md']

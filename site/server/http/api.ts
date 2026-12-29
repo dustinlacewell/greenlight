@@ -13,6 +13,8 @@ import { oneAtATime, once } from '../write/once.ts';
 import { arrivedData, pictureIds, takePicture } from '../write/pictures.ts';
 import { sizeOf } from '../read/made-disk.ts';
 import { strip } from '../read/stranger-strip.ts';
+import { markRead } from '../write/bell.ts';
+import { addComment } from '../write/feed.ts';
 import { setHeart } from '../write/heart.ts';
 import { addNote, closeGreenNotes } from '../write/notes.ts';
 import { Refused } from '../write/ops.ts';
@@ -100,6 +102,8 @@ async function change(path: string, data: any, ctx: Ctx): Promise<unknown> {
     return changeTimeline(ctx.root, data);
   }
   if (path === '/api/note') return once(ctx.root, data.try, () => void addNote(ctx.root, data));
+  if (path === '/api/comment') return once(ctx.root, data.try, () => addComment(ctx.root, data));
+  if (path === '/api/read') return oneAtATime(() => markRead(ctx.root, data));
   if (path === '/api/verdict') return once(ctx.root, data.try, () => giveVerdict(ctx.root, data));
   if (path === '/api/picture') return takePicture(ctx.root, data);
   if (path === '/api/heart') return oneAtATime(() => setHeart(ctx.root, data));

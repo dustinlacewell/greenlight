@@ -37,7 +37,7 @@ describe('the steps of a story', () => {
     const [path, search] = historyAt(at).split('?');
     expect(readAt(parse(path, `?${search}`))).toEqual(at);
     expect(tabOf(at)).toBe('day');
-    expect(historyAt({ day: '2026-12-28', hours: true })).toBe('/history/2026-12-28/hours');
+    expect(historyAt({ day: '2026-12-28', hours: true })).toBe('/day/2026-12-28/hours');
   });
 });
 

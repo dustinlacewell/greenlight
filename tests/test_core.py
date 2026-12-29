@@ -181,8 +181,11 @@ class Rest(unittest.TestCase):
 
     def test_a_note_and_its_answer(self):
         line = '- [ ] 2027-03-02 14:05 | harbour | slower please'
-        [note] = notes.notes(notes.answered(line, 'two seconds slower'))
+        [note] = notes.notes(notes.answered(line, 'two seconds slower', '2027-03-02 15:20'))
         self.assertEqual((note.words, note.answer), ('slower please', 'two seconds slower'))
+        self.assertTrue(note.line.endswith(' -> two seconds slower (2027-03-02 15:20)'))
+        [old] = notes.notes(line.replace('[ ]', '[x]') + ' -> two seconds slower (of 9)')
+        self.assertEqual(old.answer, 'two seconds slower (of 9)')
 
     def test_what_may_be_swept(self):
         self.assertEqual(sweep.reasons('cache/a.png', 5, 2, set(), set(), set()), [])

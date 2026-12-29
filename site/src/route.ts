@@ -1,12 +1,13 @@
 /**
  * Every place has an address: /shot/harbour%2Ffirst-boat, /words, /cooking; a page of a place stands under it: /words/showed,
- * /now/harbour-first-boat/media. Back works, and a link can be sent.
+ * /work/harbour-first-boat/media. Back works, and a link can be sent.
  */
 import { useSyncExternalStore } from 'react';
+import { newAddress } from '../shared/old-addresses.ts';
 import { pageOf } from './things/thing.ts';
 
 export interface Route {
-  view: 'now' | 'judge' | 'history' | 'departments' | 'cooking' | 'film' | 'library' | 'section' | 'scene' | 'shot' | 'compare' | 'choose' | 'play' | 'made' | 'words' | 'studio' | 'hearts' | 'director';
+  view: 'home' | 'work' | 'days' | 'day' | 'judge' | 'departments' | 'cooking' | 'film' | 'library' | 'section' | 'scene' | 'shot' | 'compare' | 'choose' | 'play' | 'made' | 'words' | 'studio' | 'hearts' | 'notifications' | 'director';
   id: string;
   /** the tab of an effort, or of a day */
   part?: string;
@@ -28,7 +29,7 @@ export function go(url: string, replace = false, state: unknown = null): void {
 }
 
 export function parse(path: string, search: string): Route {
-  const [a = '', b = '', c = ''] = path.split('/').filter(Boolean).map(decodeURIComponent);
+  const [a = '', b = '', c = ''] = newAddress(path).split('/').filter(Boolean).map(decodeURIComponent);
   const query = new URLSearchParams(search);
   if (a === 'shot' && b) return { view: c === 'compare' ? 'compare' : 'shot', id: b, query };
   if (a === 'choose' && b) return { view: 'choose', id: b, query };
@@ -36,9 +37,11 @@ export function parse(path: string, search: string): Route {
   if (a === 'play') return { view: 'play', id: '', query };
   if (a === 'film' && b === 'made') return { view: 'made', id: '', query };
   if (a === 'words') return { view: 'words', id: b, query };
+  if (a === 'notifications') return { view: a, id: b, query };
   if (a === 'studio') return { view: 'studio', id: b, query };
-  if (!a || a === 'now') return { view: 'now', id: b, part: c || undefined, query };
-  if (a === 'history') return { view: a, id: b, part: c || undefined, query };
+  if (!a) return { view: 'home', id: '', query };
+  if (a === 'work' || a === 'day') return { view: b ? a : 'home', id: b, part: c || undefined, query };
+  if (a === 'days') return { view: a, id: '', query };
   // What stands open there is read by the departments themselves (departments/address.ts).
   if (a === 'departments') return { view: a, id: b, query };
   if (a === 'judge' || a === 'cooking' || a === 'library' || a === 'hearts' || a === 'director') return { view: a, id: '', query };

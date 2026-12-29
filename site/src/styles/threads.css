@@ -1,0 +1,67 @@
+/* Threads: a post, the comments beneath it, and the field of an answer. One column; every comment has the same two
+   columns: the face, and what was said. An answer to a comment is set in by the width of the face. */
+.th-list { display: grid; align-content: start; }
+.th { min-width: 0; padding: var(--s4) var(--s3); border-bottom: 1px solid var(--line); }
+.th-where { margin: 0 0 var(--s2); font-size: var(--t2); color: var(--dim); }
+.th-said { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--s2); border-radius: 8px; }
+.th-said > div { min-width: 0; }
+.th-face { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--high); color: var(--dim); font-size: var(--t1); font-weight: 650; }
+.th-face.you { background: var(--text); color: var(--ink); }
+.th-said header { display: flex; align-items: baseline; gap: var(--s2); min-width: 0; font-size: var(--t2); line-height: 1.35; }
+.th-said header b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; color: var(--text); }
+.th-said header :is(a, time):last-child { flex: none; margin-left: auto; }
+.th-said header a:hover time { color: var(--text); }
+.th-said header time { color: var(--faint); font-size: var(--t1); }
+.th-did { margin: 0; font-size: var(--t1); line-height: 1.4; color: var(--faint); }
+.th-words { margin: 2px 0 0; font-size: var(--t2); line-height: 1.45; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.th-took { margin: var(--s1) 0 0; font-size: var(--t1); color: var(--alive); }
+:is(.th, .hm-post) button.th-second { display: inline; min-height: 0; margin-right: 6px; padding: 0 5px; border: 0; border-radius: 4px; background: var(--raised); color: var(--press); font-size: inherit; line-height: 1.35; font-variant-numeric: tabular-nums; }
+:is(.th, .hm-post) button.th-second:hover:not(:disabled) { background: var(--high); }
+:is(.th, .hm-post) :is(button.th-reply, button.th-more, button.th-older) { min-height: 0; padding: var(--s1) 0; border: 0; background: none; color: var(--dim); font-size: var(--t1); font-weight: 650; text-align: left; }
+:is(.th, .hm-post) button.th-reply { margin-right: var(--s4); }
+:is(.th, .hm-post) button.th-more { padding: 0; color: var(--press); font-size: inherit; font-weight: 400; }
+:is(.th, .hm-post) :is(button.th-reply, button.th-older):hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.th-list > button.th-older { padding: var(--s3); border: 0; background: none; color: var(--press); }
+/* new since they last looked: a dot by the name; the one they came for: its ground is lit */
+.th-said.fresh header b::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--press); vertical-align: 1px; }
+.th-said.landed { background: var(--high); box-shadow: 0 0 0 var(--s2) var(--high); }
+.th-file { margin: var(--s2) 0 0; }
+.th-file .th-still { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--well); }
+.th-file .thumb { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.th-file .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.th-about { margin: var(--s2) 0 0; }
+.th-rest { display: grid; gap: var(--s3); margin: var(--s3) 0 0 36px; }
+.th-rest .deep { margin-left: 36px; }
+
+/* What the words go to: small picture, name, and the way out of it. */
+.th-to { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s2); min-width: 0; }
+.th-to .thumb { width: 56px; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; }
+.th-to.th-to p { grid-column: 2; display: grid; min-width: 0; margin: 0; line-height: 1.3; font-size: var(--t2); }
+.th-to.th-to p:first-child { grid-column: 1 / 3; }
+.th-to small { font-size: var(--t1); color: var(--dim); }
+.th-to b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
+.th-to button { grid-column: 3; width: 28px; min-width: 0; height: 28px; min-height: 0; padding: 0; border: 0; background: none; color: var(--dim); font-size: var(--t4); line-height: 1; }
+.th-to button:hover { color: var(--text); }
+.opened-note > .th-to { grid-column: 1 / -1; }
+.foot > .th-to { padding: 0 12px 8px; }
+
+.th-box { display: grid; gap: var(--s2); margin: var(--s2) 0 var(--s1) 36px; padding: var(--s2); border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); }
+.th-box textarea { width: 100%; resize: none; font-size: var(--t2); }
+.th-box-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2); }
+.th-box-foot .th-pin { justify-self: start; min-height: 28px; padding: 0 var(--s2); border: 1px solid var(--edge); border-radius: 14px; background: none; font-size: var(--t1); color: var(--text); }
+.th-box-foot .th-pin.off { border-color: transparent; padding-left: 0; color: var(--press); }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .th { padding: 16px 4px; }
+  .th-said { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; }
+  .th-face { width: 36px; height: 36px; font-size: var(--t2); }
+  .th-said header, .th-words, .th-to.th-to p { font-size: var(--t3); }
+  .th-said header time, .th-did, .th-took, .th-to small { font-size: var(--t2); }
+  :is(.th, .hm-post) :is(button.th-reply, button.th-older) { min-height: 44px; font-size: var(--t2); }
+  .th-rest { margin-left: 0; gap: 8px; }
+  .th-rest .deep { margin-left: 46px; }
+  .th-box { margin-left: 0; }
+  .th-box textarea { font-size: 16px; }
+  .th-box-foot .th-pin { min-height: 44px; font-size: var(--t2); border-radius: 22px; }
+  .th-to button { width: 44px; height: 44px; }
+}

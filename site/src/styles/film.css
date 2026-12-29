@@ -90,7 +90,6 @@
 .more.wide { display: block; width: 100%; padding: 12px; }
 .answer { margin: 6px 0 0; color: var(--dim); border-left: 2px solid var(--high); padding-left: 8px; }
 .answer.open { color: var(--faint); font-size: var(--t2); }
-.note-name { display: none; }
 .notebox { display: grid; gap: 8px; padding: 10px 14px 12px; border-top: 1px solid var(--line); }
 .notebox textarea { width: 100%; }
 .notebox button.primary { justify-self: end; }

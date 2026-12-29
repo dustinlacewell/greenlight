@@ -9,7 +9,7 @@ import { length } from '../../ui/format.ts';
 import { Link } from '../../ui/Link.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { NextUpButton } from '../NextUpButton.tsx';
-import { versions } from './talk.ts';
+import { versions } from './versions.ts';
 import { Tries } from './Tries.tsx';
 
 export type Open = '' | 'more' | 'change' | 'move' | 'tries';

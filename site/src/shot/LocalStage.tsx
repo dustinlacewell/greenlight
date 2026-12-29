@@ -6,6 +6,7 @@ import type { Mark } from '../film/FilmView.tsx';
 import { HeartRow } from '../heart/Heart.tsx';
 import { open } from '../things/open.ts';
 import { fileThing } from '../things/thing.ts';
+import { offScreen, onScreen } from './on-screen.ts';
 import { fromVideo, type Playback } from './playback.ts';
 
 export const narrow = () => window.matchMedia('(max-width: 799px)').matches;
@@ -18,16 +19,19 @@ interface Props {
   playback?: Playback;
   onPlayback: (p: Playback | undefined) => void;
   start?: number;
+  /** it stands at that second and waits */
+  still?: boolean;
 }
 
-export function LocalStage({ media, notes, mark, onMark, playback, onPlayback, start }: Props) {
+export function LocalStage({ media, notes, mark, onMark, playback, onPlayback, start, still }: Props) {
   // The address stays the same while the file is on screen: a film never starts again by itself.
   const [src] = useState(() => `${fileUrl(media.path)}${start ? `#t=${start}` : ''}`);
   // One function for the life of the stage, so that the film is taken up once.
   const [hold] = useState(() => (v: HTMLVideoElement | null) => {
     const film = v ? fromVideo(v) : undefined;
     onPlayback(film);
-    if (start !== undefined) film?.play();
+    if (start !== undefined && !still) film?.play();
+    if (film) onScreen(media.path, film); else offScreen(media.path);
   });
   const point = (e: React.MouseEvent<HTMLElement>) => {
     const r = e.currentTarget.parentElement!.getBoundingClientRect();

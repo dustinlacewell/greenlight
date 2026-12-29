@@ -10,7 +10,7 @@ const ts = (h: number, m = 0) => new Date(2026, 11, 27, h, m).getTime();
 const row = (more: Partial<HistoryRow>): HistoryRow => ({ key: 'k', ts: ts(9), what: 'said', who: 'You', files: [], places: [], depts: [], ...more });
 const read = (url: string) => { const [path, search = ''] = url.split('?'); return readAt(parse(path, `?${search}`)); };
 
-describe('an address of History', () => {
+describe('the address of a day', () => {
   it('says the day, the tab, what is chosen and what is open, and reads back the same', () => {
     for (const at of [{}, { day: '2026-12-27' }, { day: '2026-12-27', media: true, kind: 'video' as const, shot: 'market' }, { day: '2026-12-25', row: 'said:verdict:market:Buoy close-up' },
       { day: '2026-12-27', dept: 'matter', row: 'room:harbour/the-jetty@22:57', message: 0 }, { day: '2026-12-27', row: 'order:studio/record/a & b.md' }]) {
@@ -18,10 +18,10 @@ describe('an address of History', () => {
     }
   });
   it('can be read by a person', () => {
-    expect(historyAt({ day: '2026-12-27', media: true })).toBe('/history/2026-12-27/media');
-    expect(saidAt('2026-12-25', 'verdict:market:115:Buoy close-up')).toBe('/history/2026-12-25?row=said:verdict:market:Buoy+close-up');
+    expect(historyAt({ day: '2026-12-27', media: true })).toBe('/day/2026-12-27/media');
+    expect(saidAt('2026-12-25', 'verdict:market:115:Buoy close-up')).toBe('/day/2026-12-25?row=said:verdict:market:Buoy+close-up');
   });
-  it('takes nothing it does not know', () => expect(read('/history/2026-12-27?kind=x&at=-1')).toEqual({ day: '2026-12-27' }));
+  it('takes nothing it does not know', () => expect(read('/day/2026-12-27?kind=x&at=-1')).toEqual({ day: '2026-12-27' }));
 });
 
 describe('the parts of a day', () => {

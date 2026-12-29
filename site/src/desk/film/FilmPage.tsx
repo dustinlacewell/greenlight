@@ -10,6 +10,10 @@ import { Tree } from '../../film/Tree.tsx';
 import { Compare } from '../../shot/Compare.tsx';
 import { NextUpButton } from '../../shot/NextUpButton.tsx';
 import { Timeline } from '../../timeline/Timeline.tsx';
+import { go } from '../../route.ts';
+import { seekOn } from '../../shot/on-screen.ts';
+import { open } from '../../things/open.ts';
+import { fileThing } from '../../things/thing.ts';
 import { length } from '../../ui/format.ts';
 import { Panel } from '../../ui/Panel.tsx';
 import { useQueue } from '../judge/JudgePage.tsx';
@@ -61,6 +65,13 @@ export function FilmPage(props: ViewProps) {
   const watched = route.view === 'shot' && route.query.has('stranger') ? index.shot(route.id) : undefined;
   if (watched) return <StrangerPage key={watched.id} shot={watched} asked={route.query.get('stranger')} />;
   if (made) return <MadeDesk key={made.id} shot={made} film={film} />;
+  /** A film of this shot comes to its own place at the left; any other opens over the page. */
+  const bring = (file: string, second?: number) => {
+    const own = index.shot(about)?.media.some((m) => m.path === file);
+    if (!own) return open(fileThing(file, { at: second }));
+    if (second !== undefined && seekOn(file, second)) return;
+    go(`/shot/${encodeURIComponent(about)}?v=${encodeURIComponent(file)}${second === undefined ? '' : `&t=${second}`}`, true);
+  };
   return (
     <div className="page-film">
       <Panel name={`The ${Math.round(film.seconds / 60)} minutes`} icon="strip" className="whole-time" count={`${length(empty)} still to make`}
@@ -76,7 +87,8 @@ export function FilmPage(props: ViewProps) {
       </Panel>
       <Main {...props} mark={mark} setMark={setMark} marked={marked} />
       <Panel name={`Talk about: ${name}`} icon="words" className="talking" help={`What was said about ${name}, newest first. Write at the foot.`}>
-        <Talk key={about} film={film} index={index} thing={about} mark={mark} clearMark={() => setMark(undefined)} since={seen.sinceOpen} steering={steering} />
+        <Talk key={about} film={film} index={index} thing={about} mark={mark} clearMark={() => setMark(undefined)} since={seen.sinceOpen} steering={steering}
+          landed={route.query.get('said') ?? undefined} onFile={bring} />
       </Panel>
     </div>
   );

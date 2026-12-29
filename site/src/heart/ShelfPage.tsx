@@ -1,4 +1,4 @@
-/** What you love: every piece with a heart, newest first. A film plays where it stands, its name opens its page, and its day leads to History. */
+/** What you love: every piece with a heart, newest first. A film plays where it stands, its name opens its page, and its day leads to what happened on it. */
 import { useEffect, useMemo, useState } from 'react';
 import { Plate } from '../lines/Plate.tsx';
 import { go, type Route } from '../route.ts';
@@ -21,7 +21,7 @@ const SceneMenu = ({ places, on, onPick }: { places: Place[]; on?: string; onPic
   </select>
 );
 
-/** Its scene, and the day in History on which it was judged. */
+/** Its scene, and the day on which it was judged. */
 const Whence = ({ of }: { of: Piece }) => <small className="shelf-whence">{of.place && <span>{of.place}</span>}<Link to={of.to}>{of.day}</Link></small>;
 
 function Card({ piece, plays, onPlay }: { piece: Piece; plays: boolean; onPlay: () => void }) {

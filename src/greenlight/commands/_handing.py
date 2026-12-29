@@ -128,6 +128,8 @@ Before a render that costs much: one still, and one stranger who says what they 
     yield from section('BEFORE YOU HAND IN', f'''1. Say what YOU want from this, that nobody ordered: greenlight want {job} "I want ..."
 2. Look again for what we have: greenlight find WORDS
 3. Speak with the others: greenlight room {where if where != "-" else "AREA/PIECE"} say {job} "..."
+   Show them what you make while it is still rough: greenlight feed post {where if where != "-" else "AREA/PIECE"} {job} test FILE "one line"
+   Put GREENLIGHT_ME={job} into the first line of each shell. Then greenlight shows you beneath every answer what the others said to you.
 4. Change one page, check or tool so that the next maker starts further on. Your own layer is {production.shown(production.departments)}/DEPARTMENT/. What holds only for this film goes into {production.shown(production.in_this_film)}/DEPARTMENT.md.
 5. Lay down what you won, every new look, trick or tool, where the next maker can call it: greenlight new stock KIND/NAME "what it is", or the master of the thing.
 6. Write down what you learned: greenlight look-back {job}
