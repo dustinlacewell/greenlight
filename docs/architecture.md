@@ -15,7 +15,7 @@ Greenlight never holds anything that belongs to one film. A production never hol
 ## The parts
 
 - `src/greenlight/` : a Python package without dependencies, and one command, `greenlight`.
-  - `core/` : pure functions on plain text and plain data. No files, no clock, no processes. Page heads, passages, search, verdict grammar, gate rules, queue order, which paths lead to living code.
+  - `core/` : pure functions on plain text and plain data. No files, no clock, no processes. Page heads, passages, search, verdict grammar, gate rules, queue order.
   - `production.py` : the one place that finds `greenlight.json`, and turns names (`vision`, `areas`, `departments`) into folders. Nobody else builds a path.
   - `commands/` : one file for each command. It reads, calls the core, writes, prints.
   - `video/` : tools for finished pictures and films: join, contact sheet, look over, lay beside, strips.
