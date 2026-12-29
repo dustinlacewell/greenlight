@@ -1,8 +1,8 @@
 /** The film on the page and the film in the file: one change at a time, a newer file, a save that fails; and what is asked for first. */
 import { describe, expect, it } from 'vitest';
 import type { Cut } from '../shared/cut.ts';
-import { again, amend, arrived, back, change, INSTEAD, NEWER, nowOf, opened, refused, retry, saved, sent, toSend, unsaved } from '../src/editor/keeping.ts';
-import { row } from '../src/editor/row.ts';
+import { again, amend, arrived, back, change, INSTEAD, NEWER, nowOf, opened, refused, retry, saved, sent, toSend, unsaved } from '../src/cut/keeping.ts';
+import { row } from '../src/screen/row.ts';
 
 const film = (...clips: string[]): Cut => ({ stands: {}, scenes: [{ id: 's', name: 'S', clips: clips.map((c) => ({ id: c, shot: c })) }] });
 const file = (stamp: string, ...clips: string[]) => ({ ...film(...clips), stamp });

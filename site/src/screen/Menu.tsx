@@ -1,11 +1,16 @@
-/** What can be done with a shot or a scene, at the place where it was asked. The arrows walk through it, Esc puts it away. */
+/** What can be done with a thing, at the place where it was asked. The arrows walk through it, Esc puts it away. */
 import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
-import type { Editor } from './editor.ts';
-import { useEditor } from './use.ts';
+import '../styles/glass.css';
+
+export interface Row { text: string; key?: string; do: () => void }
+/** `null`: a line between two groups */
+export type Rows = (Row | null)[];
+/** where it was asked, and what can be done */
+export interface Asked { rows: Rows; x: number; y: number }
 
 const EDGE = 8;
 
-function Open({ editor, menu: { rows, x, y } }: { editor: Editor; menu: NonNullable<Editor['menu']> }) {
+export function Menu({ rows, x, y, onShut }: Asked & { onShut: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = box.current!;
@@ -26,11 +31,7 @@ function Open({ editor, menu: { rows, x, y } }: { editor: Editor; menu: NonNulla
   };
   return (
     <div className="ed-menu" role="menu" ref={box} onKeyDown={walk}>
-      {rows.map((row, i) => (row ? <button key={i} role="menuitem" onClick={() => { editor.shut(); row.do(); }}>{row.text}<span>{row.key}</span></button> : <hr key={i} />))}
+      {rows.map((row, i) => (row ? <button key={i} role="menuitem" onClick={() => { onShut(); row.do(); }}>{row.text}<span>{row.key}</span></button> : <hr key={i} />))}
     </div>
   );
-}
-export function Menu() {
-  const editor = useEditor();
-  return editor.menu ? <Open editor={editor} menu={editor.menu} /> : null;
 }

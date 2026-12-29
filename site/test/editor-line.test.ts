@@ -5,9 +5,10 @@ import { filmTime } from '../shared/film-time.ts';
 import type { Media, Scene, Shot } from '../shared/types.ts';
 import { dropped, edgeMoved, nudged, putAt, sameOrder, sceneNudged, without } from '../src/editor/drop.ts';
 import { boxAt, cuts, fitScale, GAP, GONE, HOLLOW, layOut, LEAST, placeAt, sceneAfter, secondOf, timeAt, xOf } from '../src/editor/layout.ts';
-import { clock, ticks } from '../src/editor/ruler.ts';
-import { toneOf } from '../src/editor/tone.ts';
-import { bars, heightOf } from '../src/editor/wave.ts';
+import { clock } from '../src/screen/clock.ts';
+import { ticks } from '../src/editor/ruler.ts';
+import { toneOf } from '../src/screen/tone.ts';
+import { bars, heightOf } from '../src/screen/wave.ts';
 
 const shot = (id: string, seconds?: number): Shot => {
   const media: Media[] = seconds === undefined ? [] : [{ path: `${id}.mp4`, kind: 'video', mtime: 1, size: 1, seconds }];

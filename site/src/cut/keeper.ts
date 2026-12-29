@@ -6,12 +6,14 @@ import * as K from './keeping.ts';
 const AGAIN_MS = 8000;
 let keeping: K.Keeping | undefined;
 let timer = 0;
+let version = 0;
 const listeners = new Set<() => void>();
 export const onKept = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 
 function set(next: K.Keeping): void {
   if (next === keeping) return;
   keeping = next;
+  version++;
   send();
   for (const f of listeners) f();
 }
@@ -34,6 +36,7 @@ const NONE: Cut = { scenes: [], stands: {} };
 export const keeper = {
   /** Nothing before the page is opened. */
   get now(): Cut { return keeping?.history.now ?? NONE; },
+  get version() { return version; },
   get canUndo() { return !!keeping?.history.past.length; },
   get canRedo() { return !!keeping?.history.next.length; },
   get said() { return keeping?.said ?? ''; },

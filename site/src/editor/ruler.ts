@@ -9,6 +9,3 @@ export function ticks(seconds: number, scale: number): Tick[] {
   const small = step / 5;
   return Array.from({ length: Math.floor(seconds / small + 1e-6) + 1 }, (_, i) => ({ time: i * small, large: i % 5 === 0 }));
 }
-
-/** "1:07": the second that runs, not the nearest one. */
-export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;

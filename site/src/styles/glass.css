@@ -1,0 +1,76 @@
+/* What the page of the film and the page of a shot have in common: the picture with what lies on it, the bar under it, the cards of clips, and the menu.
+   `cutroom` stands on the root of both; twice, so that a button of theirs begins with nothing (base.css, desk.css). */
+.cutroom.cutroom button { border: 0; border-radius: 0; background: none; padding: 0; text-align: left; }
+
+.ed-view { min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; padding: 12px 0 0; }
+.ed-glass { position: relative; width: min(100cqw - 10px, (100cqh - 10px) * 2.39); aspect-ratio: 2.39; border-radius: 9px; overflow: hidden; background: var(--well);
+  box-shadow: 0 0 0 4px var(--hole), 0 5px 0 0 var(--lip); }
+.ed-glass canvas { display: block; width: 100%; height: 100%; background: var(--well); }
+.ed-glass:fullscreen { width: 100%; border-radius: 0; display: grid; place-items: center; }
+.ed-glass:fullscreen canvas { height: auto; }
+.ed-blank { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: var(--s4); text-align: center; color: var(--faint); background: var(--hole); }
+
+/* what lies on the picture while the mouse moves there; the sound stays in sight while it is off */
+.ed-over { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 4px; padding: 34px 10px 8px 16px; color: var(--bright); background: linear-gradient(transparent, var(--shade)); opacity: 0; pointer-events: none; transition: opacity .18s; }
+.cutroom.cutroom .ed-over button { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; }
+.cutroom.cutroom .ed-over button:hover { background: var(--veil); }
+.ed-over .ed-sign { width: 22px; filter: drop-shadow(0 1px 2px var(--shade)); }
+.ed-where { flex: 1; min-width: 0; margin: 0; display: flex; gap: 10px; align-items: baseline; white-space: nowrap; }
+.ed-where a { color: inherit; text-decoration: none; font-weight: 650; font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+.ed-where a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ed-where span { opacity: .72; overflow: hidden; text-overflow: ellipsis; }
+:is(.near .ed-over, .ed-over:has(:focus-visible, .off)) { opacity: 1; }
+:is(.near .ed-over, .ed-over:has(:focus-visible)) :is(a, button), .ed-over .off { pointer-events: auto; }
+.ed-glass:not(.near) .ed-over:has(.off):not(:has(:focus-visible)) { background: none; }
+.ed-glass:not(.near) .ed-over:has(.off):not(:has(:focus-visible)) :is(.ed-where, .ed-full) { visibility: hidden; }
+.ed-glass:fullscreen .ed-over { padding: 60px 24px 20px 28px; }
+.ed-glass:fullscreen:not(.near) { cursor: none; }
+@media (hover: none) { .cutroom.cutroom .ed-over { opacity: 1; background: none; padding: 6px; } .ed-over .ed-where { visibility: hidden; } .ed-over button { pointer-events: auto; } }
+
+/* back and forth, how it runs, and a new scene */
+.ed-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; height: 60px; padding: 0 4px; }
+.ed-go, .ed-tools { display: flex; align-items: center; gap: 4px; }
+.cutroom.cutroom .ed-bar button:not(.ed-key, .ed-add) { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--dim); }
+.cutroom.cutroom .ed-bar button:not(.ed-key, .ed-add):hover:not(:disabled) { color: var(--text); background: var(--touch); }
+.ed-bar button:disabled { opacity: .35; pointer-events: none; }
+.ed-sign { display: block; flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ed-sign.is-dots { stroke-width: 3; }
+.ed-key .ed-sign { width: 19px; fill: currentColor; stroke: none; }
+.cutroom.cutroom .ed-key { display: grid; place-items: center; width: 58px; height: 42px; margin: 0 4px; border-radius: 12px; background: var(--grain), var(--raised); box-shadow: var(--stands); }
+.cutroom.cutroom .ed-key:hover { background: var(--grain), var(--high); }
+.cutroom.cutroom .ed-key:active { transform: translateY(1px); box-shadow: var(--sunk); }
+.ed-clock { min-width: 104px; margin: 0 0 0 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ed-clock b { font-size: 17px; font-weight: 650; }
+.ed-clock span { color: var(--faint); }
+
+/* the cards */
+.ed-set { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 16px 14px; }
+.ed-card { position: relative; min-width: 0; cursor: grab; border-radius: 10px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: pan-y; outline-offset: 2px; }
+.ed-card i { position: relative; display: block; aspect-ratio: 2.39; border-radius: 9px; background: var(--well); overflow: hidden; box-shadow: var(--lying); font-style: normal; }
+.ed-card i::after { content: ''; position: absolute; inset: 0; border-radius: 9px; box-shadow: var(--rim); }
+.ed-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ed-card s { position: absolute; left: 0; top: 50%; width: 100%; translate: 0 -50%; }
+.ed-card em { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--here); }
+.ed-card p { display: flex; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 3px 0; font-size: 14px; line-height: 1.3; }
+.ed-card b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-card span { flex: none; color: var(--faint); font-variant-numeric: tabular-nums; }
+.ed-card:hover b { color: var(--bright); }
+.ed-card.open i { outline: 2px solid var(--here); outline-offset: 1px; }
+.ed-card.open b { color: var(--here); }
+
+/* what can be done, where it was asked */
+.ed-menu { position: fixed; z-index: 30; min-width: 210px; max-width: 300px; max-height: calc(100dvh - 16px); overflow-y: auto; scrollbar-width: thin; padding: 6px; border-radius: 12px; background: var(--grain), var(--lit), var(--raised); box-shadow: var(--stands); }
+.cutroom.cutroom .ed-menu button { display: flex; justify-content: space-between; gap: 20px; width: 100%; padding: 8px 11px; border-radius: 8px; font-size: 14px; }
+.cutroom.cutroom .ed-menu button:is(:hover, :focus-visible) { background: var(--high); outline: none; }
+.ed-menu button span { flex: none; color: var(--faint); font-variant-numeric: tabular-nums; }
+.ed-menu hr { border: 0; height: 1px; background: var(--hair); margin: 5px 8px; }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .ed-view { padding: 0; }
+  .ed-glass { width: min(100cqw, 100cqh * 2.39); border-radius: 0; box-shadow: none; }
+  .ed-bar { height: 64px; gap: 8px; padding: 0 12px; }
+  .ed-bar .ed-clock { margin-left: 4px; min-width: 0; }
+  .cutroom.cutroom .ed-bar button:not(.ed-key, .ed-add) { width: 40px; height: 44px; }
+  .cutroom.cutroom .ed-over button { background: var(--shade); }
+  .cutroom.cutroom .ed-menu button { padding: 12px 11px; font-size: 15px; }
+}

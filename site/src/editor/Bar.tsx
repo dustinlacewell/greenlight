@@ -1,6 +1,6 @@
 /** Under the picture: back and forth in what was changed, how the film runs, and a new scene. */
-import { clock } from './ruler.ts';
-import { Sign } from './signs.tsx';
+import { clock } from '../screen/clock.ts';
+import { Sign } from '../screen/signs.tsx';
 import { useEditor } from './use.ts';
 
 function Clock() {
