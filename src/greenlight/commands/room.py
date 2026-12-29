@@ -8,7 +8,7 @@
 import time
 
 from greenlight.core import pages, talk
-from greenlight.disk import Refusal, append, read, write
+from greenlight.disk import Refusal, append_line, read, write
 
 LOOK_EVERY = 2
 
@@ -44,7 +44,7 @@ def say(production, page, who, words):
         raise Refusal(f'{pages.count(words)} words. One idea a turn, {talk.MOST_WORDS} words at most.')
     day, clock = production.now().split()
     heading = '' if f'# {day}\n' in read(page) else f'# {day}\n\n'
-    append(page, heading + talk.turn(clock, who, words))
+    append_line(page, heading + talk.turn(clock, who, words))
     print(f'said in {production.shown(page)}')
 
 

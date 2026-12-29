@@ -1,7 +1,7 @@
 """Writing down who began."""
 from greenlight.core import jobs
 from greenlight.core.pages import top
-from greenlight.disk import Refusal, append, read, rewrite
+from greenlight.disk import Refusal, append_line, read, rewrite
 
 TITLE = top('who read the vision, the place and the department before a job', 'raw', 'checked', 'written by greenlight begin', 'Begun')
 
@@ -13,7 +13,7 @@ def note(production, job, place, departments):
         raise Refusal(f'`{job}` was the name of a job at {before.place}. A name is never used twice.')
     if not production.begun.exists():
         rewrite(production.begun, lambda text: text or TITLE)
-    append(production.begun, jobs.begun_line(production.now(), job, place, departments))
+    append_line(production.begun, jobs.begun_line(production.now(), job, place, departments))
     for department in departments:
         _journal(production, department)
 

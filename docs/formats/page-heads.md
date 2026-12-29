@@ -31,7 +31,7 @@ from: the light department, 2 March 2027
 
 - **Whole or not at all.** Write a file beside it (`NAME.PROCESS.half`), then move it into place.
 - **One at a time.** Before you read a page in order to rewrite it, create `NAME.lock` so that creation fails if it exists. Remove it afterwards. A lock older than 60 seconds belongs to a program that is gone and may be removed. The command and the site both keep to this.
-- A page to which only lines are added needs no lock if the line is written in one call to a file opened for appending.
+- A page to which only lines are added needs no lock, if each line is written in one call to a file opened for appending and for nothing else. In Python that is `append_line` in `disk.py`: on Windows `O_APPEND` finds the end and writes in two steps, and lines are lost when several write at once.
 
 ## Times
 

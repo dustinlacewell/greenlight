@@ -6,7 +6,7 @@
 Needs week.starts and week.ends in greenlight.json."""
 from greenlight.core import pace
 from greenlight.core.pages import top
-from greenlight.disk import Refusal, append, read, rewrite
+from greenlight.disk import Refusal, append_line, read, rewrite
 
 TITLE = top("how much of the week's budget is used", 'raw', 'recorded', 'written by greenlight pace', 'Pace') + \
     '| when | used | line | what follows |\n|---|---|---|---|\n'
@@ -32,7 +32,7 @@ def run(production, args):
     follows = pace.follows(args.used, line)
     if not production.pace.exists():
         rewrite(production.pace, lambda text: text or TITLE)
-    append(production.pace, f'| {production.now()} | {args.used:.0f} % | {line:.0f} % | {follows} |\n')
+    append_line(production.pace, f'| {production.now()} | {args.used:.0f} % | {line:.0f} % | {follows} |\n')
     print(f'{args.used:.0f} per cent used, the line stands at {line:.0f}: {follows}')
 
 
