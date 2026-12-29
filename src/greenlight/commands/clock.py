@@ -63,11 +63,12 @@ def parts(production):
 
 
 def unreviewed(production):
-    answered = read(production.gates)
+    answered, waiting = read(production.gates), {}
     for r in records(production):
         review = gates.newest(answered, 'review', r['job'])
         if production.counts(r['at'][:16]) and (not review or review[0] < r['at'][:16]):
-            yield f'{r["job"]}: {", ".join(f["path"] for f in r["files"])}'
+            waiting[f'{r["job"]}: {", ".join(f["path"] for f in r["files"])}'] = True
+    return waiting
 
 
 def house(production):

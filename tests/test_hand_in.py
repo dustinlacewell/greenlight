@@ -72,6 +72,14 @@ class HandIn(studio.Studio):
             self.write(BACK, look_back(changed=f'changed: `studio/{name}`'))
             self.refused('names no file that was really changed')
 
+    def test_what_was_won_may_be_a_picture(self):
+        self.learn()
+        (self.top / 'studio/stock/matter/mud/proof.png').write_bytes(b'\x89PNG\xff\xfe')
+        self.write(BACK, look_back(won='Won: mud that keeps the print of the hull -> kept: `studio/stock/matter/mud/proof.png`'))
+        said = self.yes('hand-in', 'fall', FILM)
+        self.assertIn('proof.png', said)
+        self.assertNotIn('\ufffd', said)
+
     def test_an_honest_nothing(self):
         self.write(BACK, look_back('Nothing new', 'Nothing won: all fine'))
         self.refused('names no file')

@@ -19,7 +19,14 @@ def difference(production, path, since):
         lines = _git(production, 'diff', '-U1', '--ignore-space-at-eol', base, '--', name)
         found = re.search(r'^(@@|Binary files).*', lines, re.M | re.S)
         return found[0].rstrip('\n')[:MOST] if found else None
-    return '\n'.join('+' + line for line in read(path).rstrip('\n').split('\n'))[:MOST] if touched else None
+    return _all_new(path)[:MOST] if touched else None
+
+
+def _all_new(path):
+    text = read(path)
+    if '\ufffd' in text:
+        return ''       # a picture, a film, a sound
+    return '\n'.join('+' + line for line in text.rstrip('\n').split('\n'))
 
 
 def _in_git(production):
