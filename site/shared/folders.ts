@@ -67,6 +67,9 @@ export const pages = {
   get index() { return `${DIR.record}/index.json`; },
   get efforts() { return `${DIR.efforts}/efforts.json`; },
   get steps() { return `${DIR.efforts}/steps.jsonl`; },
+  /** the line of the card, kept by `greenlight` */
+  get line() { return `${DIR.cache}/greenlight/queue/card`; },
+  /** what the jobs noted of their pictures and turns */
   get queue() { return `${DIR.cache}/gpu_queue`; },
   get jobs() { return `${DIR.cache}/now`; },
   /** the site's own small pictures: all of it may be deleted */

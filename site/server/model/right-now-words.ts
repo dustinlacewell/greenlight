@@ -17,16 +17,6 @@ export function answers(words: string[], path: string): number {
   }, 0);
 }
 
-export interface Ticket { key: string; who: string; what: string; pid: number; came: number; since?: number }
-/** One ticket of the queue: json, filled up with blanks. */
-export function readTicket(key: string, raw: string): Ticket | undefined {
-  try {
-    const d = JSON.parse(raw);
-    if (typeof d.who !== 'string' || typeof d.pid !== 'number' || typeof d.came !== 'number') return;
-    return { key, who: d.who, what: String(d.what ?? ''), pid: d.pid, came: d.came * 1000, since: typeof d.since === 'number' ? d.since * 1000 : undefined };
-  } catch { return; }
-}
-
 /** The last "30 of 178" a program wrote. */
 export function countIn(log: string): { done: number; of: number } | undefined {
   const m = [...log.matchAll(/\b(\d{1,5}) of (\d{1,5})\b/g)].pop();

@@ -11,26 +11,17 @@ import { join } from 'node:path';
 import type { CardJob, Maker, Pic, RightNow } from '../../shared/right-now.ts';
 import type { BoardRow } from '../../shared/types.ts';
 import { bestFirst, jobKey, sureness, type Note } from '../model/card-pictures.ts';
-import { answers, countIn, deptOf, howMany, nameOf, readTicket, readyAt, said, talksFor, tokens, workWords, type Ticket } from '../model/right-now-words.ts';
+import { answers, countIn, deptOf, howMany, nameOf, readyAt, said, talksFor, tokens, workWords } from '../model/right-now-words.ts';
+import type { Ticket } from '../model/line-order.ts';
 import type { TalkRow } from '../model/studio-talks.ts';
 import { readBoard } from './board.ts';
+import { cardLine } from './card-line.ts';
 import { cardNotes, there } from './card-notes.ts';
 import { eye, type Eye } from './right-now-disk.ts';
 import { mtime, read } from './studio-disk.ts';
 import { rows } from './studio-record.ts';
 
 const HOUR = 3_600_000;
-
-/** A program that is there answers to its number. A ticket whose program ended is a dead one. */
-const alive = (pid: number): boolean => { try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; } };
-
-function line(root: string): Ticket[] {
-  let names: string[];
-  try { names = readdirSync(join(root, pages.queue)).filter((n) => n.endsWith('.ticket')).sort(); } catch { return []; }
-  return names.flatMap((n) => {
-    try { const t = readTicket(n.slice(0, -7), readFileSync(join(root, pages.queue, n), 'utf8')); return t && alive(t.pid) ? [t] : []; } catch { return []; }
-  });
-}
 
 /** cache/now/<id>.json: what a program says of itself (the queue's page). It counts while the program lives. */
 interface Said { pid?: number; film?: string; shot?: string; done?: number; of?: number; picture?: string }
@@ -177,7 +168,7 @@ export async function rightNow(root: string, now = Date.now()): Promise<RightNow
   const thing = thingFinder(root);
   const crew = await makers(root, now, all, look, thing);
   const own = lines(root);
-  const queue = line(root);
+  const queue = cardLine(root, now);
   const notes = await cardNotes(root);
   const jobs = await Promise.all(queue.map(async (t) => ({ t, j: await job(root, t, all, look, thing, crew, own.find((o) => o.pid === t.pid), notes.get(jobKey(t.who, t.what)) ?? [], now) })));
   const holder = jobs.find((x) => x.t.since);
@@ -198,7 +189,7 @@ export async function rightNow(root: string, now = Date.now()): Promise<RightNow
   const lock = holder ? undefined : hourOf(`${DIR.cache}/gpu_long.lock`);
   return {
     at: now, makers: crew.map((c) => c.maker),
-    card: { holder: holder?.j, waits: waits.map((w) => w.j), freeSince: holder ? undefined : hourOf(`${pages.queue}/log.txt`),
+    card: { holder: holder?.j, waits: waits.map((w) => w.j), freeSince: holder ? undefined : hourOf(`${pages.line}/log.txt`),
       // between two turns the lock stands for a moment without a name
       outside: lock && now - lock > 15_000 ? true : undefined },
   };

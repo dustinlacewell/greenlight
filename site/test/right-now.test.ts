@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { countIn, readTicket, readyAt, said, talksFor, workWords } from '../server/model/right-now-words.ts';
+import { readTicket } from '../server/model/line-order.ts';
+import { countIn, readyAt, said, talksFor, workWords } from '../server/model/right-now-words.ts';
 import { rightNow } from '../server/read/right-now.ts';
 import { closes } from '../server/read/right-now-disk.ts';
 
@@ -16,8 +17,12 @@ function put(path: string, body: string | Buffer, ts = NOW) {
   writeFileSync(join(root, path), body);
   utimesSync(join(root, path), ts / 1000, ts / 1000);
 }
-const ticket = (n: string, what: string, more: object = {}) =>
-  put(`cache/gpu_queue/${n}.ticket`, JSON.stringify({ who: 'market', what, pid: process.pid, came: (NOW - 10 * MIN) / 1000, ...more }).padEnd(1500));
+const words = (what: string, more: object = {}) => JSON.stringify({ who: 'market', what, came: (NOW - 10 * MIN) / 1000, guess: 20, ...more }).padEnd(1500);
+/** One that waits. `n`: its place in the order of coming. */
+const waits = (n: number, what: string, more: object = {}, pid = process.pid) => put(`cache/greenlight/queue/card/tickets/${String(n).padStart(20, '0')}-${pid}-1.json`, words(what, more));
+/** The one that draws. */
+const draws = (what: string, more: object = {}, pid = process.pid) =>
+  put('cache/greenlight/queue/card/holder', words(what, { since: (NOW - 5 * MIN) / 1000, process: pid, ticket: `00000000000000000000-${pid}-1.json`, ...more }));
 const board = (...rows: string[]) => put('studio/departments/production/open/board.md',
   ['| scene | stage | who | began | minutes | what it must hand over |', '|---|---|---|---|---|---|', ...rows].join('\n'));
 
@@ -35,14 +40,15 @@ test('the film on the card shows its newest whole picture, never one half writte
   put('studio/areas/market/stroll/build/shuts/frames/0001.png', PNG, NOW - 3 * MIN);
   put('studio/areas/market/stroll/build/shuts/frames/0002.png', PNG, NOW - 2 * MIN);
   put('studio/areas/market/stroll/build/shuts/frames/0003.png', PNG.subarray(0, 30), NOW - MIN);
-  ticket('1', 'stroll shuts, film', { since: (NOW - 5 * MIN) / 1000 });
+  draws('stroll shuts, film');
   const { card } = await rightNow(root, NOW);
   expect(card.holder?.picture?.path).toBe('studio/areas/market/stroll/build/shuts/frames/0002.png');
 });
 
 test('the ticket of a program that has ended is nobody', async () => {
-  ticket('1', 'stroll shuts', { pid: DEAD, since: NOW / 1000 });
-  ticket('2', 'stroll page');
+  draws('stroll shuts', {}, DEAD);
+  waits(1, 'stroll fog', {}, DEAD);
+  waits(2, 'stroll page');
   const { card, makers } = await rightNow(root, NOW);
   expect(card.holder).toBeUndefined();
   expect(card.waits.map((w) => w.name)).toEqual(['Stroll page']);
@@ -51,9 +57,23 @@ test('the ticket of a program that has ended is nobody', async () => {
 
 test('a program tells of itself in cache/now', async () => {
   put('studio/areas/harbour/a/1.png', PNG);
-  ticket('1', 'x', { since: NOW / 1000 });
+  draws('x', { since: NOW / 1000 });
   put('cache/now/fall.json', JSON.stringify({ pid: process.pid, film: 'The fall', done: 12, of: 90, picture: 'studio/areas/harbour/a/1.png' }));
   expect((await rightNow(root, NOW)).card.holder).toMatchObject({ name: 'The fall', done: 12, of: 90, picture: { path: 'studio/areas/harbour/a/1.png' } });
+});
+
+test('who draws and who waits come from the line of greenlight, in the order of their turns', async () => {
+  put('cache/gpu_long.lock', '', NOW - MIN);
+  draws('stroll fog');
+  waits(1, 'stroll long film', { came: (NOW - 5 * MIN) / 1000, guess: 300 });
+  waits(2, 'stroll look', { came: (NOW - 2 * MIN) / 1000, guess: 5 });
+  waits(3, 'stroll dust', { behind: true });
+  const { card } = await rightNow(root, NOW);
+  expect(card.outside).toBeUndefined();
+  expect(card.holder?.name).toBe('Stroll fog');
+  expect(card.waits.map((w) => w.name)).toEqual(['Stroll look', 'Stroll long film', 'Stroll dust']);
+  draws('stroll fog', { over: true });
+  expect((await rightNow(root, NOW)).card.holder).toBeUndefined();
 });
 
 test('a lock without a name counts as a stranger only when it stays', async () => {
