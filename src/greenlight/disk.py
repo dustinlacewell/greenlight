@@ -16,9 +16,13 @@ class Refusal(Exception):
 def read(path):
     """The page as text, or '' when there is none. Accepts a byte order mark and Windows line ends."""
     path = Path(path)
-    if not path.is_file():
+    if path.is_dir():
         return ''
-    return path.read_text(encoding='utf-8-sig', errors='replace').replace('\r\n', '\n')
+    try:
+        text = _patiently(lambda: path.read_text(encoding='utf-8-sig', errors='replace'))
+    except (FileNotFoundError, NotADirectoryError):
+        return ''
+    return text.replace('\r\n', '\n')
 
 
 def write(path, text):
@@ -27,18 +31,21 @@ def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
     half = path.with_name(f'{path.name}.{os.getpid()}.half')
     half.write_text(text, encoding='utf-8', newline='\n')
-    _move(half, path)
+    try:
+        _patiently(lambda: os.replace(half, path))
+    except PermissionError:
+        half.unlink(missing_ok=True)
+        raise
 
 
-def _move(half, path, patience=5):
-    """Windows refuses to replace a file while somebody reads it, so try for a moment."""
+def _patiently(act, patience=5):
+    """Windows refuses to read, replace or delete a file at the moment somebody else has it in hand: try for a moment."""
     end = time.time() + patience
     while True:
         try:
-            return os.replace(half, path)
+            return act()
         except PermissionError:
             if time.time() > end:
-                half.unlink(missing_ok=True)
                 raise
             time.sleep(.02)
 
@@ -47,19 +54,8 @@ def append_line(path, line):
     """Adds to the end of a page, whole, while others do the same; a missing line end is put there. No lock is needed."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    _at_the_end(path, (line if line.endswith('\n') else line + '\n').encode('utf-8'))
-
-
-def _at_the_end(path, data, patience=5):
-    """Windows refuses while somebody puts a new page in the place of this one, so try for a moment."""
-    end = time.time() + patience
-    while True:
-        try:
-            return _append(path, data)
-        except PermissionError:
-            if time.time() > end:
-                raise
-            time.sleep(.02)
+    data = (line if line.endswith('\n') else line + '\n').encode('utf-8')
+    _patiently(lambda: _append(path, data))
 
 
 if os.name == 'nt':
@@ -97,8 +93,9 @@ def alone(path, patience=15):
     try:
         yield
     finally:
+        # A lock that stays behind would shut everybody out for a minute.
         with contextlib.suppress(OSError):
-            lock.unlink()
+            _patiently(lambda: lock.unlink(missing_ok=True))
 
 
 def _take(lock):

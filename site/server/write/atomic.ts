@@ -4,20 +4,26 @@ import { dirname } from 'node:path';
 
 const pause = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
+const IN_HAND = ['EPERM', 'EACCES', 'EBUSY'];
+
+/** Windows refuses to rename or delete a file at the moment somebody else has it in hand: wait and try again. */
+function patiently(act: () => void): void {
+  for (let tries = 0; ; tries++) {
+    try { return act(); } catch (e) {
+      if (tries >= 20 || !IN_HAND.includes((e as NodeJS.ErrnoException).code ?? '')) throw e;
+      pause(50);
+    }
+  }
+}
+
 /** The whole file is written under another name, then renamed: a reader never sees half of it. */
 export function writeWhole(path: string, data: string | Buffer): void {
   mkdirSync(dirname(path), { recursive: true });
   const half = `${path}.${process.pid}.half`;
   writeFileSync(half, data);
-  for (let tries = 0; ; tries++) {
-    try {
-      renameSync(half, path);
-      return;
-    } catch (e) {
-      // Windows refuses while somebody holds the old file open: wait and try again.
-      if (tries >= 20) { rmSync(half, { force: true }); throw e; }
-      pause(50);
-    }
+  try { patiently(() => renameSync(half, path)); } catch (e) {
+    rmSync(half, { force: true });
+    throw e;
   }
 }
 
@@ -27,10 +33,12 @@ const PATIENCE = 5_000;
 
 function take(lock: string): boolean {
   try { closeSync(openSync(lock, 'wx')); return true; } catch (e) {
-    if (!['EEXIST', 'EPERM', 'EACCES'].includes((e as NodeJS.ErrnoException).code ?? '')) throw e;
+    if (!['EEXIST', ...IN_HAND].includes((e as NodeJS.ErrnoException).code ?? '')) throw e;
   }
-  const held = statSync(lock, { throwIfNoEntry: false });
-  if (held && Date.now() - held.mtimeMs > DEAD) rmSync(lock, { force: true });
+  try {
+    const held = statSync(lock, { throwIfNoEntry: false });
+    if (held && Date.now() - held.mtimeMs > DEAD) rmSync(lock, { force: true });
+  } catch { /* it is being taken away at this moment */ }
   return false;
 }
 
@@ -41,5 +49,8 @@ export function locked<T>(path: string, job: () => T): T {
   for (const end = Date.now() + PATIENCE; !take(lock); pause(50)) {
     if (Date.now() > end) throw new Error(`${lock} is held by somebody else`);
   }
-  try { return job(); } finally { rmSync(lock, { force: true }); }
+  try { return job(); } finally {
+    // What was written stays written: a lock that can't be taken away now is dead in a minute.
+    try { patiently(() => rmSync(lock, { force: true })); } catch { /* the next one waits */ }
+  }
 }

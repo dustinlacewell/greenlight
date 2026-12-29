@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 import unittest
 
 import studio
@@ -90,6 +91,7 @@ class HandIn(studio.Studio):
         self.learn()
         self.write(BACK, look_back())
         self.yes('hand-in', 'fall', FILM)
+        os.utime(self.top / BACK, (time.time() - 5,) * 2)  # two files of one moment have one time
         self.write('studio/output/b.png', 'two')
         self.assertIn('older than this piece', self.no('hand-in', 'fall', 'studio/output/b.png'))
         self.write(BACK, look_back() + '\n')
