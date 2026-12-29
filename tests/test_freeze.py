@@ -11,7 +11,7 @@ import studio
 from greenlight.core.living import LEAD, LEAVE, REFUSE, Living, silent, top_pattern
 from greenlight.disk import Refusal, read, write
 from greenlight.queue import time_limit
-from greenlight.queue.freeze import Freezer
+from greenlight.queue.freeze import MARK, Freezer
 
 
 class InAProduction(unittest.TestCase):
@@ -37,7 +37,7 @@ class InAProduction(unittest.TestCase):
 class Copying(InAProduction):
     def test_the_program_and_the_named_folders_come_along_and_keep_their_places(self):
         self.freeze('import near\n', 'stock/fog')
-        there = sorted(p.relative_to(self.copy.folder).as_posix() for p in self.copy.folder.rglob('*') if p.is_file())
+        there = sorted(p.relative_to(self.copy.folder).as_posix() for p in self.copy.folder.rglob('*') if p.is_file() and p.name != MARK)
         self.assertEqual(there, ['areas/quay/draw.py', 'areas/quay/near.cu', 'stock/fog/deep/more.cuh', 'stock/fog/fog.json', 'stock/fog/fog.py'])
 
     def test_a_later_change_does_not_reach_it(self):
@@ -61,10 +61,14 @@ class Copying(InAProduction):
     def test_old_copies_go_and_new_ones_stay(self):
         self.freeze('new\n')
         old = self.top / 'cache/frozen/old'
-        old.mkdir()
-        os.utime(old, (0, time.time() - 15 * 86400))
+        of_another = self.top / 'cache/frozen/of-another-tool'
+        for folder, name in ((old, MARK), (of_another, 'page.py')):
+            folder.mkdir()
+            (folder / name).touch()
+            for each in (folder / name, folder):
+                os.utime(each, (0, time.time() - 15 * 86400))
         self.freezer.clear_old()
-        self.assertEqual((old.exists(), self.copy.folder.exists()), (False, True))
+        self.assertEqual((old.exists(), self.copy.folder.exists(), of_another.exists()), (False, True, True))
 
 
 class Leading(InAProduction):
@@ -202,7 +206,7 @@ class Send(studio.Studio):
         name = self.program('import sys, near, pathlib\npathlib.Path(sys.argv[1]).write_text(f"{near.word} {__file__}")\n')
         said = self.yes('card', 'send', 'light', 'one still', name, '--through', f'"{Path(sys.executable).as_posix()}"', '--', self.top / 'out.txt')
         copy = said.split('copy: ')[1].split('\n')[0]
-        self.assertEqual(self.page('out.txt'), f'frozen {Path(copy) / name}')
+        self.assertEqual(self.page('out.txt'), f'frozen {self.top / copy / name}')
         self.assertNotIn('living file', said)
 
     def test_a_path_put_together_while_it_ran_is_noted(self):

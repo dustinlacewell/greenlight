@@ -39,6 +39,7 @@ DEFAULTS = {
         'old_lock': '',
         'ordinary': [],
         'memory': {'soft': 10, 'hard': 14},
+        'frozen': '',
         'living': [],
         'may_read_living': [],
         'code': [],

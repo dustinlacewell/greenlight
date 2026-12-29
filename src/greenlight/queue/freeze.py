@@ -23,6 +23,7 @@ LARGEST = 2_000_000                       # a larger file of code is a table; th
 TABLES = ('.npy', '.npz', '.bin')         # linked, not copied: they are large and seldom change
 DEEP = 3                                  # folders deep that a folder named by the maker is copied
 TREE = 1500, 25_000_000                   # files and bytes of code that one path may bring along
+MARK = '.greenlight-copy'
 KEPT_DAYS = 14
 
 
@@ -61,11 +62,11 @@ class Freezer:
             raise Refusal(f'{path} does not lie in {self.top}.') from None
 
     def clear_old(self):
-        """Copies of two weeks ago; no job waits so long"""
-        for old in self.folder.glob('*'):
+        """Copies of two weeks ago; no job waits so long. Only those with our mark: other tools may keep theirs beside them"""
+        for mark in self.folder.glob(f'*/{MARK}'):
             with contextlib.suppress(OSError):
-                if self.clock() - old.stat().st_mtime > KEPT_DAYS * 86400:
-                    shutil.rmtree(old, ignore_errors=True)
+                if self.clock() - mark.stat().st_mtime > KEPT_DAYS * 86400:
+                    shutil.rmtree(mark.parent, ignore_errors=True)
 
     # ---- what core/living.py asks
     def kind(self, way):
@@ -102,6 +103,7 @@ class Freezer:
         for more in ('', *(f'-{n}' for n in range(2, 1000))):
             with contextlib.suppress(FileExistsError):
                 (self.folder / (name + more)).mkdir(parents=True)
+                (self.folder / (name + more) / MARK).touch()
                 return self.folder / (name + more)
 
     def _walk(self, way, deep=None):

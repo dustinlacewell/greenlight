@@ -13,7 +13,7 @@ Who draws on the graphics card, who waits, and who has drawn. It lies in `CACHE/
 
 **Only a locked file counts.** Each program keeps its file open and locked. When it ends, however it ends, the system lets go of the lock, and the next one clears the file away. So a reader must not believe a file that lies there: `greenlight card status` says who truly lives.
 
-Frozen copies lie in `CACHE/greenlight/frozen/WHO-DATE-TIME-NUMBER/`, each page at its place below the top of the production. A copy goes after two weeks. `reads-living-code.txt` in it names the living pages that the job read all the same, one a line.
+Frozen copies lie in `CACHE/greenlight/frozen/WHO-DATE-TIME-NUMBER/`, each page at its place below the top of the production. (or where `queue.frozen` says). A copy goes after two weeks; it is known by the empty file `.greenlight-copy`. `reads-living-code.txt` in it names the living pages that the job read all the same, one a line.
 
 A ticket, and the holder:
 

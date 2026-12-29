@@ -85,7 +85,7 @@ def send(production, its_line, args):
             to_stderr(f'  {page}:{line_}: {words}   ({why})')
         if not args.living_ok:
             raise Refusal('Not sent. Take such paths from os.path.dirname(__file__), or say why it is safe: --living-ok "why"')
-    print(f'copy: {copy.folder}', flush=True)
+    print(f'copy: {copy.folder.relative_to(production.top).as_posix()}', flush=True)
     if args.only_look:
         return 0
     through = shlex.split(args.through) if args.through else [shutil.which('python') or sys.executable]

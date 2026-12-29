@@ -13,7 +13,8 @@ ON_START = Path(__file__).with_name('on_start')
 
 
 def make(production, who, program, folders):
-    freezer = Freezer(production.top, production.own_cache / 'frozen', living.Living(**_words(production)))
+    place = production.settings['queue']['frozen']
+    freezer = Freezer(production.top, production.top / place if place else production.own_cache / 'frozen', living.Living(**_words(production)))
     _no_living_code_in_pythonpath(freezer)
     freezer.clear_old()
     return freezer.freeze(who, program, folders)
