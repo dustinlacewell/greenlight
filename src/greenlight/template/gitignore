@@ -1,5 +1,6 @@
 # Greenlight's own state, scratch files, and large files that a recipe makes again
 cache/
+__pycache__/
 *.lock
 *.half
 .heard-*
