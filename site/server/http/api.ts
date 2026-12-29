@@ -14,6 +14,7 @@ import { arrivedData, pictureIds, takePicture } from '../write/pictures.ts';
 import { sizeOf } from '../read/made-disk.ts';
 import { strip } from '../read/stranger-strip.ts';
 import { markRead } from '../write/bell.ts';
+import { setCut } from '../write/cut.ts';
 import { addComment } from '../write/feed.ts';
 import { setHeart } from '../write/heart.ts';
 import { addNote, closeGreenNotes } from '../write/notes.ts';
@@ -107,6 +108,7 @@ async function change(path: string, data: any, ctx: Ctx): Promise<unknown> {
   if (path === '/api/verdict') return once(ctx.root, data.try, () => giveVerdict(ctx.root, data));
   if (path === '/api/picture') return takePicture(ctx.root, data);
   if (path === '/api/heart') return oneAtATime(() => setHeart(ctx.root, data));
+  if (path === '/api/cut') return oneAtATime(() => setCut(ctx.root, data));
   if (path === '/api/answer') return takeAnswer(ctx.root, data);
   if (path === '/api/reference') {
     // Several pictures are several references, with the same words.

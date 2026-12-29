@@ -1,4 +1,5 @@
 import { production } from '../production.ts';
+import { filesOf } from '../../shared/cut.ts';
 import type { State } from '../../shared/types.ts';
 import type { HashOf } from '../media/hash.ts';
 import type { LengthOf } from '../media/lengths.ts';
@@ -9,6 +10,7 @@ import { feedPages, readFeeds } from '../read/feeds.ts';
 import { asks } from './asks.ts';
 import { waiting } from './day.ts';
 import { choices, film } from './film.ts';
+import { cut } from './cut.ts';
 import { hearts } from './hearts.ts';
 import { link } from './link.ts';
 import { references } from './references.ts';
@@ -19,12 +21,13 @@ import { talk } from './talk.ts';
 export function assemble(root: string, now = new Date(), lengthOf: LengthOf = () => undefined, hashOf: HashOf = () => undefined): State {
   const r = reader(root);
   const src = sources(root, r, now);
-  const sections = film(root, r, src, lengthOf);
+  const order = cut(r, src.timeline.sections.flatMap((s) => s.scenes));
+  const sections = film(root, r, src, lengthOf, filesOf(order));
   const entries = talk(root, r, src);
   const offers = choices(r, src);
   const seconds = sections.flatMap((s) => s.scenes).reduce((n, c) => n + c.seconds, 0);
   return {
-    title: src.timeline.title || production.name, editable: !!src.timeline.editable, seconds, sections, entries, board: src.board.rows,
+    title: src.timeline.title || production.name, editable: !!src.timeline.editable, seconds, sections, entries, cut: order, board: src.board.rows,
     choices: offers, asks: asks(r, src), waiting: waiting(src, sections, entries, offers), next: src.timeline.next,
     underWay: [...new Set(effortsIn(root).filter((e) => e.state === 'working').flatMap((e) => e.shots))],
     inHand: src.board.inHand, dailies: src.board.dailies, after: src.board.after, now: src.now,
