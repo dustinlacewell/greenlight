@@ -38,7 +38,14 @@ export function standingShowings(entries: Entry[], shots: ReadonlySet<string>): 
   });
 }
 
-/** Choices without an answer, showings without a verdict, and planned shots or concepts without a green light. */
+/** A choice is over once the patron has judged something else of the same shot that came to them later: the work went on. Pure. */
+function wentOn({ thing, ts, options }: Choice, entries: Entry[]): boolean {
+  const offered = new Set(options.map((o) => o.media.path));
+  const later = new Set(entries.filter((e) => e.kind === 'shown' && e.file && e.ts > ts && !offered.has(e.file)).map((e) => e.file));
+  return entries.some((e) => !!e.grade && later.has(e.file) && e.links.includes(thing));
+}
+
+/** Choices without an answer, showings without a verdict, and concepts without a green light. A shot that is only planned asks nothing. */
 export function waiting(src: Sources, sections: Section[], entries: Entry[], choices: Choice[] = []): Waiting[] {
   // A card answered in words, with nothing picked, is answered.
   const taken = new Set(src.notes.flatMap((n) => (n.words.startsWith('Took back: ') ? [n.words.slice('Took back: '.length)] : [])));
@@ -58,7 +65,7 @@ export function waiting(src: Sources, sections: Section[], entries: Entry[], cho
     const files = c.options.map((o) => o.media.path);
     for (const file of files) inChoice.add(file);
     const pick = scene.shots.find((s) => s.id === c.thing)!.pick;
-    const decided = (!!pick && files.includes(pick)) || !!c.refused || !!c.several || !!c.marked || files.every((f) => judged.has(f));
+    const decided = (!!pick && files.includes(pick)) || !!c.refused || !!c.several || !!c.marked || files.every((f) => judged.has(f)) || wentOn(c, entries);
     const row: Waiting = { type: 'choice', title: `${scene.name}: ${files.length} to choose from`, detail: 'Mark each one.',
       file: files[0], thing: c.thing, ts: c.ts };
     return decided ? [] : [row];
@@ -73,8 +80,7 @@ export function waiting(src: Sources, sections: Section[], entries: Entry[], cho
     out.push({ type: 'showing', title, detail: e.body, file, thing: e.links[0], ts: e.ts });
   }
   for (const shot of sections.flatMap((s) => s.scenes).flatMap((c) => c.shots)) {
-    // Where the crew keeps the order, a piece that is only planned has nothing to look at yet.
-    if ((shot.state === 'concept' || (src.timeline.editable && shot.state === 'planned')) && !shot.green && !worded.some((n) => n.id === shot.id))
+    if (shot.state === 'concept' && !shot.green && !worded.some((n) => n.id === shot.id))
       out.push({ type: 'concept', title: shot.name, detail: shot.line, thing: shot.id, file: shot.best?.path, ts: 0 });
   }
   return out;

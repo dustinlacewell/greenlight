@@ -1,4 +1,6 @@
 /** What waits for their word: every showing is asked about until it is judged, or a later one of its kind takes its place. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { inShowingOrder } from '../src/deck/cards.ts';
 import type { Card } from '../src/deck/cards.ts';
@@ -53,6 +55,40 @@ describe('films that belong to a whole part of the film, and to no shot of it', 
   it('take the place of their own earlier version', () => {
     expect(stand(shown(9, 'bell/bell-gull-1.mp4'), shown(13, 'bell/bell-gull-2.mp4'))).toEqual(['bell-gull-2.mp4']);
   });
+});
+
+describe('a shot that took older tries into itself', () => {
+  const OLD = 'studio/output/opening/first-tries';
+  /** The quay gate with `first-tries` as one of its pieces: three options were offered there, then these films of the gate came. */
+  function after(later: string[], judged: string[]): string[] {
+    const f = fixture();
+    made.push(f.remove);
+    const film = JSON.parse(readFileSync(join(f.root, 'studio/vision/timeline.json'), 'utf8'));
+    const shot = film.sections[0].scenes[0].shots.find((s: { id: string }) => s.id === 'quay-gate');
+    shot.pieces = [{ name: 'First tries', where: [OLD] }];
+    f.put('studio/vision/timeline.json', JSON.stringify(film));
+    const options = [1, 2, 3].map((n) => `${OLD}/${n}.mp4`);
+    for (const file of [...options, ...later]) f.put(file, '01');
+    f.put('studio/verdicts/sent.md', `# Shown\n\n${[...options.map((file, i) => `- 2026-12-26 12:00 | \`${file}\` | 0b5cfa | Option ${i + 1}: A try.`), ...later.map((file) => `- 2026-12-27 12:00 | \`${file}\` | 0b5cfa | The gate.`)].join('\n')}\n`);
+    f.put('studio/verdicts/opening.md', judged.map((file) => `## A look\n- **the work:** \`${file}\`\n- **words:** "yes" (2026-12-27 19:00; typed)\n- **verdict:** loved\n`).join('\n'));
+    return assemble(f.root).waiting.filter((w) => w.thing === 'quay-gate' || w.file?.startsWith(OLD)).map((w) => `${w.type} ${w.file}`);
+  }
+  const gate = `${DIR}/gate.mp4`;
+  it('asks about the options as one choice of that shot', () => expect(after([], [])).toEqual([`choice ${OLD}/1.mp4`]));
+  it('and still does while the newer film has no verdict', () => expect(after([gate], [])).toEqual([`choice ${OLD}/1.mp4`, `showing ${gate}`]));
+  it('but no longer once a newer film of the shot was judged', () => expect(after([gate], [gate])).toEqual([]));
+});
+
+it('a shot that is only planned asks nothing, a concept does', () => {
+  const asks = (state: string) => {
+    const f = fixture();
+    made.push(f.remove);
+    const film = JSON.parse(readFileSync(join(f.root, 'studio/vision/timeline.json'), 'utf8'));
+    film.sections[0].scenes[0].shots.push({ id: 'low-tide', name: 'Low tide', state, line: 'The sea is gone.', where: [] });
+    f.put('studio/vision/timeline.json', JSON.stringify(film));
+    return assemble(f.root).waiting.filter((w) => w.thing === 'low-tide').map((w) => w.type);
+  };
+  expect([asks('planned'), asks('concept')]).toEqual([[], ['concept']]);
 });
 
 describe('two cards of one shot at the desk', () => {

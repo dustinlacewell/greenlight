@@ -20,16 +20,19 @@ export function under(path: string, pattern: string): boolean {
   return new RegExp(`^${escape(p).replace(/\\\*/g, '[^/]*')}(/.*)?$`, 'i').test(path);
 }
 
+/** Where the work on a shot lies: its own places, and those of the tries that lie inside it. */
+const placesOf = (shot: RawShot) => [...shot.where, ...(shot.pieces ?? []).flatMap((p) => p.where)];
+
 function named(shot: RawShot, text: string): boolean {
   const capitals = shot.name === shot.name.toUpperCase();
   const byName = shot.name.length >= 4 && new RegExp(`\\b${escape(shot.name)}\\b`, capitals ? '' : 'i').test(text);
   const byId = shot.id.includes('-') && new RegExp(`(^|[^\\w-])${escape(shot.id)}($|[^\\w-])`).test(text);
-  return byName || byId || shot.where.some((w) => w.includes('/') && text.includes(w.replace(/\*.*$/, '')));
+  return byName || byId || placesOf(shot).some((w) => w.includes('/') && text.includes(w.replace(/\*.*$/, '')));
 }
 
 function shotMatch(shot: RawShot, a: About): boolean {
   const paths = [a.file, a.source].filter((p): p is string => !!p);
-  if (paths.some((p) => p === shot.pick || shot.where.some((w) => under(p, w)))) return true;
+  if (paths.some((p) => p === shot.pick || placesOf(shot).some((w) => under(p, w)))) return true;
   return !!a.text && named(shot, a.text);
 }
 
