@@ -1,0 +1,30 @@
+# The director's talk
+
+`record/director.jsonl`: everything the patron and the director said to each other on the site's page "Director". One line of JSON for each message, oldest first. Lines are only ever added, each in one write. A director that begins anew reads the end of it.
+
+```json
+{"id":"m-4f0c1b7a92de","at":"2027-03-02 14:05","who":"patron","words":"The gull is too clean.","on":{"thing":"harbour/first-boat","file":"studio/output/harbour/first-boat/tilt-2.mp4","second":12.4}}
+{"id":"m-8be21d3305aa","at":"2027-03-02 14:06","who":"director","words":"Yes. I send it back to matter. You see the next one at 15:00."}
+{"id":"m-c07714d2e9f1","at":"2027-03-02 14:06","who":"director","kind":"question","words":"The director wants to run a command: Join the two halves"}
+{"id":"m-19aa5e60b3c8","at":"2027-03-02 14:07","who":"patron","kind":"answer","to":"m-c07714d2e9f1","yes":true,"words":"Yes"}
+{"id":"m-e3d09c418f27","at":"2027-03-02 18:30","who":"site","words":"A new director has begun. It reads the pages of the film and this talk first."}
+```
+
+| key | what stands there |
+|---|---|
+| `id` | `m-` and 12 signs. It names the message for good, also in the address `/director#ID`. |
+| `at` | when it was written, as in [the page heads](page-heads.md) |
+| `who` | `patron`, `director`, or `site`: what the site itself says of the talk |
+| `words` | as they were typed, with line breaks. The director writes simple Markdown. |
+| `kind` | missing for plain words. `question`: the director asks whether it may do something. `answer`: the yes or no to it. |
+| `to`, `yes` | only of an answer: the question it belongs to, and which it was |
+| `pictures` | pictures the patron sent with it: their paths, in the folder of [the marks](marks.md) |
+| `on` | what the patron points at: `thing` (as in [the notes](notes.md)), `file`, `second`. Each may be missing. |
+
+- **For readers:** the order of the lines is the order of the talk; `at` has no seconds. Skip a line that is not JSON: a computer that lost its power leaves half of one. Keep keys you don't know.
+- **A question without an answer** was never decided: the site or the director stopped before. It is not open any more once the site has started again.
+- **What was asked in full** is not kept here, only its one sentence: a command may hold something private.
+- **Masked:** what looks like a key or a password in the words of the director or the site becomes `(a code)`. A mask is a net with holes.
+- Written by the site alone, before the words are handed to the director or shown on the page.
+
+Two small files in `cache/greenlight/director/` belong to one computer and are not part of the talk: `session.json` names the session to go on with, `here.json` says which site runs the director now.
