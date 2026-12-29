@@ -10,7 +10,8 @@ import { GREEN_WORDS } from '../ui/green.ts';
 
 const WORDS = Object.entries(GREEN_WORDS) as [Green, string][];
 
-export function GreenLight({ shot, steering }: { shot: Shot; steering: Steering }) {
+/** `bare`: the page has a box for words already. */
+export function GreenLight({ shot, steering, bare }: { shot: Shot; steering: Steering; bare?: boolean }) {
   const [words, setWords] = useState('');
   const pics = usePictures(`idea:${shot.id}`);
   const more = !!words.trim() || pics.any;
@@ -34,9 +35,9 @@ export function GreenLight({ shot, steering }: { shot: Shot; steering: Steering 
           <button key={value} className={`w-${value}${shot.green === value ? ' on' : ''}`} onClick={() => void give(value, label)}>{label}</button>
         ))}
       </div>
-      <PictureField pics={pics}><input value={words} onChange={(e) => setWords(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void say(); }}
-        placeholder="Or say it your way" aria-label="Or say it your way" /></PictureField>
-      <button className="own-send" disabled={!more || pics.busy} onClick={() => void say()}>Send</button>
+      {!bare && <PictureField pics={pics}><input value={words} onChange={(e) => setWords(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void say(); }}
+        placeholder="Or say it your way" aria-label="Or say it your way" /></PictureField>}
+      {!bare && <button className="own-send" disabled={!more || pics.busy} onClick={() => void say()}>Send</button>}
     </div>
   );
 }

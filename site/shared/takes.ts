@@ -13,3 +13,13 @@ export function currentOf(shot: Shot, stands: Cut['stands']): Media | undefined 
   const chosen = shot.media.find((m) => m.path === stands[shot.id] && m.kind === 'video');
   return chosen ?? (shot.best?.kind === 'video' ? shot.best : takesOf(shot).find((m) => m.grade !== 'refused'));
 }
+
+/** A version of a shot: its number in the order they were made, and whether it is the one that lies in the film. */
+export interface Version { media: Media; n: number; current: boolean }
+/** Those that were shown to the owner, and the current one, which stands among them however it came to be it. The newest first. */
+export function shotVersions(shot: Shot, stands: Cut['stands']): Version[] {
+  const current = currentOf(shot, stands);
+  const all = new Map([...takesOf(shot), ...(current ? [current] : [])].map((m) => [m.path, m]));
+  return [...all.values()].sort((a, b) => a.mtime - b.mtime || a.path.localeCompare(b.path))
+    .map((media, i) => ({ media, n: i + 1, current: media.path === current?.path })).reverse();
+}

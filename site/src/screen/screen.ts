@@ -9,7 +9,8 @@ import { cellOf, faceOf, RANK, sheetOf, wantFace, wantSheet } from './sheets.ts'
 
 /** `to`: Infinity while nobody knows its length */
 export interface Part { media: Media; from: number; to: number }
-export interface Told { time: (part: number, second: number) => void; end: () => void }
+/** `gone`: this film can't be read. */
+export interface Told { time: (part: number, second: number) => void; end: () => void; gone?: (media: Media) => void }
 
 const film = () => Object.assign(document.createElement('video'), { preload: 'auto', playsInline: true });
 const NEAR = .03;
@@ -80,6 +81,7 @@ export function makeScreen(told: Told, sendsFilms: boolean) {
     want = undefined;
   };
   look.onloadeddata = seek;
+  look.onerror = () => { if (want && holds(look, want.media)) told.gone?.(want.media); };
 
   /** Nothing where there is no film. */
   function show(next?: { media: Media; second: number }): void {
@@ -125,7 +127,7 @@ export function makeScreen(told: Told, sendsFilms: boolean) {
     const v = reel[top];
     const p = playing.parts[playing.at];
     // One that can't be read is passed over.
-    if (v.error) onward();
+    if (v.error) { told.gone?.(p.media); onward(); }
     else if (v.readyState > 1 && !v.seeking) {
       sharp(v);
       if (v.currentTime >= p.to - NEAR || v.ended) onward();

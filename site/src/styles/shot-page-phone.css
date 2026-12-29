@@ -1,0 +1,53 @@
+/* The page of a shot on a phone: one column, in this order: the picture, which stays in sight, how it runs, the strip, the marks and the box, the shelf, what was said. */
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .sp { container-type: inline-size; display: flex; flex-direction: column; gap: 0; height: 100%; padding: 0; overflow: hidden auto; scrollbar-width: none; }
+  .sp::-webkit-scrollbar { display: none; }
+  .sp > *, .sp-left > *, .sp-talk > * { flex: none; }
+  .sp-left, .sp-talk { display: contents; }
+  .sp .ed-view { order: 1; position: sticky; top: 0; z-index: 10; min-height: 0; height: min(100cqw / 2.39, 56dvh); container-type: size; background: var(--well); }
+  .sp .ed-bar { order: 2; grid-template-columns: auto minmax(0, 1fr); height: 60px; padding: 0 12px 0 4px; }
+  .sp .ed-bar > i { display: none; }
+  .cutroom.cutroom.sp .ed-bar button:not(.ed-key, .ed-add) { width: 44px; height: 44px; }
+  .cutroom.cutroom.sp .ed-bar .ed-key { height: 44px; }
+  .cutroom.cutroom.sp .ed-over button { width: 44px; height: 44px; }
+  .cutroom.cutroom .sp-current { height: 44px; }
+  .sp-strip { order: 3; height: 72px; }
+  .sp-run { border-radius: 0; }
+  /* The face is small on the strip; the finger's field is larger. */
+  .sp-face::before { content: ''; position: absolute; inset: -12px -10px -4px; }
+  .sp-talk > header { order: 4; padding: 14px 14px 12px; }
+  .sp-up { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0 -8px; }
+  .cutroom.cutroom .sp-dots { width: 44px; height: 44px; margin: -9px -8px -9px 0; }
+  .cutroom.cutroom .sp-more { min-height: 44px; }
+  .sp-asks { order: 5; }
+  .sp-asks .green input { min-height: 44px; font-size: 16px; }
+  .cutroom.cutroom .sp-asks :is(.grades button, .own-send), .sp-pick { min-height: 44px; }
+  .sp-write { order: 6; }
+  .cutroom.cutroom .sp-marks button { min-height: 56px; }
+  .sp-box textarea { font-size: 16px; }
+  .cutroom.cutroom .sp-foot :is(.sp-pen, .pic-add) { width: 44px; height: 44px; }
+  .cutroom.cutroom .sp-foot .sp-send { height: 44px; }
+  .cutroom.cutroom .sp-at { height: 44px; border-radius: 22px; }
+  .cutroom.cutroom .sp-write .undo-line button { min-height: 44px; padding: 0 12px; }
+  .sp-shelf { order: 7; overflow: visible; padding: 20px 12px 4px; }
+  .sp-shelf h3 { display: none; }
+  .sp .ed-set { display: flex; gap: 10px; margin: 0 -12px 10px; padding: 3px 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .sp .ed-card { flex: 0 0 150px; touch-action: pan-x pan-y; }
+  .sp-subject + .sp-subject { margin-top: 0; }
+  .sp-shelf > * + h2 { margin-top: 18px; }
+  .cutroom.cutroom .sp-all { min-height: 44px; }
+  .sp-only { order: 8; min-height: 44px; padding: 8px 14px; }
+  .sp-feed { order: 9; height: auto; overflow: visible; padding: 4px 14px 32px; }
+  .cutroom.cutroom .sp-of { min-height: 44px; }
+  .cutroom.cutroom .sp-post :is(.th-reply, .th-older) { min-width: 44px; min-height: 44px; }
+  .sp-post .th-said { grid-template-columns: 32px minmax(0, 1fr); }
+  .sp-post .th-box { margin-left: 0; }
+  .sp-post .th-rest { margin-left: 24px; }
+  .sp-post .th-rest .th-box { margin-left: 0; }
+  .sp-post .th-box textarea { font-size: 16px; }
+  .cutroom.cutroom .sp-post .th-box button.primary { height: 44px; }
+  .sp-changes :is(input, textarea, select) { min-height: 44px; font-size: 16px; }
+  .cutroom.cutroom .sp-changes button { min-height: 44px; }
+  .cutroom.cutroom .sp-unfilmed button { height: 44px; }
+  .sp .toast { left: 12px; right: 12px; transform: none; max-width: none; width: auto; }
+}

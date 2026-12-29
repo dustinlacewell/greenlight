@@ -1,6 +1,6 @@
 /**
  * Shift+1 to 7 the places, R a picture or a link (? shows them all), Esc one level up, J and K through the shots,
- * N to write, ctrl+z to take back. At the desk 1 to 4 alone are the marks, and the row of Judge has J and K for itself.
+ * ctrl+z to take back. At the desk 1 to 4 alone are the marks, and the row of Judge has J and K for itself.
  */
 import { useEffect } from 'react';
 import type { Index } from './film-index.ts';
@@ -11,7 +11,7 @@ export function useKeys(route: Route, index: Index, undo: () => void) {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       // The film so far has keys of its own.
-      if (route.view === 'play') return;
+      if (route.view === 'play' || e.defaultPrevented) return;
       const at = e.target as HTMLElement;
       // So has the page of the film (editor/keys.ts), but for the places.
       if (['film', 'scene'].includes(route.view) && !(e.shiftKey && /^Digit[1-9]$/.test(e.code) && !/^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName))) return;
@@ -22,7 +22,6 @@ export function useKeys(route: Route, index: Index, undo: () => void) {
       if (place) { e.preventDefault(); go(place.to); } else if (e.key === 'r') {
         go(route.view === 'shot' ? `/words/showed?to=${route.id}` : '/words/showed?to=film');
       }
-      else if (e.key === 'n') { e.preventDefault(); document.querySelector<HTMLTextAreaElement>('.notebox textarea')?.focus(); }
       else if ((e.key === 'j' || e.key === 'k') && placeOf(route) !== 'judge') {
         const live = index.shots.filter((s) => s.state !== 'dropped');
         const at = live.findIndex((s) => s.id === route.id);

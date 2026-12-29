@@ -14,16 +14,16 @@ import { CameAfter, OwnWord } from './OwnWord.tsx';
 import { useReading } from './reading.ts';
 
 /** `did`: what the small line under the name says. `deep`: it answers another comment. */
-interface Props { said: Said; did?: string; deep?: boolean; landed?: boolean; /** the picture or the film of a post */ children?: ReactNode; onSecond?: (second: number) => void; onReply?: () => void; /** the page of its own that its hour leads to */ at?: string }
+interface Props { said: Said; did?: string; deep?: boolean; landed?: boolean; /** the picture or the film of a post */ children?: ReactNode; onSecond?: (second: number) => void; onReply?: () => void; /** the page of its own that its hour leads to */ at?: string; /** more letters than this are cut */ most?: number }
 
 const LONG = 420;
 const timeOf = (s: Said): string => (s.about === 'none' ? '' : s.about === 'day' ? when(s.ts, false) : Date.now() - s.ts < 86_400_000 && new Date(s.ts).getDate() === new Date().getDate() ? hour(s.ts) : when(s.ts));
 
-export function OneSaid({ said, did, deep, landed, children, onSecond, onReply, at }: Props) {
+export function OneSaid({ said, did, deep, landed, children, onSecond, onReply, at, most = LONG }: Props) {
   const [open, setOpen] = useState(false);
   const { fresh, ref } = useReading(said, landed);
   const words = said.who === PATRON ? said.words : plain(said.words);
-  const long = words.length > LONG && !landed && !open;
+  const long = words.length > most && !landed && !open;
   return (
     <article ref={ref} className={`th-said${deep ? ' deep' : ''}${landed ? ' landed' : ''}${fresh ? ' fresh' : ''}`}>
       <Face who={said.who} />
@@ -34,7 +34,7 @@ export function OneSaid({ said, did, deep, landed, children, onSecond, onReply, 
         {(words || said.second !== undefined) && (
           <p className="th-words">
             {said.second !== undefined && !said.marked && <button type="button" className="th-second" title="Go to this second" disabled={!onSecond} onClick={() => onSecond?.(said.second!)}>{length(Math.floor(said.second))}</button>}
-            {long ? `${words.slice(0, LONG).replace(/\s\S*$/, '')}… ` : words}
+            {long ? `${words.slice(0, most).replace(/\s\S*$/, '')}… ` : words}
             {long && <button type="button" className="th-more" onClick={() => setOpen(true)}>See more</button>}
           </p>
         )}

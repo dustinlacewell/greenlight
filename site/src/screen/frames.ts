@@ -41,10 +41,13 @@ export function frames(p: CanvasRenderingContext2D, film: Media, { from, seconds
 }
 
 /** How a bar of the sound lies: a bar each `step` dots, `thick` of them filled, `most` high at the loudest, on `ground`. */
-export interface Bars { step: number; thick: number; most: number; ground: number }
+export interface Bars { step: number; thick: number; most: number; ground: number; /** what silence has */ least?: number }
 
-export function sound(p: CanvasRenderingContext2D, film: Media, { from, seconds, scale, left, right }: Run, { step, thick, most, ground }: Bars): void {
+export function sound(p: CanvasRenderingContext2D, film: Media, { from, seconds, scale, left, right }: Run, { step, thick, most, ground, least = 0 }: Bars): void {
   const loud = waveOf(film);
   if (!loud.length || !seconds) return;
-  bars(loud, from + left / scale, step / scale, Math.ceil((right - left) / step)).forEach((high, i) => { if (high) p.fillRect(i * step, ground - high * most, thick, high * most); });
+  bars(loud, from + left / scale, step / scale, Math.ceil((right - left) / step)).forEach((loudest, i) => {
+    const high = Math.max(least, loudest * most);
+    if (high) p.fillRect(i * step, ground - high, thick, high);
+  });
 }

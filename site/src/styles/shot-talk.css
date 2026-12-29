@@ -1,0 +1,119 @@
+/* The talk of a shot, from the top of the page to its foot: what it is, the marks and the box, and what was said. */
+.sp-talk { min-height: 0; margin-top: 12px; border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: none; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
+.sp-talk > :not(.sp-feed) { flex: none; }
+.sp-talk > header { padding: 15px 18px 14px; }
+.sp-up { color: var(--dim); font-size: 14px; text-decoration: none; }
+.sp-up:hover { color: var(--text); }
+.sp-name { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; margin-top: 1px; }
+.sp-name h1 { margin: 0; font-size: 23px; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.cutroom.cutroom .sp-dots { display: grid; place-items: center; width: 34px; height: 28px; border-radius: 9px; color: var(--dim); }
+.cutroom.cutroom .sp-dots:is(:hover, [aria-expanded=true]) { color: var(--text); background: var(--touch); }
+.sp-talk > header p { margin: 5px 0 0; color: var(--dim); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.sp-talk > header p.long { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.cutroom.cutroom .sp-more { color: var(--dim); font-size: 13.5px; font-weight: 600; }
+.cutroom.cutroom .sp-more:hover { color: var(--text); }
+
+
+.sp .ed-menu { width: 236px; }
+/* a form that was asked for under the three dots */
+.sp-changes { display: grid; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.sp-changes .change { margin: 0; padding: 0; background: none; }
+.sp-changes .shot-form h3 { display: none; }
+.sp-changes .shot-form label { grid-template-columns: 64px minmax(0, 1fr); font-size: 14px; }
+.sp-changes :is(input, textarea, select) { min-width: 0; width: 100%; background: var(--hole); border: 0; box-shadow: var(--sunk); font-size: 14px; }
+.sp-changes .order { display: grid; grid-template-columns: 1fr 1fr; }
+.sp-changes .order :is(span, .drop) { grid-column: 1 / -1; margin: 0; }
+.sp-changes .move-scene { margin: 0; align-items: stretch; }
+.cutroom.cutroom .sp-changes button { min-height: 34px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 600; text-align: center; background: var(--touch); }
+.cutroom.cutroom .sp-changes button:hover:not(:disabled) { background: var(--veil); }
+.cutroom.cutroom .sp-changes button.primary { background: var(--text); color: var(--ink); }
+
+/* what waits for the owner's word */
+.sp-asks { display: grid; gap: 10px; padding: 0 14px 14px; }
+.sp-pick { display: grid; place-items: center; height: 42px; border-radius: 12px; background: var(--needs); color: var(--ink); font-weight: 650; text-decoration: none; }
+.sp-asks .green { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0; padding: 0; border: 0; }
+.sp-asks .green > :is(b, .grades) { grid-column: 1 / -1; }
+.sp-asks .green > b { font-size: 14px; font-weight: 650; }
+.sp-asks .grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 12px; overflow: hidden; background: var(--hole); box-shadow: var(--sunk); }
+.cutroom.cutroom .sp-asks .grades button { min-width: 0; min-height: 40px; margin: 0; padding: 0 6px; font-size: 14px; font-weight: 600; text-align: center; color: var(--dim); outline-offset: -2px; }
+.cutroom.cutroom .sp-asks .grades button:hover { color: var(--text); background: var(--touch); }
+.cutroom.cutroom .sp-asks .grades button.on { color: var(--ink); background: var(--needs); outline: 0; }
+.sp-asks .green input { min-width: 0; width: 100%; height: 38px; border: 0; background: var(--hole); box-shadow: var(--sunk); font-size: 14px; }
+.cutroom.cutroom .sp-asks .own-send { height: 38px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 600; background: var(--text); color: var(--ink); }
+.cutroom.cutroom .sp-asks .own-send:disabled { background: var(--touch); color: var(--faint); }
+
+/* the four marks, and the box under them */
+.sp-write { padding: 0 14px; }
+.sp-marks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 12px 12px 0 0; background: var(--hole); box-shadow: var(--sunk); overflow: hidden; }
+.cutroom.cutroom .sp-marks button { display: grid; justify-items: center; gap: 3px; padding: 9px 0 7px; font-size: 13px; color: var(--dim); outline-offset: -2px; }
+.cutroom.cutroom .sp-marks button:hover { color: var(--text); background: var(--touch); }
+.cutroom.cutroom .sp-marks button[aria-checked=true] { color: var(--v); background: color-mix(in srgb, var(--v) 13%, transparent); font-weight: 650; }
+.sp-box { margin-top: 1px; border-radius: 0 0 12px 12px; background: var(--hole); box-shadow: var(--sunk); }
+.sp-box:focus-within { outline: 1.5px solid color-mix(in srgb, var(--bright) 30%, transparent); }
+.sp-box textarea { display: block; width: 100%; min-height: 62px; max-height: 200px; field-sizing: content; resize: none; margin: 0; padding: 10px 13px 4px; border: 0; outline: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.45; color: var(--text); }
+.sp-box textarea::placeholder { color: var(--faint); }
+.sp-foot { display: flex; align-items: center; gap: 6px; padding: 4px 6px 6px; }
+.cutroom.cutroom .sp-at { display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 6px 0 10px; border-radius: 14px; background: var(--here); color: var(--on-here); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cutroom.cutroom .sp-foot :is(.sp-pen, .pic-add) { display: grid; place-items: center; width: 34px; min-width: 0; height: 34px; min-height: 0; border-radius: 9px; color: var(--dim); }
+.cutroom.cutroom .sp-foot :is(.sp-pen, .pic-add):hover { color: var(--text); background: var(--touch); }
+.cutroom.cutroom .sp-foot .sp-pen[aria-pressed=true] { background: var(--here); color: var(--on-here); }
+.cutroom.cutroom .sp-send { margin-left: auto; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 600; background: var(--text); color: var(--ink); }
+.cutroom.cutroom .sp-send:disabled { background: var(--grain), var(--raised); box-shadow: var(--stands); color: var(--faint); pointer-events: none; }
+.sp-box > .pics-under, .sp-box > .pics { margin: 0; padding: 4px 13px; }
+.sp-write .undo-line { margin: 8px 0 0; padding: 0 4px; border: 0; background: none; font-size: 13.5px; }
+.cutroom.cutroom .sp-write .undo-line button { padding: 4px 8px; border-radius: 7px; font-weight: 700; }
+.cutroom.cutroom .sp-write .undo-line button:hover { background: var(--touch); }
+
+.sp-only { display: flex; align-items: center; gap: 8px; padding: 12px 18px 10px; border-bottom: 1px solid var(--hair); font-size: 13.5px; cursor: pointer; }
+.sp-only input { accent-color: var(--knob); width: 16px; height: 16px; min-height: 0; margin: 0; }
+
+/* what was said */
+.sp-feed { flex: 1 0 220px; min-height: 0; height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; padding: 4px 18px 40px; }
+.sp-none { margin: 0; padding: 18px 0; color: var(--faint); font-size: 14.5px; }
+.sp-post { padding: 15px 0; border-bottom: 1px solid var(--hair); scroll-margin: 8px; }
+.sp-post.lit { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--here) 8%, transparent) 12%, color-mix(in srgb, var(--here) 8%, transparent) 88%, transparent); }
+.sp .th-face { width: 32px; height: 32px; font-size: 13px; font-weight: 700; }
+.sp .th-face.you { background: var(--here); color: var(--on-here); }
+.sp .th-face.dir { position: relative; background: var(--text); font-size: 0; }
+.sp .th-face.dir::after { content: ''; position: absolute; inset: 0; margin: auto; width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--alive) 60%, var(--ink)); }
+.sp .sp-face.sp-face.dir::after { width: 9px; height: 9px; }
+.cutroom.cutroom .sp-face { background: var(--high); color: var(--text); }
+.cutroom.cutroom .sp-face.you { background: var(--here); color: var(--on-here); }
+.cutroom.cutroom .sp-face.dir { position: absolute; background: var(--text); font-size: 0; }
+.sp-post .th-said { grid-template-columns: 32px minmax(0, 1fr); gap: 0 11px; }
+.sp-post .th-said header { gap: 8px; font-size: 14px; }
+.sp-post .th-said header time { font-size: 12.5px; }
+.sp-post .th-did { font-size: 13px; }
+.sp-post .sp-of ~ .th-did { margin-top: 5px; }
+.sp-post .th-words { font-size: 14.5px; }
+.cutroom.cutroom .sp-post :is(.th-reply, .th-more, .th-older) { padding: 4px 0; color: var(--dim); font-size: 13.5px; font-weight: 600; }
+.cutroom.cutroom .sp-post .th-reply { margin-right: 16px; }
+.cutroom.cutroom .sp-post :is(.th-reply, .th-more, .th-older):hover { color: var(--text); }
+.cutroom.cutroom .sp-post .th-second { display: inline; margin-right: 6px; color: var(--here); font-weight: 650; }
+/* an answer: a smaller face, set in */
+.sp-post .th-rest { margin: 11px 0 0 43px; gap: 11px; }
+.sp-post .th-rest .deep { margin-left: 0; }
+.sp-post .th-rest .th-said { grid-template-columns: 24px minmax(0, 1fr); gap: 0 9px; }
+.sp-post .th-rest .th-face { width: 24px; height: 24px; font-size: 10px; }
+.sp-post .th-rest .th-face.dir { font-size: 0; }
+.sp-post .th-rest .th-face.dir::after { width: 8px; height: 8px; }
+.sp-post .th-box { margin-left: 43px; border: 0; border-radius: 12px; background: var(--hole); box-shadow: var(--sunk); }
+.sp-post .th-rest .th-box { margin-left: 33px; }
+.sp-post .th-box textarea { border: 0; background: none; font-size: 14.5px; }
+.cutroom.cutroom .sp-post .th-box button.primary { height: 32px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 600; background: var(--text); color: var(--ink); }
+.cutroom.cutroom .sp-post .th-box button.primary:disabled { background: var(--touch); color: var(--faint); }
+.cutroom.cutroom .sp-post .th-pin:not(.off) { padding: 0 10px; background: var(--here); color: var(--on-here); font-weight: 700; }
+
+/* what it is about: the clip and the second, or the picture with the drawing */
+.cutroom.cutroom .sp-of { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; border-radius: 9px; overflow: hidden; background: var(--touch); color: var(--dim); font-size: 13.5px; }
+.cutroom.cutroom .sp-of:hover { color: var(--text); background: var(--high); }
+.sp-of i { position: relative; flex: none; width: 86px; aspect-ratio: 2.39; overflow: hidden; background: var(--well); }
+.sp-of img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sp-of s { position: absolute; left: 0; top: 50%; width: 100%; translate: 0 -50%; }
+.sp-of em { display: none; }
+.sp-of b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-of span { margin-left: auto; padding-right: 10px; color: var(--here); font-weight: 650; font-variant-numeric: tabular-nums; }
+.cutroom.cutroom .sp-seen { position: relative; display: block; width: 100%; margin-top: 8px; }
+.sp-seen img { display: block; width: 100%; border-radius: 9px; box-shadow: 0 0 0 1px var(--hair); }
+.sp-seen span { position: absolute; left: 7px; bottom: 7px; padding: 0 7px; border-radius: 6px; background: var(--here); color: var(--on-here); font-weight: 700; font-size: 12px; line-height: 20px; font-variant-numeric: tabular-nums; }
+@media (max-width: 1180px) { .cutroom.cutroom .sp-marks button { font-size: 12px; } }
