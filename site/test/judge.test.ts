@@ -16,7 +16,7 @@ const media = (path: string, more: Partial<Media> = {}): Media => ({ path, kind:
 const film = (key: string, file = `${key}.mp4`, scene = 'The quay'): Card => ({ key, type: 'film', thing: 'quay', title: 'The quay', media: media(file), place: '', file, scene, verdictTitle: '', note: '' } as Card);
 const choice: Choice = { thing: 'lamp', ts: 5, options: [{ n: 1, note: 'Low. It hangs on the wall.', media: media('one.png') }, { n: 2, note: '', media: media('two.png') }] };
 const index = indexOf({ entries: [], choices: [choice], sections: [{ id: 'a', name: 'A', scenes: [{ id: 'harbour', name: 'The harbour', seconds: 60, domain: 'sea', knows: '', shelf: [],
-  shots: [{ id: 'quay', name: 'The quay', seconds: 9, state: 'test', line: '', media: [media('quay.mp4')], pages: [] }, { id: 'lamp', name: 'The lamp', seconds: 9, state: 'test', line: '', media: [], pages: [] }] }] }] } as unknown as State);
+  shots: [{ id: 'quay', name: 'The quay', seconds: 9, state: 'test', line: '', media: [media('quay.mp4')], pieces: [{ name: 'The fog', media: [media('fog.mp4')] }], pages: [] }, { id: 'lamp', name: 'The lamp', seconds: 9, state: 'test', line: '', media: [], pages: [] }] }] }] } as unknown as State);
 const cards = choiceOf(choice, index) as Extract<Card, { type: 'choice' }>;
 
 describe('what stands in front', () => {
@@ -89,6 +89,8 @@ describe('the shelf', () => {
   it('numbers the options and shows the mark that is pressed', () => {
     expect(optionTiles(cards.options, ['loved', undefined]).map((t) => [t.badge, t.name, t.wears])).toEqual([['1', 'Low', 'loved'], ['2', 'Option 2', null]]);
   });
+  it('calls it by the subject it tries, also where the mark was given to its scene', () =>
+    expect(judgedTiles([{ file: 'fog.mp4', thing: 'harbour', ts: 1, grade: 'liked' }], index)[0]!.name).toBe('The fog'));
   it('calls what was judged by its shot', () => expect(judgedTiles([{ file: 'quay.mp4', thing: 'quay', ts: 1, grade: 'liked' }], index)).toMatchObject([{ name: 'The quay', wears: 'liked' }]));
 });
 

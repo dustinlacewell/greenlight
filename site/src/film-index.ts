@@ -14,6 +14,7 @@ export interface Index {
   talk: (id: string) => Entry[];
   nameOf: (id: string) => string;
   href: (id: string) => string;
+  /** the shot a file was made for, also where it lies under one of its subjects */
   shotWithFile: (path: string) => Shot | undefined;
 }
 
@@ -40,7 +41,7 @@ export function indexOf(film: State): Index {
     },
     nameOf: (id) => (id === 'film' || above(id) ? 'the film' : (shot(id)?.name ?? scene(id)?.name ?? id)),
     href: (id) => (shot(id) ? `/shot/${encodeURIComponent(id)}` : scene(id) ? `/scene/${encodeURIComponent(id)}` : '/film'),
-    shotWithFile: (path) => shots.find((s) => s.media.some((m) => m.path === path)),
+    shotWithFile: (path) => shots.find((s) => [s, ...(s.pieces ?? [])].some(({ media }) => media.some((m) => m.path === path))),
   };
 }
 
