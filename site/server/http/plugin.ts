@@ -13,7 +13,8 @@ export function productionFiles(port: number): Plugin {
       if (process.env.VITEST) return;
       const ctx = context(openProduction().root);
       const stop = ctx.live.start();
-      server.httpServer?.on('close', () => { stop(); ctx.answers.stop(); });
+      ctx.director.begin(`http://localhost:${port}`);
+      server.httpServer?.on('close', () => { stop(); ctx.answers.stop(); ctx.director.end(); });
       server.middlewares.use((req, res, next) => {
         void handle(req, res, ctx, { port }).then((done) => { if (!done) next(); }, next);
       });

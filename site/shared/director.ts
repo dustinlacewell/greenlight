@@ -1,0 +1,44 @@
+/** The talk with the director, as it is written down (docs/formats/directors-talk.md) and as the page is told of it. */
+
+/** What a message points at. `thing`: a shot, a scene, a piece or "film". */
+export interface Point { thing?: string; file?: string; second?: number }
+
+export interface Said {
+  id: string;
+  /** "2027-03-02 14:05" */
+  at: string;
+  who: 'patron' | 'director' | 'site';
+  words: string;
+  kind?: 'question' | 'answer';
+  /** of an answer: the question, and which it was */
+  to?: string;
+  yes?: boolean;
+  pictures?: string[];
+  on?: Point;
+}
+
+/** Something the director may not do before they say yes. `detail`: all of it, as it will be done. */
+/** `forGood`: what "and don't ask again" lets through until the director is started anew; missing where it is not offered. */
+export interface Asked { id: string; words: string; detail?: string; forGood?: string }
+/** `maker`: an agent; else a program the director left running. */
+export interface AtWork { id: string; what: string; maker: boolean }
+export type TroubleKind = 'missing' | 'login' | 'limit' | 'network' | 'busy' | 'taken' | 'other';
+export interface Trouble { kind: TroubleKind; words: string }
+
+/** How things stand now. None of it is kept. */
+export interface Standing {
+  state: 'asleep' | 'resting' | 'working';
+  /** what it does at this moment, in a few words */
+  doing?: string;
+  /** when the work in hand began, in epoch milliseconds */
+  since?: number;
+  atWork: AtWork[];
+  asked: Asked[];
+  trouble?: Trouble;
+}
+
+/** What the page hears. The first of a line holds all of it; `token` goes with everything the page sends. */
+export interface News { token?: string; standing?: Standing; said?: Said[]; /** all that was said before is thrown away */ whole?: boolean; /** there is more before it */ earlier?: boolean }
+
+export const MOST_WORDS = 20_000;
+export const TOKEN_HEADER = 'x-greenlight-token';

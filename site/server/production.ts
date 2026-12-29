@@ -18,9 +18,11 @@ export interface Production {
   port: number;
   /** nothing is written into the production */
   readonly: boolean;
+  /** which Claude the director is; empty: Claude Code's own choice */
+  model: string;
 }
 
-export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false };
+export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '' };
 
 type Env = Record<string, string | undefined>;
 type Loose = Record<string, unknown>;
@@ -49,6 +51,7 @@ export function readSettings(text: string, root: string, env: Env = {}): { produ
   const all: unknown = text.trim() ? JSON.parse(text.replace(/^\uFEFF/, '')) : {};
   if (!isObject(all)) throw new Error(`${FILE} is not in its shape: it must hold one object`);
   const site = isObject(all['site']) ? all['site'] : {};
+  const director = isObject(all['director']) ? all['director'] : {};
   const asked = Number(env['GREENLIGHT_PORT']);
   return {
     production: {
@@ -57,6 +60,7 @@ export function readSettings(text: string, root: string, env: Env = {}): { produ
       patron: typeof all['patron'] === 'string' && all['patron'].trim() ? all['patron'].trim() : 'the patron',
       port: isPort(asked) ? asked : isPort(site['port']) ? site['port'] : PORT,
       readonly: env['GREENLIGHT_READONLY'] === '1',
+      model: typeof director['model'] === 'string' ? director['model'].trim() : '',
     },
     folders: isObject(all['paths']) ? all['paths'] : {},
   };

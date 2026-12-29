@@ -11,6 +11,7 @@ import { showInFolder } from '../media/folder.ts';
 import { answers } from './answers.ts';
 import { api, type Ctx } from './api.ts';
 import { CACHE } from './cache.ts';
+import { directorDoor, isDirectors } from './director.ts';
 import { earlyLinks } from './early.ts';
 import { admit, fromHere, type Door } from './guard.ts';
 import { live } from './live.ts';
@@ -26,7 +27,7 @@ export const POLICY = "default-src 'self'; img-src 'self' data: blob:; media-src
 export function context(root: string, folder = showInFolder): Ctx {
   const [film, small] = [live(root), pictures(root)];
   film.follow((news) => { if ('ahead' in news) small.beforehand(news.ahead); });
-  return { root, pictures: small, frames: frames(root), sounds: sounds(), folder, live: film, answers: answers(root, film) };
+  return { root, pictures: small, frames: frames(root), sounds: sounds(), folder, live: film, answers: answers(root, film), director: directorDoor(root) };
 }
 
 export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {
@@ -41,8 +42,13 @@ export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx
     return true;
   }
   const url = new URL(req.url ?? '/', 'http://site');
+  const home = fromHere(req.headers, door.port, req.socket.remoteAddress);
+  if (isDirectors(url.pathname)) {
+    await ctx.director.handle(req, res, url, { home, password: !!door.password });
+    return true;
+  }
   if (url.pathname.startsWith('/api/')) {
-    await api(req, res, ctx, url, fromHere(req.headers, door.port, req.socket.remoteAddress));
+    await api(req, res, ctx, url, home);
     return true;
   }
   if (!page) return false;

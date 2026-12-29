@@ -17,7 +17,7 @@
 | `who` | `patron`, `director`, or `site`: what the site itself says of the talk |
 | `words` | as they were typed, with line breaks. The director writes simple Markdown. |
 | `kind` | missing for plain words. `question`: the director asks whether it may do something. `answer`: the yes or no to it. |
-| `to`, `yes` | only of an answer: the question it belongs to, and which it was |
+| `to`, `yes` | only of an answer: the question it belongs to, and which it was. Where they chose not to be asked again, `words` says for what. |
 | `pictures` | pictures the patron sent with it: their paths, in the folder of [the marks](marks.md) |
 | `on` | what the patron points at: `thing` (as in [the notes](notes.md)), `file`, `second`. Each may be missing. |
 
