@@ -21,6 +21,7 @@ export interface Parts {
   kept: Keeper;
   place: Place;
   model: string;
+  neverAsks?: boolean;
   /** the talk's path from the top of the production */
   file: string;
   instructions(): string;
@@ -32,7 +33,7 @@ type Asks = Extract<Heard, { is: 'asks' }>;
 const STOP_WAITS = 5000;
 const newId = () => `m-${randomBytes(6).toString('hex')}`;
 
-export function director({ root, runner, talk, kept, place, model, file, instructions, moment = async () => undefined, now = () => new Date() }: Parts) {
+export function director({ root, runner, talk, kept, place, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date() }: Parts) {
   const pages = new Set<(news: News) => void>();
   const open = new Map<string, Asks & { asked: Asked }>();
   let standing: Standing = { state: 'asleep', atWork: [], asked: [] };
@@ -119,7 +120,7 @@ export function director({ root, runner, talk, kept, place, model, file, instruc
     let mine: Session | undefined;
     const early: Heard[] = [];
     try {
-      mine = await runner({ folder: root, instructions: instructions(), resume, model }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
+      mine = await runner({ folder: root, instructions: instructions(), resume, model, neverAsks }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
     } catch (e) {
       place.leave();
       stand({ state: 'asleep' });

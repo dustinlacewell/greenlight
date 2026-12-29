@@ -7,6 +7,7 @@ import type { Said } from '../shared/director.ts';
 import { askAddress, pointIn } from '../src/director/address.ts';
 import { filmPaths } from '../src/director/named.ts';
 import { answersWords, joined, nowWords, rowsOf, workWords } from '../src/director/rows.ts';
+import { nobodyAsked } from '../server/director/claude.ts';
 import { directorsEnv } from '../server/director/env.ts';
 import { forGood } from '../server/director/for-good.ts';
 import { afterCut, endOf, firstWords, handed } from '../server/director/hand.ts';
@@ -17,7 +18,7 @@ import { mayNot, type Caller } from '../server/director/may.ts';
 import { readSettings } from '../server/production.ts';
 import { lineOf, pageOf, readTalk, unanswered } from '../server/director/talk.ts';
 import { isLostSession, kindOfError, troubleOf } from '../server/director/trouble.ts';
-import { belowTheLine, inItsFolders, instructions, ofThisFilm } from '../server/director/who.ts';
+import { belowTheLine, inItsFolders, instructions, ofThisFilm, ofThisPage } from '../server/director/who.ts';
 
 const said = (id: string, who: Said['who'], more: Partial<Said> = {}): Said => ({ id, at: '2027-03-02 14:05', who, words: id, ...more });
 
@@ -146,6 +147,14 @@ describe('what the director\'s program is told', () => {
     writeFileSync(join(root, 'now.md'), 'second');
     expect(told()).toMatch(/second[\s\S]*not there: `\.\.\/out\.md`/);
     rmSync(root, { recursive: true });
+  });
+  it('is told whether the patron is asked, and nobody is when they want it so', async () => {
+    expect(ofThisPage('Ada', 't')).toContain('a question with yes and no');
+    expect(ofThisPage('Ada', 't', false)).toMatch(/never stopped to ask[\s\S]*safety check/);
+    expect(ofThisPage('Ada', 't', false)).not.toContain('a question with yes and no');
+    expect(await nobodyAsked('Bash', {}, {} as never)).toMatchObject({ behavior: 'deny' });
+    const asks = (v: unknown) => readSettings(JSON.stringify({ director: { asks: v } }), '/x').production.asks;
+    expect([asks(false), asks(true), asks(undefined), asks('no')]).toEqual([false, true, true, true]);
   });
   it('takes the pages from the settings, and only paths inside the production', () => {
     const reads = (v: unknown) => readSettings(JSON.stringify({ director: { read_whole: v } }), '/x').production.reads;

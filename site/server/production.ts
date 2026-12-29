@@ -23,11 +23,13 @@ export interface Production {
   model: string;
   /** pages the director is handed whole, each time it starts */
   reads: readonly string[];
+  /** false: the director never stops to ask whether it may do something */
+  asks: boolean;
   /** what only some productions have */
   extras: Extras;
 }
 
-export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', reads: [], extras: {} };
+export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', reads: [], asks: true, extras: {} };
 
 type Env = Record<string, string | undefined>;
 type Loose = Record<string, unknown>;
@@ -67,6 +69,7 @@ export function readSettings(text: string, root: string, env: Env = {}): { produ
       readonly: env['GREENLIGHT_READONLY'] === '1',
       model: typeof director['model'] === 'string' ? director['model'].trim() : '',
       reads: (Array.isArray(director['read_whole']) ? director['read_whole'] : []).flatMap((v) => insidePath(v) || []),
+      asks: director['asks'] !== false,
       extras: readExtras(site),
     },
     folders: isObject(all['paths']) ? all['paths'] : {},

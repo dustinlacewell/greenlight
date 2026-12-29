@@ -43,7 +43,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
   },
   "sweep": {"days": 2},
   "site": {"port": 8791, "youtube": "", "dailies": "", "older": [], "bets": ""},
-  "director": {"model": "", "read_whole": []}
+  "director": {"model": "", "read_whole": [], "asks": true}
 }
 ```
 
@@ -76,6 +76,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `site.port`: where the site listens.
 - `director.model`: the model of the director on the site's page "Director". Empty: the one Claude Code takes by itself.
 - `director.read_whole`: pages the director on that page is handed whole each time it starts, in this order: what it must know of this film, where things stand, how you want to be spoken to. They stay with it when its memory is cut. A page that is not there is named to it.
+- `director.asks`: `false`: the director on that page never stops to ask whether it may run a command or change a file. It works in Claude Code's auto mode: a safety check looks at each step, and what it refuses is not done. `true`: each step Claude Code would ask about stands on the page as a question.
 - `site.youtube`: the page that says which films are on YouTube ([its format](formats/youtube-list.md)). With it, somebody who opens the site from outside watches films there and gets none from this computer. Empty: films are sent from here to everybody who may enter.
 - `site.dailies`: a folder where the crew puts films out to be shown, whatever piece they are of. A film stands with its piece when its name begins with the area and holds the piece, `harbour-first-boat-3.mp4`, or when a page of the piece names its path. Empty: films lie with their pieces in `output` only.
 - `site.older`: folders from before the areas, laid out like them, `AREA/PIECE/…`. Nothing new goes there; what was loved, judged and said of what lies in them still finds its area. Empty: there are none.

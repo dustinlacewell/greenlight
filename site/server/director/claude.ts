@@ -63,14 +63,20 @@ const asker = (hear: Hear): CanUseTool => (tool, input, { signal, toolUseID, age
   });
 });
 
-export const claude: Runner = async ({ folder, instructions, resume, model }, hear) => {
+/** Where the patron wants no questions. What the safety check lets through never comes here; the rest is not done. */
+export const nobodyAsked: CanUseTool = async () => ({
+  behavior: 'deny',
+  message: 'The safety check did not let this through, and the patron is not asked on this page. Do not try to reach the same in another way. Go on with something else. If the work cannot do without it, tell them in one sentence what is needed.',
+});
+
+export const claude: Runner = async ({ folder, instructions, resume, model, neverAsks }, hear) => {
   const { query } = await import('@anthropic-ai/claude-agent-sdk');
   const words = mailbox<SDKUserMessage>();
   const session = query({
     prompt: words.all,
     options: {
       cwd: folder, resume, ...(model ? { model } : {}), env: directorsEnv(process.env),
-      permissionMode: 'default', canUseTool: asker(hear), disallowedTools: NOT_HERE,
+      permissionMode: neverAsks ? 'auto' : 'default', canUseTool: neverAsks ? nobodyAsked : asker(hear), disallowedTools: NOT_HERE,
       systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions },
     },
   });

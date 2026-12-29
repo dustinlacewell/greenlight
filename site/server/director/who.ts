@@ -15,14 +15,17 @@ const read = (path: string): string => { try { return readFileSync(path, 'utf8')
 /** What stands below the line of that page. Pure. */
 export const belowTheLine = (page: string): string => (/\n---\n([\s\S]*)$/.exec(page)?.[1] ?? page).trim();
 
+const ASKS = `What needs their leave, yours or a maker's, stands on this page as a question with yes and no, over the box they write in. Never send them to another place for it, and do not remind them of it. A no is a no: do not try another way around it.`;
+const NEVER_ASKS = `You are never stopped to ask whether you may use a tool: they want it so. A safety check looks at each step instead, yours and a maker's. What it refuses is not done: do not try another way around it. That they are not asked about tools is no yes to what the pages of this film keep for them to decide: ask that here, in words.`;
+
 /** What only this page needs said. Pure. */
-export const ofThisPage = (patron: string, talk: string): string => `You are the director of this film, and you talk with its patron (${patron}) on the page "Director" of the film's own site. Each text you write is shown there as a message, as in any messenger.
+export const ofThisPage = (patron: string, talk: string, asks = true): string => `You are the director of this film, and you talk with its patron (${patron}) on the page "Director" of the film's own site. Each text you write is shown there as a message, as in any messenger.
 
 - Write short messages, in plain words. Simple Markdown is shown. Name a page, a picture or a film by its path from the top of the production, in back quotes: \`studio/output/harbour/first-boat/tilt-2.mp4\`.
 - Write when you have an answer, a result or a question. Say nothing between your steps: they see in one line what you do.
 - They write while you work. Answer that first, in a sentence or two, then go on.
 - So never keep the talk waiting. Makers always run in the background, and so does a command that takes longer than a minute. While makers work, end your turn: you are woken when one comes back.
-- What needs their leave, yours or a maker's, stands on this page as a question with yes and no, over the box they write in. Never send them to another place for it, and do not remind them of it. A no is a no: do not try another way around it.
+- ${asks ? ASKS : NEVER_ASKS}
 - What they say here about a film or a picture is a remark as anywhere else: write it down as you were told to.
 - The whole talk stands in \`${talk}\`, one line of JSON for each message. The site writes it, you only read it.`;
 
@@ -40,13 +43,13 @@ export const ofThisFilm = (pages: readonly { path: string; text: string }[]): st
   ].filter(Boolean).join('\n\n');
 };
 
-export interface Known { patron: string; talk: string; vision: string; reads: readonly string[] }
+export interface Known { patron: string; talk: string; vision: string; reads: readonly string[]; asks?: boolean }
 
-export function instructions(root: string, { patron, talk, vision, reads }: Known, template = TEMPLATE): string {
+export function instructions(root: string, { patron, talk, vision, reads, asks }: Known, template = TEMPLATE): string {
   // `greenlight init` asks for the page to be copied into the agent's instructions. Where that was done they are read by themselves.
   const own = [join(root, 'CLAUDE.md'), join(root, '.claude', 'CLAUDE.md')].map(read).join('\n');
   const how = belowTheLine(read(existsSync(join(root, FILE)) ? join(root, FILE) : template));
   const known = how && own.includes(how.split('\n')[0]);
   const pages = reads.map((path) => { const full = inside(root, path); return { path, text: full ? read(full) : '' }; });
-  return [known ? '' : inItsFolders(how, vision), ofThisPage(patron, talk), ofThisFilm(pages)].filter(Boolean).join('\n\n---\n\n');
+  return [known ? '' : inItsFolders(how, vision), ofThisPage(patron, talk, asks), ofThisFilm(pages)].filter(Boolean).join('\n\n---\n\n');
 }

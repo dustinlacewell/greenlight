@@ -48,8 +48,8 @@ export function directorDoor(root: string, moment?: MomentOf, runner: Runner = c
   let one: Director | undefined;
   /** Made when it is first needed, once the production's settings are read. */
   const his = (): Director => (one ??= director({
-    root, runner, moment, talk: talkIn(root), kept: keptIn(root), place: placeIn(root, where, token.slice(0, 12)), model: production.model, file: talkFile(),
-    instructions: () => instructions(root, { patron: production.patron, talk: talkFile(), vision: DIR.vision, reads: production.reads }),
+    root, runner, moment, talk: talkIn(root), kept: keptIn(root), place: placeIn(root, where, token.slice(0, 12)), model: production.model, neverAsks: !production.asks, file: talkFile(),
+    instructions: () => instructions(root, { patron: production.patron, talk: talkFile(), vision: DIR.vision, reads: production.reads, asks: production.asks }),
   }));
 
   function listen(res: ServerResponse): void {

@@ -9,6 +9,8 @@ export interface Order {
   resume?: string;
   /** empty: Claude Code's own choice */
   model?: string;
+  /** nobody is asked whether it may: a safety check of Claude Code decides, and what does not pass is not done */
+  neverAsks?: boolean;
 }
 
 export type Heard =
