@@ -120,6 +120,21 @@ class Life(studio.Studio):
         self.yes('look-back', 'boat-fall')
         self.assertIn('spread the blow', self.yes('begin', 'boat-blow', 'harbour/first-boat', 'sound'))
 
+    def test_a_parked_job_is_not_late_and_not_forgotten(self):
+        self.piece()
+        self.yes('board', 'add', 'boat-fall', 'harbour/first-boat', 45, 'the fall in grey')
+        board = 'studio/departments/production/open/board.md'
+        began = re.search(r'\d{4}-\d\d-\d\d \d\d:\d\d', self.page(board))[0]
+        self.change(board, began, '2020-01-01 10:00')
+        self.assertIn('LATE', self.yes('clock'))
+        self.yes('board', 'boat-fall', 'parked')
+        said = self.yes('clock')
+        self.assertNotIn('LATE', said)
+        self.assertIn('TO GO ON: greenlight board JOB "at work"\n  boat-fall', said)
+        self.assertIn('parked: the fall in grey', self.yes('board'))
+        self.yes('board', 'boat-fall', 'at work')
+        self.assertNotIn('LATE', self.yes('board'))
+
     def test_a_changed_film_needs_new_strangers(self):
         self.piece()
         self.film()

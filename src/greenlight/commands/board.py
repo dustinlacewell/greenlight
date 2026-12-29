@@ -2,7 +2,7 @@
 
     greenlight board                                             what runs, and what is late
     greenlight board add JOB AREA/PIECE MINUTES "what it hands over"
-    greenlight board JOB taken|back|dropped|waits                the job's new stage; any other words mean it runs"""
+    greenlight board JOB taken|back|dropped|waits|parked         the job's new stage; any other words mean it runs"""
 from greenlight.core import jobs, times
 from greenlight.core.pages import one_line, top
 from greenlight.disk import Refusal, read, rewrite
@@ -26,11 +26,15 @@ def run(production, args):
 
 
 def show(production):
-    rows = [r for r in jobs.rows(read(production.board)) if r.runs]
+    listed = jobs.rows(read(production.board))
+    rows = [r for r in listed if r.runs]
     for row in rows:
         print(f'{row.who} at {row.place}, {row.stage}{late(production, row)}: {row.hands_over}')
     if not rows:
         print('Nothing runs.')
+    for row in listed:
+        if row.stage == jobs.PARKED:
+            print(f'{row.who} at {row.place}, parked: {row.hands_over}')
 
 
 def late(production, row):
@@ -57,7 +61,7 @@ def add(production, job='', place='', minutes='', *hands_over):
 
 def move(production, job, stage):
     def moved(text):
-        text = jobs.with_stage(text, job, one_line(stage).replace('|', '/'))
+        text = jobs.with_stage(text, job, one_line(stage).replace('|', '/'), production.now())
         if text is None:
             raise Refusal(f'`{job}` is not on the board.')
         return text

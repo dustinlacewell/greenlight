@@ -19,7 +19,7 @@ from: written by greenlight board
 ```
 
 - `place`: `AREA/PIECE`, `AREA`, or `-` for work on the production itself.
-- `stage`: `at work`, `back` (sent back to its maker) or any word of your own means it is running. `taken`, `dropped` and `waits` mean it is not.
+- `stage`: `at work`, `back` (sent back to its maker) or any word of your own means it is running. `taken`, `dropped`, `waits` and `parked` mean it is not. `parked`: it was put down in the middle and will go on; what stands, what is missing and the next step lie on a page beside its program. A parked job is never late, and `greenlight clock` names it. When it runs again, its time begins anew.
 - `who`: the name of the job. It is the same name in `begin`, `want`, the look-back and the review gate, and it is never used twice.
 - `minutes`: how long it may take. A running job over its minutes is late.
 - A cell never holds `|`; it is written as `/`.

@@ -2,7 +2,7 @@ import { stamp, unix, type Read } from './text.ts';
 import type { BoardRow } from '../../shared/types.ts';
 
 export interface Board { rows: BoardRow[]; inHand: string; dailies: string; after: string[]; bad: string[] }
-const CLOSED = ['taken', 'dropped', 'waits'];
+const CLOSED = ['taken', 'dropped', 'waits', 'parked'];
 
 const plain = (s: string) => s.replace(/[*`]/g, '').trim();
 

@@ -42,11 +42,13 @@ def run(production, args):
 
 
 def parts(production):
-    running = [r for r in jobs.rows(read(production.board)) if r.runs]
+    board = jobs.rows(read(production.board))
+    running = [r for r in board if r.runs]
     lines = open_lines(production)
     yield 'TO BEGIN WITH', beginning(production)
     yield f'{production.patron.upper()} SPOKE. When something came of it: greenlight answer SIGN "what"', (x for x in lines if x.kind != 'asked')
     yield 'JOBS IN HAND', (f'{r.who} at {r.place}, {r.stage}{late(production, r)}' for r in running)
+    yield 'PUT DOWN, AND TO GO ON: greenlight board JOB "at work"', (f'{r.who} at {r.place}: {r.hands_over}' for r in board if r.stage == jobs.PARKED)
     yield 'HANDED IN, AND YOU HAVE NOT REVIEWED IT: greenlight gate review JOB', unreviewed(production)
     yield 'MAKERS WANT, AND YOU HAVE NOT SIGNED', (f'{w.job}: {w.words}' for w in jobs.wants(read(production.wants)) if not w.signed and production.counts(w.at))
     yield 'ASKED OF DEPARTMENTS, answered the same way', (x for x in lines if x.kind == 'asked')

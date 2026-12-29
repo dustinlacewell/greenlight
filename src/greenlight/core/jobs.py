@@ -2,7 +2,8 @@
 import re
 from dataclasses import dataclass
 
-NOT_RUNNING = ('taken', 'dropped', 'waits')
+PARKED = 'parked'     # put down with its page and its pictures; somebody goes on with it later
+NOT_RUNNING = ('taken', 'dropped', 'waits', PARKED)
 NAME = re.compile(r'[a-z0-9][a-z0-9-]*')
 
 
@@ -75,13 +76,15 @@ def _row(line):
     return Row(*cells[:4], int(minutes[0]) if minutes else 0, cells[5])
 
 
-def with_stage(page, job, stage):
-    """The page with this job at a new stage. None: no such job"""
+def with_stage(page, job, stage, now):
+    """The page with this job at a new stage; one that lay still and goes on begins anew. None: no such job"""
     lines = page.split('\n')
     for i, line in enumerate(lines):
         row = _row(line)
         if row and row.who == job:
-            row.stage = stage
+            lay_still, row.stage = not row.runs, stage
+            if lay_still and row.runs:
+                row.began = now
             lines[i] = str(row)
             return '\n'.join(lines)
     return None
