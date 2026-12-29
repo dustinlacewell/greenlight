@@ -52,7 +52,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx
   const url = new URL(req.url ?? '/', 'http://site');
   const home = fromHere(req.headers, door.port, req.socket.remoteAddress);
   if (isDirectors(url.pathname)) {
-    await ctx.director.handle(req, res, url, { home, password: !!door.password });
+    await ctx.director.handle(req, res, url, { home, password: !!door.password, login: !home && !!door.outside });
     return true;
   }
   if (url.pathname.startsWith('/api/')) {

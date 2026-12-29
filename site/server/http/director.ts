@@ -27,7 +27,7 @@ const BEAT = 25_000;
 const LOOK = 60_000;
 const isName = (v: unknown): v is string => typeof v === 'string' && /^m-[0-9a-f]{12}$/.test(v);
 
-export interface Visitor { home: boolean; password: boolean }
+export interface Visitor { home: boolean; password: boolean; login: boolean }
 
 /** What they point at, each part looked at before it is believed. */
 function pointOf(root: string, v: unknown): Point | undefined {
@@ -87,9 +87,9 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
       watch ??= setInterval(() => one.wake(), LOOK);
     },
     end(): void { clearInterval(watch); one.end(); for (const res of lines) res.end(); },
-    async handle(req: IncomingMessage, res: ServerResponse, url: URL, { home, password }: Visitor): Promise<void> {
+    async handle(req: IncomingMessage, res: ServerResponse, url: URL, { home, password, login }: Visitor): Promise<void> {
       const [writes, given, from] = [req.method === 'POST', req.headers[TOKEN_HEADER], req.headers['sec-fetch-site']];
-      const why = mayNot({ writes, home, password, readonly: production.readonly, from: from as string | undefined, token: given as string | undefined, right: token });
+      const why = mayNot({ writes, home, password, login, readonly: production.readonly, from: from as string | undefined, token: given as string | undefined, right: token });
       if (why) return void send.json(req, res, { error: `refused: ${why}` }, 403);
       const what = url.pathname.slice(PATH.length);
       try {

@@ -105,14 +105,15 @@ describe('trouble', () => {
 });
 
 describe('who may talk to the director', () => {
-  const good: Caller = { writes: true, home: true, password: false, readonly: false, from: 'same-origin', token: 'abc', right: 'abc' };
-  it('is this computer with the token of this start, or who has the password', () => {
+  const good: Caller = { writes: true, home: true, password: false, login: false, readonly: false, from: 'same-origin', token: 'abc', right: 'abc' };
+  it('is this computer with the token of this start, who has the password, or who came through the login', () => {
     expect(mayNot(good)).toBeUndefined();
     expect(mayNot({ ...good, home: false, password: true })).toBeUndefined();
+    expect(mayNot({ ...good, home: false, login: true })).toBeUndefined();
     expect(mayNot({ ...good, writes: false, token: undefined })).toBeUndefined();
   });
   it.each<[string, Partial<Caller>]>([
-    ['reading only', { readonly: true }], ['computer itself', { home: false }], ['Load it anew', { token: undefined }], ['Load it anew', { token: 'abd' }],
+    ['reading only', { readonly: true }], ['computer itself', { home: false }], ['Load it anew', { token: undefined }], ['Load it anew', { token: 'abd' }], ['Load it anew', { home: false, login: true, token: undefined }], ['another site', { home: false, login: true, from: 'cross-site' }],
     ['another site', { from: 'same-site' }], ['another site', { from: 'cross-site' }], ['computer itself', { home: false, writes: false }],
   ])('else it says why not: %s', (why, change) => expect(mayNot({ ...good, ...change })).toContain(why));
 });

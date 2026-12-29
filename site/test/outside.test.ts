@@ -94,6 +94,12 @@ describe('who says they are here', () => {
     const pretends = { ...local(), [name]: '127.0.0.1' };
     expect([await state(pretends), await state({ ...pretends, 'cf-access-jwt-assertion': token() })]).toEqual([403, 200]);
   });
+  it('the talk with the director opens with the login, and only with it', async () => {
+    const talk = '/api/director/earlier';
+    expect([await ask(talk, away(token())), await ask(talk, away()), await ask(talk, away(token({ aud: 'another' })))]).toEqual([200, 403, 403]);
+    // The login alone sends nothing: the page itself must be from this start of the site.
+    expect(await ask('/api/director/stop', { ...away(token()), 'content-type': 'application/json', origin: `https://${HOST}` }, {})).toBe(403);
+  });
   it('a folder opens only for one who sits here', async () => {
     const file = { file: 'studio/output/opening/quay-gate/door.png' };
     const json = { 'content-type': 'application/json' };
