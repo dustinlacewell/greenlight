@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { binName, jobOf } from '../src/shot/takes.ts';
-import { titleOf } from '../src/ui/title.ts';
+import { ownWords, titleOf } from '../src/ui/title.ts';
 import type { Index } from '../src/film-index.ts';
 
 const root = 'studio/output/opening/quay-gate';
@@ -23,4 +23,14 @@ describe('what a file is called', () => {
     expect(titleOf(`${root}/stone/doors.mp4`, index)).toBe('The opening · The quay gate'));
   it('a picture keeps its job', () => expect(titleOf(`${root}/stone/a.png`, index)).toBe('The opening · The quay gate · Stone'));
   it('a loose try is called by its file and not by its folder', () => expect(titleOf(`${root}/try/burst-2.png`, index)).toMatch(/Burst 2$/));
+});
+
+describe('what a file calls itself', () => {
+  it.each([
+    ['looks/look-7-sea-before-it-rises.png', 'Sea before it rises'],
+    ['light2-26-a-river-not-a-sunrise.png', 'A river not a sunrise'],
+    ['wall-2-at-174.png', 'Wall 2 at 174'],
+    ['weather-9.mp4', 'Weather 9'],
+    ['stage-one-group-1.png', 'Stage one group 1'],
+  ])('%s', (path, words) => expect(ownWords(path)).toBe(words));
 });

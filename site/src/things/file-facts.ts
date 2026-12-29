@@ -6,7 +6,7 @@ import type { Index } from '../film-index.ts';
 import { plainTitle } from '../../shared/plain-title.ts';
 import { saidSomething } from '../../shared/marked.ts';
 import { kindOfPath } from '../shot/kind.ts';
-import { titleOf } from '../ui/title.ts';
+import { ownWords, titleOf } from '../ui/title.ts';
 
 const OPTION = /^option\s+([1-9])[^:.]*[:.]\s*/i;
 /** A card of options, folded: it has the file of the best one, and is about them all. */
@@ -46,6 +46,12 @@ export function nameOfFile(file: string, index: Index): string {
 
 /** Nothing is known of it but what kind of file it is. */
 export const nameless = (name: string): boolean => /^A (film|sound|picture)$/.test(name);
+
+/** Its name; and a picture nobody gave one goes by its file, because many lie in one folder and would all be called alike. */
+export function calledOf(file: string, index: Index): string {
+  const name = nameOfFile(file, index);
+  return nameless(name) || (kindOfPath(file) === 'image' && name === titleOf(file, index)) ? ownWords(file) : name;
+}
 
 /**
  * The files one thing they said is about: the one it names; else, where the hour is known, what they were last shown of

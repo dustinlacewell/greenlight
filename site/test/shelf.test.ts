@@ -46,6 +46,8 @@ describe('a piece', () => {
     expect(piece(heart(shown.file!))).toMatchObject({ name: 'ROPE at full size', place: 'The masts' });
     expect(piece(heart('x/y.wav'))).toMatchObject({ kind: 'audio', place: undefined, scene: undefined });
   });
+  it('nobody named goes by its file, and not by the folder it shares with others', () =>
+    expect(piece(heart('studio/output/opening/looks/look-4-the-quay-at-dusk.png'))).toMatchObject({ name: 'The quay at dusk', place: 'The opening' }));
   it('they judged has the name of its verdict', () => {
     const said = { id: 'verdict:market:115:Buoy close-up', kind: 'patron', who: '', ts: new Date(2026, 11, 25).getTime(), when: '2026-12-25', title: 'Buoy close-up', body: 'LIKE A REAL TIDE',
       grade: 'loved', links: ['market'], file: 'studio/output/film/market-shed-near-1.png' } as Entry;

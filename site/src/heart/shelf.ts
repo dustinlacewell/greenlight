@@ -3,7 +3,7 @@ import { DIR, inAnyArea } from '../../shared/folders.ts';
 import type { Heart, State } from '../../shared/types.ts';
 import type { Index } from '../film-index.ts';
 import { kindOfPath } from '../shot/kind.ts';
-import { factsOf } from '../things/file-facts.ts';
+import { calledOf, factsOf } from '../things/file-facts.ts';
 import { placesOf, shownOf, type Place } from './hearts.ts';
 
 /** Two that both look as the file does now are one, though the first was given before copies were kept. */
@@ -44,7 +44,8 @@ export interface Piece {
 }
 
 export function pieceOf(h: Heart, film: State, index: Index): Piece {
-  const { name, media } = factsOf(h.file, film, index);
+  const { media } = factsOf(h.file, film, index);
+  const name = calledOf(h.file, index);
   const found = sceneOfFile(h.file, film, index);
   const scene = found && { id: found.id, name: found.name };
   // The scene is said once.

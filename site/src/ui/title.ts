@@ -12,6 +12,12 @@ const PLAIN = new Set(['other', 'output', 'dailies', 'production', 'studio', 'fi
 const LOOSE = new Set(['try', 'tries', 'stills', 'work']);
 const stem = (path: string): string => path.slice(path.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
 
+/** "look-7-sea-before-it-rises.png" reads as "Sea before it rises": without the count in front, where enough is left to say it. */
+export function ownWords(path: string): string {
+  const counted = /^[a-z]+\d*-\d+-(.+)$/i.exec(stem(path))?.[1];
+  return binName(counted && counted.split('-').length > 2 ? counted : stem(path)).replaceAll('_', ' ');
+}
+
 export function titleOf(path: string, index: Index): string {
   const shot = index.shotWithFile(path);
   const linked = shot ? undefined : index.talk('film').find((e) => e.file === path)?.links[0];
