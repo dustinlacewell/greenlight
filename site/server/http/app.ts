@@ -30,7 +30,7 @@ export function context(root: string, folder = showInFolder): Ctx {
 }
 
 export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {
-  const who = admit(req.method ?? 'GET', req.headers, door);
+  const who = await admit(req.method ?? 'GET', req.headers, door, req.socket.remoteAddress);
   if (!who.ok) {
     if (who.status === 401) {
       res.setHeader('WWW-Authenticate', 'Basic realm="Greenlight", charset="UTF-8"');
