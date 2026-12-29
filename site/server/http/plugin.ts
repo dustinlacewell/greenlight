@@ -8,7 +8,7 @@ export function productionFiles(port: number): Plugin {
   return {
     name: 'production-files',
     apply: 'serve',
-    transformIndexHtml: withProduction,
+    transformIndexHtml: (html) => withProduction(html),
     configureServer(server) {
       if (process.env.VITEST) return;
       const ctx = context(openProduction().root);

@@ -23,10 +23,12 @@ export const DIR: Folders = { ...DEFAULTS };
 const inside = (v: unknown): v is string =>
   typeof v === 'string' && !!v && !/^([/\\]|[a-z]:)/i.test(v) && !v.split(/[/\\]/).includes('..');
 
+/** The path as the site writes it, or nothing where it is no path inside the production. */
+export const insidePath = (v: unknown): string | undefined => (inside(v) ? v.replace(/\\/g, '/').replace(/^\.\/|\/+$/g, '') : undefined);
+
 export function useFolders(given: Partial<Record<keyof Folders, unknown>> = {}): void {
   for (const key of Object.keys(DEFAULTS) as (keyof Folders)[]) {
-    const own = given[key];
-    DIR[key] = inside(own) ? own.replace(/\\/g, '/').replace(/^\.\/|\/+$/g, '') : DEFAULTS[key];
+    DIR[key] = insidePath(given[key]) ?? DEFAULTS[key];
   }
 }
 

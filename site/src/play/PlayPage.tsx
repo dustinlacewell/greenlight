@@ -8,17 +8,20 @@ import type { State } from '../../shared/types.ts';
 import { Rail } from '../deck/Rail.tsx';
 import { Heart } from '../heart/Heart.tsx';
 import type { Index } from '../film-index.ts';
-import { reelOf, secondsOf, type Reel } from '../film/reel.ts';
+import { secondsOf, type Reel } from '../film/reel.ts';
 import { length } from '../ui/format.ts';
 import { useBox } from '../deck/box.ts';
 import type { FilmsHandle, FilmsProps } from './films.ts';
 import { HomeFilms } from './HomeFilms.tsx';
 import { leave } from './open.ts';
+import { reelHere } from './playable.ts';
+import { production } from '../production.ts';
+import { TubeFilms } from './TubeFilms.tsx';
 import { useMarking } from './useMarking.ts';
 
 export function PlayPage({ film, index }: { film: State; index: Index }) {
   // Held as it was at the start: a mark or a new film must not move what is running.
-  const [reel] = useState(() => reelOf(index.scenes));
+  const [reel] = useState(() => reelHere(index));
   if (reel.clips.length === 0) {
     return (
       <div className="screen full reel-play">
@@ -61,7 +64,7 @@ function Playing({ film, reel }: { film: State; reel: Reel }) {
       <div className="film-box">
         <p key={at} className="reel-name">{done ? '' : clip.shot.name}</p>
         <div className="reel-stage">
-          <HomeFilms {...props} ref={films} />
+          {production.away ? <TubeFilms {...props} ref={films} /> : <HomeFilms {...props} ref={films} />}
         </div>
         {blocked && !done && (
           <div className="reel-blocked" role="status">
@@ -86,6 +89,7 @@ function End({ film, reel, onAgain }: { film: State; reel: Reel; onAgain: () => 
         <button onClick={onAgain}>Play again</button>
         <button onClick={leave}>Back to the film</button>
       </div>
+      {reel.held && <p className="quiet">Some newer films play only at home.</p>}
     </div>
   );
 }

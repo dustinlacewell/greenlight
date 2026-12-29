@@ -8,8 +8,13 @@ import { back } from './open.ts';
 /** Whose keys a player listens to: the opened thing's, else the page's. */
 export const KeysFrom = createContext<RefObject<HTMLElement | null> | null>(null);
 
+const YOUTUBE = 'https://www.youtube-nocookie.com';
+
 function hush(page: HTMLElement): void {
   for (const m of page.querySelectorAll<HTMLMediaElement>('video, audio')) m.pause();
+  for (const f of page.querySelectorAll<HTMLIFrameElement>(`iframe[src^="${YOUTUBE}"]`)) {
+    f.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), YOUTUBE);
+  }
 }
 
 /** The page stands still for as long as the layer that calls this is there. */

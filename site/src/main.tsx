@@ -24,5 +24,6 @@ import './styles/words.css';
 import './styles/things.css';
 import './styles/markup.css';
 import './styles/pictures.css';
+import './styles/away.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

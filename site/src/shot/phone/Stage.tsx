@@ -36,7 +36,7 @@ export function Stage({ media, screen, from, onPlay, wide }: Props) {
       )}
       {from === undefined && media.kind === 'video' && <HeartOver file={media.path} main />}
       {media.kind === 'image' && <MarkPicture file={media.path} />}
-      {media.kind === 'video' && <Screen ref={screen} media={media} second={from} wide={wide} />}
+      {media.kind === 'video' && <Screen ref={screen} media={media} second={from} warm wide={wide} />}
     </div>
   );
 }

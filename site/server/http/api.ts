@@ -46,7 +46,7 @@ function goneOf(res: ServerResponse): AbortSignal {
   return gone.signal;
 }
 
-async function media(req: IncomingMessage, res: ServerResponse, ctx: Ctx, url: URL) {
+async function media(req: IncomingMessage, res: ServerResponse, ctx: Ctx, url: URL, home: boolean) {
   const rel = url.searchParams.get('p') ?? '';
   const full = kindOf(rel) ? inside(ctx.root, rel) : undefined;
   if (!full) return send.json(req, res, { error: 'no such picture or film' }, 404);
@@ -80,6 +80,10 @@ async function media(req: IncomingMessage, res: ServerResponse, ctx: Ctx, url: U
     const small = kindOf(rel) === 'audio' ? undefined : await ctx.pictures.small(full, { width, cell: cell ?? undefined }, goneOf(res));
     if (!small) return send.json(req, res, { error: 'no small picture' }, 404);
     return send.file(req, res, small, 'image/jpeg', pictureCache(url.searchParams.get('v'), statSync(full).mtimeMs));
+  }
+  // Where films are watched on YouTube from outside, no film leaves this machine as bytes. Stills and sounds are sent.
+  if (production.extras.youtube && !home && (kindOf(rel) === 'video' || kindOf(full) === 'video')) {
+    return send.json(req, res, { error: 'from outside, films are watched on YouTube' }, 403);
   }
   return send.file(req, res, full, MIME[ext(rel)]);
 }
@@ -134,7 +138,7 @@ export async function api(req: IncomingMessage, res: ServerResponse, ctx: Ctx, u
       return await (version ? send.versioned(req, res, { body, version }) : send.ready(req, res, body, status));
     }
     if (url.pathname === '/api/events') return await ctx.live.listen(res);
-    if (['/api/file', '/api/thumb', '/api/film', '/api/wave', '/api/strip', '/api/frame'].includes(url.pathname)) return await media(req, res, ctx, url);
+    if (['/api/file', '/api/thumb', '/api/film', '/api/wave', '/api/strip', '/api/frame'].includes(url.pathname)) return await media(req, res, ctx, url, home);
     send.json(req, res, { error: 'no such door' }, 404);
   } catch (e) {
     const refused = e instanceof Refused;

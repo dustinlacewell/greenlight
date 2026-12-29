@@ -4,6 +4,7 @@ import type { State } from '../shared/types.ts';
 import { thumbUrl } from '../shared/thumb.ts';
 import { follow } from './follow.ts';
 import { feed } from './heart/store.ts';
+import { bringUploads } from './shot/away.ts';
 import { bring, settle } from './pictures/bring.ts';
 import { reach } from './reach.ts';
 import { tried, tryOf } from './tries.ts';
@@ -11,7 +12,7 @@ import { tried, tryOf } from './tries.ts';
 export function useFilm(): { film?: State; lost: boolean } {
   const [film, setFilm] = useState<State>();
   const [lost, setLost] = useState(false);
-  useEffect(() => follow((next) => { feed(next.hearts); setFilm(next); }, setLost), []);
+  useEffect(() => follow((next) => { feed(next.hearts); bringUploads(next.youtube); setFilm(next); }, setLost), []);
   return { film, lost };
 }
 

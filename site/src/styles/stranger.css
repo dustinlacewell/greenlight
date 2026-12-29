@@ -4,9 +4,9 @@
 .st-show { grid-row: 1; grid-column: 1; position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; border-radius: 8px; overflow: hidden; background: var(--well); }
 .st-show > * { grid-area: 1 / 1; }
 .st-stage { position: relative; min-height: 0; min-width: 0; }
-.st-show .stage, .st-show .stage .frame { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; border-radius: 0; background: var(--well); }
-.st-show .stage.video .frame video { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
-.st-show .st-stage.whole .stage.video .frame video { object-fit: contain; }
+.st-show:not(.away) .stage, .st-show:not(.away) .stage .frame { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; border-radius: 0; background: var(--well); }
+.st-show:not(.away) .stage.video .frame video { width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: cover; }
+.st-show:not(.away) .st-stage.whole .stage.video .frame video { object-fit: contain; }
 .st-stage video::-webkit-media-controls { display: none !important; }
 .st-stage :is(.stage-tools, .note-times) { display: none; }
 .play-made button.st-press { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; }
@@ -78,7 +78,7 @@
   .pm-phone .st-name p { overflow: hidden; text-overflow: ellipsis; }
   .pm-phone .st-show { grid-row: 2; grid-template-rows: auto minmax(0, 1fr); border-radius: 0; background: none; }
   .pm-phone .st-show .st-stage { grid-area: 1 / 1; container-type: normal; display: block; }
-  .pm-phone .st-show .st-stage { aspect-ratio: 1.68; }
+  .pm-phone .st-show:not(.away) .st-stage { aspect-ratio: 1.68; }
   .pm-phone .st-show .pm-words { grid-area: 2 / 1; min-height: 0; justify-content: safe center; padding-block: 10px; overflow: auto; }
   .pm-phone .st-low { grid-row: 3; display: flex; flex-direction: column; gap: 14px; padding: 0 0 calc(18px + env(safe-area-inset-bottom)); background: none; }
   .pm-phone .st-scroll { scrollbar-width: none; padding-inline: 12px; }

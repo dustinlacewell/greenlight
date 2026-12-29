@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
+import { readExtras, type Extras } from './extras.ts';
 import { DIR, useFolders, type Folders } from '../shared/folders.ts';
 
 const FILE = 'greenlight.json';
@@ -18,9 +19,11 @@ export interface Production {
   port: number;
   /** nothing is written into the production */
   readonly: boolean;
+  /** what only some productions have */
+  extras: Extras;
 }
 
-export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false };
+export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, extras: {} };
 
 type Env = Record<string, string | undefined>;
 type Loose = Record<string, unknown>;
@@ -57,6 +60,7 @@ export function readSettings(text: string, root: string, env: Env = {}): { produ
       patron: typeof all['patron'] === 'string' && all['patron'].trim() ? all['patron'].trim() : 'the patron',
       port: isPort(asked) ? asked : isPort(site['port']) ? site['port'] : PORT,
       readonly: env['GREENLIGHT_READONLY'] === '1',
+      extras: readExtras(site),
     },
     folders: isObject(all['paths']) ? all['paths'] : {},
   };

@@ -136,6 +136,9 @@ export interface Heart { file: string; at: string; copy?: string; same: boolean 
 /** A set and not a toggle. */
 export interface HeartRequest { file: string; on: boolean }
 
+/** A film on YouTube. `id` only when it has a YouTube id's shape; `view` as the list says: "unlisted", "private" or nothing. */
+export interface OnYoutube { url: string; id?: string; view?: string }
+
 export interface State {
   title: string;
   /** the order and the lengths can be changed here: the production keeps a timeline */
@@ -161,6 +164,8 @@ export interface State {
   references: Reference[];
   /** what the patron loves, newest first */
   hearts: Heart[];
+  /** the films that are on YouTube as they are now, by path; only where the production keeps a list of them */
+  youtube?: Record<string, OnYoutube>;
   /** pages or lines that could not be read, one short sentence each */
   unread: string[];
 }

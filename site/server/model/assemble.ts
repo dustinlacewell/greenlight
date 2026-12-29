@@ -10,6 +10,7 @@ import { hearts } from './hearts.ts';
 import { references } from './references.ts';
 import { reader, sources } from './sources.ts';
 import { talk } from './talk.ts';
+import { uploads } from './youtube.ts';
 
 /** `lengthOf`: how long a film is, `hashOf`: how a file looks now, both as far as they are known. */
 export function assemble(root: string, now = new Date(), lengthOf: LengthOf = () => undefined, hashOf: HashOf = () => undefined): State {
@@ -27,6 +28,7 @@ export function assemble(root: string, now = new Date(), lengthOf: LengthOf = ()
     lastHourGate: src.gates.filter((g) => g.task === 'hour').map((g) => g.ts).sort((a, b) => b - a)[0],
     references: references(r),
     hearts: hearts(r, hashOf),
+    youtube: uploads(r),
     unread: [...new Set(r.unread)],
   };
 }

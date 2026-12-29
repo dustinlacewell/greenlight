@@ -1,4 +1,4 @@
-/** One large picture, film or sound. */
+/** One large picture, film or sound: from this machine, or, outside the house, a film through YouTube. */
 import { useContext, useEffect, useRef, useState } from 'react';
 import type { Entry, Media } from '../../shared/types.ts';
 import type { Mark } from '../film/FilmView.tsx';
@@ -6,6 +6,11 @@ import { MarkFrame, MarkPicture } from '../markup/MarkFrame.tsx';
 import { KeysFrom } from '../things/layer.ts';
 import { open } from '../things/open.ts';
 import { fileThing } from '../things/thing.ts';
+import { HeartBar } from '../heart/Heart.tsx';
+import { AtField } from './AtField.tsx';
+import { AwayFilm } from './AwayFilm.tsx';
+import { useShowing } from './away.ts';
+import { playsHere } from './showing.ts';
 import { LocalStage } from './LocalStage.tsx';
 import { NoteTimes } from './NoteTimes.tsx';
 import type { Playback } from './playback.ts';
@@ -44,12 +49,21 @@ export function Player({ media, notes, mark, onMark, start, onPlayback }: Props)
   useStageKeys(held, media.kind === 'image' ? () => open(fileThing(media.path)) : undefined);
   // A film that is still loading does not know its second yet.
   const stop = () => { held.current?.pause(); return held.current?.duration() ? held.current.time() : start; };
-  const draw = media.kind === 'video' && <MarkFrame file={media.path} stop={stop} />;
+  const screen = useShowing()(media);
+  const draw = media.kind === 'video' && playsHere(screen) && <MarkFrame file={media.path} stop={stop} />;
   const drawPicture = media.kind === 'image' && <MarkPicture file={media.path} />;
   return (
     <>
-      <LocalStage media={media} notes={notes} mark={mark} onMark={onMark} playback={playback} onPlayback={setPlayback} start={start} />
-      {draw || drawPicture}
+      {screen.how === 'file' ? (
+        <LocalStage media={media} notes={notes} mark={mark} onMark={onMark} playback={playback} onPlayback={setPlayback} start={start} />
+      ) : (
+        <div className="stage away-stage">
+          <AwayFilm media={media} screen={screen} start={start} onPlayback={setPlayback}>
+            {onMark && <AtField file={media.path} mark={mark} onMark={onMark} playback={playback} />}
+          </AwayFilm>
+        </div>
+      )}
+      {draw || drawPicture || (screen.how !== 'file' && <HeartBar file={media.path} main />)}
       {playback && <NoteTimes notes={notes} file={media.path} onJump={playback.seek} />}
     </>
   );

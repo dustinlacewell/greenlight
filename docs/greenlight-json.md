@@ -28,7 +28,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
   "also": {"clock": {}, "show": []},
   "queue": {"seats": 4, "share": 25},
   "sweep": {"days": 2},
-  "site": {"port": 8791}
+  "site": {"port": 8791, "youtube": ""}
 }
 ```
 
@@ -48,6 +48,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `queue.share`: per cent of the graphics card left to the screen while somebody is at the computer.
 - `sweep.days`: how long a scratch file in `cache` stays after its last change before `greenlight sweep` may delete it.
 - `site.port`: where the site listens.
+- `site.youtube`: the page that says which films are on YouTube ([its format](formats/youtube-list.md)). With it, somebody who opens the site from outside watches films there and gets none from this computer. Empty: films are sent from here to everybody who may enter.
 
 ## Three names in the environment
 

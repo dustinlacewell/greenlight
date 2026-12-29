@@ -7,13 +7,17 @@ import { Heart } from '../heart/Heart.tsx';
 import { base, length } from '../ui/format.ts';
 import { titleOf } from '../ui/title.ts';
 import { Link } from '../ui/Link.tsx';
+import { AwayFilm } from './AwayFilm.tsx';
+import { useShowing } from './away.ts';
+import { playsHere } from './showing.ts';
 import { fromVideo } from './playback.ts';
 import { useSync } from './sync.ts';
 
 export function Compare({ film, index, route, steering, shot }: ViewProps & { shot: Shot }) {
   const paths = route.query.getAll('v').slice(0, 4);
   const media = paths.flatMap((p) => shot.media.find((m) => m.path === p) ?? []);
-  const films = media.filter((m) => m.kind === 'video');
+  const screen = useShowing();
+  const films = media.filter((m) => m.kind === 'video' && playsHere(screen(m)));
   const [heard, setHeard] = useState('');
   const sync = useSync(heard);
   return (
@@ -23,15 +27,19 @@ export function Compare({ film, index, route, steering, shot }: ViewProps & { sh
         <div className="acts"><Link className="button" to={`/shot/${encodeURIComponent(shot.id)}`}>Back to the shot</Link></div>
       </header>
       <div className={`wall n${media.length}`}>
-        {media.map((m, i) => (
+        {media.map((m, i) => {
+          const on = screen(m);
+          return (
           <figure key={m.path} className={shot.pick === m.path ? 'picked' : ''}>
-            {m.kind === 'video'
+            {on.how !== 'file'
+              ? <AwayFilm media={m} screen={on} onPlayback={sync.hold(m.path)} onChange={sync.measured} />
+              : m.kind === 'video'
                 ? <video ref={(v) => sync.hold(m.path)(v ? fromVideo(v) : undefined)} src={fileUrl(m.path)} playsInline preload="auto"
                   muted={heard !== m.path} poster={thumbUrl(m.path, m.mtime, 1280)} onLoadedMetadata={sync.measured} />
                 : <img src={fileUrl(m.path)} alt={m.path} />}
             <figcaption>
               <b>{'ABCD'[i]}</b><span title={m.path}>{titleOf(m.path, index)}</span>
-              {m.kind === 'video' && (
+              {films.includes(m) && (
                 <button aria-pressed={heard === m.path} className={heard === m.path ? 'on' : ''} onClick={() => setHeard(heard === m.path ? '' : m.path)}>
                   Sound
                 </button>
@@ -44,7 +52,8 @@ export function Compare({ film, index, route, steering, shot }: ViewProps & { sh
               <Heart file={m.path} />
             </figcaption>
           </figure>
-        ))}
+          );
+        })}
       </div>
       {films.length > 0 && (
         <div className="transport">
