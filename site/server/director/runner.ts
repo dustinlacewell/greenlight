@@ -16,8 +16,8 @@ export interface Order {
 export type Heard =
   | { is: 'session'; id: string }
   | { is: 'works' }
-  /** it thinks: no step runs, and nothing is being written yet */
-  | { is: 'thinks' }
+  /** it thinks: no step runs, and nothing is being written yet. `anew`: it has just taken up all that was handed to it */
+  | { is: 'thinks'; anew?: boolean }
   /** it writes: to the patron, or, with `tool`, what that step will need. A long page takes minutes */
   | { is: 'writes'; tool?: string }
   | { is: 'says'; words: string }
@@ -41,6 +41,8 @@ export interface Session {
   /** breaks off what it does now; its makers go on */
   stop(): Promise<void>;
   stopOne(id: string): Promise<void>;
+  /** does not wait any longer for the step that runs now: it goes on beside the talk, and tells when it is done */
+  letGo(): Promise<void>;
   end(): void;
 }
 /** Fails when the program itself is not here. */

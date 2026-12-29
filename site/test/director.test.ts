@@ -16,13 +16,13 @@ import { fixture } from './fixture.ts';
 
 /** Plays the program: remembers what it was given, and says what the test lets it say. */
 function player(fails?: () => Error | undefined) {
-  const starts: { order: Order; sent: string[]; hear: (h: Heard) => void; stopped: number; ended: boolean }[] = [];
+  const starts: { order: Order; sent: string[]; hear: (h: Heard) => void; stopped: number; letGo: number; ended: boolean }[] = [];
   const runner: Runner = async (order, hear) => {
     const wrong = fails?.();
     if (wrong) throw wrong;
-    const one = { order, sent: [] as string[], hear, stopped: 0, ended: false };
+    const one = { order, sent: [] as string[], hear, stopped: 0, letGo: 0, ended: false };
     starts.push(one);
-    return { send: (w) => { one.sent.push(w); }, async stop() { one.stopped++; }, async stopOne() {}, end() { one.ended = true; } };
+    return { send: (w) => { one.sent.push(w); }, async stop() { one.stopped++; }, async stopOne() {}, async letGo() { one.letGo++; }, end() { one.ended = true; } };
   };
   return { runner, starts, get last() { return starts[starts.length - 1]; } };
 }
@@ -71,6 +71,27 @@ describe('the talk', () => {
     expect([told({ is: 'does', tool: 'Bash', input: {} }), told({ is: 'thinks' }), told({ is: 'writes', tool: 'Write' }), told({ is: 'writes' })]).toEqual(['Runs a command', undefined, 'Writes a file', 'Writes to you']);
     expect(play.starts).toHaveLength(1);
     expect(one.read()).toHaveLength(3);
+    one.end();
+  });
+  it('lets go of a long step when they write, and not of a short one', async () => {
+    const play = player();
+    const { one } = open(play);
+    one.say('Go', { id: id(1) });
+    await soon(() => expect(play.last?.sent).toHaveLength(1));
+    play.last.hear({ is: 'does', tool: 'Bash', input: {} });
+    one.say('Are you there?', { id: id(2) });
+    await soon(() => expect(play.last.sent).toHaveLength(2));
+    // What it thought about already is no sign that it has their words.
+    play.last.hear({ is: 'thinks' });
+    await soon(() => expect(play.last.letGo).toBeGreaterThan(0));
+    play.last.hear({ is: 'thinks', anew: true });
+    const so = play.last.letGo;
+    one.say('And now?', { id: id(3) });
+    await soon(() => expect(play.last.sent).toHaveLength(3));
+    // The step was over by itself, and it has their words.
+    play.last.hear({ is: 'thinks', anew: true });
+    await new Promise((r) => setTimeout(r, 1200));
+    expect(play.last.letGo).toBe(so);
     one.end();
   });
   it('puts a question before them, and hands back what they said, once', async () => {

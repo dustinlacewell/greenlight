@@ -12,6 +12,7 @@ import { QUIET } from './hour.ts';
 import { cutOff, type Keeper, type Kept, type Talk } from './keep.ts';
 import { masked } from './mask.ts';
 import type { MomentOf } from './moment.ts';
+import { reach } from './reach.ts';
 import type { Heard, Runner, Session } from './runner.ts';
 import { unanswered } from './talk.ts';
 import { isLostSession, kindOfError, troubleOf } from './trouble.ts';
@@ -44,6 +45,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   let turnEnds: (() => void) | undefined;
   /** what the next session must be told before their words */
   let before = '';
+  // Where a step cannot be let go of, their words wait for its end, as they always did.
+  const reaching = reach(() => { session?.letGo().catch(() => reaching.heard()); });
 
   const tell = (news: News) => { for (const page of pages) page(news); };
   const keep = (change: Kept) => kept.write({ ...kept.read(), ...change });
@@ -79,6 +82,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   /** The session is gone: nothing it asked can be answered any more. */
   function gone(): void {
     session = undefined;
+    reaching.heard();
     open.clear();
     stand({ state: 'asleep', atWork: [], asked: [] });
   }
@@ -92,6 +96,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   }
   function hear(h: Heard): void {
     if (h.is === 'rests' || h.is === 'trouble' || h.is === 'ended') turnEnds?.();
+    if ((h.is === 'thinks' && h.anew) || h.is === 'rests' || h.is === 'trouble') reaching.heard();
     if (h.is === 'session') keep({ session: h.id });
     else if (h.is === 'works') stand({ state: 'working', trouble: undefined });
     else if (h.is === 'thinks') stand({ state: 'working', doing: undefined });
@@ -151,6 +156,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     if (!words) return stand({ state: 'resting' });
     keep({ busy: true, makers: standing.atWork.filter((t) => t.maker).map((t) => t.what) });
     here.send(words);
+    if (atIt && one) reaching.sent();
   }
   // One after another: words that come while the session is being started wait for it.
   let line: Promise<unknown> = Promise.resolve();
@@ -205,6 +211,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
       if (!session) return;
       session.end();
       session = undefined;
+      reaching.heard();
     },
     read: () => talk.read(),
     /** As it stands now, and then each change, until the returned function is called. */

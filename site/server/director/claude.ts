@@ -17,19 +17,25 @@ type Hear = (heard: Heard) => void;
 const message = (words: string): SDKUserMessage => ({ type: 'user', message: { role: 'user', content: words }, parent_tool_use_id: null });
 
 /** One message of the program, as news. `held`: what is remembered from one message to the next. */
-function told(m: SDKMessage, held: { until?: number; error?: string; stopping: boolean }): Heard[] {
+function told(m: SDKMessage, held: { until?: number; error?: string; stopping: boolean; steps: Set<string> }): Heard[] {
   if (m.type === 'assistant') {
     if (m.parent_tool_use_id) return [];
     // An error stands in the talk of the session as if the director had said it. It is no answer.
     if (m.error) { held.error = m.error; return []; }
+    for (const part of m.message.content) if (part.type === 'tool_use') held.steps.add(part.id);
     return [{ is: 'works' }, ...m.message.content.flatMap((part): Heard[] =>
       part.type === 'text' && part.text.trim() ? [{ is: 'says', words: part.text.trim() }]
         : part.type === 'tool_use' ? [{ is: 'does', tool: part.name, input: (part.input ?? {}) as Record<string, unknown> }] : [])];
   }
+  if (m.type === 'user') {
+    const parts = m.parent_tool_use_id || typeof m.message.content === 'string' ? [] : m.message.content;
+    for (const part of parts) if (part.type === 'tool_result') held.steps.delete(part.tool_use_id);
+    return [];
+  }
   if (m.type === 'stream_event') {
     if (m.parent_tool_use_id) return [];
     // All that the steps before it brought is in: from here on it thinks about it.
-    if (m.event.type === 'message_start') return [{ is: 'thinks' }];
+    if (m.event.type === 'message_start') return [{ is: 'thinks', anew: true }];
     if (m.event.type !== 'content_block_start') return [];
     const part = m.event.content_block;
     return part.type === 'text' ? [{ is: 'writes' }] : part.type === 'tool_use' ? [{ is: 'writes', tool: part.name }] : [{ is: 'thinks' }];
@@ -42,6 +48,7 @@ function told(m: SDKMessage, held: { until?: number; error?: string; stopping: b
     const { error, stopping } = held;
     held.error = undefined;
     held.stopping = false;
+    held.steps.clear();
     if (stopping || (m.subtype === 'success' && !m.is_error)) return [{ is: 'rests' }];
     const text = m.subtype === 'success' ? m.result : m.errors.join('\n');
     return [{ is: 'trouble', error: error ?? '', text, until: held.until }];
@@ -88,7 +95,7 @@ export const claude: Runner = async ({ folder, instructions, resume, model, neve
       systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions },
     },
   });
-  const held = { stopping: false } as Parameters<typeof told>[1];
+  const held: Parameters<typeof told>[1] = { stopping: false, steps: new Set() };
   let over = false;
   const end = (text: string) => { if (!over) hear({ is: 'ended', text }); over = true; };
   void (async () => {
@@ -101,6 +108,8 @@ export const claude: Runner = async ({ folder, instructions, resume, model, neve
     send: (said) => words.put(message(said)),
     async stop() { held.stopping = true; await session.interrupt(); },
     stopOne: (id) => session.stopTask(id),
+    // Each by its name: without one, the steps of its makers would be let go of too.
+    async letGo() { for (const id of [...held.steps]) await session.backgroundTasks(id); },
     end() { over = true; words.close(); session.close(); },
   };
 };

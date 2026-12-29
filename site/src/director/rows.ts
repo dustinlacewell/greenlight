@@ -60,10 +60,13 @@ export function joined(here: Said[], came: Said[]): Said[] {
   return fresh.length ? [...here, ...fresh] : here;
 }
 
-/** The one quiet line. */
+/** It is busy with something of its own: that stands at the foot of the talk, where its next words will come. */
+export const busy = (standing?: Standing): standing is Standing => standing?.state === 'working' && !standing.asked.length;
+
+/** What it does now, or why it does nothing. */
 export function nowWords({ state, doing, asked, atWork, trouble }: Standing): string {
   if (asked.length) return 'Waits for your answer';
-  if (state === 'working') return doing ?? 'Thinks';
+  if (state === 'working') return doing ?? 'Thinking';
   if (atWork.some((t) => t.maker)) return 'Waits for its makers. You can write';
   if (state === 'asleep' && trouble) return 'Not running';
   return state === 'asleep' ? 'Asleep. It wakes when you write' : 'Ready';

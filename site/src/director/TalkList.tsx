@@ -9,9 +9,10 @@ import { fileThing } from '../things/thing.ts';
 import { base, day, hour, length } from '../ui/format.ts';
 import { Link } from '../ui/Link.tsx';
 import { Markdown } from '../ui/Markdown.tsx';
+import { Spinner } from '../ui/Spinner.tsx';
 import type { Outgoing } from './outbox.ts';
 import { shownIn } from './parts.ts';
-import { answersWords, rowsOf, type Answered, type Row } from './rows.ts';
+import { answersWords, busy, nowWords, rowsOf, type Answered, type Row } from './rows.ts';
 import { useFoot } from './useFoot.ts';
 
 /** so many questions in a row stand open */
@@ -72,9 +73,12 @@ function Sending({ one, onAgain, onDrop }: { one: Outgoing; onAgain: () => void;
   );
 }
 
-interface Props { said: Said[]; earlier: boolean; standing?: Standing; sending: Outgoing[]; onOlder: () => Promise<void>; onAgain: (one: Outgoing) => void; onDrop: (one: Outgoing) => void }
+/** Where its next words will come. It changes all the time, so nobody is read each change aloud. */
+const Busy = ({ standing }: { standing: Standing }) => <p className="talk-busy" aria-live="off"><Spinner /><span>{nowWords(standing)}</span></p>;
 
-export function TalkList({ said, earlier, standing, sending, onOlder, onAgain, onDrop }: Props) {
+interface Props { said: Said[]; earlier: boolean; standing?: Standing; /** the site does not answer: nobody knows what it does now */ lost: boolean; sending: Outgoing[]; onOlder: () => Promise<void>; onAgain: (one: Outgoing) => void; onDrop: (one: Outgoing) => void }
+
+export function TalkList({ said, earlier, standing, lost, sending, onOlder, onAgain, onDrop }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const { away, toFoot, holding } = useFoot(box, inner);
@@ -95,6 +99,7 @@ export function TalkList({ said, earlier, standing, sending, onOlder, onAgain, o
           )}
           {rows.map((row) => <One key={row.key} row={row} />)}
           {sending.map((one) => <Sending key={one.id} one={one} onAgain={() => onAgain(one)} onDrop={() => onDrop(one)} />)}
+          {!lost && busy(standing) && <Busy standing={standing} />}
         </div>
       </div>
       {away && <button type="button" className="talk-newest" onClick={toFoot}>To the newest</button>}

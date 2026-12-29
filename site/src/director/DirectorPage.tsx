@@ -42,7 +42,7 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
   const quietly = (job: Promise<void>) => void job.catch(() => { /* the line above says that the site is away */ });
   return (
     <main className="director-page">
-      <TalkList said={said} earlier={earlier} standing={standing} sending={sending} onOlder={deeds.older} onAgain={(one) => void deeds.send(one)} onDrop={(one) => outbox.drop(one.id)} />
+      <TalkList said={said} earlier={earlier} standing={standing} lost={lost} sending={sending} onOlder={deeds.older} onAgain={(one) => void deeds.send(one)} onDrop={(one) => outbox.drop(one.id)} />
       <div className="talk-dock">
         {standing?.trouble && <TroubleLine of={standing.trouble} onAgain={standing.state === 'working' ? undefined : () => quietly(deeds.again())} />}
         <Questions asked={standing?.asked ?? []} onAnswer={deeds.answer} />

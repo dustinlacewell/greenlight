@@ -76,7 +76,7 @@ describe('the director at the hour', () => {
     const [sent, starts]: [string[], number[]] = [[], []];
     let hear!: (h: Heard) => void;
     const one = director({ root: f.root, talk: talkIn(f.root), kept: keptIn(f.root), model: '', file: talkFile(), instructions: () => '',
-      runner: async (_, h) => { hear = h; starts.push(1); return { send: (w) => { sent.push(w); }, async stop() {}, async stopOne() {}, end() {} }; } });
+      runner: async (_, h) => { hear = h; starts.push(1); return { send: (w) => { sent.push(w); }, async stop() {}, async stopOne() {}, async letGo() {}, end() {} }; } });
     ends.push(one.end);
     return { one, sent, starts, hear: (h: Heard) => hear(h) };
   }

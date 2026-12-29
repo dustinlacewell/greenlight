@@ -54,3 +54,7 @@
 .alive-dot.waits { background: none; box-shadow: inset 0 0 0 1.5px var(--alive); animation: none; }
 @keyframes breathe { 50% { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .alive-dot { animation: none; } }
+/* Busy with it at this moment: a ring that turns. Where nothing may move, it fades in and out. */
+.spinner { flex: none; display: inline-block; width: 15px; height: 15px; border: 2px solid var(--line); border-top-color: var(--text); border-radius: 50%; animation: turn .9s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: breathe 3.6s ease-in-out infinite; } }

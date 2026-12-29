@@ -36,7 +36,7 @@ export function writing(tool?: string): string {
   if (!tool) return 'Writes to you';
   if (isShell(tool)) return 'Writes a command';
   if (isMaker(tool)) return 'Writes to a maker';
-  return ['Write', 'Edit', 'NotebookEdit'].includes(tool) ? 'Writes a file' : 'Thinks';
+  return ['Write', 'Edit', 'NotebookEdit'].includes(tool) ? 'Writes a file' : 'Thinking';
 }
 
 /** Signs that show nothing, or turn the order of the others around, are written out: what they read is what is done. */

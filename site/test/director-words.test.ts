@@ -7,7 +7,7 @@ import type { Said } from '../shared/director.ts';
 import { inWords } from '../shared/embeds.ts';
 import { askAddress, pointIn } from '../src/director/address.ts';
 import { namedIn, partsOf, shownIn } from '../src/director/parts.ts';
-import { answersWords, joined, nowWords, rowsOf, workWords } from '../src/director/rows.ts';
+import { answersWords, busy, joined, nowWords, rowsOf, workWords } from '../src/director/rows.ts';
 import { nobodyAsked } from '../server/director/claude.ts';
 import { directorsEnv } from '../server/director/env.ts';
 import { forGood } from '../server/director/for-good.ts';
@@ -185,6 +185,8 @@ describe('the talk on the page', () => {
   it('says in one line what goes on', () => {
     const maker = { id: '1', what: 'x', maker: true };
     expect(nowWords({ state: 'resting', atWork: [maker], asked: [] })).toContain('makers');
+    expect(nowWords({ state: 'working', atWork: [], asked: [] })).toBe('Thinking');
+    expect([busy({ state: 'working', atWork: [], asked: [] }), busy({ state: 'working', atWork: [], asked: [{ id: 'q', words: 'w' }] }), busy({ state: 'resting', atWork: [maker], asked: [] }), busy(undefined)]).toEqual([true, false, false, false]);
     expect(nowWords({ state: 'resting', atWork: [], asked: [{ id: 'q', words: 'w' }] })).toBe('Waits for your answer');
     expect(workWords([maker, { ...maker, maker: false }, { ...maker, maker: false }])).toBe('1 maker and 2 programs at work');
   });
@@ -214,5 +216,5 @@ describe('what a message shows', () => {
     expect(of('![](../b/c.png)')).toEqual(['`../b/c.png`']);
   });
   it('is told in words where only words stand', () => expect(inWords('Here:\n\n![The gull](a/b.png)\n![](a/c.png)')).toBe('Here:\n\nThe gull\na picture'));
-  it('says what it writes while a step is not known yet', () => expect([undefined, 'Bash', 'Write', 'Agent', 'Read'].map(writing)).toEqual(['Writes to you', 'Writes a command', 'Writes a file', 'Writes to a maker', 'Thinks']));
+  it('says what it writes while a step is not known yet', () => expect([undefined, 'Bash', 'Write', 'Agent', 'Read'].map(writing)).toEqual(['Writes to you', 'Writes a command', 'Writes a file', 'Writes to a maker', 'Thinking']));
 });

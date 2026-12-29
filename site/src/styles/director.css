@@ -22,6 +22,8 @@
 .talk-questions summary { width: fit-content; min-height: 32px; margin: var(--s2) auto; padding: 0 var(--s3); font-size: var(--t2); line-height: 32px; color: var(--dim); cursor: pointer; list-style: none; }
 .talk-questions summary::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px var(--s2); border: solid var(--dim); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
 .talk-questions[open] summary::after { margin-bottom: 0; rotate: 225deg; }
+.talk-busy { align-self: flex-start; display: flex; align-items: center; gap: 10px; max-width: 100%; min-height: 24px; margin: var(--s4) 0 0; padding: 0 var(--s1); font-size: var(--t2); color: var(--dim); }
+.talk-busy span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .talk-empty { max-width: 52ch; margin: auto; text-align: center; }
 .talk-empty h1 { font-size: var(--t4); }
 .talk-empty p { margin: var(--s2) 0 0; color: var(--dim); }
