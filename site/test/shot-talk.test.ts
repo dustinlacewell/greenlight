@@ -25,7 +25,7 @@ describe('what is sent when Send is pressed', () => {
     ['words', { words: true, second: 4 }, ['note']],
     ['words about what waits in Judge', { words: true, waits: true }, ['answer']],
     ['a drawing on a film', { drawn: true, words: true, second: 4 }, ['frame']],
-    ['a mark and a drawing on a film', { drawn: true, grade: 'liked' }, ['mark', 'frame']],
+    ['a mark and a drawing on a film', { drawn: true, grade: 'liked' }, ['frame', 'mark']],
     ['a drawing on a still', { film: false, drawn: true }, ['frame']],
     ['a mark and a drawing on a still', { film: false, drawn: true, grade: 'liked' }, ['answer']],
   ])('%s', (_, given, letters) => expect(send(given)).toEqual(letters));

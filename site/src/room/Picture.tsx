@@ -55,7 +55,8 @@ export function Picture({ thing: { media, title } }: { thing: Lying & { media: M
       <Glass on={on} className={`${stage.drawing ? 'is-drawn' : ''}${how.how === 'file' ? '' : ' is-away'}`}>
         {media.kind === 'audio' ? <audio className="sp-sound" controls src={fileUrl(media.path, media.mtime)} /> : how.how !== 'file' ? <AwayFilm key={media.path} media={media} screen={how} onPlayback={stage.take} onChange={stage.changed} />
           : film ? <Film /> : <Still key={media.path} media={media} />}
-        {stage.drawing && stage.media?.path === media.path && <Ink key={media.path} />}
+        {/* its key is not that of the picture beside it: with one key for two, the old picture stays */}
+        {stage.drawing && stage.media?.path === media.path && <Ink key={`ink:${media.path}`} />}
       </Glass>
     </section>
   );
