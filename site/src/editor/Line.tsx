@@ -108,7 +108,7 @@ export function Line() {
           <canvas className="ed-ruler" />
           {layout.scenes.map((head) => <SceneHead key={head.scene.id} editor={editor} head={head} />)}
           {layout.clips.map((box) => <ClipOnLine key={box.laid.clip.id} editor={editor} box={box} reached={box.laid.clip.id === reached} />)}
-          {layout.scenes.filter((s) => !s.clips).map((s) => <div key={s.scene.id} className="ed-hollow" style={{ left: s.x + pad, width: s.width }}>{editor.fixed ? 'No shot' : 'Drag shots here'}</div>)}
+          {layout.scenes.filter((s) => !s.clips).map((s) => <div key={s.scene.id} className="ed-hollow" style={{ left: s.x + pad, width: s.width }}>{editor.fixed || !editor.tiles.some((t) => t.film) ? 'No shot' : 'Drag shots here'}</div>)}
           <Skim />
           <Playhead />
         </div>

@@ -54,7 +54,8 @@ export function makeScreen(told: Told, sendsFilms: boolean) {
       const { x, y, w, h } = cellOf(sheet, second);
       const name = `${media.path} ${x} ${y}`;
       if (name === shown && !want) return;
-      draw(sheet.picture, x, y, w, h);
+      // The dot at its edge has colour of the next one.
+      draw(sheet.picture, x + 1, y + 1, w - 2, h - 2);
       shown = name;
       return;
     }

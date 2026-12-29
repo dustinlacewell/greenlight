@@ -19,7 +19,7 @@ import '../styles/editor-line.css';
 import '../styles/editor-shots.css';
 import '../styles/editor-phone.css';
 
-const wholeScreen = () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.querySelector('.ed-glass')?.requestFullscreen?.(); };
+const wholeScreen = () => { if (document.fullscreenElement) void document.exitFullscreen(); else document.querySelector('.ed-glass')?.requestFullscreen?.().catch(() => {}); };
 
 export function FilmEditor({ film, scene }: { film: State; scene?: string }) {
   const root = useRef<HTMLDivElement>(null);

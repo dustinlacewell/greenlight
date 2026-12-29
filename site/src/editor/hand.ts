@@ -128,9 +128,18 @@ export function takeHands(editor: Editor, root: HTMLElement): () => void {
     roll.scrollLeft = ((e.clientX - r.left) / r.width) * lane.offsetWidth - roll.clientWidth / 2;
   };
 
+  /** A finger beside an open menu puts it away, and does nothing to what lies there. */
+  const swallowTap = () => {
+    const tap = new AbortController();
+    addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true, signal: tap.signal });
+    setTimeout(() => tap.abort(), 600);
+  };
+
   /* Down, move, up. */
   function down(e: PointerEvent): void {
+    const onlyShuts = editor.menu && !near(e, '.ed-menu') && e.pointerType !== 'mouse';
     if (!near(e, '.ed-menu')) editor.shut();
+    if (onlyShuts) return swallowTap();
     if (e.button || !root.contains(e.target as Node) || near(e, 'button, input, select, label, a')) return;
     const press = { x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse', last: e };
     const edge = !press.touch && !editor.fixed ? near(e, 'u') : undefined;
@@ -238,11 +247,12 @@ export function takeHands(editor: Editor, root: HTMLElement): () => void {
     if (e.touches.length === 2) { finish(false); apart = gap(e.touches); }
     if (!editor.phone) return;
     clearTimeout(rest);
-    editor.byHand = true;
+    // One finger moves the time; two change only how large the line is, and the time stays under the playhead.
+    editor.byHand = e.touches.length === 1;
     editor.stop();
     editor.closeAlone();
   };
-  const lifted = () => { apart = 0; rests(); };
+  const lifted = (e: TouchEvent) => { apart = 0; if (editor.phone && e.touches.length) editor.byHand = true; rests(); };
   const still = (e: TouchEvent) => { if (doing?.kind === 'carry' && doing.on) e.preventDefault(); };
   const goesOn = setInterval(() => {
     if (doing?.kind !== 'carry' || !doing.on || editor.phone) return;
