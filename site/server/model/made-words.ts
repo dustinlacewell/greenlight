@@ -6,7 +6,9 @@ import type { StudioTurn } from './studio-types.ts';
 export const plain = (s: string): string => s
   .replace(/\s*\((?=[^()]*(?:\/|\.(?:png|mp4|md|py|cu|npz|wav)\b))[^()]*\)/g, '')
   .replace(/(?:[A-Za-z]:\/)?(?:[\w.*-]+\/)+[\w.*-]*/g, (m) => (/\.\w{2,4}$|\/$|\*$|^[A-Za-z]:/.test(m) || m.split('/').length > 2 ? '' : m))
-  .replace(/\*\*|`/g, '').replace(/(^|\s)\*(\S[^*]*)\*/g, '$1$2').replace(/[ \t]+/g, ' ').replace(/ +([.,;:])/g, '$1').trim();
+  .replace(/\*\*|`/g, '').replace(/(^|\s)\*(\S[^*]*)\*/g, '$1$2').replace(/[ \t]+/g, ' ').replace(/ +([.,;:])/g, '$1')
+  // "Old and new: a/b.png." leaves a colon that names nothing any more
+  .replace(/[:,;]+(?=[.;]|$)/gm, '').trim();
 
 export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 

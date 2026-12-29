@@ -1,6 +1,6 @@
 /* The talk with the director: one column, as wide as a line reads well; the talk scrolls, the dock at the foot stands. */
-.director-page { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; min-height: 0; background: var(--main); border-radius: 8px; overflow: hidden; }
-.director-page button { min-height: 36px; padding: 0 var(--s4); border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); color: var(--text); font-weight: 600; white-space: nowrap; }
+.director-page { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; min-height: 0; background: var(--grain), var(--lit), var(--main); box-shadow: var(--stands); border-radius: 14px; overflow: hidden; }
+.director-page button { min-height: 36px; padding: 0 var(--s4); border: 1px solid; border-color: var(--lip) var(--line) var(--well); border-radius: 10px; background: var(--raised); color: var(--text); font-weight: 600; white-space: nowrap; }
 .director-page button:hover:not(:disabled) { background: var(--high); }
 .director-page button.yes { border-color: transparent; background: var(--text); color: var(--ink); }
 .director-page button.yes:hover:not(:disabled) { background: var(--bright); }
@@ -25,8 +25,8 @@
 .talk-empty p { margin: var(--s2) 0 0; color: var(--dim); }
 .director-page.not-here { place-items: center; padding: var(--s5); }
 
-.msg { align-self: flex-start; max-width: min(86%, 68ch); margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: 16px 16px 16px 4px; background: var(--raised); overflow-wrap: anywhere; }
-.msg.mine { align-self: flex-end; max-width: min(78%, 60ch); border-radius: 16px 16px 4px 16px; background: var(--edge); }
+.msg { align-self: flex-start; max-width: min(86%, 68ch); margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: 16px 16px 16px 4px; background: var(--grain), var(--raised); box-shadow: var(--stands); overflow-wrap: anywhere; }
+.msg.mine { align-self: flex-end; max-width: min(78%, 60ch); border-radius: 16px 16px 4px 16px; background: var(--grain), var(--high); }
 .msg.goes-on { margin-top: var(--s1); }
 .talk-day + .msg { margin-top: 0; }
 .msg .typed { margin: 0; white-space: pre-wrap; }

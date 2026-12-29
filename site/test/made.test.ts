@@ -22,6 +22,7 @@ describe('the pages of the crew, read', () => {
   it('their words begin where they name the thing; file names never show', () => {
     expect(theirWords('Good stuff. Show the crossings jumping.', 'The crossing')).toBe('Show the crossings jumping.');
     expect(plain('See `try/matter/nets*` at D:/tower-film/a/b.png now (`fight/x.md`, whole), it is **good**.')).toBe('See at now, it is good.');
+    expect(plain('The gate, old and new: try/looks/gate-old-and-new.png. It holds.')).toBe('The gate, old and new. It holds.');
   });
 });
 
