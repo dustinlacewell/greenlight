@@ -1,5 +1,5 @@
 /** What you showed us: every picture and link they brought as a card, the newest first, and the form to bring another. */
-import type { PartProps } from '../../library/part.ts';
+import type { PartProps } from '../shelves.ts';
 import { RefCard } from '../../refs/RefCard.tsx';
 import { useRow } from '../../things/along.ts';
 import { PartHead } from '../../ui/PartHead.tsx';

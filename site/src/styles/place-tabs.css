@@ -10,6 +10,9 @@
 .place-tabs a i.news { display: flex; align-items: center; gap: var(--s1); font-weight: 700; color: var(--text); }
 .place-tabs a i.news::before { content: ''; width: 7px; height: 7px; border-radius: 7px; background: var(--text); }
 
+/* The list below the tabs: the tab says its name already. */
+.under-tabs { padding-top: var(--s4); }
+
 /* A place with pages: its tabs, and the page that stands. */
 .place { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: var(--s2); height: 100%; min-height: 0; }
 

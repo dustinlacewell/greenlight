@@ -1,15 +1,16 @@
 /**
- * The departments: all of them as cards, and behind each its workshop. On the desk its parts stand in the column at the
+ * The departments: all of them as cards with the lists they keep together (House.tsx), and behind each card its workshop. On the desk its parts stand in the column at the
  * left and the one that is open beside them; on a phone the parts come first. The address says all of it (address.ts).
  */
 import type { Room as Dept } from '../../server/departments/shapes.ts';
+import { crewShelfAt, type PartProps } from '../desk/shelves.ts';
 import { SayOn } from '../things/SayOn.tsx';
 import { Room, Rows } from '../ui/Column.tsx';
 import { usePhone } from '../ui/useNarrow.ts';
-import { AllRooms } from './AllRooms.tsx';
 import { Crumbs } from './Crumbs.tsx';
 import { door, useDoor } from './data.ts';
 import { Go } from './Go.tsx';
+import { House } from './House.tsx';
 import { RoomMain, whoseOf } from './Main.tsx';
 import { Results } from './Results.tsx';
 import { SearchField } from './SearchField.tsx';
@@ -45,10 +46,14 @@ function OneRoom({ at, words, url, front, phone }: Stands & { phone: boolean }) 
   );
 }
 
-export function DepartmentsPage() {
+function OneDepartment() {
   const stands = useStands();
-  const phone = usePhone();
   useStepUp(stands);
-  if (stands.at.dept) return <OneRoom key={stands.at.dept} {...stands} phone={phone} />;
-  return <Room at={stands.url}><div className="dp"><AllRooms words={stands.words} /></div></Room>;
+  return <OneRoom key={stands.at.dept} {...stands} phone={usePhone()} />;
+}
+
+export function DepartmentsPage(props: PartProps) {
+  const { route } = props;
+  const on = crewShelfAt(route);
+  return route.view === 'departments' && route.id && !on ? <OneDepartment /> : <House {...props} on={on} />;
 }

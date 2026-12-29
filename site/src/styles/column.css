@@ -74,6 +74,13 @@
 .beside-body { min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .beside-body > .nothing-yet { margin: 0; padding: var(--s4); }
 
+/* A small window has no room for both: what is opened lies over its list. */
+@container (max-width: 860px) {
+  .beside { width: calc(100% - 248px - var(--s5)); }
+  .col-room.alone .beside { width: 100%; }
+  .col-main:has(.beside) { padding-right: var(--s4); }
+}
+
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .app.place-phone > main:has(> .col-room, > .dp) { padding: 0; }
   .col-room { grid-template-columns: minmax(0, 1fr); --beside: 100%; }

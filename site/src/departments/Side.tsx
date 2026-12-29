@@ -23,7 +23,7 @@ export function Fields({ fields, on, dept }: { fields: FieldName[]; on?: string;
 
 const fieldIn = (at: At) => (at.part === 'research' ? at.rest.split('/')[0] : '');
 
-/** All fields, below "What we know" in the Library. */
+/** All fields, below "What we know". */
 export function KnownFields() {
   const { at } = useStands();
   const fields = useDoor<Got>(door.research).got?.fields;

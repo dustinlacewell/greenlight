@@ -1,6 +1,5 @@
 /** The way back to where one was, and on a phone the way up, on every page. */
 import type { Room } from '../../server/departments/shapes.ts';
-import { LIBRARY } from '../library/address.ts';
 import { DEPARTMENTS, fieldAt, RESEARCH, roomAt, type At } from './address.ts';
 import { Go, cameFrom } from './Go.tsx';
 import { KNOWN, partRow } from './names.ts';
@@ -9,7 +8,7 @@ const readable = (id: string) => (id.charAt(0).toUpperCase() + id.slice(1)).repl
 
 /** The steps above the page, the uppermost first. Pure. */
 export function stepsOf(at: At, room: Pick<Room, 'id' | 'name' | 'fields'> | undefined, words: string, nameOf = readable): { to: string; name: string }[] {
-  const out = [at.part === 'research' && !at.dept ? { to: LIBRARY, name: 'Library' } : { to: DEPARTMENTS, name: 'Departments' }];
+  const out = [{ to: DEPARTMENTS, name: 'Departments' }];
   if (at.dept && (at.part !== 'who' || words)) out.push({ to: roomAt(at.dept), name: room?.name ?? nameOf(at.dept) });
   if (at.part === 'research' && !at.dept && (at.rest || words)) out.push({ to: RESEARCH, name: KNOWN });
   if (words) return out;

@@ -1,4 +1,4 @@
-/** The desk, 800 px and wider: the rail with the places at the left, wide on Home and small elsewhere, and the page beside it. */
+/** The desk, 800 px and wider: the rail with the places at the left, and the page beside it. */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { State } from '../../shared/types.ts';
 import type { ViewProps } from '../film/view.ts';
@@ -8,10 +8,10 @@ import type { Seenness } from '../seen.ts';
 import type { Steering } from '../steering.ts';
 import { NoticesPage } from '../bell/NoticesPage.tsx';
 import { CookingPage } from '../cooking/CookingPage.tsx';
-import { DirectorPage } from '../director/DirectorPage.tsx';
+import { DirectorPlace } from '../director/DirectorPlace.tsx';
 import { DepartmentsPage } from '../departments/index.ts';
 import { HistoryPage } from '../history/HistoryPage.tsx';
-import { LibraryPlace } from '../library/LibraryPlace.tsx';
+import { LovedPage } from '../heart/LovedPage.tsx';
 import { HomePage } from '../home/HomePage.tsx';
 import { WorkPage } from '../now/WorkPage.tsx';
 import { Toast } from '../shell/Toast.tsx';
@@ -29,7 +29,7 @@ interface Props { film: State; index: Index; route: Route; seen: Seenness; steer
 
 /** The page of each place in the table (places.ts), and what stands behind a place on a page of its own. */
 const PAGES: Record<Place, (p: ViewProps) => ReactNode> = {
-  home: HomePage, judge: JudgePage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, library: LibraryPlace, director: DirectorPage,
+  home: HomePage, judge: JudgePage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, loved: LovedPage, director: DirectorPlace,
 };
 const BEHIND: Partial<Record<Route['view'], (p: ViewProps) => ReactNode>> = { work: WorkPage, days: HistoryPage, day: HistoryPage, notifications: NoticesPage };
 

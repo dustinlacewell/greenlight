@@ -4,7 +4,8 @@
  */
 import { useEffect } from 'react';
 import type { Index } from './film-index.ts';
-import { PLACES, placeOf } from './desk/places.ts';
+import { PLACES, placeOf, placeRow } from './desk/places.ts';
+import { shelfNamed } from './desk/shelves.ts';
 import { go, type Route } from './route.ts';
 
 export function useKeys(route: Route, index: Index, undo: () => void) {
@@ -30,7 +31,7 @@ export function useKeys(route: Route, index: Index, undo: () => void) {
       } else if (e.key === 'Escape') {
         if (route.view === 'compare') go(`/shot/${encodeURIComponent(route.id)}`);
         else if (route.view === 'shot') go(`/scene/${encodeURIComponent(index.sceneOf(route.id)?.id ?? '')}`);
-        else if (route.view === 'made') go('/film');
+        else if (shelfNamed(route)) go(placeRow(placeOf(route)).to);
         else if (route.view !== 'home') go('/');
       }
     };

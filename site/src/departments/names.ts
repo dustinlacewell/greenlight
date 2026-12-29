@@ -12,7 +12,7 @@ export const PARTS: { id: PartId; name: string; empty: string }[] = [
   { id: 'work', name: 'Work', empty: 'No work listed yet.' },
   { id: 'talks', name: 'Talks', empty: 'No talks yet.' },
 ];
-/** All that was found out, as the Library calls it. */
+/** All that was found out, and what the list of it is called. */
 export const KNOWN = 'What we know';
 /** The page behind the talks. */
 export const ORDERS = 'What the director ordered, and what came back';

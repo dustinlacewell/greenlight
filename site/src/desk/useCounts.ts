@@ -11,5 +11,5 @@ export function useCounts(): Counts {
   const { film, index } = useHere();
   // Answers to their words that have not stood before their eyes yet.
   const news = index.talk('film').filter((e) => e.kind === 'patron' && e.came && isUnseen(answerKey(e), e.came.ts)).length;
-  return { judge: useQueue(film, index).length, library: news };
+  return { judge: useQueue(film, index).length, director: news };
 }

@@ -1,4 +1,4 @@
-/** What the parts of the Library work out for themselves. */
+/** What the lists of the crew work out for themselves. */
 import { describe, expect, it } from 'vitest';
 import { ownedIn } from '../src/desk/studio/owned.ts';
 import { siteOf } from '../src/refs/site-of.ts';

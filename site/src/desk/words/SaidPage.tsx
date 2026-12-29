@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { lastWord } from '../../deck/last.ts';
 import { answerKey } from '../../film/came.ts';
-import type { PartProps } from '../../library/part.ts';
+import type { PartProps } from '../shelves.ts';
 import { production } from '../../production.ts';
 import { isUnseen } from '../../seen.ts';
 import { useNow } from '../../ui/useNow.ts';

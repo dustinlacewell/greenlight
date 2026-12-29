@@ -1,16 +1,16 @@
 /**
  * The places, in one table: the desk's bar, the phone's foot, the keys and the help are drawn from it. A new place is
- * one row here and its page in desk/Desk.tsx and app.tsx. What lies in the Library: library/rows.ts. Pure.
+ * one row here and its page in desk/Desk.tsx and app.tsx. The lists inside a place: shelves.ts. Pure.
  */
 import type { IconName } from '../deck/icons.tsx';
 import type { Route } from '../route.ts';
 import { DEPARTMENTS } from '../departments/address.ts';
 import { DIRECTOR } from '../director/address.ts';
+import { HEARTS } from '../heart/address.ts';
 import { HOME } from '../home/address.ts';
-import { LIBRARY } from '../library/address.ts';
-import { shelfAt, shelfRow } from '../library/rows.ts';
+import { crewShelfAt, shelfNamed, wordShelfAt } from './shelves.ts';
 
-export type Place = 'home' | 'judge' | 'departments' | 'cooking' | 'film' | 'library' | 'director';
+export type Place = 'home' | 'judge' | 'departments' | 'cooking' | 'film' | 'loved' | 'director';
 
 export interface PlaceRow {
   id: Place;
@@ -28,11 +28,11 @@ export interface PlaceRow {
 export const PLACES: PlaceRow[] = [
   { id: 'home', to: HOME, name: 'Home', icon: 'home', title: 'What is being worked on now, and what happened, newest first' },
   { id: 'judge', to: '/judge', name: 'Judge', icon: 'eye', title: 'Look at one film and say what it is', badge: 'needs' },
-  { id: 'departments', to: DEPARTMENTS, name: 'Departments', short: 'Crew', icon: 'crew', title: 'Who does which part of the work, how they think, and what they found out' },
+  { id: 'departments', to: DEPARTMENTS, name: 'Departments', short: 'Crew', icon: 'crew', title: 'Who does which part of the work, what they know and own, and how the shots were made' },
   { id: 'cooking', to: '/cooking', name: 'Cooking', icon: 'cook', title: 'What the graphics card draws now, what waits for it, and what came out today' },
   { id: 'film', to: '/film', name: 'Film', icon: 'film', title: 'Put the film together: its scenes, and the shots in them' },
-  { id: 'library', to: LIBRARY, name: 'Library', icon: 'books', title: 'What you love, your words, how it was made, what we know, every talk', badge: 'news' },
-  { id: 'director', to: DIRECTOR, name: 'Director', icon: 'words', title: 'Talk with the director of this film' },
+  { id: 'loved', to: HEARTS, name: 'Loved', icon: 'heart', title: 'Everything you gave a heart, newest first' },
+  { id: 'director', to: DIRECTOR, name: 'Director', icon: 'words', title: 'Talk with the director of this film, and find what you said and showed before', badge: 'news' },
 ];
 
 export const placeRow = (id: Place): PlaceRow => PLACES.find((p) => p.id === id)!;
@@ -41,13 +41,12 @@ export const placeRow = (id: Place): PlaceRow => PLACES.find((p) => p.id === id)
 export interface PageRow { id: string; to: string; name: string }
 
 const AT: Partial<Record<Route['view'], Place>> = {
-  home: 'home', work: 'home', days: 'home', day: 'home', judge: 'judge', choose: 'judge', departments: 'departments', cooking: 'cooking', director: 'director',
+  home: 'home', work: 'home', days: 'home', day: 'home', judge: 'judge', choose: 'judge', departments: 'departments', cooking: 'cooking', hearts: 'loved', director: 'director',
 };
-export const placeOf = (route: Pick<Route, 'view' | 'id'>): Place => (shelfAt(route) ? 'library' : AT[route.view] ?? 'film');
+export const placeOf = (route: Pick<Route, 'view' | 'id'>): Place => (crewShelfAt(route) ? 'departments' : wordShelfAt(route) ? 'director' : AT[route.view] ?? 'film');
 
 /** What the page is called where that is not the name of its place. */
 export function pageNamed(route: Pick<Route, 'view' | 'id'>): string | undefined {
   if (route.view === 'notifications') return 'Notifications';
-  const shelf = route.view === 'library' ? undefined : shelfAt(route);
-  return shelf && shelfRow(shelf).name;
+  return shelfNamed(route);
 }

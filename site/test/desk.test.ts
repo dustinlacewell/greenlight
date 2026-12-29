@@ -4,7 +4,8 @@ import { giveMark, givenMarks, takeMark, wornBy } from '../src/deck/worn.ts';
 import { stillPicked } from '../src/desk/judge/picked.ts';
 import { askAbout } from '../src/desk/judge/queue.ts';
 import { pageNamed, PLACES, placeOf } from '../src/desk/places.ts';
-import { listAt, shelfAt, SHELVES } from '../src/library/rows.ts';
+import { CREW_SHELVES, listAt, WORD_SHELVES } from '../src/desk/shelves.ts';
+import { newAddress } from '../shared/old-addresses.ts';
 import { shotStanding, standingWords } from '../src/desk/standing.ts';
 import { byDay, pairsOf } from '../src/desk/words/pairs.ts';
 import { parse } from '../src/route.ts';
@@ -44,17 +45,16 @@ describe('the places', () => {
     expect(at('/film')).toEqual(['film', undefined]);
     expect(at('/shot/s')).toEqual(['film', undefined]);
   });
-  it('opens each place, and each part of the Library at its own address', () => {
+  it('opens each place, and each list at its own address, in the place it belongs to', () => {
     for (const place of PLACES) expect(at(place.to)[0]).toBe(place.id);
-    for (const shelf of SHELVES) expect(at(shelf.to)).toEqual(['library', shelf.name]);
-    expect(at('/departments/research/tides/a/x')).toEqual(['library', 'What we know']);
+    for (const shelf of CREW_SHELVES) expect(at(shelf.to)).toEqual(['departments', shelf.name]);
+    for (const shelf of WORD_SHELVES) expect(at(shelf.to)).toEqual(['director', shelf.name]);
+    expect(at('/hearts')).toEqual(['loved', undefined]);
+    expect(at('/departments/research/tides/a/x')).toEqual(['departments', 'What we know']);
     expect(at('/departments/light')).toEqual(['departments', undefined]);
   });
-  it('the Library itself opens what they love, under its own name', () => {
-    expect(shelfAt(parse('/library', ''))).toBe('hearts');
-    expect(at('/library')).toEqual(['library', undefined]);
-  });
-  it('opens the first page where the address names none it knows', () => expect(at('/words/nothing')).toEqual(['library', 'Your words']));
+  it('the old Library opens the departments, which keep most of its lists', () => expect(at(newAddress('/library'))).toEqual(['departments', undefined]));
+  it('opens the first page where the address names none it knows', () => expect(at('/words/nothing')).toEqual(['director', 'Your words']));
   it('a list is the same one whatever is opened beside it', () => {
     expect(listAt('/studio/talks?q=arm&page=a')).toBe('/studio/talks?q=arm');
     expect(listAt('/studio/owned?part=a/b')).toBe('/studio/owned');

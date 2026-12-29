@@ -3,11 +3,10 @@
  *   /departments                                     all of them
  *   /departments/<id>[/<part>[/<what is open>]]      one of them; on a phone its parts, and /who its front
  *   /departments/<id>/talks/orders                   what the director gave it to do
- *   /departments/research[/<field>[/<page>]]         all that was found out, whoever dug it; it stands in the Library
+ *   /departments/research[/<field>[/<page>]]         all that was found out, whoever dug it
  */
 import { DIR, isIn, long, short } from '../../shared/folders.ts';
 import type { PartId } from '../../server/departments/shapes.ts';
-import { LIBRARY } from '../library/address.ts';
 
 export const DEPARTMENTS = '/departments';
 export const RESEARCH = `${DEPARTMENTS}/research`;
@@ -27,7 +26,7 @@ export const roomAt = (id: string, part: At['part'] = 'who', rest = '') => (part
 export const frontAt = (id: string) => on(id, 'who');
 export const isFront = (pathname: string) => /^\/departments\/[^/]+\/who\/?$/.test(pathname);
 export const fieldAt = (field: string, dept?: string, page = '') => (dept ? on(dept, 'research', field, page) : on('research', field, page));
-/** `dept`: one of them; `research` is all of them, asked from the Library. */
+/** `dept`: one of them; `research` is all of them. */
 export const searchAt = (words: string, dept?: string) => `${dept ? on(dept) : DEPARTMENTS}${words ? `?q=${encodeURIComponent(words)}` : ''}`;
 
 const read = (part: string) => { try { return decodeURIComponent(part); } catch { return part; } };
@@ -79,6 +78,6 @@ export function above({ dept, part, rest }: At): string | undefined {
   if (part === 'list') return;
   if (part === 'who') return DEPARTMENTS;
   if (part === 'research' && rest) return rest.includes('/') ? fieldAt(rest.split('/')[0], dept) : dept ? roomAt(dept, 'research') : RESEARCH;
-  if (!dept) return LIBRARY;
+  if (!dept) return DEPARTMENTS;
   return rest ? roomAt(dept, part) : roomAt(dept);
 }

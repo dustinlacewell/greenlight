@@ -1,4 +1,4 @@
-/** What we know, as a part of the Library: all fields as cards, and behind each its finds and its pages. */
+/** What we know, all fields as cards, and behind each its finds and its pages. */
 import type { Fields } from '../../server/departments/shapes.ts';
 import { PartHead } from '../ui/PartHead.tsx';
 import { usePhone } from '../ui/useNarrow.ts';
