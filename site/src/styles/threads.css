@@ -9,16 +9,18 @@
 .th-face.you { background: var(--text); color: var(--ink); }
 .th-said header { display: flex; align-items: baseline; gap: var(--s2); min-width: 0; font-size: var(--t2); line-height: 1.35; }
 .th-said header b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; color: var(--text); }
-.th-said header time { flex: none; margin-left: auto; color: var(--faint); font-size: var(--t1); }
+.th-said header :is(a, time):last-child { flex: none; margin-left: auto; }
+.th-said header a:hover time { color: var(--text); }
+.th-said header time { color: var(--faint); font-size: var(--t1); }
 .th-did { margin: 0; font-size: var(--t1); line-height: 1.4; color: var(--faint); }
 .th-words { margin: 2px 0 0; font-size: var(--t2); line-height: 1.45; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
 .th-took { margin: var(--s1) 0 0; font-size: var(--t1); color: var(--alive); }
-.th button.th-second { display: inline; min-height: 0; margin-right: 6px; padding: 0 5px; border: 0; border-radius: 4px; background: var(--raised); color: var(--press); font-size: inherit; line-height: 1.35; font-variant-numeric: tabular-nums; }
-.th button.th-second:hover:not(:disabled) { background: var(--high); }
-.th :is(button.th-reply, button.th-more, button.th-older) { min-height: 0; padding: var(--s1) 0; border: 0; background: none; color: var(--dim); font-size: var(--t1); font-weight: 650; text-align: left; }
-.th button.th-reply { margin-right: var(--s4); }
-.th button.th-more { padding: 0; color: var(--press); font-size: inherit; font-weight: 400; }
-.th :is(button.th-reply, button.th-older):hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+:is(.th, .hm-post) button.th-second { display: inline; min-height: 0; margin-right: 6px; padding: 0 5px; border: 0; border-radius: 4px; background: var(--raised); color: var(--press); font-size: inherit; line-height: 1.35; font-variant-numeric: tabular-nums; }
+:is(.th, .hm-post) button.th-second:hover:not(:disabled) { background: var(--high); }
+:is(.th, .hm-post) :is(button.th-reply, button.th-more, button.th-older) { min-height: 0; padding: var(--s1) 0; border: 0; background: none; color: var(--dim); font-size: var(--t1); font-weight: 650; text-align: left; }
+:is(.th, .hm-post) button.th-reply { margin-right: var(--s4); }
+:is(.th, .hm-post) button.th-more { padding: 0; color: var(--press); font-size: inherit; font-weight: 400; }
+:is(.th, .hm-post) :is(button.th-reply, button.th-older):hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .th-list > button.th-older { padding: var(--s3); border: 0; background: none; color: var(--press); }
 /* new since they last looked: a dot by the name; the one they came for: its ground is lit */
 .th-said.fresh header b::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--press); vertical-align: 1px; }
@@ -34,8 +36,8 @@
 /* What the words go to: small picture, name, and the way out of it. */
 .th-to { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s2); min-width: 0; }
 .th-to .thumb { width: 56px; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; }
-.th-to p { grid-column: 2; display: grid; min-width: 0; margin: 0; line-height: 1.3; font-size: var(--t2); }
-.th-to p:first-child { grid-column: 1 / 3; }
+.th-to.th-to p { grid-column: 2; display: grid; min-width: 0; margin: 0; line-height: 1.3; font-size: var(--t2); }
+.th-to.th-to p:first-child { grid-column: 1 / 3; }
 .th-to small { font-size: var(--t1); color: var(--dim); }
 .th-to b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--text); }
 .th-to button { grid-column: 3; width: 28px; min-width: 0; height: 28px; min-height: 0; padding: 0; border: 0; background: none; color: var(--dim); font-size: var(--t4); line-height: 1; }
@@ -53,9 +55,9 @@
   .th { padding: 16px 4px; }
   .th-said { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; }
   .th-face { width: 36px; height: 36px; font-size: var(--t2); }
-  .th-said header, .th-words, .th-to p { font-size: var(--t3); }
+  .th-said header, .th-words, .th-to.th-to p { font-size: var(--t3); }
   .th-said header time, .th-did, .th-took, .th-to small { font-size: var(--t2); }
-  .th :is(button.th-reply, button.th-older) { min-height: 44px; font-size: var(--t2); }
+  :is(.th, .hm-post) :is(button.th-reply, button.th-older) { min-height: 44px; font-size: var(--t2); }
   .th-rest { margin-left: 0; gap: 8px; }
   .th-rest .deep { margin-left: 46px; }
   .th-box { margin-left: 0; }

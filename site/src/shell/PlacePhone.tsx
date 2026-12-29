@@ -1,10 +1,13 @@
-/** A place on a phone: the name and the bell, its page, and the places at the foot. */
+/** A place on a phone: the name, on Home the sign of the days, and the bell; its page; the places at the foot. */
 import type { ReactNode } from 'react';
 import { Tabs } from '../deck/Tabs.tsx';
 import { Bell } from '../bell/Bell.tsx';
 import { production } from '../production.ts';
+import { Icon } from '../deck/icons.tsx';
+import { DAYS } from '../history/address.ts';
+import { Link } from '../ui/Link.tsx';
 import type { Place } from '../desk/places.ts';
 
-export const PlacePhone = ({ on, children }: { on?: Place; children: ReactNode }) => (
-  <div className="app place-phone"><header className="place-top"><b>{production.name}</b><Bell /></header><main>{children}</main><Tabs on={on} /></div>
+export const PlacePhone = ({ on, days, children }: { on?: Place; days?: boolean; children: ReactNode }) => (
+  <div className="app place-phone"><header className="place-top"><b>{production.name}</b>{days && <Link to={DAYS} className="bell" aria-label="The days"><Icon name="days" size={20} /></Link>}<Bell /></header><main>{children}</main><Tabs on={on} /></div>
 );

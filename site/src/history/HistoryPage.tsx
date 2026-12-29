@@ -1,4 +1,4 @@
-/** History: the days at the left, the day beside them, and beside that what lies behind a row. On a phone each is a screen of its own. */
+/** A day: the days at the left, the day beside them, and beside that what lies behind a row. On a phone each is a screen of its own. */
 import { useEffect, useRef } from 'react';
 import { dayOf } from '../../shared/history.ts';
 import { PlaceTabs } from '../ui/PlaceTabs.tsx';
@@ -7,7 +7,8 @@ import { Icon } from '../deck/icons.tsx';
 import { Waits } from '../now/Waits.tsx';
 import { go, type Route } from '../route.ts';
 import { usePhone } from '../ui/useNarrow.ts';
-import { HISTORY, historyAt, readAt, tabOf, type At } from './address.ts';
+import { homeFrom } from '../home/address.ts';
+import { DAYS, historyAt, readAt, tabOf, type At } from './address.ts';
 import { Behind } from './Behind.tsx';
 import { Choices } from './Choices.tsx';
 import { DaysList } from './DaysList.tsx';
@@ -25,7 +26,7 @@ function useEscape(at: At, phone: boolean) {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || document.querySelector('.lightbox, .help') || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
-      const to = at.row ? historyAt({ ...at, row: undefined, message: undefined }) : at.story ? historyAt({ day: at.day }) : phone && at.day ? HISTORY : undefined;
+      const to = at.row ? historyAt({ ...at, row: undefined, message: undefined }) : at.story ? historyAt({ day: at.day }) : phone && at.day ? DAYS : undefined;
       if (!to) return;
       e.stopImmediatePropagation();
       go(to);
@@ -50,7 +51,7 @@ function DayPart({ day, at }: { day: string; at: At }) {
   return (
     <section className="hy-part" aria-label={dayName(day)}>
       <header className={`hy-head${tab === 'day' ? ' is-day' : ''}`} data-help={HELP}>
-        <Link to={HISTORY} className="hy-back" aria-label="All days"><Icon name="next" size={20} /></Link>
+        <Link to={DAYS} className="hy-back" aria-label="All days"><Icon name="next" size={20} /></Link>
         <h1>{near ? <>{near}<small>{dayName(day)}</small></> : dayName(day)}</h1>
         <PlaceTabs pages={pages} on={tab} />
         {tab !== 'day' && <Choices at={at} places={chooses?.places ?? []} depts={chooses?.depts ?? []} />}
@@ -76,8 +77,8 @@ export function HistoryPage({ route }: { route: Route }) {
     <main className={`history${at.row ? ' has-open' : ''}`}>
       {(!phone || !day) && (
         <nav className="hy-list" aria-label="The days" data-help="The days of the production, the newest on top.">
-          <h1>History</h1>
-          {got ? got.days.length ? <DaysList days={got.days} on={phone ? undefined : day} /> : <p className="hy-none">Nothing has happened yet.</p> : <Waits lost={lost} />}
+          <h1>Days</h1>
+          {got ? got.days.length ? <DaysList days={got.days} on={phone ? undefined : day} to={phone ? homeFrom : undefined} /> : <p className="hy-none">Nothing has happened yet.</p> : <Waits lost={lost} />}
         </nav>
       )}
       {day && <DayPart key={day} day={day} at={at} />}

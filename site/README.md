@@ -37,7 +37,7 @@ pnpm test
 
 `test/invented` is a small made-up production, "Low tide". Work on a copy of it if you want to press buttons: the site writes into what it shows.
 
-`node tools/shots.ts OUT 1400x900 now=/ film=/film` takes pictures of the pages with a headless Chrome.
+`node tools/shots.ts OUT 1400x900 home=/ film=/film` takes pictures of the pages with a headless Chrome.
 
 ## How it is arranged
 

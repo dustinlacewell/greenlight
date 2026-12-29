@@ -1,26 +1,8 @@
-/* The desk, 800 px and wider: the top bar, and named panels on a darker ground. Every rule is under .desk: the phone
+/* The desk, 800 px and wider: the rail, and named panels on a darker ground. Every rule is under .desk: the phone
    takes none of it. Colours: colour.css. Measures: top of base.css. */
-.desk { display: grid; grid-template-rows: 56px minmax(0, 1fr); height: 100dvh; background: var(--bg); }
-.desk-page { min-height: 0; min-width: 0; padding: var(--s2); }
-
-/* The bar: the current place is a tab that joins the desk below. */
-.desk-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; padding: 0 var(--s4); background: var(--panel);
-  white-space: nowrap; }
-.desk-bar .brand { align-self: center; font-size: var(--t4); font-weight: 600; justify-self: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.desk-bar .brand small { margin-left: 10px; font-size: var(--t3); font-weight: 400; color: var(--dim); }
-.places { display: flex; align-items: flex-end; gap: var(--s1); }
-.places a { display: flex; align-items: center; gap: var(--s2); height: 46px; padding: 0 var(--s4); border-radius: 8px 8px 0 0; font-size: var(--t3);
-  color: var(--dim); }
-.places a:hover { background: var(--raised); color: var(--text); }
-.places a.on { background: var(--bg); color: var(--text); font-weight: 600; }
-.places i { font-style: normal; font-size: var(--t1); font-weight: 700; border-radius: 9px; padding: 0 6px; }
-.places i.needs { background: var(--needs); color: var(--ink); }
-.places i.news { display: flex; align-items: center; gap: var(--s1); color: var(--text); padding: 0; }
-.places i.news::before { content: ''; width: 7px; height: 7px; border-radius: 7px; background: var(--text); }
-.bar-right { display: flex; align-items: center; justify-content: flex-end; gap: var(--s4); min-width: 0; font-size: var(--t2); }
-.bar-right .unread { color: var(--faint); white-space: nowrap; cursor: default; overflow: hidden; text-overflow: ellipsis; }
-.bar-right .hot { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
-.desk .help-button { flex: none; width: 30px; height: 30px; padding: 0; border-radius: 30px; font-weight: 700; }
+.desk { display: grid; grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); height: 100dvh; background: var(--bg); }
+.desk-page { min-height: 0; min-width: 0; padding: var(--s2) var(--s2) var(--s2) 0; }
+.desk.at-home > .desk-page { padding: 0; }
 
 /* A panel: its head with its name, and what it holds. */
 .panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--panel); border-radius: 8px; overflow: hidden; }

@@ -48,7 +48,7 @@
 .effort-head .effort-nobody { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); font-size: var(--t2); color: var(--dim); }
 
 .effort-bar { position: sticky; top: 0; z-index: 3; max-width: none; background: var(--main); border-bottom: 1px solid var(--line); }
-.effort-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; padding: 0 var(--s4); }
+.effort-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 640px; padding: 0 var(--s4); }
 .effort-tabs a { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 44px; font-size: var(--t3); color: var(--dim); white-space: nowrap; border-bottom: 3px solid transparent; }
 .effort-tabs a:hover { color: var(--text); }
 .effort-tabs a:focus-visible { outline-offset: -3px; }
@@ -91,9 +91,7 @@
 
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .now-page { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 0; }
-  .app.place-phone > main:has(.now-list-page, .history, .cooking-page, .library-page) { padding: 0; }
-  .now-list-page { height: 100%; overflow-y: auto; overflow-x: hidden; }
-  .now-list-page h1 { padding: var(--s3) var(--s4) 0; font-size: var(--t5); }
+  .app.place-phone > main:has(.home, .history, .cooking-page, .library-page) { padding: 0; }
   .effort-list { overflow: visible; background: none; border-radius: 0; }
   .effort-group h2 { min-height: 44px; padding-inline: var(--s4); }
   .effort-group h2 button { min-height: 44px; }
@@ -115,7 +113,7 @@
   .effort-head .effort-nobody { margin: var(--s1) 0 var(--s2); padding-top: 0; border-top: 0; }
   .effort-judge { min-height: 48px; width: 100%; }
   .effort-bar, .day-head { background: var(--bg); }
-  .effort-tabs { padding: 0 var(--s2); max-width: none; grid-template-columns: .8fr 1fr .9fr 1.3fr; }
+  .effort-tabs { padding: 0 var(--s2); max-width: none; grid-auto-columns: auto; }
   .effort-tabs a { height: 46px; gap: var(--s1); }
   .day-head { top: 47px; }
   .effort-tab { padding: 0 var(--s4) var(--s5); }

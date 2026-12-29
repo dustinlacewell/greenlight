@@ -1,4 +1,4 @@
-/** What Now says of an effort, and the order it stands in. Pure. */
+/** What is said of an effort, and the order it stands in. Pure. */
 import type { EffortRow, EffortState, Hand } from '../../shared/effort.ts';
 import { day, hour } from '../ui/format.ts';
 
@@ -12,9 +12,6 @@ export const groupsOf = (rows: EffortRow[]): Group[] => ORDER.map((state) => {
   const own = rows.filter((r) => r.state === state);
   return { state, name: STATE[state], rows: state === 'next' ? own : own.sort((a, b) => (b.at ?? 0) - (a.at ?? 0)) };
 }).filter((g) => g.rows.length > 0);
-
-/** What opens where nothing is chosen: the first of the list. */
-export const firstOf = (rows: EffortRow[]): EffortRow | undefined => groupsOf(rows)[0]?.rows[0];
 
 /** When something last happened, short: the hour of today, the day of any other. */
 export const lastAt = (ts: number | undefined, now = Date.now()): string => {

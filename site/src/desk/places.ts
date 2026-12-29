@@ -5,10 +5,10 @@
 import type { IconName } from '../deck/icons.tsx';
 import type { Route } from '../route.ts';
 import { DEPARTMENTS } from '../departments/address.ts';
-import { HISTORY } from '../history/address.ts';
+import { HOME } from '../home/address.ts';
 import { OWNED, TALKS } from './studio/address.ts';
 
-export type Place = 'now' | 'judge' | 'history' | 'departments' | 'cooking' | 'film' | 'library';
+export type Place = 'home' | 'judge' | 'departments' | 'cooking' | 'film' | 'library';
 
 export interface PlaceRow {
   id: Place;
@@ -22,9 +22,8 @@ export interface PlaceRow {
 }
 
 export const PLACES: PlaceRow[] = [
-  { id: 'now', to: '/', name: 'Now', icon: 'today', title: 'Everything that is being worked on, also what is paused' },
+  { id: 'home', to: HOME, name: 'Home', icon: 'home', title: 'What is being worked on now, and what happened, newest first' },
   { id: 'judge', to: '/judge', name: 'Judge', icon: 'eye', title: 'Look at one film and say what it is', badge: 'needs' },
-  { id: 'history', to: HISTORY, name: 'History', icon: 'days', title: 'What happened on each day, and every picture and film of it' },
   { id: 'departments', to: DEPARTMENTS, name: 'Departments', icon: 'crew', title: 'Who does which part of the work, how they think, and what they found out' },
   { id: 'cooking', to: '/cooking', name: 'Cooking', icon: 'cook', title: 'What the graphics card draws now, what waits for it, and what came out today' },
   { id: 'film', to: '/film', name: 'Film', icon: 'film', title: 'Walk through the film, open any scene or shot' },
@@ -41,10 +40,10 @@ export const PARTS: Record<'words' | 'studio', PageRow[]> = {
     { id: 'talks', to: TALKS, name: 'All talks' }],
 };
 
-const HOME: Partial<Record<Route['view'], Place>> = {
-  now: 'now', judge: 'judge', choose: 'judge', history: 'history', departments: 'departments', cooking: 'cooking', library: 'library', words: 'library', studio: 'library', made: 'library', hearts: 'library',
+const AT: Partial<Record<Route['view'], Place>> = {
+  home: 'home', work: 'home', days: 'home', day: 'home', judge: 'judge', choose: 'judge', departments: 'departments', cooking: 'cooking', library: 'library', words: 'library', studio: 'library', made: 'library', hearts: 'library',
 };
-export const placeOf = (route: Pick<Route, 'view'>): Place => HOME[route.view] ?? 'film';
+export const placeOf = (route: Pick<Route, 'view'>): Place => AT[route.view] ?? 'film';
 
 /** The page behind a row of the Library that stands; the first of its tabs where the address names none. */
 export function pageOf(route: Pick<Route, 'view' | 'id'>): Pick<PageRow, 'id' | 'name'> | undefined {

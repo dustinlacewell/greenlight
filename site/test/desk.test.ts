@@ -40,8 +40,8 @@ describe('the places', () => {
     return [placeOf(route), pageOf(route)?.name];
   };
   it('has all that is worked on at "/", Judge at "/judge" and the film at "/film"', () => {
-    expect(at('/')).toEqual(['now', undefined]);
-    expect(at('/now/wall/media')).toEqual(['now', undefined]);
+    expect(at('/')).toEqual(['home', undefined]);
+    expect(at('/now/wall/media')).toEqual(['home', undefined]);
     expect(at('/judge')).toEqual(['judge', undefined]);
     expect(at('/film')).toEqual(['film', undefined]);
     expect(at('/shot/s')).toEqual(['film', undefined]);
