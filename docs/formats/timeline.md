@@ -25,7 +25,7 @@
 - A shot is one place in the film. Trials, tests and pieces of it lie inside it and are never shots beside it.
 - `id`: stays the same for the whole production. The owner's film names it.
 - `where`: folders, files or a pattern with `*`, where the work on the shot lies. The films there that were shown to the owner are its takes.
-- `pieces`: may be missing. What was made on the way to the shot and is no version of it: a `name`, and `where` it lies, as one place or a list of places. The first 24 files of a piece are shown. A film here is never its current version.
+- `pieces`: may be missing. What was made on the way to the shot and is no version of it: a `name`, and `where` it lies, as one place or a list of places. The 160 newest files of a piece are shown. A film here is never its current version.
 - `state`: `planned`, `concept`, `test`, `shown`, `loved`, `done` or `dropped`.
 - `seconds`, on a scene or a shot: may be missing. A length somebody planned. The owner's film does not use it.
 

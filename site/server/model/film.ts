@@ -27,7 +27,7 @@ export function marks(src: Sources): Marks {
 }
 
 /** the most files of one piece that are shown */
-const OF_A_PIECE = 24;
+const OF_A_PIECE = 160;
 
 /** `used`: the files that lie in the owner's film. They are told also where newer ones have passed the most that is shown. */
 function media(root: string, places: string[], mark: Marks, cap: number, used: ReadonlySet<string> = new Set()): Media[] {
