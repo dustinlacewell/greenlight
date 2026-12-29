@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Scene, Shot, State } from '../../../shared/types.ts';
 import type { Index } from '../../film-index.ts';
 import { production } from '../../production.ts';
+import { LongLine } from '../../room/LongLine.tsx';
 import type { Steering } from '../../steering.ts';
 import { Link } from '../../ui/Link.tsx';
 import { GreenLight } from '../GreenLight.tsx';
@@ -11,14 +12,6 @@ import { More } from './More.tsx';
 import type { Shelf } from './shelf.ts';
 
 interface Props { film: State; index: Index; shot: Shot; scene: Scene; shelf: Shelf; file?: string; steering: Steering }
-
-const LONG = 220;
-
-function LineOf({ line }: { line: string }) {
-  const [whole, setWhole] = useState(false);
-  const long = line.length > LONG;
-  return <><p className={long && !whole ? 'long' : ''}>{line}</p>{long && <button className="sp-more" onClick={() => setWhole(!whole)}>{whole ? 'Less' : 'More'}</button>}</>;
-}
 
 export function Head({ film, index, shot, scene, shelf, file, steering }: Props) {
   const [changing, setChanging] = useState<Changing>();
@@ -30,7 +23,7 @@ export function Head({ film, index, shot, scene, shelf, file, steering }: Props)
       <header>
         <Link className="sp-up" to={`/scene/${encodeURIComponent(scene.id)}`}>{scene.name}</Link>
         <div className="sp-name"><h1>{shot.name}</h1><More film={film} shot={shot} shelf={shelf} file={file} steering={steering} onChange={setChanging} /></div>
-        {shot.line && <LineOf line={shot.line} />}
+        {shot.line && <LongLine line={shot.line} />}
         {changing && <Changes what={changing} film={film} index={index} shot={shot} scene={scene} steering={steering} onDone={() => setChanging(undefined)} />}
       </header>
       {!production.readonly && (offer || asksForLight) && (

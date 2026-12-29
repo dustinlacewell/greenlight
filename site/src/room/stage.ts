@@ -3,11 +3,11 @@
  * held for the words. At home our own screen draws it; from outside it is YouTube's player, which is asked for its second
  * while it runs. The page is told on two channels: `thing` when what is shown changed, `run` also at each step of the time.
  */
-import type { Media } from '../../../shared/types.ts';
-import { offScreen, onScreen } from '../on-screen.ts';
-import type { Playback } from '../playback.ts';
-import { makeScreen } from '../../screen/screen.ts';
-import { showingNow } from '../away.ts';
+import type { Media } from '../../shared/types.ts';
+import { offScreen, onScreen } from '../shot/on-screen.ts';
+import type { Playback } from '../shot/playback.ts';
+import { makeScreen } from '../screen/screen.ts';
+import { showingNow } from '../shot/away.ts';
 
 type Channel = 'thing' | 'run';
 /** a film at its very start: no moment that was chosen */
@@ -83,6 +83,16 @@ export class Stage {
   rest(media: Media): void {
     this.show(media, media.kind === 'video' && showingNow(media).how === 'file' ? (media.seconds ?? this.#seconds) * RESTS : 0);
     this.#rests = !this.length;
+  }
+  /** Nothing stands there: what is asked has no picture. */
+  clear(): void {
+    if (!this.media) return;
+    this.stop();
+    offScreen(this.media.path);
+    this.media = this.over = this.held = this.#away = this.#due = undefined;
+    this.drawing = this.gone = false;
+    this.second = 0;
+    this.#tell('thing');
   }
   /** The same file, made anew or better known. */
   renew(media: Media): void {

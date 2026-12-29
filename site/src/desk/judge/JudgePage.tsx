@@ -1,8 +1,6 @@
 /** Judge: one film at a time. What waits on the left, the one in front large, what it answers on the right. */
 import { useRef } from 'react';
 import type { State } from '../../../shared/types.ts';
-import { answered, box, useBox } from '../../deck/box.ts';
-import { cardsOf, inTurn, type Card } from '../../deck/cards.ts';
 import { givenMarks, wornBy } from '../../deck/worn.ts';
 import type { Index } from '../../film-index.ts';
 import { production } from '../../production.ts';
@@ -24,15 +22,11 @@ import { OneIdea } from './OneIdea.tsx';
 import { OneQuestion } from './OneQuestion.tsx';
 import { askAbout, frontOf, questionOf, stepped } from './queue.ts';
 import { subjectOfCard, subjectOfFile } from './subject.ts';
-import { UndoLine } from './UndoLine.tsx';
+import { UndoLine } from '../../room/UndoLine.tsx';
+import { useQueue } from './useQueue.ts';
 import { useQueueKeys } from './useQueueKeys.ts';
 
 interface Props { film: State; index: Index; route: Route; steering: Steering }
-
-export const useQueue = (film: State, index: Index): Card[] => {
-  useBox();
-  return inTurn(cardsOf(film, index), new Set([...answered, ...box.cards()]), []);
-};
 
 export function JudgePage({ film, index, route, steering }: Props) {
   const left = useQueue(film, index);

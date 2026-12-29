@@ -2,7 +2,7 @@
 import { answerKey } from '../film/came.ts';
 import { isUnseen } from '../seen.ts';
 import { useHere } from '../things/here.tsx';
-import { useQueue } from './judge/JudgePage.tsx';
+import { useQueue } from './judge/useQueue.ts';
 import type { Place } from './places.ts';
 
 export type Counts = Partial<Record<Place, number>>;

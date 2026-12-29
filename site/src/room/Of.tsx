@@ -1,12 +1,12 @@
 /** What a remark is about, small beneath its words: the clip and its second, or the picture that was drawn on. A press brings it to the screen. */
 import { useEffect, useSyncExternalStore } from 'react';
-import { pictureOf } from '../../../shared/marked.ts';
-import type { Said } from '../../../shared/threads.ts';
-import type { Media } from '../../../shared/types.ts';
-import { thumbUrl } from '../../api.ts';
-import { clock } from '../../screen/clock.ts';
-import { Face } from '../../screen/Face.tsx';
-import { onSheets, RANK, sheetOf, wantSheet } from '../../screen/sheets.ts';
+import { pictureOf } from '../../shared/marked.ts';
+import type { Said } from '../../shared/threads.ts';
+import type { Media } from '../../shared/types.ts';
+import { thumbUrl } from '../api.ts';
+import { clock } from '../screen/clock.ts';
+import { Face } from '../screen/Face.tsx';
+import { onSheets, RANK, sheetOf, wantSheet } from '../screen/sheets.ts';
 
 const WIDE = 760;
 interface Props { media: Media; name: string; said: Pick<Said, 'second' | 'marked'>; onOpen: () => void }

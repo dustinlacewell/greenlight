@@ -1,9 +1,9 @@
 /** The film on the screen, from its first second to its last: its frames, how loud it is, and a face where somebody said something. The mouse skims through it; pressed, it takes the film along. */
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { colour, frames, pen, sound, type Run } from '../../screen/frames.ts';
-import { clock } from '../../screen/clock.ts';
-import { onSheets, RANK, wantFace, wantSheet, wantWave } from '../../screen/sheets.ts';
-import { letters, nameOfWho } from '../../threads/names.ts';
+import { colour, frames, pen, sound, type Run } from '../screen/frames.ts';
+import { clock } from '../screen/clock.ts';
+import { onSheets, RANK, wantFace, wantSheet, wantWave } from '../screen/sheets.ts';
+import { letters, nameOfWho } from '../threads/names.ts';
 import type { Spoken } from './spoken.ts';
 import { useStage } from './use.ts';
 

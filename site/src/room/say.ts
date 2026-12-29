@@ -1,5 +1,5 @@
 /** Where a mark, words and a drawing go when Send is pressed. One press can be two remarks: a mark is about the whole film, words can be about one second of it. Pure. */
-import type { Grade } from '../../../shared/types.ts';
+import type { Grade } from '../../shared/types.ts';
 
 export interface Given {
   film: boolean;

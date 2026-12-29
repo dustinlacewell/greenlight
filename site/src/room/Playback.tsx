@@ -1,6 +1,6 @@
 /** Under the picture: how it runs, and, for a version that is not the current one, the way to make it that. */
-import { clock } from '../../screen/clock.ts';
-import { Sign } from '../../screen/signs.tsx';
+import { clock } from '../screen/clock.ts';
+import { Sign } from '../screen/signs.tsx';
 import { useStage } from './use.ts';
 
 function Clock() {

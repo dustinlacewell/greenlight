@@ -2,15 +2,9 @@
 import type { Cut } from '../../../shared/cut.ts';
 import { shotVersions, type Version } from '../../../shared/takes.ts';
 import type { Media, Shot } from '../../../shared/types.ts';
+import type { Lying } from '../../room/lying.ts';
 
-export interface Thing {
-  media: Media;
-  /** under its picture on the shelf */
-  name: string;
-  /** where it stands alone: on the large picture, and beside what was said of it */
-  title: string;
-  version?: Version;
-}
+export interface Thing extends Lying { media: Media; version?: Version }
 export interface Subject { name: string; things: Thing[] }
 export interface Shelf {
   versions: Thing[];
@@ -38,7 +32,7 @@ function numbered(media: Media[], title: (test: string) => string): Thing[] {
 }
 
 export function shelfOf(shot: Shot, stands: Cut['stands']): Shelf {
-  const versions = shotVersions(shot, stands).map((version): Thing => ({ media: version.media, name: `Version ${version.n}`, title: `Version ${version.n}`, version }));
+  const versions = shotVersions(shot, stands).map((version): Thing => ({ media: version.media, name: `Version ${version.n}`, title: `Version ${version.n}`, version, ...(version.current && { badge: 'Current' }) }));
   const there = new Set(versions.map((t) => t.media.path));
   const left = (media: Media[]) => media.filter((m) => !there.has(m.path) && there.add(m.path));
   const named = (shot.pieces ?? []).map(({ name, media }): Subject => ({ name, things: numbered(left(media), (test) => `${name}, ${test.toLowerCase()}`) }));
@@ -59,6 +53,3 @@ export function beside({ all }: Shelf, file: string | undefined, by: 1 | -1): Th
   const at = seen.findIndex((t) => t.media.path === file);
   return at < 0 ? undefined : seen[at + by];
 }
-
-/** How many things a subject shows before all are asked for: two rows, and never a last one alone behind the button. */
-export const shownOf = (count: number, columns: number): number => (count <= columns * 2 + 1 ? count : columns * 2);

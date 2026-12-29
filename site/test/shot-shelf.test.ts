@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { shotVersions } from '../shared/takes.ts';
 import type { Media, Shot } from '../shared/types.ts';
-import { beside, firstOf, nameOf, shelfOf, shownOf } from '../src/shot/page/shelf.ts';
+import { beside, firstOf, nameOf, shelfOf } from '../src/shot/page/shelf.ts';
+import { shownOf } from '../src/room/lying.ts';
 
 const media = (path: string, mtime: number, more: Partial<Media> = {}): Media =>
   ({ path, mtime, size: 1, kind: path.endsWith('.mp4') ? 'video' : path.endsWith('.wav') ? 'audio' : 'image', ...more });

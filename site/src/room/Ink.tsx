@@ -1,13 +1,13 @@
 /** One draws on the picture itself: on the frame the film stands at, whole, or on the still. What is drawn goes with the words (useSend.ts). */
 import { useEffect, type CSSProperties } from 'react';
-import type { FilmInfo } from '../../../shared/types.ts';
-import { linesOf, undone, withLine } from '../../../shared/strokes.ts';
-import { useFacts } from '../../deck/useFacts.ts';
-import { newId } from '../../deck/new-id.ts';
-import { keepDraft, useUnfinished } from '../../markup/drafts.ts';
-import { FramePicture } from '../../markup/FramePicture.tsx';
-import { useFrame, type FrameState } from '../../markup/useFrame.ts';
-import { usePicture } from '../../markup/usePicture.ts';
+import type { FilmInfo } from '../../shared/types.ts';
+import { linesOf, undone, withLine } from '../../shared/strokes.ts';
+import { useFacts } from '../deck/useFacts.ts';
+import { newId } from '../deck/new-id.ts';
+import { keepDraft, useUnfinished } from '../markup/drafts.ts';
+import { FramePicture } from '../markup/FramePicture.tsx';
+import { useFrame, type FrameState } from '../markup/useFrame.ts';
+import { usePicture } from '../markup/usePicture.ts';
 import { useStage } from './use.ts';
 
 const WIDE = 1 / 2.39;

@@ -47,8 +47,8 @@ export const draftOn = (picture: string): Draft | undefined => all().findLast((d
 
 const listen = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 /** The newest unfinished one on this film. */
-export const useUnfinished = (file: string): Draft | undefined =>
-  useSyncExternalStore(listen, () => all().findLast((d) => d.file === file));
+export const unfinishedOn = (file: string): Draft | undefined => all().findLast((d) => d.file === file);
+export const useUnfinished = (file: string): Draft | undefined => useSyncExternalStore(listen, () => unfinishedOn(file));
 /** How many of these pictures have one that would go with their card. */
 export const useDrawnOn = (files: string[]): number =>
   useSyncExternalStore(listen, () => files.filter((file) => draftOn(file)).length);

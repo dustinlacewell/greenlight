@@ -1,6 +1,6 @@
 /** What was said about a shot, as its page reads it. Pure. */
-import { PATRON } from '../../../shared/feed.ts';
-import { saidIn, type Said, type Thread } from '../../../shared/threads.ts';
+import { PATRON } from '../../shared/feed.ts';
+import { saidIn, type Said, type Thread } from '../../shared/threads.ts';
 
 /** Something said about one second. */
 export interface Spoken { id: string; thread: string; who: string; second: number; words: string }

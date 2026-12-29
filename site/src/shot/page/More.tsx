@@ -1,15 +1,12 @@
 /** The three dots beside the name of a shot: what one does with it now and then, and the ways to its other pages. A row stands there only where it leads somewhere. */
-import { useEffect, useRef, useState } from 'react';
-import { atHome } from '../../../shared/home.ts';
 import type { Shot, State } from '../../../shared/types.ts';
-import { post } from '../../api.ts';
 import { playUrl } from '../../desk/play/PlayTab.tsx';
 import { strangerUrl } from '../../desk/stranger/StrangerTab.tsx';
 import { useStudio } from '../../desk/studio/useStudio.ts';
 import { production } from '../../production.ts';
 import { go } from '../../route.ts';
-import { Menu, type Row, type Rows } from '../../screen/Menu.tsx';
-import { Sign } from '../../screen/signs.tsx';
+import { Dots, folderRow } from '../../room/Dots.tsx';
+import type { Row, Rows } from '../../screen/Menu.tsx';
 import type { Steering } from '../../steering.ts';
 import { usePhone } from '../../ui/useNarrow.ts';
 import type { Changing } from './Changes.tsx';
@@ -24,8 +21,6 @@ export function pairOf({ versions }: Shelf, file: string | undefined): [string, 
   return one && other ? [one, other] : undefined;
 }
 
-/** glass.css lets a menu be as wide as its words; here it ends where the dots do */
-const WIDE = 236;
 interface Props { film: State; shot: Shot; shelf: Shelf; file?: string; steering: Steering; onChange: (what: Changing) => void }
 
 function useRows({ film, shot, shelf, file, steering, onChange }: Props): Rows {
@@ -44,33 +39,9 @@ function useRows({ film, shot, shelf, file, steering, onChange }: Props): Rows {
         next ? 'Not asked for next any more.' : 'Asked for next.'))],
     [...row(pair, 'Side by side', () => go(`${here}/compare?${pair!.map((p) => `v=${encodeURIComponent(p)}`).join('&')}`)), ...row(made && !phone, 'How it was made', () => go(`${here}?made`)),
       ...row(played, 'Play how it was made', () => go(`${here}?play`)), ...row(watched, 'What strangers saw', () => go(`${here}?stranger${file ? `=${encodeURIComponent(file)}` : ''}`))],
-    row(file && atHome(location.hostname), 'Show the file in its folder', () => { post('folder', { file }).catch(() => steering.say('It could not be shown.')); }),
+    folderRow(file, steering),
   ].filter((g) => g.length);
   return groups.flatMap((g, i) => (i ? [null, ...g] : g));
 }
 
-export function More(props: Props) {
-  const rows = useRows(props);
-  const button = useRef<HTMLButtonElement>(null);
-  const [at, setAt] = useState<{ x: number; y: number }>();
-  useEffect(() => {
-    if (!at) return;
-    const shut = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key !== 'Escape' : (e.target as HTMLElement).closest?.('.ed-menu, .sp-dots')) return;
-      if (e.type === 'keydown') { e.preventDefault(); e.stopImmediatePropagation(); }
-      setAt(undefined);
-    };
-    addEventListener('pointerdown', shut, true);
-    addEventListener('keydown', shut, true);
-    addEventListener('resize', shut);
-    return () => { removeEventListener('pointerdown', shut, true); removeEventListener('keydown', shut, true); removeEventListener('resize', shut); };
-  }, [at]);
-  if (!rows.length) return null;
-  const press = () => { const { right, bottom } = button.current!.getBoundingClientRect(); setAt(at ? undefined : { x: right - WIDE, y: bottom + 6 }); };
-  return (
-    <>
-      <button ref={button} className="sp-dots" title="More" aria-label="More" aria-haspopup="menu" aria-expanded={!!at} onClick={press}><Sign name="dots" /></button>
-      {at && <Menu rows={rows} {...at} onShut={() => setAt(undefined)} />}
-    </>
-  );
-}
+export const More = (props: Props) => <Dots rows={useRows(props)} />;

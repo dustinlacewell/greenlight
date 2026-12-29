@@ -1,12 +1,12 @@
 /** What was said about the shot, the newest first. Every remark can be answered where it stands. */
 import { useEffect, useRef, useState } from 'react';
-import { saidIn, type Said, type Thread } from '../../../shared/threads.ts';
-import type { Media } from '../../../shared/types.ts';
-import { production } from '../../production.ts';
-import { Comments, FieldUnder, useAnswering } from '../../threads/Comments.tsx';
-import { didOf } from '../../threads/names.ts';
-import { OneSaid } from '../../threads/OneSaid.tsx';
-import '../../styles/threads.css';
+import { saidIn, type Said, type Thread } from '../../shared/threads.ts';
+import type { Media } from '../../shared/types.ts';
+import { production } from '../production.ts';
+import { Comments, FieldUnder, useAnswering } from '../threads/Comments.tsx';
+import { didOf } from '../threads/names.ts';
+import { OneSaid } from '../threads/OneSaid.tsx';
+import '../styles/threads.css';
 import { Of } from './Of.tsx';
 
 const PAGE = 15;
