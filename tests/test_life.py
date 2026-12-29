@@ -296,6 +296,16 @@ class Life(studio.Studio):
         self.yes('sweep', '--do')
         self.assertEqual((old.exists(), kept.exists()), (False, True))
 
+    def test_a_film_that_lies_in_the_owners_film_is_not_swept(self):
+        for name in ('clip.mp4', 'stands.mp4', 'other.mp4'):
+            write(self.top / 'cache' / name, 'x')
+            os.utime(self.top / 'cache' / name, (1e9, 1e9))
+        self.write('studio/vision/cut.json', json.dumps({
+            'version': 2, 'sections': [{'id': 'one', 'name': 'One', 'clips': [{'id': 'a', 'shot': 'a', 'file': 'cache/clip.mp4'}]}],
+            'stands': {'a': 'cache/stands.mp4'}}))
+        self.yes('sweep', '--do')
+        self.assertEqual(sorted(p.name for p in (self.top / 'cache').glob('*.mp4')), ['clip.mp4', 'stands.mp4'])
+
     def test_the_patron_wakes_the_director(self):
         self.call('watch', '--wait', 0)
         self.film()

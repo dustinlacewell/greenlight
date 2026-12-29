@@ -3,8 +3,10 @@
     greenlight sweep              what may go, and what stays for which reason
     greenlight sweep --do         remove it
 
-Only files in the `cache` folder, older than `sweep.days`, that git does not keep, that nobody gave a heart, and that no page names.
+Only files in the `cache` folder, older than `sweep.days`, that git does not keep, that nobody gave a heart, that no page names,
+and that do not lie in the owner's film.
 Links are never followed. What was removed is written into departments/production/open/swept.md."""
+import json
 import os
 import re
 import subprocess
@@ -42,7 +44,7 @@ def run(production, args):
 
 
 def sort(production):
-    tracked, named = git_files(production), named_paths(production)
+    tracked, named = git_files(production), named_paths(production) | in_the_film(production)
     loved = {h.get(k) for h in hearts(production) for k in ('file', 'copy')}
     days, now, may_go, stays = production.settings['sweep']['days'], time.time(), [], Counter()
     for path in files(production):
@@ -81,6 +83,13 @@ def named_paths(production):
         for page in folder.rglob('*.md'):
             found |= set(re.findall(rf'{cache}/[\w./-]*[\w-]', read(page)))
     return found
+
+
+def in_the_film(production):
+    """The films of the owner's cut.json. A broken one stops the sweep: nobody knows what it names."""
+    cut = json.loads(read(production.cut) or '{}')
+    clips = [c for s in cut.get('sections', []) for c in s.get('clips', [])]
+    return {c['file'] for c in clips if c.get('file')} | set(cut.get('stands', {}).values())
 
 
 def remove(path):
