@@ -6,6 +6,7 @@ import type { Index } from '../film-index.ts';
 import type { Route } from '../route.ts';
 import type { Seenness } from '../seen.ts';
 import type { Steering } from '../steering.ts';
+import { NoticesPage } from '../bell/NoticesPage.tsx';
 import { CookingPage } from '../cooking/CookingPage.tsx';
 import { DepartmentsPage } from '../departments/index.ts';
 import { ShelfPage } from '../heart/ShelfPage.tsx';
@@ -28,7 +29,7 @@ interface Props { film: State; index: Index; route: Route; seen: Seenness; steer
 const PAGES: Record<Place, (p: ViewProps) => ReactNode> = { 
   now: NowPage, judge: JudgePage, history: HistoryPage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, library: LibraryPage,
 };
-const BEHIND: Partial<Record<Route['view'], (p: ViewProps) => ReactNode>> = { words: WordsPlace, studio: StudioPage, made: MadeList, hearts: ShelfPage };
+const BEHIND: Partial<Record<Route['view'], (p: ViewProps) => ReactNode>> = { words: WordsPlace, studio: StudioPage, made: MadeList, hearts: ShelfPage, notifications: NoticesPage };
 
 export function Desk({ film, index, route, seen, steering, lost }: Props) {
   const place = placeOf(route);
@@ -44,7 +45,7 @@ export function Desk({ film, index, route, seen, steering, lost }: Props) {
   const Page = BEHIND[route.view] ?? PAGES[place];
   return (
     <div className="desk">
-      <DeskBar film={film} place={place} lost={lost} onHelp={() => setHelp(true)} />
+      <DeskBar film={film} place={route.view === 'notifications' ? undefined : place} lost={lost} onHelp={() => setHelp(true)} />
       <main className="desk-page">
         <Page film={film} index={index} route={route} seen={seen} steering={steering} />
       </main>

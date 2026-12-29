@@ -6,7 +6,7 @@ import { Icon } from './icons.tsx';
 import '../styles/tabbar.css';
 
 /** `counts`: absent while the film has not come yet. */
-export function TabBar({ on, counts = {} }: { on: Place; counts?: Counts }) {
+export function TabBar({ on, counts = {} }: { on?: Place; counts?: Counts }) {
   return (
     <nav className="tabbar" aria-label="The places">
       {PLACES.map((p) => (
@@ -22,4 +22,4 @@ export function TabBar({ on, counts = {} }: { on: Place; counts?: Counts }) {
   );
 }
 
-export const Tabs = ({ on }: { on: Place }) => <TabBar on={on} counts={useCounts()} />;
+export const Tabs = ({ on }: { on?: Place }) => <TabBar on={on} counts={useCounts()} />;

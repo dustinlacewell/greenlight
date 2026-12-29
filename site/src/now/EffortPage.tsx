@@ -56,7 +56,7 @@ export function EffortPage({ row, tab, read }: { row: EffortRow; tab?: string; r
         <div className={`effort-tab is-${on}`}><Page row={row} read={read} /></div>
       </div>
       <footer className="effort-say" data-help="What you write here goes to the director, as a note about this effort.">
-        <NoteField key={row.id} thing={row.thing ?? 'film'} draft={`effort|${row.id}`} says={(words) => sayingOn(row.name, words)} ask="Say something about this" />
+        <NoteField key={row.id} thing={row.thing ?? 'film'} draft={`effort|${row.id}`} called={row.name} says={(words) => sayingOn(row.name, words)} ask="Say something about this" />
       </footer>
     </main>
   );

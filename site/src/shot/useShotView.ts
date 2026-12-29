@@ -14,5 +14,7 @@ export function useShotView(film: State, index: Index, route: Route, shot: Shot,
     onMark(undefined);
     go(`/shot/${encodeURIComponent(shot.id)}?v=${encodeURIComponent(path)}`, true);
   }, [shot.id, onMark]);
-  return { scene, offer, media, choose };
+  /** the second a link asked for */
+  const asked = route.query.get('t');
+  return { scene, offer, media, choose, ...(asked ? { at: Number(asked) || 0 } : {}) };
 }

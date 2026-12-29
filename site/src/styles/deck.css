@@ -16,6 +16,7 @@
 .deck-app .segs b.done { background: var(--faint); }
 .deck-app .segs b.here { background: var(--text); }
 .deck-app .count span { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.deck-app .count .bell { margin-right: -12px; }
 .deck-app .count .later { min-height: 48px; min-width: 56px; padding: 0 8px; background: none; border: 0; color: var(--dim); }
 
 .deck-app .dcard { flex: 1; min-height: 0; display: flex; flex-direction: column; }

@@ -10,9 +10,9 @@ import { LocalStage } from './LocalStage.tsx';
 import { NoteTimes } from './NoteTimes.tsx';
 import type { Playback } from './playback.ts';
 
-/** `onMark`: where it is given, a click on the picture sets a point. `start`: begin at this second, and play at once. */
+/** `onMark`: where it is given, a click on the picture sets a point. `start`: begin at this second, and play at once; `still`: stand there and wait. */
 interface Props {
-  media: Media; notes: Entry[]; mark?: Mark; onMark?: (m?: Mark) => void; start?: number; onPlayback?: (p?: Playback) => void;
+  media: Media; notes: Entry[]; mark?: Mark; onMark?: (m?: Mark) => void; start?: number; still?: boolean; onPlayback?: (p?: Playback) => void;
 }
 
 /** Space plays and stops; F fills the screen with the film, or opens the picture. */
@@ -36,7 +36,7 @@ function useStageKeys(playback: React.RefObject<Playback | undefined>, enlarge?:
   }, [playback, enlarge, opened]);
 }
 
-export function Player({ media, notes, mark, onMark, start, onPlayback }: Props) {
+export function Player({ media, notes, mark, onMark, start, still, onPlayback }: Props) {
   const [playback, setOwn] = useState<Playback>();
   const setPlayback = (p?: Playback) => { setOwn(p); onPlayback?.(p); };
   const held = useRef<Playback>(undefined);
@@ -48,7 +48,7 @@ export function Player({ media, notes, mark, onMark, start, onPlayback }: Props)
   const drawPicture = media.kind === 'image' && <MarkPicture file={media.path} />;
   return (
     <>
-      <LocalStage media={media} notes={notes} mark={mark} onMark={onMark} playback={playback} onPlayback={setPlayback} start={start} />
+      <LocalStage media={media} notes={notes} mark={mark} onMark={onMark} playback={playback} onPlayback={setPlayback} start={start} still={still} />
       {draw || drawPicture}
       {playback && <NoteTimes notes={notes} file={media.path} onJump={playback.seek} />}
     </>

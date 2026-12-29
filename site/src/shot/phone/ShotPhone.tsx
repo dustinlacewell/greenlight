@@ -1,4 +1,4 @@
-/** A shot on a phone: the picture stays, its versions are swiped, the talk scrolls, the answers are under the thumb. */
+/** A shot on a phone: the picture stays, its versions are swiped, its posts scroll, the answers are under the thumb. */
 import { flushSync } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import type { Shot, State } from '../../../shared/types.ts';
@@ -16,15 +16,16 @@ import type { Steering } from '../../steering.ts';
 import { Folded } from '../../ui/Folded.tsx';
 import { hours } from '../../ui/format.ts';
 import { Markdown } from '../../ui/Markdown.tsx';
+import { ThreadList } from '../../threads/ThreadList.tsx';
+import { threadsAbout } from '../../threads/useThreads.ts';
 import { openPlaying, takeArrival } from '../arrival.ts';
 import { open as openThing } from '../../things/open.ts';
 import { fileThing } from '../../things/thing.ts';
 import { useFront } from '../useFront.ts';
 import { Foot } from './Foot.tsx';
 import { ShotSheets, type Open } from './ShotSheets.tsx';
-import { ShotTalk } from './ShotTalk.tsx';
 import { Stage } from './Stage.tsx';
-import { bubbles, versions } from './talk.ts';
+import { versions } from './versions.ts';
 import { useAnswering } from './tapped.ts';
 import { VersionRow } from './VersionRow.tsx';
 
@@ -34,6 +35,8 @@ export function ShotPhone({ film, index, route, shot, steering, lost }: Props) {
   const scene = index.sceneOf(shot.id)!;
   const media = useFront(film, index, shot, route.query.get('v'));
   const [from, setFrom] = useState<number | undefined>(() => (media?.kind === 'video' && takeArrival() ? 0 : undefined));
+  const said = route.query.get('said') ?? undefined;
+  const at = Number(route.query.get('t')) || undefined;
   const [open, setOpen] = useState<Open>('');
   const [wholeLine, setWholeLine] = useState(false);
   const [talk, setTalk] = useState(false);
@@ -82,20 +85,20 @@ export function ShotPhone({ film, index, route, shot, steering, lost }: Props) {
           <button className="more-btn" aria-label="More" onClick={() => setOpen('more')}>⋯</button>
         </>} />
       <div className="above">
-        {media ? <Stage key={media.path} media={media} screen={screen} from={from} onPlay={play}
+        {media ? <Stage key={media.path} media={media} screen={screen} from={from} at={at} onPlay={play}
           wide={{ grade: answering.grade(media), onGrade: (g) => { setFrom(undefined); answering.judge(media, g); } }} />
           : <p className="no-picture">No picture yet.</p>}
         {media && <VersionRow theirs={row.theirs} rest={row.rest} waits={(m) => film.waiting.some((w) => w.type === 'showing' && w.file === m.path)} chosen={media.path} grade={answering.grade} onChoose={show} onMore={() => setOpen('tries')} />}
         {shot.line && <button className={`shot-line pinned${wholeLine ? ' open' : ''}`} onClick={() => setWholeLine(!wholeLine)}>{shot.line}</button>}
-        <PlayLine id={shot.id} />
-        <StrangerLine id={shot.id} film={media?.path} />
       </div>
       <div className="tk-tabs" role="tablist">
-        <button type="button" role="tab" aria-selected={!talk} onClick={() => setTalk(false)}>With you</button>
-        <button type="button" role="tab" aria-selected={talk} onClick={() => setTalk(true)}>The talk</button>
+        <button type="button" role="tab" aria-selected={!talk} onClick={() => setTalk(false)}>Posts</button>
+        <button type="button" role="tab" aria-selected={talk} onClick={() => setTalk(true)}>The crew’s talk</button>
       </div>
-      {talk ? <div className="talk-list"><PlaceTalk id={shot.id} /></div> : <ShotTalk said={bubbles(index.talk(shot.id))} onFile={onFile} above={
-        <>
+      {talk ? <div className="talk-list"><PlaceTalk id={shot.id} /></div> : <div className="talk-list">
+          <PlayLine id={shot.id} />
+          <StrangerLine id={shot.id} film={media?.path} />
+          <ThreadList threads={threadsAbout(film, index, shot.id)} about={shot.id} landed={said} onFile={onFile} empty="Nothing said about it yet." />
           {shot.pages.length > 0 && (
             <Folded title="What the crew wrote about this shot">
               {shot.pages.map((p) => <Folded key={p.path} title={p.title} peek={p.text}><Markdown text={hours(p.text)} /></Folded>)}
@@ -108,8 +111,7 @@ export function ShotPhone({ film, index, route, shot, steering, lost }: Props) {
                 'Moved back.')}>Undo</button>
             </p>
           )}
-        </>
-      } />}
+        </div>}
       <Foot shot={shot.id} media={media} light={waitsLight ? { given: shot.green } : undefined} answering={answering}
         asked={film.waiting.some((w) => (w.type === 'showing' && w.file === media?.path) || (w.type === 'concept' && w.thing === shot.id))}
         stop={() => screen.current?.stop()} steering={steering} />

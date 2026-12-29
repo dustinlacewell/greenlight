@@ -18,6 +18,7 @@ import { StrangerPage } from './desk/stranger/StrangerPage.tsx';
 import { pageOf, placeOf, placeRow } from './desk/places.ts';
 import { WordsPlace } from './desk/words/WordsPlace.tsx';
 import { MadeList } from './desk/made/MadeList.tsx';
+import { NoticesPage } from './bell/NoticesPage.tsx';
 import { CookingPage } from './cooking/CookingPage.tsx';
 import { DepartmentsPage } from './departments/index.ts';
 import { HeartKey } from './heart/HeartKey.tsx';
@@ -87,6 +88,7 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   if (route.view === 'studio') return <PlacePhone on="library"><StudioPage film={film} index={index} route={route} seen={seen} steering={steering} /></PlacePhone>;
   if (route.view === 'words') return <PlacePhone on="library"><WordsPlace film={film} index={index} route={route} steering={steering} /></PlacePhone>;
   if (route.view === 'hearts') return <PlacePhone on="library"><ShelfPage route={route} /></PlacePhone>;
+  if (route.view === 'notifications') return <PlacePhone><NoticesPage film={film} index={index} route={route} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'made') return <PlacePhone on="library"><MadeList film={film} index={index} /></PlacePhone>;
   // A shot and a scene have pages of their own on a phone, without the bar of tabs.
   const one = { film, index, route, seen, steering, lost };

@@ -26,6 +26,7 @@ const ICON = {
   folder: 'M3 6h6l2 2.5h10V19H3zM3 11h18',
   pen: 'M4 20l1.2-4.6L16 4.6a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8zM14 6.6l3.4 3.4',
   picture: 'M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9.2h.01',
+  bell: 'M12 3.2a5.8 5.8 0 00-5.8 5.8c0 5.4-2.2 7-2.2 7h16s-2.2-1.6-2.2-7A5.8 5.8 0 0012 3.2zM9.8 19.4a2.4 2.4 0 004.4 0',
   made: 'M4 7h16v13H4zM4 7l3-3h10l3 3M9 12h6',
 } as const;
 export type IconName = keyof typeof ICON;

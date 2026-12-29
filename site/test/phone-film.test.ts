@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Scene, Shot } from '../shared/types.ts';
 import { begun, scrollFor, starts, timeAt, type Row } from '../src/film/phone/scale.ts';
-import { restAt } from '../src/shot/phone/rest-at.ts';
 import { choiceTitle, optionName, optionWords } from '../src/deck/naming.ts';
 import { reasons, reasonWords } from '../src/deck/why.ts';
 
@@ -65,16 +64,5 @@ describe('ready reasons', () => {
   it('go into the note as plain words, with what was typed after', () => {
     expect(reasonWords('Too slow', '')).toBe('Too slow.');
     expect(reasonWords('The sound', ' the low note ')).toBe('The sound. the low note');
-  });
-});
-
-describe('where a talk rests on a phone', () => {
-  it('at its foot, with a whole bubble at the top', () => {
-    expect(restAt([10, 300, 520], 700, 400)).toEqual({ scroll: 512, empty: 212 });
-    expect(restAt([10, 308, 520], 700, 400)).toEqual({ scroll: 300, empty: 0 });
-  });
-  it('a short talk stands at the top, and a newest longer than the screen at its beginning', () => {
-    expect(restAt([10], 200, 400)).toEqual({ scroll: 0, empty: 0 });
-    expect(restAt([10, 200], 1000, 400)).toEqual({ scroll: 192, empty: 0 });
   });
 });

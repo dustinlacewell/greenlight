@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Reply, State } from '../../shared/types.ts';
 import { thumbUrl } from '../api.ts';
+import { Bell } from '../bell/Bell.tsx';
 import type { Index } from '../film-index.ts';
 import { isFrame } from '../markup/sending.ts';
 import { giveBack, takeOptions, takeWith } from '../markup/withCard.ts';
@@ -197,6 +198,7 @@ export function Deck({ film, index, lost }: { film: State; index: Index; lost: b
           </div>
           {!given && left.length > 1 && <button className="later" onClick={() => later(card)}>Later</button>}
           {count > 0 && <span>{shown ? at : count} of {count}</span>}
+          {!given && <Bell />}
           {turn && <button className="turn" aria-label="Turn sideways" onClick={turn}><Icon name="full" /></button>}
         </header>
         {offline && (

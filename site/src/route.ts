@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 import { pageOf } from './things/thing.ts';
 
 export interface Route {
-  view: 'now' | 'judge' | 'history' | 'departments' | 'cooking' | 'film' | 'library' | 'section' | 'scene' | 'shot' | 'compare' | 'choose' | 'play' | 'made' | 'words' | 'studio' | 'hearts';
+  view: 'now' | 'judge' | 'history' | 'departments' | 'cooking' | 'film' | 'library' | 'section' | 'scene' | 'shot' | 'compare' | 'choose' | 'play' | 'made' | 'words' | 'studio' | 'hearts' | 'notifications';
   id: string;
   /** the tab of an effort, or of a day */
   part?: string;
@@ -36,6 +36,7 @@ export function parse(path: string, search: string): Route {
   if (a === 'play') return { view: 'play', id: '', query };
   if (a === 'film' && b === 'made') return { view: 'made', id: '', query };
   if (a === 'words') return { view: 'words', id: b, query };
+  if (a === 'notifications') return { view: a, id: b, query };
   if (a === 'studio') return { view: 'studio', id: b, query };
   if (!a || a === 'now') return { view: 'now', id: b, part: c || undefined, query };
   if (a === 'history') return { view: a, id: b, part: c || undefined, query };

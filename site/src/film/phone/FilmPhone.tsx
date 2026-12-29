@@ -1,7 +1,8 @@
 /** The film on a phone: what is made, the whole film as a bar, and its scenes from the first to the last. */
-import { production, SITE } from '../../production.ts';
+import { production } from '../../production.ts';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { State } from '../../../shared/types.ts';
+import { Bell } from '../../bell/Bell.tsx';
 import { Tabs } from '../../deck/Tabs.tsx';
 import type { Index } from '../../film-index.ts';
 import type { Seenness } from '../../seen.ts';
@@ -39,8 +40,9 @@ export function FilmPhone({ film, index, seen, steering, lost }: Props) {
         <header className="reel-head">
           <div>
             <h1>{film.title || production.name}</h1>
-            <p>{SITE} · {lost ? 'No connection.' : `${length(all)} planned`}</p>
+            <p>{lost ? 'No connection.' : `${length(all)} planned`}</p>
           </div>
+          <Bell />
           <Link to="/words/showed?to=film" className="ref-button"><em>+</em> Show us</Link>
         </header>
         <PlayButton index={index} />

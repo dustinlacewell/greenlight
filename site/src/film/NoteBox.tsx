@@ -5,6 +5,7 @@ import { PictureField } from '../pictures/PictureField.tsx';
 import { usePictures } from '../pictures/usePictures.ts';
 import type { Steering } from '../steering.ts';
 import { length } from '../ui/format.ts';
+import { WrittenTo } from '../things/WrittenTo.tsx';
 import type { Mark } from './FilmView.tsx';
 
 interface Props { thing: string; name: string; mark?: Mark; clearMark: () => void; steering: Steering }
@@ -32,6 +33,7 @@ export function NoteBox({ thing, name, mark, clearMark, steering }: Props) {
   };
   return (
     <form className="notebox" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+      <WrittenTo thing={thing} file={mark?.file} />
       {mark && (mark.x !== undefined || mark.second !== undefined) && (
         <p className="marked">
           {mark.x !== undefined ? 'With a point on the picture' : 'About the film'}
@@ -39,8 +41,7 @@ export function NoteBox({ thing, name, mark, clearMark, steering }: Props) {
           <button type="button" onClick={clearMark}>Remove</button>
         </p>
       )}
-      <label className="note-name" htmlFor="note-field">Write about {name}</label>
-      <PictureField pics={pics}><textarea id="note-field" data-kept rows={2} value={words} placeholder={`A note on ${name}`} onChange={(e) => setWords(e.target.value)}
+      <PictureField pics={pics}><textarea aria-label={`Write about ${name}`} data-kept rows={2} value={words} placeholder={`A note on ${name}`} onChange={(e) => setWords(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void send(); }} /></PictureField>
       <button className="primary" disabled={!ready || busy || pics.busy}>Write note</button>
     </form>

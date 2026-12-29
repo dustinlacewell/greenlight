@@ -1,0 +1,62 @@
+/* The bell: its sign with a count, the panel that hangs from it, the rows, and the page of all. */
+.bell-box { position: relative; flex: none; }
+.bell { position: relative; flex: none; display: grid; place-items: center; width: 34px; min-width: 0; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--dim); }
+.bell:is(:hover, [aria-expanded='true']) { background: var(--high); color: var(--text); }
+.bell .bell-count.bell-count { position: absolute; top: -2px; left: 18px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--needs); color: var(--ink); font-size: var(--t1); font-style: normal; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.bell-panel { position: absolute; top: calc(100% + 8px); right: -40px; z-index: 60; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 420px; max-height: min(680px, calc(100vh - 72px)); overflow: hidden;
+  background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 16px 48px var(--well); white-space: normal; }
+.bell-panel header { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s4) var(--s2); }
+.bell-panel h2 { margin: 0; font-size: var(--t4); font-weight: 650; }
+.bell-rows { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--high) transparent; padding: 0 var(--s2) var(--s2); }
+.bell-panel footer { border-top: 1px solid var(--line); }
+.bell-panel footer a { display: block; padding: var(--s3); text-align: center; font-size: var(--t2); color: var(--press); }
+.bell-panel footer a:hover { background: var(--raised); }
+button.bl-all { min-height: 0; padding: var(--s1) 0; border: 0; background: none; font-size: var(--t2); color: var(--press); }
+button.bl-all:disabled { visibility: hidden; }
+
+.bl-list { list-style: none; margin: 0; padding: 0; }
+button.bl-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 64px; gap: var(--s3); align-items: start; width: 100%; padding: var(--s2); border: 0; border-radius: 8px; background: none; text-align: left; font-weight: 400; white-space: normal; }
+button.bl-row:hover { background: var(--raised); }
+button.bl-row.on { background: var(--high); }
+.bl-sign { position: relative; }
+.bl-sign .thumb { display: grid; place-items: center; width: 72px; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: var(--raised); color: var(--dim); }
+.bl-sign .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.bl-sign .th-face { position: absolute; right: -6px; bottom: -6px; border: 2px solid var(--panel); }
+.bl-words { display: grid; gap: 2px; min-width: 0; font-size: var(--t2); line-height: 1.35; color: var(--dim); }
+.bl-words b { font-weight: 650; color: var(--dim); }
+.bl-row.new :is(.bl-words > span:first-child, .bl-words b) { color: var(--text); }
+.bl-said { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--faint); overflow-wrap: anywhere; }
+.bl-row.new .bl-said { color: var(--dim); }
+.bl-when { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: var(--t1); line-height: 18px; color: var(--faint); white-space: nowrap; }
+.bl-when i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--press); }
+
+/* The page: the list alone in the middle, or the list and one thread. */
+.page-bell { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 720px); justify-content: center; height: 100%; min-height: 0; }
+.page-bell.two { grid-template-columns: 420px minmax(0, 1fr); justify-content: stretch; gap: var(--s2); }
+.page-bell .panel-body { overflow-y: auto; }
+.bl-all-of-it .panel-body { padding: 0 var(--s2) var(--s4); }
+.page-bell .bl-thread .panel-body { overflow: hidden; }
+.bl-open { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); height: 100%; }
+.bl-film { padding: var(--s3) var(--s3) var(--s2); border-bottom: 1px solid var(--line); }
+.bl-film .stage:is(.video, .image) { height: 34vh; min-height: 0; }
+.bl-talk { grid-row: 2; min-height: 0; overflow-y: auto; padding: var(--s2) max(var(--s4), calc((100% - 760px) / 2)) var(--s5); scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.bl-open .th { border: 0; padding: var(--s2) 0; }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .place-top { display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 4px 0 12px; }
+  .place-top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t3); font-weight: 600; color: var(--dim); }
+  .bell { width: 48px; height: 48px; color: var(--text); }
+  .bell .bell-count.bell-count { top: 4px; left: 23px; }
+  .page-bell, .page-bell.one { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .page-bell.one { grid-template-rows: auto minmax(0, 1fr); }
+  .bl-back { justify-self: start; min-height: 44px; padding: 0 12px 0 4px; border: 0; background: none; color: var(--press); }
+  button.bl-row { grid-template-columns: 72px minmax(0, 1fr) auto; padding: 10px 4px; }
+  button.bl-row + * { margin: 0; }
+  .bl-words { font-size: var(--t3); }
+  .bl-when { font-size: var(--t2); }
+  button.bl-all { min-height: 44px; }
+  .bl-film { padding: 0; }
+  .bl-film .stage:is(.video, .image) { height: auto; }
+  .bl-film .stage :is(video, img) { max-height: 32vh; }
+  .bl-talk { padding: 0 var(--s2) var(--s4); }
+}

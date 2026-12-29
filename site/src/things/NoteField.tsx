@@ -12,11 +12,14 @@ import { usePictures } from '../pictures/usePictures.ts';
 import type { Playback } from '../shot/playback.ts';
 import { length } from '../ui/format.ts';
 import { useHere } from './here.tsx';
+import { WrittenTo } from './WrittenTo.tsx';
 
 /** `within`: the place of the one still that is open, sent where they chose no point of their own. */
 interface Props { thing: string; file?: string; /** the several files it is on, where it is not one */ files?: string[]; playback?: Playback; mark?: Mark; within?: Mark; onUnmark?: () => void;
   /** the name its unsent words are kept under, where that is not the thing's */
   draft?: string;
+  /** what the words are on, where that is not the thing itself */
+  called?: string;
   /** the note as it is written, from the words */
   says?: (words: string) => string;
   /** what stands in the empty field, where that is more than "Say something" */
@@ -28,7 +31,7 @@ interface Props { thing: string; file?: string; /** the several files it is on, 
 /** The very start of a film is no moment they chose. */
 const chosen = (second?: number) => (second !== undefined && second > 0.4 ? second : undefined);
 
-export function NoteField({ thing, file, files, playback, mark, within, onUnmark, draft, says, ask, deed }: Props) {
+export function NoteField({ thing, file, files, playback, mark, within, onUnmark, draft, called, says, ask, deed }: Props) {
   const { steering } = useHere();
   const about = draft ?? file ?? thing;
   const [words, setWords, sent] = useKept(`note:${about}`);
@@ -68,6 +71,7 @@ export function NoteField({ thing, file, files, playback, mark, within, onUnmark
   const pinned = mark?.x !== undefined ? 'With a point on the picture' : second !== undefined ? `At ${length(Math.floor(second))}` : undefined;
   return (
     <form className={`opened-note${both ? ' with-deed' : ''}`} onSubmit={(e) => { e.preventDefault(); void send(); }}>
+      <WrittenTo thing={thing} file={file ?? files?.[0]} called={called} />
       {pinned && <p>{pinned}<button type="button" onClick={() => { at(undefined); onUnmark?.(); }}>Remove</button></p>}
       <PictureField pics={pics}><textarea data-kept rows={2} value={words} placeholder={empty} aria-label={ask ?? (both ? 'Say something' : 'A note on this')} onChange={(e) => type(e.target.value)}
         enterKeyHint={both ? 'send' : undefined} onKeyDown={(e) => {

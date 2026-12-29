@@ -49,6 +49,7 @@ export const placeOf = (route: Pick<Route, 'view'>): Place => HOME[route.view] ?
 /** The page behind a row of the Library that stands; the first of its tabs where the address names none. */
 export function pageOf(route: Pick<Route, 'view' | 'id'>): Pick<PageRow, 'id' | 'name'> | undefined {
   if (route.view === 'made') return { id: 'made', name: 'How it was made' };
+  if (route.view === 'notifications') return { id: 'notifications', name: 'Notifications' };
   if (route.view === 'hearts') return { id: 'hearts', name: 'What you love' };
   const pages = route.view === 'words' || route.view === 'studio' ? PARTS[route.view] : undefined;
   return pages?.find((p) => p.id === route.id) ?? pages?.[0];

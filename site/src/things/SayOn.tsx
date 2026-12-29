@@ -15,7 +15,7 @@ export function SayOn({ thing, called, file, files }: { thing: string; called?: 
   const [open, setOpen] = useState(() => !!kept(name, '') || picturesOf(name).length > 0);
   return (
     <div className="say-on">
-      {open && <NoteField thing={thing} file={file} files={files} draft={draft} says={called ? (words) => sayingOn(called, words) : undefined} />}
+      {open && <NoteField thing={thing} file={file} files={files} draft={draft} called={called} says={called ? (words) => sayingOn(called, words) : undefined} />}
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Put it away' : 'Say something'}</button>
     </div>
   );

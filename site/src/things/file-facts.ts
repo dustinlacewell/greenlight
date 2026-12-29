@@ -44,6 +44,9 @@ export function nameOfFile(file: string, index: Index): string {
   return name && name.length <= LONG ? name : titledOf(file, index) ?? titleOf(file, index);
 }
 
+/** Nothing is known of it but what kind of file it is. */
+export const nameless = (name: string): boolean => /^A (film|sound|picture)$/.test(name);
+
 /**
  * The files one thing they said is about: the one it names; else, where the hour is known, what they were last shown of
  * that thing before it. An option stands for its whole choice.

@@ -6,7 +6,7 @@ import type { Media, Shot, State } from '../shared/types.ts';
 import { lengths, mp4Seconds } from '../server/media/lengths.ts';
 import { assemble } from '../server/model/assemble.ts';
 import { reelOf, secondsOf } from '../src/film/reel.ts';
-import { headOf } from '../src/shell/PhoneHead.tsx';
+import { headOf } from '../src/shell/head-of.ts';
 import { fixture } from './fixture.ts';
 
 const film = (path: string, seconds?: number, more: Partial<Media> = {}): Media => ({ path, kind: 'video', mtime: 1, size: 1, shownAt: 1, seconds, ...more });

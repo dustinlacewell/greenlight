@@ -1,11 +1,11 @@
-/** What their verdicts do on the phone: what counts as made, which is the better judged, and the two-sided talk. */
+/** What their verdicts do on the phone: what counts as made, which is the better judged, and which versions stand first. */
 import { describe, expect, it } from 'vitest';
 import type { Entry, Grade, Media, Scene, Shot } from '../shared/types.ts';
 import { nextLine, outcomes } from '../src/deck/outcomes.ts';
 import { readyLengths, readyName } from '../src/film/phone/ready.ts';
 import { begun } from '../src/film/phone/scale.ts';
 import { standing, stillMade } from '../src/film/standing.ts';
-import { bubbles, versions } from '../src/shot/phone/talk.ts';
+import { versions } from '../src/shot/phone/versions.ts';
 
 const film = (path: string, shownAt: number | undefined, grade?: Grade): Media => ({ path, kind: 'video', mtime: 1, size: 1, shownAt, grade });
 const still = (path: string, grade?: Grade): Media => ({ path, kind: 'image', mtime: 1, size: 1, grade });
@@ -38,20 +38,7 @@ describe('the best judged one', () => {
 
 const entry = (e: Partial<Entry> & Pick<Entry, 'id' | 'kind' | 'ts'>): Entry => ({ who: '', when: '2026-12-26 12:00', body: e.id, links: ['a'], ...e });
 
-describe('the talk of a shot', () => {
-  it('puts theirs on one side and ours on the other, oldest first', () => {
-    const said = bubbles([
-      entry({ id: 'verdict', kind: 'patron', ts: 20, grade: 'liked', came: { words: 'It became rock.', ts: 30 } }),
-      entry({ id: 'shown', kind: 'shown', ts: 10, file: 'a.mp4' }),
-      entry({ id: 'paper', kind: 'maker', ts: 15 }),
-    ]);
-    expect(said.map((b) => [b.text, b.mine])).toEqual([['shown', false], ['verdict', true], ['It became rock.', false]]);
-  });
-  it('a verdict with no hour stands after the film it judged', () => {
-    const said = bubbles([entry({ id: 'v', kind: 'patron', ts: 5, when: '2026-12-26', file: 'a.mp4' }),
-      entry({ id: 's', kind: 'shown', ts: 10, file: 'a.mp4' })]);
-    expect(said.map((b) => b.id)).toEqual(['s', 'v']);
-  });
+describe('the versions of a shot', () => {
   it('puts what they had before them first, and keeps the rest behind', () => {
     const { theirs, rest } = versions(shot([still('try.png'), film('a.mp4', 1), film('b.mp4', 2, 'liked')]));
     expect(theirs.map((m) => m.path)).toEqual(['b.mp4', 'a.mp4']);
