@@ -4,6 +4,7 @@ import { Icon } from '../../deck/icons.tsx';
 import { GRADES } from '../../deck/Grades.tsx';
 import { wornBy } from '../../deck/worn.ts';
 import { Face } from '../../screen/Face.tsx';
+import { Sign } from '../../screen/signs.tsx';
 import { onSheets, RANK, sheetOf, wantSheet } from '../../screen/sheets.ts';
 import { length } from '../../ui/format.ts';
 import type { Media } from '../../../shared/types.ts';
@@ -50,7 +51,7 @@ const Card = memo(function Card({ thing, open, onOpen }: { thing: Thing; open: b
   return (
     <div className={`ed-card${open ? ' open' : ''}${media.kind === 'audio' ? ' bare' : ''}`} role="button" tabIndex={0} aria-current={open || undefined} title={title} data-file={media.path}
       onPointerMove={moved} onPointerLeave={() => setOver(undefined)} onClick={press} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onOpen(thing, 0); } }}>
-      <i>{version?.current && <u>Current</u>}{media.kind === 'audio' ? <Icon name="play" size={20} /> : film && open ? <Running film={media} /> : <Face film={media} second={over} />}</i>
+      <i>{version?.current && <u>Current</u>}{media.kind === 'audio' ? <Sign name="sound" /> : film && open ? <Running film={media} /> : <Face film={media} second={over} />}</i>
       <p><b>{name}</b><Mark media={media} />{film && !!media.seconds && <span>{length(media.seconds)}</span>}</p>
     </div>
   );

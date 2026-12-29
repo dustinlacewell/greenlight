@@ -30,10 +30,10 @@
   .cutroom.cutroom .sp-at { height: 44px; border-radius: 22px; }
   .cutroom.cutroom .sp-write .undo-line button { min-height: 44px; padding: 0 12px; }
   .sp-shelf { order: 7; overflow: visible; padding: 20px 12px 4px; }
-  .sp-shelf h3 { display: none; }
+  .sp-shelf h3 { margin: 0 0 6px; }
   .sp .ed-set { display: flex; gap: 10px; margin: 0 -12px 10px; padding: 3px 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .sp .ed-card { flex: 0 0 150px; touch-action: pan-x pan-y; }
-  .sp-subject + .sp-subject { margin-top: 0; }
+  .sp-subject + .sp-subject { margin-top: 14px; }
   .sp-shelf > * + h2 { margin-top: 18px; }
   .cutroom.cutroom .sp-all { min-height: 44px; }
   .sp-only { order: 8; min-height: 44px; padding: 8px 14px; }
