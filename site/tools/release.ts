@@ -121,7 +121,7 @@ async function release(place: string): Promise<void> {
     if (before) { writeWhole(pointer, `${before}\n`); await begunAnew(root, before); }
     throw new Error(before ? `The site did not come up from ${commit}. It runs from ${before} again.` : `The site did not come up from ${commit}. Does whatever keeps it alive start it from the copy named in ${pointer}?`);
   }
-  say(`live: ${commit}. The director was not disturbed; it moves over when nothing is in hand.`);
+  say(`live: ${commit}. The director was not disturbed. Where its own code changed, it moves over when nothing is in hand.`);
   let host: Host | undefined;
   try { host = JSON.parse(readFileSync(hostFile(root), 'utf8')) as Host; } catch { /* none has run yet */ }
   for (const name of goneBy(readdirSync(place), [commit, before, host && basename(host.folder)])) await rm(join(place, name), { recursive: true, force: true });
