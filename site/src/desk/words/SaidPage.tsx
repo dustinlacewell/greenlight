@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { lastWord } from '../../deck/last.ts';
 import { answerKey } from '../../film/came.ts';
-import type { ViewProps } from '../../film/FilmView.tsx';
+import type { ViewProps } from '../../film/view.ts';
 import { isUnseen } from '../../seen.ts';
 import { useNow } from '../../ui/useNow.ts';
 import { usePhone } from '../../ui/useNarrow.ts';

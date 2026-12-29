@@ -1,5 +1,5 @@
 /** Your words: what you said, what you showed us and, where the crew bets on your choice, how it did. A page each, on the desk and on the phone. */
-import type { ViewProps } from '../../film/FilmView.tsx';
+import type { ViewProps } from '../../film/view.ts';
 import { PlaceTabs } from '../../ui/PlaceTabs.tsx';
 import { BetsPage } from '../bet/BetsPage.tsx';
 import { pageOf, PARTS } from '../places.ts';

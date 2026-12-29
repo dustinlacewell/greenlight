@@ -1,7 +1,7 @@
 /** One large picture, film or sound: from this machine, or, outside the house, a film through YouTube. */
 import { useContext, useEffect, useRef, useState } from 'react';
 import type { Entry, Media } from '../../shared/types.ts';
-import type { Mark } from '../film/FilmView.tsx';
+import type { Mark } from '../film/view.ts';
 import { MarkFrame, MarkPicture } from '../markup/MarkFrame.tsx';
 import { KeysFrom } from '../things/layer.ts';
 import { open } from '../things/open.ts';

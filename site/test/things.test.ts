@@ -48,6 +48,11 @@ const film = { entries, choices: [{ thing: 'door', ts: 5, options: [{ n: 1, note
     { id: 'door', name: 'The door', media: [{ path: 'old.mp4', kind: 'video', mtime: 1, size: 1 }] }] }] }] } as unknown as State;
 const index = indexOf(film);
 
+describe('the layer of the crew above the scenes', () => {
+  it('is named nowhere: it is the film', () => expect([index.nameOf('s'), index.href('s'), index.nameOf('opening')]).toEqual(['the film', '/film', 'The opening']));
+  it('keeps the words that were said of it', () => expect(index.within('s')).toEqual(new Set(['s', 'opening', 'door'])));
+});
+
 describe('what the film says of a file', () => {
   it('is called by the words it was shown with, else by its place', () => {
     expect(nameOfFile('old.mp4', index)).toBe('The door at night');

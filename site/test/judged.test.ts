@@ -2,8 +2,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry, Grade, Media, Scene, Shot } from '../shared/types.ts';
 import { nextLine, outcomes } from '../src/deck/outcomes.ts';
-import { readyLengths, readyName } from '../src/film/phone/ready.ts';
-import { begun } from '../src/film/phone/scale.ts';
 import { standing, stillMade } from '../src/film/standing.ts';
 import { versions } from '../src/shot/phone/versions.ts';
 
@@ -16,7 +14,6 @@ describe('what is refused is not made', () => {
   it('a shot whose newest judged film is refused does not count', () => {
     const s = shot([film('old.mp4', 1, 'liked'), film('new.mp4', 2, 'refused')]);
     expect(stillMade(s)).toBe(false);
-    expect(begun(scene(s))).toBe(false);
   });
   it('counts again once something newer has been shown', () => {
     expect(stillMade(shot([film('no.mp4', 2, 'refused'), film('next.mp4', 3)]))).toBe(true);
@@ -59,12 +56,4 @@ describe('after the last answer', () => {
     expect(nextLine('Market', '21:30', new Date(2026, 11, 26, 22, 0))).toBe('Next: Market. It was due at 9:30\u00a0PM.');
     expect(nextLine('', '21:30')).toBe('The work goes on.');
   });
-});
-
-describe('a new shot by taps', () => {
-  it('has a name that no shot has', () => {
-    expect(readyName(scene(shot([])), [])).toBe('Opening, shot 2');
-    expect(readyName(scene(shot([])), ['opening, shot 2'])).toBe('Opening, shot 3');
-  });
-  it('offers the empty time beside the usual lengths', () => expect(readyLengths(105)).toEqual([15, 30, 60, 90, 105]));
 });

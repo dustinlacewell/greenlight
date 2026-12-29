@@ -1,6 +1,6 @@
 /** Points on one still of a sheet. A note keeps them as parts of the whole sheet, which is the file it names. Pure. */
 import type { MadeCell } from '../../server/model/made-types.ts';
-import type { Mark } from '../film/FilmView.tsx';
+import type { Mark } from '../film/view.ts';
 
 /** A point of the still, as a point of its sheet. */
 export const onSheet = (x: number, y: number, c?: MadeCell): { x: number; y: number } =>

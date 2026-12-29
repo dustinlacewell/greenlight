@@ -6,7 +6,7 @@ import { useState } from 'react';
 import type { MadeCell } from '../../server/model/made-types.ts';
 import { cutUrl, fileUrl, thumbUrl } from '../api.ts';
 import { Pic } from '../desk/made/Pic.tsx';
-import type { Mark } from '../film/FilmView.tsx';
+import type { Mark } from '../film/view.ts';
 import { MarkPicture } from '../markup/MarkFrame.tsx';
 import { usePhone } from '../ui/useNarrow.ts';
 import { useAlong } from './along.ts';

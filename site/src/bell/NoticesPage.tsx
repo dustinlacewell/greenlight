@@ -6,7 +6,7 @@
 import { useEffect } from 'react';
 import { PATRON } from '../../shared/feed.ts';
 import { saidIn, threadWith } from '../../shared/threads.ts';
-import type { ViewProps } from '../film/FilmView.tsx';
+import type { ViewProps } from '../film/view.ts';
 import { Player } from '../shot/Player.tsx';
 import { seekOn } from '../shot/on-screen.ts';
 import { nameOfWho } from '../threads/names.ts';

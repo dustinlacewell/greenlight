@@ -1,0 +1,35 @@
+/* The Film page on a phone: the picture from edge to edge, the bar, and the line under a playhead that stands still. */
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .app.ed-phone { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); background: var(--bg); }
+  .ed-phone > main { min-height: 0; }
+  .ed { --full: calc(100cqw / 2.39 + 64px + 152px); --least: var(--full); --foot: 10px; scrollbar-width: none; }
+  .ed::-webkit-scrollbar { display: none; }
+  .ed-room { margin-right: 0; }
+  .ed-view { padding: 0; }
+  .ed-glass { width: min(100cqw, 100cqh * 2.39); border-radius: 0; box-shadow: none; }
+  .ed-bar { height: 64px; gap: 8px; padding: 0 12px; }
+  .ed-bar .ed-clock { margin-left: 4px; min-width: 0; }
+  .ed.ed .ed-bar button:is(.ed-prev, .ed-next):not(.ed-key, .ed-add) { display: none; }
+  .ed-tools { gap: 0; }
+  .ed.ed .ed-bar button:not(.ed-key, .ed-add) { width: 40px; height: 44px; }
+  .ed.ed .ed-add { height: 44px; }
+  .ed-line { border-radius: 0; }
+  .ed-lane { margin: 0; }
+  .ed-lib header { gap: 8px; padding: 0 12px; }
+  .ed-lib header h2, .ed-only { display: none; }
+  .ed-lib header :is(input[type=search], select) { flex: 1; width: 0; max-width: none; height: 42px; font-size: 16px; }
+  .ed-shelf { padding: 4px 12px 30px; }
+  .ed-set { grid-template-columns: 1fr 1fr; gap: 12px 10px; }
+  .ed.ed .ed-scene button { opacity: 1; }
+  .ed-scene > span { padding-right: 22px; }
+  .ed.ed .ed-over button { background: var(--shade); }
+  .ed .toast { left: 12px; right: 12px; transform: none; max-width: none; width: auto; }
+  .ed.ed .ed-menu button { padding: 12px 11px; font-size: 15px; }
+}
+/* On its side the picture and its bar fill the screen. Pulled up, the line comes, and then the shots, in what the bar and the line leave. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .ed { --full: calc(100cqh + 152px); --least: 216px; }
+  .ed-lib header { display: none; }
+  .ed-shelf { padding-top: 10px; }
+  .ed-set { grid-template-columns: repeat(5, 1fr); }
+}

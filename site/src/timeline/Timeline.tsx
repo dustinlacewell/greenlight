@@ -1,4 +1,4 @@
-/** The whole film, true to length: sections, scenes, shots, and every hole in it. */
+/** The whole film, true to length: scenes, shots, and every hole in it. */
 import { useRef, useState } from 'react';
 import { listLength } from '../../shared/length.ts';
 import type { Scene, Shot, State } from '../../shared/types.ts';
@@ -111,25 +111,17 @@ export function Timeline({ film, index, chosen, seen, steering, waits }: Props) 
     <div className="timeline">
       <div className="ruler">{ticks.map((t) => <span key={t} style={{ left: share(t, total) }} className={t === total ? 'end' : ''}>{length(t)}</span>)}</div>
       <div className="tracks" ref={body}>
-        {film.sections.map((section) => {
-          const seconds = section.scenes.reduce((n, c) => n + room(c), 0);
-          return (
-            <div key={section.id} className="section" style={{ width: share(seconds, total) }}>
-              <button className={`section-name${classes(section.id)}`} title={section.name} onClick={() => go(`/section/${encodeURIComponent(section.id)}`)}><Fit>{section.name}</Fit></button>
-              <div className="scenes">
-                {section.scenes.map((scene) => (
-                  <div key={scene.id} data-scene={scene.id} className="scene" style={{ width: share(room(scene), seconds) }}>
-                    <button className={`scene-name${classes(scene.id)}`} title={`${scene.name} · ${length(scene.seconds)}`}
-                      onClick={() => go(`/scene/${encodeURIComponent(scene.id)}`)}><FitTwo>{preview(scene.id, 'scene-length', scene.seconds) || scene.name}</FitTwo></button>
-                    {film.editable && <span className="grip" title="Pull to change the length of the scene"
-                      onPointerDown={(e) => start(e, 'scene-length', scene.id)} {...handlers} />}
-                    {lane(scene)}
-                  </div>
-                ))}
-              </div>
+        <div className="scenes">
+          {index.scenes.map((scene) => (
+            <div key={scene.id} data-scene={scene.id} className="scene" style={{ width: share(room(scene), total) }}>
+              <button className={`scene-name${classes(scene.id)}`} title={`${scene.name} · ${length(scene.seconds)}`}
+                onClick={() => go(`/scene/${encodeURIComponent(scene.id)}`)}><FitTwo>{preview(scene.id, 'scene-length', scene.seconds) || scene.name}</FitTwo></button>
+              {film.editable && <span className="grip" title="Pull to change the length of the scene"
+                onPointerDown={(e) => start(e, 'scene-length', scene.id)} {...handlers} />}
+              {lane(scene)}
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -22,7 +22,7 @@ export function lightOn(root: string, id: string): Green | undefined {
 
 /** The order and the lengths stand in the crew's own pages then. A green light is a word of the patron: it goes to their notes. */
 function withoutTimeline(root: string, op: TimelineOp): OpResult {
-  if (op.op !== 'green') throw new Refused('the crew keeps the order and the lengths in the pages of each area: write them a note');
+  if (op.op !== 'green') throw new Refused('the crew keeps the order and the lengths in the pages of each scene: write them a note');
   if (op.value !== null && !(op.value in GREEN_WORDS)) throw new Refused('green is yes, later or no');
   if (op.value !== null) addNote(root, { id: op.id, words: GREEN_WORDS[op.value] });
   return { id: op.id, inverse: { op: 'green', id: op.id, value: null } };

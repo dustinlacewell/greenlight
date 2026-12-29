@@ -1,16 +1,14 @@
-/** The film: the 40 minutes across the top, the list of scenes and shots, what is chosen, and the talk about it. */
+/** The film, put together by its owner; and a shot of it, between the list of all of them and the talk about it. */
 import { madeSeconds } from '../../../shared/length.ts';
 import { useEffect, useState } from 'react';
-import { FilmRows } from '../../film/FilmRows.tsx';
-import type { Mark, ViewProps } from '../../film/FilmView.tsx';
+import type { Mark, ViewProps } from '../../film/view.ts';
 import { NotThere } from '../../film/NotThere.tsx';
-import { ScenePage } from '../../film/ScenePage.tsx';
 import { Talk } from '../../film/Talk.tsx';
 import { Tree } from '../../film/Tree.tsx';
 import { Compare } from '../../shot/Compare.tsx';
-import { NextUpButton } from '../../shot/NextUpButton.tsx';
 import { Timeline } from '../../timeline/Timeline.tsx';
-import { go } from '../../route.ts';
+import { FilmEditor } from '../../editor/FilmEditor.tsx';
+import { go, type Route } from '../../route.ts';
 import { seekOn } from '../../shot/on-screen.ts';
 import { open } from '../../things/open.ts';
 import { fileThing } from '../../things/thing.ts';
@@ -27,28 +25,26 @@ import { ShotDesk } from './ShotDesk.tsx';
 const TOP: Step = { to: '/film', name: 'The film' };
 
 function Main(props: ViewProps & { mark?: Mark; setMark: (m?: Mark) => void; marked: Marked }) {
-  const { film, index, route, steering, mark, setMark, marked } = props;
+  const { film, index, route, mark, setMark } = props;
   const shot = index.shot(route.id);
-  const scene = index.scene(route.id);
   if (route.view === 'shot' && shot) return <ShotDesk key={route.id} {...props} shot={shot} mark={mark} onMark={setMark} />;
-  const panel = (steps: Step[], help: string, children: React.ReactNode, actions?: React.ReactNode) => (
-    <Panel main icon="film" className="stand" name={<Crumbs steps={steps} />} help={help} actions={actions}>{children}</Panel>
+  const panel = (steps: Step[], help: string, children: React.ReactNode) => (
+    <Panel main icon="film" className="stand" name={<Crumbs steps={steps} />} help={help}>{children}</Panel>
   );
   if (route.view === 'compare' && shot) {
     return panel([TOP, { to: `/shot/${encodeURIComponent(shot.id)}`, name: shot.name }, { to: `/shot/${encodeURIComponent(shot.id)}/compare`, name: 'Side by side' }],
       'Versions side by side. Choose one.', <Compare {...props} shot={shot} />);
   }
-  if (route.view === 'scene' && scene) {
-    return panel([TOP, { to: `/scene/${encodeURIComponent(scene.id)}`, name: scene.name }], 'One scene: its shots. Open one, or add one.',
-      <ScenePage key={route.id} {...props} scene={scene} marked={marked} bare />, <NextUpButton id={scene.id} film={film} steering={steering} />);
-  }
-  const section = route.view === 'section' ? index.section(route.id) : undefined;
-  if (route.view !== 'film' && !section) return panel([TOP], 'Nothing is at this address.', <NotThere scene={route.view === 'scene'} />);
-  return panel(section ? [TOP, { to: `/section/${encodeURIComponent(section.id)}`, name: section.name }] : [TOP],
-    'Every scene in the order of the film. Play what there is, or open a scene.', <FilmRows {...props} section={section} marked={marked} bare />);
+  return panel([TOP], 'Nothing is at this address.', <NotThere />);
 }
 
-export function FilmPage(props: ViewProps) {
+/** A shot has a page of its own; every other address of the film opens the film itself. */
+export const ofAShot = ({ view }: Pick<Route, 'view'>): boolean => view === 'shot' || view === 'compare';
+
+export const FilmPage = (props: ViewProps) =>
+  (ofAShot(props.route) ? <ShotPlace {...props} /> : <FilmEditor film={props.film} scene={props.route.view === 'scene' ? props.route.id : undefined} />);
+
+function ShotPlace(props: ViewProps) {
   const { film, index, route, seen, steering } = props;
   const [mark, setMark] = useState<Mark>();
   const about = route.id || 'film';

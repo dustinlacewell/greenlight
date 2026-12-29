@@ -1,5 +1,5 @@
 /** "at 0:12": which moment the next note or verdict is about. Typed, or taken from the player. It may stay empty. */
-import type { Mark } from '../film/FilmView.tsx';
+import type { Mark } from '../film/view.ts';
 import { length } from '../ui/format.ts';
 import { parseAt } from './at.ts';
 import type { Playback } from './playback.ts';

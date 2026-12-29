@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { headLength } from '../../../shared/length.ts';
 import type { Shot } from '../../../shared/types.ts';
-import type { Mark, ViewProps } from '../../film/FilmView.tsx';
+import type { Mark, ViewProps } from '../../film/view.ts';
 import { ChangeShot } from '../../shot/ChangeShot.tsx';
 import { MoveScene } from '../../shot/MoveScene.tsx';
 import { NextUpButton } from '../../shot/NextUpButton.tsx';

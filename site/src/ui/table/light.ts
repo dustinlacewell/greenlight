@@ -4,8 +4,8 @@
  */
 import { brightest, colourOf } from './brightest.ts';
 
-type Lamp = HTMLImageElement | HTMLVideoElement;
-const PICTURES = '#root :is(img, video)';
+type Lamp = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement;
+const PICTURES = '#root :is(img, video, canvas[data-lamp])';
 const LOOK_MS = 400;
 const MOVES_MS = 160;
 /** the light reaches this much further than the picture */
@@ -13,7 +13,9 @@ const WIDER = 1.42;
 const HIGHER = 1.75;
 
 const isFilm = (l: Lamp): l is HTMLVideoElement => l.tagName === 'VIDEO';
-const ready = (l: Lamp) => (isFilm(l) ? l.readyState > 1 : l.complete && l.naturalWidth > 0);
+/** a picture that is drawn on the page itself: it may be another one at any time */
+const isDrawn = (l: Lamp): l is HTMLCanvasElement => l.tagName === 'CANVAS';
+const ready = (l: Lamp) => (isFilm(l) ? l.readyState > 1 : isDrawn(l) || (l.complete && l.naturalWidth > 0));
 
 export function lightRoom(spill: HTMLElement): () => void {
   const sheets = [...spill.querySelectorAll('canvas')];
@@ -42,7 +44,7 @@ export function lightRoom(spill: HTMLElement): () => void {
     if (document.hidden) return;
     const all = [...document.querySelectorAll<Lamp>(PICTURES)];
     const next = all[brightest(all.map((l) => l.getBoundingClientRect()), innerWidth, innerHeight)];
-    const name = next?.currentSrc ?? '';
+    const name = next && !isDrawn(next) ? next.currentSrc : '';
     if (!next) {
       lamp = undefined; shown = '';
       sheets.forEach((s) => s.classList.remove('on'));
@@ -55,7 +57,7 @@ export function lightRoom(spill: HTMLElement): () => void {
     }
     follow();
   };
-  const moves = () => { if (lamp && isFilm(lamp) && !lamp.paused && !still.matches && !document.hidden) paint(lamp); };
+  const moves = () => { if (lamp && (isDrawn(lamp) || (isFilm(lamp) && !lamp.paused)) && !still.matches && !document.hidden) paint(lamp); };
 
   let asked = 0;
   const onScroll = () => { asked ||= requestAnimationFrame(() => { asked = 0; follow(); }); };

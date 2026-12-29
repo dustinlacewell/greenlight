@@ -8,25 +8,25 @@ const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !=
 const isSecond = (v: unknown): boolean => v === undefined || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
 const once = (list: string[]): boolean => new Set(list).size === list.length;
 
-const isClip = (c: any): c is CutClip => isText(c?.id) && isText(c.shot) && (c.file === undefined || isText(c.file))
+const isClip = (c: any): c is CutClip => isText(c?.id) && isText(c.shot)
   && isSecond(c.from) && isSecond(c.to) && (c.to === undefined || c.to > (c.from ?? 0));
 
-/** Its shape, and each section and each clip with an id of its own. */
+/** Its shape, and each scene and each clip with an id of its own. */
 export function isCut(v: any): v is Cut {
-  if (!Array.isArray(v?.sections) || !v.stands || typeof v.stands !== 'object' || Array.isArray(v.stands)) return false;
-  if (!v.sections.every((s: any) => isText(s?.id) && isText(s.name) && Array.isArray(s.clips) && s.clips.every(isClip))) return false;
-  return Object.values(v.stands).every(isText) && once(v.sections.map((s: any) => s.id)) && once(v.sections.flatMap((s: any) => s.clips.map((c: any) => c.id)));
+  if (!Array.isArray(v?.scenes) || !v.stands || typeof v.stands !== 'object' || Array.isArray(v.stands)) return false;
+  if (!v.scenes.every((s: any) => isText(s?.id) && isText(s.name) && Array.isArray(s.clips) && s.clips.every(isClip))) return false;
+  return Object.values(v.stands).every(isText) && once(v.scenes.map((s: any) => s.id)) && once(v.scenes.flatMap((s: any) => s.clips.map((c: any) => c.id)));
 }
 
-const bareClip = ({ id, shot, file, from, to }: CutClip): CutClip =>
-  ({ id, shot, ...(file ? { file } : {}), ...(from ? { from } : {}), ...(to === undefined ? {} : { to }) });
+const bareClip = ({ id, shot, from, to }: CutClip): CutClip =>
+  ({ id, shot, ...(from ? { from } : {}), ...(to === undefined ? {} : { to }) });
 /** The order alone, without what else was sent or written beside it. */
-export const bare = ({ sections, stands }: Cut): Cut => ({ sections: sections.map(({ id, name, clips }) => ({ id, name, clips: clips.map(bareClip) })), stands });
+export const bare = ({ scenes, stands }: Cut): Cut => ({ scenes: scenes.map(({ id, name, clips }) => ({ id, name, clips: clips.map(bareClip) })), stands });
 
 /** Throws where the page is broken: nobody may write a new one over it. */
 export function parseCut(text: string): Cut {
   const said = JSON.parse(text.replace(/^\uFEFF/, ''));
-  const cut = { sections: said?.sections, stands: said?.stands ?? {} };
+  const cut = { scenes: said?.scenes, stands: said?.stands ?? {} };
   if (said?.version !== FORMAT || !isCut(cut)) throw new Error('cut.json is not in its shape');
   return bare(cut);
 }

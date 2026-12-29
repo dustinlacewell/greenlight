@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { planned } from '../../../shared/length.ts';
 import type { Media, Scene, Shot } from '../../../shared/types.ts';
 import type { IconName } from '../../deck/icons.tsx';
-import type { Mark, ViewProps } from '../../film/FilmView.tsx';
+import type { Mark, ViewProps } from '../../film/view.ts';
 import { BroughtRows } from '../../refs/Brought.tsx';
 import { GreenLight } from '../../shot/GreenLight.tsx';
 import { Player } from '../../shot/Player.tsx';

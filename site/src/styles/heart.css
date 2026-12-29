@@ -23,16 +23,11 @@
 
 /* Where the picture is only a part of what one presses, the heart stands on the picture. */
 .heart-on.on-tile > .heart-over { bottom: auto; aspect-ratio: 16 / 9; }
-.heart-on.on-card > .heart-over { inset: 8px 8px auto; aspect-ratio: 16 / 9; }
-.heart-on.on-card > .card { height: 100%; }
-.heart-on.on-row { --face: 168px; }
-.desk .heart-on.on-row { --face: 160px; }
-.heart-on.on-row > .heart-over { inset: 50% auto auto 11px; width: var(--face); aspect-ratio: 16 / 9; translate: 0 -50%; }
 .heart-on.on-shown { width: min(290px, 76vw); }
 .made-grid > .heart-on { height: 100%; min-height: 0; }
 .own-loved .heart-over { bottom: auto; height: clamp(70px, 10.7vh, 120px); }
 /* The words at the foot of a large picture leave it its corner. */
-.heart-on > .large .on-it.on-it.on-it, .reel-row:has(> .heart-over) .on-it.on-it.on-it { padding-right: 52px; }
+.heart-on > .large .on-it.on-it.on-it { padding-right: 52px; }
 /* A small still with its mark at the foot: the sign stands above it. */
 :is(.version-row, .tiles) button { position: relative; }
 :is(.version-row, .tiles) .heart-sign { inset: 3px auto auto 3px; }
@@ -49,8 +44,6 @@
 .rail > .heart, .rail-pair > .heart { align-self: center; justify-self: center; }
 .heart-unsaved { z-index: 80; }
 
-@container (max-width: 760px) { .desk .heart-on.on-row { --face: 120px; } }
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .heart-on.on-row { --face: 112px; }
   .own-loved .heart-over { height: 96px; }
 }

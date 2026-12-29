@@ -65,14 +65,10 @@ export function SayForm({ film, index, start, asked, first }: { film: State; ind
         <span>{shows ? 'For' : 'About'}</span>
         <select value={to} onChange={(e) => setTo(e.target.value)}>
           <option value="film">The whole film</option>
-          {film.sections.map((s) => (
-            <optgroup key={s.id} label={s.name}>
-              {s.scenes.flatMap((c) => [
-                <option key={c.id} value={c.id}>{c.name}</option>,
-                ...c.shots.filter((x) => x.state !== 'dropped').map((x) => <option key={x.id} value={x.id}>{`${c.name}: ${x.name}`}</option>),
-              ])}
-            </optgroup>
-          ))}
+          {film.sections.flatMap((s) => s.scenes).flatMap((c) => [
+            <option key={c.id} value={c.id}>{c.name}</option>,
+            ...c.shots.filter((x) => x.state !== 'dropped').map((x) => <option key={x.id} value={x.id}>{`${c.name}: ${x.name}`}</option>),
+          ])}
         </select>
       </label>
       <div className="say-words">

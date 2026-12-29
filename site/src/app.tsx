@@ -43,9 +43,10 @@ import { KeySheet } from './shell/KeySheet.tsx';
 import { Toast } from './shell/Toast.tsx';
 import { PhoneHead } from './shell/PhoneHead.tsx';
 import { PlacePhone } from './shell/PlacePhone.tsx';
-import { FilmView } from './film/FilmView.tsx';
-import { FilmPhone } from './film/phone/FilmPhone.tsx';
-import { ScenePhone } from './film/phone/ScenePhone.tsx';
+import { FilmEditor } from './editor/FilmEditor.tsx';
+import { keysTold } from './editor/keys.ts';
+import { NotThere } from './film/NotThere.tsx';
+import { Compare } from './shot/Compare.tsx';
 import { ShotPhone } from './shot/phone/ShotPhone.tsx';
 import { Table } from './ui/table/Table.tsx';
 import { usePhone } from './ui/useNarrow.ts';
@@ -60,7 +61,7 @@ function Site({ film, lost }: { film: State; lost: boolean }) {
 
 function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   const route = useRoute();
-  const ofAThing = ['shot', 'scene', 'section', 'compare'].includes(route.view);
+  const ofAThing = ['shot', 'scene', 'compare'].includes(route.view);
   const open = ofAThing ? route.id : 'film';
   const seen = useSeen(film, index, open);
   const phone = usePhone();
@@ -96,21 +97,22 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   if (route.view === 'hearts') return <PlacePhone on="library"><ShelfPage route={route} /></PlacePhone>;
   if (route.view === 'notifications') return <PlacePhone><NoticesPage film={film} index={index} route={route} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'made') return <PlacePhone on="library"><MadeList film={film} index={index} /></PlacePhone>;
-  // A shot and a scene have pages of their own on a phone, without the bar of tabs.
+  if (route.view === 'film' || route.view === 'scene') {
+    return <div className="app ed-phone"><main><FilmEditor film={film} scene={route.view === 'scene' ? route.id : undefined} /></main><Tabs on="film" /><KeySheet keys={keysTold(production.readonly)} /><Toast steering={steering} /></div>;
+  }
+  // A shot has a page of its own on a phone, without the bar of tabs.
   const one = { film, index, route, seen, steering, lost };
   // Turned sideways it is still the shot's page: the film on it must not be made anew.
   const shot = route.view === 'shot' ? index.shot(route.id) : undefined;
   if (shot && route.query.has('play')) return <div className="app pm-phone"><PlayMade key={shot.id} shot={shot} film={film} /></div>;
   if (shot && route.query.has('stranger')) return <div className="app pm-phone"><StrangerPage key={shot.id} shot={shot} asked={route.query.get('stranger')} /></div>;
   if (shot) return <ShotPhone key={shot.id} {...one} shot={shot} />;
-  const scene = route.view === 'scene' ? index.scene(route.id) : undefined;
-  if (scene) return <ScenePhone key={scene.id} {...one} scene={scene} />;
-  if (route.view === 'film') return <FilmPhone film={film} index={index} seen={seen} steering={steering} lost={lost} />;
+  const two = route.view === 'compare' ? index.shot(route.id) : undefined;
   return (
     <div className={`app view-${route.view}`}>
       <PhoneHead film={film} route={route} lost={lost} />
       {route.view === 'choose' ? <ChoosePage key={route.id} film={film} index={index} shot={route.id} steering={steering} />
-        : <FilmView film={film} index={index} route={route} seen={seen} steering={steering} />}
+        : <main className="columns"><div className="region middle">{two ? <Compare {...one} shot={two} /> : <NotThere />}</div></main>}
       <Tabs on={placeOf(route)} />
       <KeySheet />
       <Toast steering={steering} />

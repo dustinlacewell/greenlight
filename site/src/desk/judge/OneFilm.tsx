@@ -5,7 +5,7 @@ import { post } from '../../api.ts';
 import { GRADES } from '../../deck/Grades.tsx';
 import { useKept } from '../../deck/kept.ts';
 import { giveMark, takeMark, wornBy } from '../../deck/worn.ts';
-import type { Mark } from '../../film/FilmView.tsx';
+import type { Mark } from '../../film/view.ts';
 import { sendDrawnNote, takeWith, useDrawnOn } from '../../markup/withCard.ts';
 import { usePictures } from '../../pictures/usePictures.ts';
 import { titleAt } from '../../shot/at.ts';

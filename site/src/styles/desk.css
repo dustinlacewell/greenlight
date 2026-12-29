@@ -28,9 +28,9 @@
 /* Buttons are quiet; a deed that needs nothing from them is light grey. */
 .desk :is(button:hover:not(:disabled), .button:hover) { background: var(--high); }
 /* the deeds in running work are blue words: enlarge it, bring it back, change it */
-.desk :is(.deed, .play-all) { display: inline-flex; align-items: center; gap: var(--s2); background: var(--text); border-color: var(--text); color: var(--bg);
+.desk .deed { display: inline-flex; align-items: center; gap: var(--s2); background: var(--text); border-color: var(--text); color: var(--bg);
   font-weight: 700; }
-.desk :is(.deed, .play-all):hover:not(:disabled) { background: var(--bright); }
+.desk .deed:hover:not(:disabled) { background: var(--bright); }
 
 /* Marks and states, one look everywhere. */
 .mark { display: inline-flex; align-items: center; gap: var(--s1); font-size: var(--t2); font-weight: 600; color: var(--v, var(--dim)); white-space: nowrap; }

@@ -3,7 +3,7 @@ import type { SavedCut } from '../../shared/cut.ts';
 import { clipsOf, filmTime } from '../../shared/film-time.ts';
 import { starts } from '../../shared/place.ts';
 import { filmsOf } from '../../shared/length.ts';
-import type { Heart, Media, Scene, Shot, State } from '../../shared/types.ts';
+import type { Media, Scene, Shot, State } from '../../shared/types.ts';
 
 /** `part`: the seconds of the film that are played, where it was trimmed. */
 export interface Clip { shot: Shot; domain: string; media: Media; part?: { from: number; to: number } }
@@ -18,9 +18,9 @@ export function secondsOf({ clips }: Reel): number | undefined {
 }
 
 /** The film as its owner put it together, where they have; an empty place is passed over. */
-function inTheOwnersOrder(scenes: Scene[], cut: SavedCut, hearts: Heart[], playable: Playable): Reel {
+function inTheOwnersOrder(scenes: Scene[], cut: SavedCut, playable: Playable): Reel {
   const domains = new Map(scenes.flatMap((c) => c.shots.map((s) => [s.id, c.domain])));
-  const placed = clipsOf(filmTime(cut, scenes, hearts)).flatMap(({ clip, shot, film, from, seconds }): Clip[] => {
+  const placed = clipsOf(filmTime(cut, scenes)).flatMap(({ clip, shot, film, from, seconds }): Clip[] => {
     if (!film) return [];
     const trimmed = clip.from !== undefined || clip.to !== undefined;
     return [{ shot, domain: domains.get(shot.id)!, media: film, ...(trimmed && seconds ? { part: { from, to: from + seconds } } : {}) }];
@@ -30,8 +30,8 @@ function inTheOwnersOrder(scenes: Scene[], cut: SavedCut, hearts: Heart[], playa
 }
 
 /** What "Play the film" plays: the owner's order as soon as its file is there, else what the crew's list gives. */
-export const reelOf = ({ cut, hearts }: Pick<State, 'cut' | 'hearts'>, scenes: Scene[], playable: Playable = () => true): Reel =>
-  (cut.stamp ? inTheOwnersOrder(scenes, cut, hearts, playable) : inTheCrewsOrder(scenes, playable));
+export const reelOf = ({ cut }: Pick<State, 'cut'>, scenes: Scene[], playable: Playable = () => true): Reel =>
+  (cut.stamp ? inTheOwnersOrder(scenes, cut, playable) : inTheCrewsOrder(scenes, playable));
 
 function inTheCrewsOrder(scenes: Scene[], playable: Playable): Reel {
   let held = false;

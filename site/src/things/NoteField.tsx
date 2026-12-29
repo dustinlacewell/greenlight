@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { post } from '../api.ts';
 import { keep, kept, useKept } from '../deck/kept.ts';
-import type { Mark } from '../film/FilmView.tsx';
+import type { Mark } from '../film/view.ts';
 import { sendDrawnNote, useDrawnOn } from '../markup/withCard.ts';
 import { PictureField } from '../pictures/PictureField.tsx';
 import { usePictures } from '../pictures/usePictures.ts';

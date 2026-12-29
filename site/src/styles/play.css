@@ -1,13 +1,4 @@
-/* "Play what there is": the button on Film, the play mark on a scene's still, the film so far filling the screen. */
-.play-all { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; margin: 0 12px 4px; border-radius: 16px;
-  background: var(--text); border: 0; color: var(--ink); font-size: var(--t4); font-weight: 700; font-variant-numeric: tabular-nums;
-  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.play-all:hover:not(:disabled) { background: var(--bright); }
-.film-view .play-all { width: max-content; margin: 8px 0 0; padding: 0 24px; }
-.reel-row { position: relative; }
-.reel-row .play-one { position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
-  background: var(--shade); border: 1.5px solid var(--text); }
-
+/* The film so far, filling the screen. */
 .reel-play .reel-name { flex: none; align-self: stretch; margin: 0; padding: 0 14px; height: 30px; line-height: 30px; font-size: var(--t3); font-weight: 600;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: reel-name .4s ease 2s forwards; }
 @keyframes reel-name { to { opacity: 0; } }

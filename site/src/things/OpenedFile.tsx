@@ -1,7 +1,7 @@
 /** An opened file: large at the left; at the right who made it, the conversation around it, and at the foot a note. */
 import type { CSSProperties, ReactNode } from 'react';
 import type { MadeCell } from '../../server/model/made-types.ts';
-import type { Mark as Point } from '../film/FilmView.tsx';
+import type { Mark as Point } from '../film/view.ts';
 import type { Playback } from '../shot/playback.ts';
 import { FileTalk } from '../history/around/FileTalk.tsx';
 import { useAround } from '../history/around/useAround.ts';

@@ -45,5 +45,5 @@ export function toolsOf(root: string, d: Dept): ToolShelf[] {
   const checks = checksOf(root, d);
   // What can be looked at stands first.
   const seen = (a: Tool, b: Tool) => +!!b.picture - +!!a.picture || a.name.localeCompare(b.name);
-  return [{ name: 'Built to be used again', tools: stock.sort(seen) }, { name: 'How they check a piece', tools: checks.sort(seen) }].filter((s) => s.tools.length);
+  return [{ name: 'Built to be used again', tools: stock.sort(seen) }, { name: 'How they check the work', tools: checks.sort(seen) }].filter((s) => s.tools.length);
 }

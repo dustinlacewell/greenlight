@@ -1,18 +1,20 @@
 # The film as its owner puts it together
 
-`vision/cut.json`: one timeline. Its sections and the clips in them, first to last, and which take stands for each shot.
+`vision/cut.json`: one timeline. Its scenes and the shots in them, first to last, and which version of a shot is the current one.
+
+The words: the film is the whole. A scene is one part of it, and shots go into it. A shot is one thing we set out to film. Only shots go into the film, never a test, a part or an older version of one: those lie on the shot's own page. A clip is a shot at one place in the film.
 
 ```json
 {
  "version": 2,
- "sections": [
+ "scenes": [
   {
    "id": "the-harbour",
    "name": "The harbour",
    "clips": [
     { "id": "first-boat", "shot": "first-boat" },
     { "id": "the-crane", "shot": "the-crane", "from": 1.5, "to": 6 },
-    { "id": "first-boat-2", "shot": "first-boat", "file": "studio/output/harbour/fog-tests/drift.mp4" }
+    { "id": "first-boat-2", "shot": "first-boat", "to": 3 }
    ]
   }
  ],
@@ -23,29 +25,28 @@
 ```
 
 - `version`: of this shape. The site reads 2.
-- `sections`: the owner's own. They add, name, move and remove them. They need not be the scenes of the list of shots (`timeline.md`).
-- `clips`: each has an `id` of its own in the whole film, and the id of its `shot`. The same shot or film may lie in the film more than once.
-- `file`: may be missing. Without it the clip follows the take that stands for its shot. With it the clip is that film: a take, a piece or a test of the shot.
-- `from`, `to`: may be missing. The seconds of the film where a trimmed clip begins and ends.
-- `stands`: the id of a shot, and the take the owner chose to stand for it.
+- `scenes`: the owner's own. They add, name, move and remove them. They need not be the scenes of the list of shots (`timeline.md`).
+- `clips`: each has an `id` of its own in the whole film, and the id of its `shot`. The same shot may lie in the film more than once.
+- `from`, `to`: may be missing. The seconds of the shot's film where a trimmed clip begins and ends.
+- `stands`: the id of a shot, and the film the owner chose as its current version.
 
 The site alone writes it, for the owner. No command writes it, and no maker does.
 
-While there is no file, the sections are the scenes of the list of shots, in their order, all empty.
+While there is no file, the scenes are those of the list of shots, in their order, all empty.
 
-## What stands for a shot
+## The current version of a shot
 
-A take is a film of the shot that was shown to the owner (`sent-list.md`). A picture, a sound, a trial that was not shown and everything in the `pieces` of a shot is no take.
+The film follows it: a better version comes into the film by itself, at each place where the shot lies.
 
-1. The take the owner chose.
-2. Else the newest take with a heart.
-3. Else the newest take.
+1. The one the owner chose. They can choose only one they were shown (`sent-list.md`).
+2. Else the shot's best film: the crew's `pick`, else the newest that was shown and not refused.
+3. Else none: the shot is not filmed yet.
 
 ## How long it is
 
-A clip is as long as its film. A trimmed clip is as long as `to` minus `from`. The film is as long as its clips together. No length is planned.
+A clip is as long as the film of its shot. A trimmed clip is as long as `to` minus `from`. The film is as long as its clips together. No length is planned.
 
-A clip with nothing filmed, or whose `file` is gone, is an empty place without a time. When a film becomes shorter than a trim of it, the trim ends with the film. A trim that lies outside its film counts for nothing.
+A clip of a shot with no film is an empty place without a time. When a new version is shorter than a trim, the trim is cut to fit. A trim that lies outside its film counts for nothing.
 
 ## When things change
 

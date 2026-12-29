@@ -6,7 +6,7 @@ import { usePictures } from '../pictures/usePictures.ts';
 import type { Steering } from '../steering.ts';
 import { length } from '../ui/format.ts';
 import { WrittenTo } from '../things/WrittenTo.tsx';
-import type { Mark } from './FilmView.tsx';
+import type { Mark } from './view.ts';
 
 interface Props { thing: string; name: string; mark?: Mark; clearMark: () => void; steering: Steering }
 

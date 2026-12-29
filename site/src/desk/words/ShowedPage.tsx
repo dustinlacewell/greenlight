@@ -1,5 +1,5 @@
 /** What you showed us: every picture and link they brought, newest first, and the form to bring another. */
-import type { ViewProps } from '../../film/FilmView.tsx';
+import type { ViewProps } from '../../film/view.ts';
 import { RefList } from '../../refs/RefList.tsx';
 import { usePhone } from '../../ui/useNarrow.ts';
 import { Panel } from '../../ui/Panel.tsx';
