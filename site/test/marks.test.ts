@@ -8,7 +8,7 @@ import { addNote } from '../server/write/notes.ts';
 import { giveVerdict } from '../server/write/verdict.ts';
 import { judgedLine, marked, noneLine, pickedLine, refused, tookBackLine } from '../shared/choice-words.ts';
 import type { Media, Reply } from '../shared/types.ts';
-import { answerOf, countLine, nextBare, tapped, worn, type Options } from '../src/deck/marks.ts';
+import { answerOf, nextBare, tapped, worn, type Options } from '../src/deck/marks.ts';
 import { outbox } from '../src/deck/outbox.ts';
 import { fixture } from './fixture.ts';
 
@@ -132,8 +132,7 @@ describe('the marks on the card', () => {
     expect(nextBare([undefined, 'liked', 'loved'], 2)).toBe(0);
     expect(nextBare(['liked', 'liked', 'loved'], 2)).toBeUndefined();
   });
-  it('says how many are marked and sends the others as left alone', () => {
-    expect(countLine(worn(options, { 1: 'liked' }))).toBe('2 of 3 marked');
+  it('sends the marked ones, and the others as left alone', () => {
     expect(answerOf(options, { 1: 'liked' })).toEqual({ marks: [{ n: 1, file: A, grade: 'liked' }, { n: 2, file: B, grade: 'mixed' }], left: [3] });
   });
   it('Undo before it has gone: nothing is sent', async () => {

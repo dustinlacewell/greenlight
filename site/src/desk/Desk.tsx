@@ -23,6 +23,7 @@ import { shotKeysTold } from '../shot/page/keys.ts';
 import { FilmPage, isShotPage } from './film/FilmPage.tsx';
 import { Help } from './Help.tsx';
 import { JudgePage } from './judge/JudgePage.tsx';
+import { judgeKeysTold } from './judge/keys.ts';
 import { placeOf, type Place } from './places.ts';
 import { MadeList } from './made/MadeList.tsx';
 import { StudioPage } from './studio/StudioPage.tsx';
@@ -50,9 +51,9 @@ export function Desk({ film, index, route, seen, steering, lost }: Props) {
   const Page = BEHIND[route.view] ?? PAGES[place];
   const atShot = isShotPage(route) && !!index.shot(route.id);
   const atFilm = place === 'film' && ['film', 'scene'].includes(route.view);
-  const keys = atFilm ? keysTold : atShot ? shotKeysTold : undefined;
+  const keys = atFilm ? keysTold : atShot ? shotKeysTold : place === 'judge' ? judgeKeysTold : undefined;
   return (
-    <div className={`desk${route.view === 'home' ? ' at-home' : atFilm ? ' at-film' : atShot ? ' at-shot' : ''}`}>
+    <div className={`desk${route.view === 'home' ? ' at-home' : atFilm ? ' at-film' : atShot || place === 'judge' ? ' at-shot' : ''}`}>
       <Rail film={film} place={route.view === 'notifications' ? undefined : place} lost={lost} onHelp={() => setHelp(true)} />
       <main className="desk-page">
         <Page film={film} index={index} route={route} seen={seen} steering={steering} />

@@ -78,6 +78,3 @@ export function sendCard(reply: Reply): void {
   answered.add(reply.card);
   setTimeout(() => box.release(reply.id), UNDO_MS);
 }
-/** a card that Judge is to put in front, when an address asked for it */
-export const wanted = { card: '' };
-

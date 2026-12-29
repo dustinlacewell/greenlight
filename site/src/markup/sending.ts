@@ -6,7 +6,7 @@ import { box, newId, UNDO_MS } from '../deck/box.ts';
 import { length } from '../ui/format.ts';
 import type { Steering } from '../steering.ts';
 import { givePictures } from '../pictures/lists.ts';
-import { dropDraft, keepDraft, markKey, type Draft } from './drafts.ts';
+import { dropDraft, frameOn, keepDraft, markKey, type Draft } from './drafts.ts';
 
 const FRAME = 'frame:';
 /** It answers no card of Judge, so its Undo stands at the film it was drawn on. */
@@ -33,4 +33,9 @@ export function sendFrame(draft: Draft, thing: string, film: FilmInfo | undefine
     givePictures(markKey(id), draft.pictures);
     keepDraft({ ...draft, id });
   });
+}
+
+/** Of films that are options or go with a question: each frame that was drawn on is a remark of its own. */
+export function sendFrames(files: string[], thing: string, steering: Steering): void {
+  for (const file of files) { const draft = frameOn(file); if (draft) sendFrame(draft, thing, undefined, steering); }
 }

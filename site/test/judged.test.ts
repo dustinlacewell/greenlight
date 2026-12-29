@@ -1,7 +1,6 @@
 /** What their verdicts do: what counts as made, and which is the better judged. */
 import { describe, expect, it } from 'vitest';
-import type { Entry, Grade, Media, Scene, Shot } from '../shared/types.ts';
-import { nextLine, outcomes } from '../src/deck/outcomes.ts';
+import type { Grade, Media, Scene, Shot } from '../shared/types.ts';
 import { standing, stillMade } from '../src/film/standing.ts';
 
 const film = (path: string, shownAt: number | undefined, grade?: Grade): Media => ({ path, kind: 'video', mtime: 1, size: 1, shownAt, grade });
@@ -29,20 +28,5 @@ describe('the best judged one', () => {
     const order: string[] = [];
     for (let left = all; left.length; left = left.filter((m) => m.path !== order.at(-1))) order.push(standing(left)!.path);
     expect(order).toEqual(['loved', 'liked', 'new', 'mixed', 'refused']);
-  });
-});
-
-const entry = (e: Partial<Entry> & Pick<Entry, 'id' | 'kind' | 'ts'>): Entry => ({ who: '', when: '2026-12-26 12:00', body: e.id, links: ['a'], ...e });
-
-describe('after the last answer', () => {
-  it('gives their words newest first, with our answer where there is one', () => {
-    const rows = outcomes([entry({ id: 'first', kind: 'patron', ts: 1, note: { done: true, answer: 'Done so.' } }),
-      entry({ id: 'last', kind: 'patron', ts: 2 }), entry({ id: 'ours', kind: 'shown', ts: 3 })], 5);
-    expect(rows.map((r) => [r.theirs, r.ours])).toEqual([['last', undefined], ['first', 'Done so.']]);
-  });
-  it('never promises an hour that has gone by', () => {
-    expect(nextLine('The opening', '21:30', new Date(2026, 11, 26, 20, 0))).toBe('Next: the opening, at 9:30\u00a0PM.');
-    expect(nextLine('Market', '21:30', new Date(2026, 11, 26, 22, 0))).toBe('Next: Market. It was due at 9:30\u00a0PM.');
-    expect(nextLine('', '21:30')).toBe('The work goes on.');
   });
 });

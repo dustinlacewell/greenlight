@@ -1,5 +1,5 @@
 /** What waits for their word, as the cards of the phone's deck: one thing each, in the order they come. Pure. */
-import type { Media, State, Waiting } from '../../shared/types.ts';
+import type { Choice, Media, State, Waiting } from '../../shared/types.ts';
 import { askKey, waitKey } from '../../shared/waits.ts';
 import type { Index } from '../film-index.ts';
 import { kindOfPath } from '../shot/kind.ts';
@@ -22,12 +22,11 @@ const mediaOf = (path: string, ts: number, index: Index): Media =>
   ?? index.scenes.flatMap((c) => c.shelf).find((m) => m.path === path)
   ?? { path, kind: kindOfPath(path), mtime: ts, size: 0 };
 
-function choiceCard(w: Waiting, film: State, index: Index): Card[] {
-  const choice = film.choices.find((c) => c.thing === w.thing);
-  const scene = index.sceneOf(w.thing!);
-  if (!choice || !scene) return [];
-  return [{ key: waitKey(w), type: 'choice', thing: w.thing!, title: choiceTitle(w.thing!, scene), place: scene.domain,
-    options: choice.options.map(({ n, note, media }) => ({ n, note, name: optionName(note), media })) }];
+/** The card of a choice, whether it waits or was answered. */
+export function choiceOf({ thing, ts, options }: Choice, index: Index): Card | undefined {
+  const scene = index.sceneOf(thing);
+  return scene && options.length ? { key: waitKey({ type: 'choice', thing, ts }), type: 'choice', thing, title: choiceTitle(thing, scene), place: scene.domain,
+    options: options.map(({ n, note, media }) => ({ n, note, name: optionName(note), media })) } : undefined;
 }
 
 function shownCard(w: Waiting, index: Index): Card {
@@ -64,7 +63,7 @@ export function inShowingOrder(rows: Waiting[]): Waiting[] {
 export function cardsOf(film: State, index: Index): Card[] {
   const rows = (type: Waiting['type']) => film.waiting.filter((w) => w.type === type);
   return [
-    ...rows('choice').sort((a, b) => b.ts - a.ts).flatMap((w) => choiceCard(w, film, index)),
+    ...rows('choice').sort((a, b) => b.ts - a.ts).flatMap((w) => { const choice = film.choices.find((c) => c.thing === w.thing); return (choice && choiceOf(choice, index)) ?? []; }),
     ...film.asks.map((a): Card => ({ key: askKey(a), type: 'question', thing: a.about, title: a.question, id: a.id,
       answers: a.answers, ours: a.ours, scene: a.about === 'film' ? undefined : index.nameOf(a.about), media: a.picture })),
     ...inShowingOrder(rows('showing')).map((w) => shownCard(w, index)),
@@ -72,8 +71,3 @@ export function cardsOf(film: State, index: Index): Card[] {
   ];
 }
 
-/** The cards still to judge: those not answered, the passed ones at the end in the order they were passed. Pure. */
-export function inTurn<T extends { key: string }>(cards: T[], answered: ReadonlySet<string>, passed: string[]): T[] {
-  const at = (c: T) => passed.indexOf(c.key);
-  return cards.filter((c) => !answered.has(c.key)).sort((a, b) => at(a) - at(b));
-}

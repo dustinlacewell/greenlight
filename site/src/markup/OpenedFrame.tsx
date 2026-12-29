@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { frameOf, secondOf, stepped } from '../../shared/frame.ts';
 import type { FilmInfo } from '../../shared/types.ts';
 import { newId } from '../deck/box.ts';
-import { useAsked } from '../deck/theatre.ts';
 import { useFacts } from '../deck/useFacts.ts';
 import { kindOfPath } from '../shot/kind.ts';
 import { factsOf } from '../things/file-facts.ts';
@@ -47,13 +46,11 @@ function OfFilm({ of, at = 0 }: OpenedProps) {
   const { media, thing } = factsOf(of, film, index);
   const info = useFacts<FilmInfo>('film', of);
   const [draft, change, pics] = useDraft(of, at);
-  // The film filled an upright phone, turned: the frame comes up the same way.
-  const large = useAsked();
   const was = draft.second ?? at;
   const second = info ? secondOf(frameOf(was, info), info) : was;
   const frame = useFrame(of, media.mtime, second, info);
   return (
-    <MarkScreen pics={pics} room={useRoomKind()} large={large} frame={frame} shape={info?.width ? info.height / info.width : 1 / 2.39}
+    <MarkScreen pics={pics} room={useRoomKind()} frame={frame} shape={info?.width ? info.height / info.width : 1 / 2.39}
       steps={{ second, onStep: (by) => { if (info) change({ second: stepped(second, by, info) }); } }} drawing={draft.drawing} words={draft.words}
       onDrawing={(drawing) => change({ drawing })} onWords={(words) => change({ words })}
       onSend={(words) => { sendFrame({ ...draft, second, words, pictures: pics.take() }, thing, info, steering); back(); }} onBack={back} />

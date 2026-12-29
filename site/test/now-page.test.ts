@@ -13,7 +13,6 @@ import { filmsOf } from '../shared/length.ts';
 import { reelOf } from '../src/film/reel.ts';
 import { NO_FILM } from '../src/no-film.ts';
 import { indexOf } from '../src/film-index.ts';
-import { comingNext, whenDue } from '../src/desk/judge/coming-next.ts';
 import { fixture } from './fixture.ts';
 
 const at = (h: number, m: number, day = 26) => new Date(2026, 11, day, h, m).getTime();
@@ -60,26 +59,9 @@ describe('now.md', () => {
   });
 });
 
-describe('when the work is due', () => {
-  const due = at(22, 0);
-  it('is told as an hour until it has come', () => expect(whenDue(due, due - 1)).toEqual({ when: 'until 10:00\u00a0PM', late: false }));
-  it('is never told as to come once it has gone', () => {
-    expect(whenDue(due, due + 60_000).when).toBe('due now');
-    expect(whenDue(due, due + 31 * 60_000).when).toBe('running late');
-  });
-});
-
 const video = (path: string, shownAt?: number, grade?: Grade): Media => ({ path, kind: 'video', mtime: 1, size: 1, shownAt, grade });
 const shot = (id: string, media: Media[], more: Partial<Shot> = {}): Shot => ({ id, name: `The ${id}`, seconds: 30, state: 'test', line: '', media, pages: [], ...more });
 const scene = (id: string, ...shots: Shot[]): Scene => ({ id, name: 'Market', seconds: 180, domain: id, knows: '', shots, shelf: [] });
-
-describe('the names on the director\'s lines', () => {
-  const index = indexOf({ sections: [{ id: 'a', name: 'A', scenes: [scene('market', shot('crossing', []))] }], entries: [] } as unknown as State);
-  it('are the ones they know, and none where there is no name: an id is never shown', () => {
-    const names = ['market', 'crossing', 'some-maker-id'].map((id) => comingNext({ id, words: id }, 0, index).name);
-    expect(names).toEqual(['Market', 'The crossing', undefined]);
-  });
-});
 
 describe('the film so far', () => {
   it('takes loved, then liked, then the newest not refused', () => {

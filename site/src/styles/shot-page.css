@@ -50,6 +50,10 @@
 .sp .ed-set { grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); }
 .sp .ed-card { cursor: pointer; scroll-margin: 40px 0; }
 .sp .ed-card u { position: absolute; z-index: 1; left: 6px; bottom: 6px; padding: 0 6px; border-radius: 5px; background: var(--text); color: var(--ink); font-weight: 650; font-size: 12px; line-height: 20px; text-decoration: none; }
+.sp .ed-card.bare { cursor: pointer; }
+.sp .ed-card.bare:not(.open) b { color: inherit; }
+.sp .ed-card.bare.open b { color: var(--here); }
+.sp .ed-card small { display: block; padding: 1px 3px 0; font-size: 13px; line-height: 1.3; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp .ed-card.bare i { display: grid; place-items: center; background: var(--hole); box-shadow: var(--sunk); color: var(--faint); }
 .sp .ed-card .sp-mark { margin: 1px 0 0 auto; color: var(--v); }
 .sp-mark svg { display: block; }

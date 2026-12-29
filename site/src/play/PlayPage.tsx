@@ -74,7 +74,7 @@ function Playing({ film, reel }: { film: State; reel: Reel }) {
         )}
       </div>
       {done ? <End reel={reel} onAgain={() => jump(0)} />
-        : <Rail wide={{ grade: marking.grade, onGrade: marking.mark, stays: true, skip: { onBack: back, onNext: next } }} onClose={leave}><Heart file={clip.media.path} main /></Rail>}
+        : <Rail wide={{ grade: marking.grade, onGrade: marking.mark, skip: { onBack: back, onNext: next } }} onClose={leave}><Heart file={clip.media.path} main /></Rail>}
     </div>
   );
 }

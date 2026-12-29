@@ -22,8 +22,6 @@ export function nextBare(wears: (Grade | undefined)[], from: number): number | u
   }
 }
 
-export const countLine = (wears: (Grade | undefined)[]) => `${wears.filter(Boolean).length} of ${wears.length} marked`;
-
 /** What the card sends: the marked ones, and the numbers of those left alone. */
 export function answerOf(options: Options, marks: Marks) {
   const wears = worn(options, marks);

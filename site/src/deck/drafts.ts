@@ -23,8 +23,9 @@ function keep(card: string, draft: Draft) {
 
 /** `answered`: the film's words say that this card was sent. */
 export function useDraft(card: string, answered = false) {
-  const [own, setOwn] = useState(() => all()[card] ?? EMPTY);
-  const draft = own.sent && answered ? EMPTY : own;
-  const set = (next: Draft) => { keep(card, next); setOwn(next); };
+  const [own, setOwn] = useState<{ card: string; draft: Draft }>();
+  const kept = own?.card === card ? own.draft : all()[card] ?? EMPTY;
+  const draft = kept.sent && answered ? EMPTY : kept;
+  const set = (next: Draft) => { keep(card, next); setOwn({ card, draft: next }); };
   return { draft, set };
 }

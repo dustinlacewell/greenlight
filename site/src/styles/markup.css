@@ -88,8 +88,6 @@
 .mk-bar :is(p button, .mk-on) { background: none; border-color: transparent; color: var(--press); }
 
 .screen .rail .draw { flex: 1; max-height: 76px; }
-.screen .rail .draw-on { min-height: 36px; color: var(--press); background: none; }
-.rail:has(.place) .draw-on { display: none; }
 
 /* In a talk: small, with its second. */
 .mk-small { position: relative; display: block; width: 100%; max-width: 280px; margin: var(--s1) 0; border-radius: 6px; overflow: hidden; background: var(--well); }
@@ -97,32 +95,21 @@
 .mk-small span { position: absolute; left: var(--s1); bottom: var(--s1); padding: 0 var(--s2); border-radius: 4px; background: var(--shade-deep); color: var(--text); font-size: var(--t2); }
 
 /* The bar has room of its own under a film: a film that fills its place gives way to it. */
-:is(.judging > .fit-stage, .opened-stage) { --bar: 0px; }
-:is(.judging > .fit-stage, .opened-stage):has(> .mk-bar) { --bar: 48px; grid-template-rows: minmax(0, 1fr) var(--bar); }
-.fit-stage > .stage, .opened-stage > .stage { height: calc(100cqh - var(--bar)); }
-.fit-stage > .away-stage .away { width: min(100cqw, calc((100cqh - 56px - var(--bar)) * 16 / 9)); }
+.opened-stage { --bar: 0px; }
+.opened-stage:has(> .mk-bar) { --bar: 48px; grid-template-rows: minmax(0, 1fr) var(--bar); }
+.opened-stage > .stage { height: calc(100cqh - var(--bar)); }
 .opened-stage > .away-stage .away { width: min(100cqw, calc((100cqh - 60px - var(--bar)) * 16 / 9)); }
-.fit-stage > .stage:is(.video, .image) .frame { width: min(100cqw, calc((100cqh - var(--bar)) * 16 / 9)); height: min(calc(100cqh - var(--bar)), calc(100cqw * 9 / 16)); }
 /* An opened picture is drawn to fit what the bar leaves. */
 .opened-stage:has(> .mk-bar) > .picture-room { height: calc(100cqh - var(--bar)); }
 .opened-stage:has(> .mk-bar) .picture-room:not(.real) .picture-whole img { max-height: calc(100cqh - var(--bar)); }
 .opened-stage.fills:has(> .mk-bar) .picture-room:not(.real) .picture-whole img { width: min(100cqw, (100cqh - var(--bar)) / var(--tall)); }
-.fit-stage .option .mk-bar { justify-content: center; min-height: 48px; }
-.choose-wall .option .mk-bar { padding: var(--s2) var(--s3) 0; }
-.screen > .mk-bar, .deck-app .room > .mk-bar { padding: 0 var(--s3); }
+.screen > .mk-bar { padding: 0 var(--s3); }
 .st-stage .mk-bar { display: none; }
-/* On the phone's Judge the line with Undo lies over the foot of the picture: never over this button. */
-@media (orientation: portrait) {
-  .deck-app .room > .mk-bar + .name .undobar { bottom: calc(100% + 58px); }
-  .deck-app .dcard.is-choice .room > .track:has(+ .mk-bar), .deck-app .dcard.is-choice .room > .track + .mk-bar { margin-top: auto; }
-  .deck-app .dcard.is-choice .room:has(> .mk-bar):not(.playing) ~ .name .undobar { bottom: calc(100% + 148px); }
-}
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .mk-bar { min-height: 52px; }
   .mk-bar button { min-height: 44px; }
   .opened-stage:has(> .mk-bar) { --bar: 52px; height: calc(min(56.25vw, 60dvh) + var(--bar)); }
   .opened.is-picture .opened-stage:has(> .mk-bar) { height: calc(min(100vw * var(--tall, .5625), 60dvh - var(--bar)) + var(--bar)); }
-  .deck-app .stage-mid:has(+ .mk-bar) { max-height: calc(100% - 52px); }
   .opened-stage > .away-stage .away { width: 100cqw; }
   .opened-stage:has(> .mk-bar):has(.away) { height: calc(56.25vw + 68px + var(--bar)); }
 }
@@ -131,7 +118,3 @@
   .opened-stage > .away-stage .away { width: min(100cqw, calc((100cqh - var(--bar)) * 16 / 9)); }
   .opened-stage > .away-stage .away-bar { display: none; }
 }
-/* On the phone a playing option and its bar share the room above the tiles: the film gives way, its black edges first. */
-.deck-app .dcard.is-choice .room.playing > .screen:not(.warm, .full) { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; max-height: 100%; }
-.deck-app .dcard.is-choice .room.playing > .screen:not(.warm, .full) video { flex: 0 1 auto; min-height: 0; object-fit: contain; }
-.deck-app .dcard.is-choice .room.playing > .screen:not(.warm, .full) > .mk-bar { flex: none; }

@@ -1,0 +1,48 @@
+/* Judge is the room of a shot's page (shot-page.css, shot-talk.css, shot-page-phone.css). `jd-` is what only Judge has: the words on the screen, what is asked, and the parts of its shelf. */
+.sp.is-judge.is-still .sp-left { grid-template-rows: auto minmax(0, 1fr); }
+/* no strip and no playback row: the picture has their room */
+.sp.is-judge.is-still .ed-view { height: min((100cqw - var(--say) - var(--gap) - 12px) / 2.39 + 14px, 100cqh - 236px); }
+
+.jd-words { position: absolute; inset: 0; display: grid; place-content: safe center; margin: 0; padding: 24px 9%; overflow-y: auto; scrollbar-width: thin; text-align: center; text-wrap: balance; overflow-wrap: anywhere;
+  font-size: clamp(19px, 2.7cqw, 34px); line-height: 1.35; font-weight: 500; letter-spacing: -.01em; }
+.jd-words.long { font-size: clamp(16px, 1.8cqw, 23px); line-height: 1.5; letter-spacing: 0; }
+.jd-words span { max-width: 40ch; }
+.is-judge .ed-over:empty { display: none; }
+
+.sp-talk > header .jd-ask { margin: 13px 0 0; color: var(--text); font-size: 17px; line-height: 1.3; font-weight: 650; letter-spacing: 0; overflow-wrap: anywhere; }
+.is-judge .sp-name a { color: inherit; text-decoration: none; }
+.is-judge .sp-name a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.is-judge .bet-lines { margin: 10px 0 0; }
+.jd-both { margin: 0; padding: 0 18px; list-style: none; font-size: 15px; line-height: 1.35; }
+.jd-both li { padding: 11px 0; border-top: 1px solid var(--hair); overflow-wrap: anywhere; }
+.jd-both small { display: block; margin-top: 2px; font-size: 13px; color: var(--dim); }
+.jd-before { margin: 18px 0 0; padding: 0 18px 10px; border-bottom: 1px solid var(--hair); font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--dim); }
+
+.jd-part + .jd-part { margin-top: 28px; }
+.jd-part h2 span { margin-left: 4px; color: var(--needs); font-variant-numeric: tabular-nums; }
+
+/* nothing was ever judged: the dark screen alone */
+.sp.is-judge.is-empty { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); padding: 0 12px 12px; gap: 0; }
+.is-empty .ed-view { height: auto; }
+.is-empty .jd-words { color: var(--dim); }
+.is-empty .sp-write { justify-self: center; width: min(420px, 100%); }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .sp.is-judge.is-still .ed-view { height: min(100cqw / 2.39, 56dvh); }
+  /* words need more room than a picture, and give it back as one goes down */
+  .sp.is-judge .ed-view:has(.jd-words) { position: static; height: min(62cqw, 56dvh); }
+  .is-judge .ed-view:has(.jd-words) .ed-glass { width: 100%; height: 100%; aspect-ratio: auto; }
+  .jd-words { padding: 14px 22px; }
+  .is-judge .sp-name a { display: inline-block; min-height: 44px; margin-bottom: -14px; }
+  .is-judge .sp-shelf { display: contents; }
+  .jd-part { flex: none; min-width: 0; padding: 18px 12px 0; }
+  .jd-part + .jd-part { margin-top: 0; }
+  .jd-part.is-options { order: 5; }
+  .jd-part.is-waiting { order: 7; }
+  .jd-part.is-judged { order: 8; }
+  .jd-both { order: 2; }
+  .jd-before { order: 9; padding: 0 14px 10px; }
+  .is-judge .sp-feed { order: 10; }
+  .is-judge > .sp-write { order: 2; }
+  .sp.is-judge.is-empty { padding: 0; }
+}

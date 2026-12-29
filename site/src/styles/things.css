@@ -19,8 +19,6 @@
 .thing-rows { list-style: none; margin: 0; padding: 0; }
 .thing-rows li { border-bottom: 1px solid var(--line); }
 .thing-rows li:last-child { border-bottom: 0; }
-.about-said .thing-words time { margin: 0; }
-.about-said .thing-rows { margin: var(--s2) calc(-1 * var(--s3)) 0; }
 
 /* The layer. The page stays in sight around it, so that it is plain where "Close" leads. */
 .opened-over { position: fixed; inset: 0; z-index: 70; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: var(--s6); background: var(--shade); }
@@ -135,3 +133,14 @@
   .opened.is-clip .opened-side, .opened.is-picture .opened-side { display: none; }
   .opened.is-clip .opened-stage, .opened.is-picture .opened-stage { height: auto; }
 }
+
+/* A sound: its wave, and the button under it. */
+.opened .sound { display: flex; flex-direction: column; justify-content: center; gap: 24px; min-height: 250px; }
+.opened .wave { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; align-items: center; height: 45%; min-height: 110px;
+  margin: 0 16px; touch-action: pan-y; }
+.opened .wave b { border-radius: 3px; background: var(--faint); }
+.opened .wave b.seen { background: var(--text); }
+.opened .playrow { display: grid; grid-template-columns: 1fr 96px 1fr; align-items: center; gap: 16px; }
+.opened .playrow button { grid-column: 2; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: var(--shade);
+  border: 1.5px solid var(--text); }
+.opened .playrow span { font-size: var(--t4); font-variant-numeric: tabular-nums; white-space: nowrap; }

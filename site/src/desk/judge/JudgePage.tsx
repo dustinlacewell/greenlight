@@ -1,95 +1,122 @@
-/** Judge: one film at a time. What waits on the left, the one in front large, what it answers on the right. */
-import { useRef } from 'react';
+/**
+ * Judge: what was handed in, one thing after another. It is the room of a shot's page (src/room): the picture, how it
+ * runs, the strip, the shelf with what waits and what was judged, and at the right what is asked, the answer, and what
+ * the owner said before. After Send the next one comes.
+ */
+import { useMemo, useRef, useState } from 'react';
 import type { State } from '../../../shared/types.ts';
 import { givenMarks, wornBy } from '../../deck/worn.ts';
 import type { Index } from '../../film-index.ts';
 import { production } from '../../production.ts';
+import { useRoomKeys } from '../../room/keys.ts';
+import { idOf, type Lying } from '../../room/lying.ts';
+import { Picture } from '../../room/Picture.tsx';
+import { Playback } from '../../room/Playback.tsx';
+import { Posts, type Reached } from '../../room/Posts.tsx';
+import { Sent } from '../../room/Sent.tsx';
+import { postsOf, spokenAt } from '../../room/spoken.ts';
+import { Strip } from '../../room/Strip.tsx';
+import { StageContext, useOwnStage, useStands } from '../../room/use.ts';
+import { Write } from '../../room/Write.tsx';
 import { go, type Route } from '../../route.ts';
 import type { Steering } from '../../steering.ts';
-import { useNow } from '../../ui/useNow.ts';
-import { Link } from '../../ui/Link.tsx';
-import { Panel } from '../../ui/Panel.tsx';
-import { OpenLink } from '../../things/OpenLink.tsx';
+import { mediaOf, nameOfFile } from '../../things/file-facts.ts';
+import { open as openOver } from '../../things/open.ts';
 import { fileThing } from '../../things/thing.ts';
-import { BetLine } from '../bet/BetLine.tsx';
-import { About } from './About.tsx';
-import { judgedToday } from './judged.ts';
-import { JudgedList, WaitingList } from './Lists.tsx';
-import { NothingWaits } from './NothingWaits.tsx';
-import { OneChoice } from './OneChoice.tsx';
-import { OneFilm } from './OneFilm.tsx';
-import { OneIdea } from './OneIdea.tsx';
-import { OneQuestion } from './OneQuestion.tsx';
-import { askAbout, frontOf, questionOf, stepped } from './queue.ts';
+import { threadsAbout } from '../../threads/useThreads.ts';
+import { usePhone } from '../../ui/useNarrow.ts';
+import { cardAddress, fileAddress } from './address.ts';
+import { ChoiceAnswer } from './ChoiceAnswer.tsx';
+import { stepped } from './front.ts';
+import { Head } from './Head.tsx';
+import { IdeaAnswer } from './IdeaAnswer.tsx';
+import { judgedOf } from './judged.ts';
+import { BothAnswers, QuestionAnswer } from './QuestionAnswer.tsx';
+import { askAbout, questionOf } from './queue.ts';
+import { saidBefore } from './said.ts';
+import { Shelf } from './Shelf.tsx';
+import { shownOf, shownOfCard } from './shown.ts';
 import { subjectOfCard, subjectOfFile } from './subject.ts';
-import { UndoLine } from '../../room/UndoLine.tsx';
+import { judgedTiles, optionTiles, waitingTiles } from './tiles.ts';
+import { useChoice } from './useChoice.ts';
+import { useFront } from './useFront.ts';
 import { useQueue } from './useQueue.ts';
-import { useQueueKeys } from './useQueueKeys.ts';
+import { Words } from './Words.tsx';
+import '../../styles/shot-page.css';
+import '../../styles/shot-talk.css';
+import '../../styles/shot-page-phone.css';
+import '../../styles/judge.css';
+
+const NOTHING = 'Nothing waits for you';
 
 interface Props { film: State; index: Index; route: Route; steering: Steering }
 
 export function JudgePage({ film, index, route, steering }: Props) {
+  const phone = usePhone();
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useOwnStage();
+  const [reached, setReached] = useState<Reached>();
   const left = useQueue(film, index);
-  const now = useNow();
-  // What they open again by its file, or a choice by its address, stands in front of the row.
-  const file = route.query.get('f');
-  const shot = route.view === 'choose' ? route.id : undefined;
-  const offer = shot ? film.choices.find((c) => c.thing === shot) : undefined;
-  const held = useRef<string>(undefined);
-  const card = file ? undefined : shot ? left.find((c) => c.type === 'choice' && c.thing === shot) : frontOf(left, route.query.get('at'), held.current);
-  if (!file && !shot) held.current = card?.key;
-  const next = () => go('/judge', true);
-  useQueueKeys((by) => {
-    const key = stepped(left, card?.key ?? '', by);
-    if (key) go(`/judge?at=${encodeURIComponent(key)}`, true);
-  });
+  const judged = judgedOf(film.entries, givenMarks());
+  const { card, file, offer, next } = useFront(film, index, route, left, judged[0]?.file);
+  const choice = useChoice(offer ? card!.key : '', offer, index, steering);
 
-  const again = file ? subjectOfFile(file, index, film.entries.find((e) => e.kind === 'shown' && e.file === file)?.body,
-    film.entries.find((e) => e.file === file)?.links[0]) : undefined;
-  const choiceShot = shot ?? (card?.type === 'choice' ? card.thing : undefined);
-  const choice = choiceShot ? offer ?? film.choices.find((c) => c.thing === choiceShot) : undefined;
-  const thing = again?.thing ?? shot ?? card?.thing;
+  const showing = file ? film.entries.find((e) => e.kind === 'shown' && e.file === file) : undefined;
+  const one = card ? ('file' in card ? subjectOfCard(card) : undefined) : file ? subjectOfFile(file, index, showing?.body, showing?.links[0] ?? judged.find((j) => j.file === file)?.thing) : undefined;
+  const options = card?.type === 'choice' ? card.options : undefined;
+  const shown = one ? shownOf(one, index) : card && !('file' in card) ? shownOfCard(card, index, options?.[choice.at]) : undefined;
+  const { screen, thing = 'film' } = shown ?? {};
+  const media = screen?.media;
+  useStands(stage, media, undefined, phone);
 
-  // One press to what was said around it; nothing of it stands between them and the picture.
-  const judged = again?.file ?? (card && 'media' in card ? card.media?.path : undefined);
+  const posts = useMemo(() => saidBefore(postsOf(threadsAbout(film, index, thing)), thing, media?.path), [film, index, thing, media?.path]);
 
-  let head = 'Judge';
-  let body = <NothingWaits film={film} index={index} />;
-  if (again) {
-    head = askAbout(wornBy(again.media));
-    body = <OneFilm key={again.file} film={film} subject={again} steering={steering} onSent={next} />;
-  } else if (choiceShot && choice && index.shot(choiceShot) && index.sceneOf(choiceShot)) {
-    head = 'Which of these are good?';
-    body = <OneChoice key={`${choiceShot}:${choice.ts}`} film={film} index={index} shot={choiceShot} offer={choice} steering={steering} onSent={next} />;
-  } else if (card?.type === 'idea') {
-    head = questionOf(card);
-    body = <OneIdea key={card.key} card={card} steering={steering} onSent={next} />;
-  } else if (card?.type === 'question') {
-    head = questionOf(card);
-    body = <OneQuestion key={card.key} film={film} card={card} steering={steering} onSent={next} />;
-  } else if (card && card.type !== 'choice') {
-    head = questionOf(card, wornBy(card.media));
-    body = <OneFilm key={card.key} film={film} subject={subjectOfCard(card)} steering={steering} onSent={next} />;
-  }
+  const waiting = waitingTiles(left);
+  const tiles = options && optionTiles(options, choice.wears);
+  /** It runs from the second that was pressed; to one that is stepped to, as the one before it ran. */
+  const bring = ({ media }: Lying, second: number, play: boolean) => { if (media && media.kind !== 'audio') stage.show(media, second, play); };
+  const toOption = (to: Lying, second: number, play = true) => { bring(to, second, play); choice.setAt(tiles!.indexOf(to)); };
+  const toCard = (to: Lying, second: number, play = true) => { if (left.some((c) => c.key === to.id && 'file' in c)) bring(to, second, play); go(cardAddress(to.id!), true); };
+  const toJudged = (to: Lying, second: number, play = true) => { bring(to, second, play); go(fileAddress(to.media!.path), true); };
+  const old = judgedTiles(judged, index);
+  const [row, open, here] = tiles ? [tiles, toOption, media?.path] as const : card ? [waiting, toCard, card.key] as const : [old, toJudged, file] as const;
+  const at = row.findIndex((t) => idOf(t) === here);
+  const step = (by: number) => { const to = at < 0 ? undefined : row[at + by]; if (to) open(to, 0, stage.playing); };
+  const further = (by: number) => { const key = stepped(left, card?.key, by); if (key) go(cardAddress(key), true); };
+  useRoomKeys(root, { stage, step, own: { j: () => further(1), k: () => further(-1), ...(tiles && !stage.isFilm ? { ArrowLeft: () => step(-1), ArrowRight: () => step(1) } : {}) } });
 
+  const onSent = (answered: boolean) => {
+    stage.letGo();
+    if (answered) next();
+    root.current?.scrollTo(0, 0);
+  };
+  const sent = !production.readonly && <Sent index={index} steering={steering} />;
+  const answer = { steering, phone, onSent, children: sent };
+  const ask = card ? questionOf(card, one && wornBy(one.media)) : left.length || route.query.has('f') ? askAbout(one && wornBy(one.media)) : NOTHING;
+  /** Out of the talk: the film in front goes to that second, any other opens over the page. */
+  const fromTalk = (path: string, second?: number) => { if (path === media?.path && second !== undefined) stage.seek(second, false); else openOver(fileThing(path, { at: second })); };
+
+  if (!shown) return <div className="sp cutroom is-judge is-empty" ref={root}><Words>{NOTHING}</Words><div className="sp-write">{sent}</div></div>;
   return (
-    <div className="page-judge">
-      <div className="judge-left">
-        <WaitingList cards={left} front={card?.key} />
-        <JudgedList rows={judgedToday(film.entries, now, givenMarks())} index={index} open={file} />
-        {production.bets && <Link className="eye-link" to="/words/eye">Do they know your eye?</Link>}
+    <StageContext.Provider value={stage}>
+      <div className={`sp cutroom is-judge${media?.kind === 'video' ? '' : ' is-still'}`} ref={root}>
+        <div className="sp-left">
+          {screen ? <Picture thing={screen} /> : <Words>{shown.words!}</Words>}
+          {media?.kind === 'video' && <Playback onStep={step} ends={[at > 0, at >= 0 && at < row.length - 1]} />}
+          {media?.kind === 'video' && <Strip said={spokenAt(posts, media.path)} onReach={(to) => { stage.seek(to.second, false); setReached((was) => ({ thread: to.thread, n: (was?.n ?? 0) + 1 })); }} />}
+          <Shelf sideways={phone} options={tiles && { things: tiles, chosen: media?.path, onOpen: toOption }} waiting={{ things: waiting, chosen: card?.key, onOpen: toCard }}
+            judged={{ things: old, chosen: file, onOpen: toJudged }} />
+        </div>
+        <aside className="sp-talk" aria-label="Your answer" data-help="What is asked, your answer, and what you said before.">
+          <Head film={film} shown={shown} ask={ask} bet={offer && { shot: offer.thing, ts: offer.ts }} steering={steering} />
+          {production.readonly ? card?.type === 'question' && <BothAnswers card={card} /> : one ? <Write key={one.file} film={film} index={index} box={`verdict:${one.file}`} subject={one} steering={steering} phone={phone} onSent={onSent} />
+            : card?.type === 'idea' ? <IdeaAnswer key={card.key} card={card} {...answer} /> : card?.type === 'question' ? <QuestionAnswer key={card.key} card={card} {...answer} />
+              : <ChoiceAnswer choice={choice} {...answer} />}
+          {posts.length > 0 && <h2 className="jd-before">What you said before</h2>}
+          {posts.length > 0 && <div className="sp-feed"><Posts key={thing} threads={posts} reached={reached} landed={route.query.get('said') ?? undefined} onFile={fromTalk} empty=""
+            known={(path) => ({ media: mediaOf(path, index), name: nameOfFile(path, index) })} /></div>}
+        </aside>
       </div>
-      <Panel name={head} icon="eye" main className="stand" count={left.length ? `${left.length} left` : undefined}
-        help="One film at a time. Say what it is: a mark, words if you like, then Send."
-        actions={<>
-          {judged && <OpenLink thing={fileThing(judged)} className="button">The talk</OpenLink>}
-          {thing && index.shot(thing) && <Link className="button" to={`/shot/${encodeURIComponent(thing)}`} title="Everything about this shot: all versions and all talk">Open the shot</Link>}
-        </>}>
-        <UndoLine index={index} steering={steering} />
-        <BetLine film={film} at={choiceShot && choice ? { shot: choiceShot, ts: choice.ts } : undefined} />
-        {body}
-      </Panel>
-      <About film={film} index={index} thing={thing} />
-    </div>
+    </StageContext.Provider>
   );
 }

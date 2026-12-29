@@ -18,7 +18,7 @@ const BESIDE = ['made', 'play', 'stranger'];
 export const isShotPage = ({ view, query }: At): boolean => view === 'shot' && !BESIDE.some((k) => query.has(k));
 
 const SideBySide = ({ shot, ...props }: ViewProps & { shot: Shot }) => (
-  <Panel main icon="film" className="stand" name="Side by side" help="Versions side by side. Choose one."><Compare {...props} shot={shot} /></Panel>
+  <Panel main icon="film" name="Side by side" help="Versions side by side. Choose one."><Compare {...props} shot={shot} /></Panel>
 );
 
 function OfAShot(props: ViewProps) {

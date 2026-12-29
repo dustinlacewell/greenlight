@@ -32,9 +32,6 @@
 .pics.sent .thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 /* In a line that is one button already: only seen, not opened. */
-.pics-tiny { display: flex; gap: var(--s1); margin-top: var(--s1); overflow: hidden; }
-.pics-tiny .thumb { flex: none; width: 40px; height: 32px; border-radius: 4px; overflow: hidden; }
-.pics-tiny .thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Where a field had a place of its own in a grid, what stands around it has that place now. */
 .opened-note.with-deed .pic-field { grid-column: 1 / -1; }
@@ -44,6 +41,3 @@
 .mk.is-desk .mk-say { align-self: center; padding: var(--s2) 0; }
 .mk.is-tall .mk-say { margin: 0 var(--s3); }
 .mk.is-wide .mk-say { margin-left: var(--s2); }
-.deck-app .on-all { padding: 2px 12px 0; }
-.deck-app .own-words .pic-field { flex: 1; }
-.deck-app .own-words:has(.pics-under) .own-send { height: 52px; }

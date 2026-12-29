@@ -1,12 +1,13 @@
 /** What was just sent, for the seconds in which it can still be taken back. */
 import { box, useBox } from '../deck/box.ts';
+import { cardAddress, fileAddress } from '../desk/judge/address.ts';
 import type { Index } from '../film-index.ts';
 import { isFrame } from '../markup/sending.ts';
 import { go } from '../route.ts';
 import type { Steering } from '../steering.ts';
 
 /** Where a card is looked at: in the row, or, marked earlier, by its file. */
-const backTo = (card: string) => (card.startsWith('again:') ? `/judge?f=${encodeURIComponent(card.slice(6))}` : `/judge?at=${encodeURIComponent(card)}`);
+const backTo = (card: string) => (card.startsWith('again:') ? fileAddress(card.slice(6)) : cardAddress(card));
 
 /** `stay`: the page stays where it is after Undo; else Judge brings the thing to the front again. */
 export interface Told { index: Index; steering: Steering; stay?: boolean }

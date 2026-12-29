@@ -8,9 +8,6 @@ export function lastWord(entries: Entry[]): Entry | undefined {
   return best;
 }
 
-/** what Judge still shows under a card: a word that was not finished, or one of the last minutes */
-export const stillNear = (e: Entry | undefined, now: number) => !!e && (!!e.again!.writing || now - e.ts < 10 * 60_000);
-
 /** The end of a sentence is where they go on: a long one shows its end, from a whole word. */
 export function tail(said: string, most: number): string {
   if (said.length <= most) return said;

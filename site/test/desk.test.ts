@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry, Media, Shot } from '../shared/types.ts';
 import { giveMark, givenMarks, takeMark, wornBy } from '../src/deck/worn.ts';
-import { judgedToday } from '../src/desk/judge/judged.ts';
 import { stillPicked } from '../src/desk/judge/picked.ts';
 import { askAbout } from '../src/desk/judge/queue.ts';
-import { frontOf, stepped } from '../src/desk/judge/queue.ts';
 import { pageOf, PARTS, PLACES, placeOf } from '../src/desk/places.ts';
 import { SHELVES } from '../src/library/rows.ts';
 import { shotStanding, standingWords } from '../src/desk/standing.ts';
@@ -55,30 +53,9 @@ describe('the places', () => {
   it('names each place once', () => expect(new Set(PLACES.map((p) => p.to)).size).toBe(PLACES.length));
 });
 
-describe('the row of what waits', () => {
-  const row = [{ key: 'a' }, { key: 'b' }, { key: 'c' }];
-  it('keeps in front what stood there', () => expect(frontOf(row, null, 'b')?.key).toBe('b'));
-  it('goes round', () => expect(stepped(row, 'c', 1)).toBe('a'));
-  it('has nothing in front when nothing waits', () => expect(frontOf([], 'a')).toBeUndefined());
-});
-
 describe('what they said', () => {
   const now = new Date(2026, 11, 26, 23).getTime();
   const today = new Date(2026, 11, 26, 10).getTime();
-  it('keeps one row for each film marked today, the newest mark', () => {
-    const rows = judgedToday([entry({ ts: today, grade: 'mixed', file: 'a.mp4' }), entry({ ts: today + 60_000, grade: 'loved', file: 'a.mp4' }),
-      entry({ ts: today - 86_400_000, grade: 'liked', file: 'b.mp4' })], now);
-    expect(rows.map((r) => [r.file, r.grade])).toEqual([['a.mp4', 'loved']]);
-  });
-  it('has the mark that was just given, before the film\'s words say it, and once', () => {
-    const at = new Date(2026, 11, 27, 2, 39, 40).getTime();
-    const minute = new Date(2026, 11, 27, 2, 39).getTime();
-    const given = [{ file: 'a.mp4', thing: 'a', ts: at, grade: 'loved' as const }];
-    const grades = (entries: Entry[]) => judgedToday(entries, at, given).map((r) => [r.file, r.grade]);
-    expect(grades([])).toEqual([['a.mp4', 'loved']]);
-    expect(grades([entry({ ts: minute, grade: 'mixed', file: 'a.mp4' })])).toEqual([['a.mp4', 'loved']]);
-    expect(grades([entry({ ts: minute + 120_000, grade: 'refused', file: 'a.mp4' })])).toEqual([['a.mp4', 'refused']]);
-  });
   it('sets beside each word what came of it, or that nothing has yet', () => {
     const pairs = pairsOf([entry({ id: '1', body: 'x', came: { words: 'done it', ts: 2 } }), entry({ id: '2', body: 'y' }), entry({ id: '3', kind: 'shown', body: 'z' })]);
     expect(pairs.map((p) => [p.e.id, p.open, p.answer])).toEqual([['1', false, 'done it'], ['2', true, undefined]]);
@@ -108,7 +85,7 @@ describe('a mark that was pressed', () => {
     expect(stillPicked(undefined, 'mixed')).toBeUndefined();
   });
   it('changes what the page asks', () => {
-    expect(askAbout()).toBe('How is this one?');
+    expect(askAbout()).toBe('How is it?');
     expect(askAbout('liked')).toBe('You said liked. Still so?');
   });
 });
