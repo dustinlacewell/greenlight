@@ -131,6 +131,29 @@ class Order(unittest.TestCase):
         self.assertTrue(order.should_give(1, True, [self.ticket('a', 0, 5)]))
         self.assertFalse(order.should_give(10, False, [self.ticket('a', 0, 5)]))
         self.assertTrue(order.should_give(40, False, [self.ticket('a', 0, 5)]))
+        self.assertFalse(order.should_give(40, False, [self.ticket('a', 0, 50)]))
+        self.assertFalse(order.should_give(110, False, [self.ticket('a', 0, 5)], after=121), 'a warm set comes home in one turn')
+
+    def test_work_that_gives_way_gives_to_its_own_kind_after_twenty_minutes(self):
+        others = [self.ticket('a', 0, 5, True)]
+        self.assertFalse(order.should_give(1100, True, others))
+        self.assertTrue(order.should_give(1200, True, others))
+        self.assertFalse(order.should_give(9999, False, others))
+
+    def test_who_stood_aside_comes_after_those_he_let_in(self):
+        first, second = {**self.ticket('film', 100, 5), 'gave': ['2']}, {**self.ticket('still', 90, 500), 'ticket': '2'}
+        self.assertEqual(self.names([first, second], 100), ['still', 'film'])
+        self.assertEqual(self.names([first], 100), ['film'])
+        self.assertEqual(self.names([first, self.ticket('night', 0, 5, True)], 100), ['film', 'night'])
+
+    def test_a_makers_word(self):
+        self.assertEqual([order.word(w) for w in ('5', 5, None, '', 'soon', 0, -1, 601, 'nan')], [5, 5] + [None] * 7)
+        self.assertFalse(order.broken(1, 9))
+        self.assertTrue(order.broken(1, 9.1))
+        self.assertFalse(order.broken(None, 999))
+        self.assertTrue(order.should_give(16, False, [self.ticket('a', 0, 500)], said=5), 'whoever broke the word hands on at once')
+        self.assertFalse(order.trusted([dict(who='a', broken=True)], 'a'))
+        self.assertTrue(order.trusted([dict(who='a', broken=True)], 'b'))
 
 
 class Leaving(unittest.TestCase):

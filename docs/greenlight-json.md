@@ -28,7 +28,13 @@ It stands at the top of a production. `greenlight` looks for it from the current
   "talks": [],
   "read_whole": [],
   "also": {"clock": {}, "show": []},
-  "queue": {"seats": 4, "share": 25},
+  "queue": {
+    "seats": 4,
+    "share": 25,
+    "old_lock": "",
+    "ordinary": [],
+    "memory": {"soft": 10, "hard": 14}
+  },
   "sweep": {"days": 2},
   "site": {"port": 8791}
 }
@@ -47,8 +53,11 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `read_whole`: pages of the vision that every maker is handed whole, in this order; the others are named with their first line. Empty: as many pages as fit into 3000 words.
 - `also.clock`: programs of your own whose lines `greenlight clock` adds, `{"TITLE": "command"}`. They run at the top of the production.
 - `also.show`: programs of your own that look at a film when somebody asks for the questions of `greenlight gate show FILM`; `{file}` stands for the film. Empty: `greenlight films look-over`.
-- `queue.seats`: how many programs may hold the graphics card's memory at once, for programs that take their turns themselves.
-- `queue.share`: per cent of the graphics card left to the screen while somebody is at the computer.
+- `queue.seats`: how many programs may be loaded at once, for programs that take their turns themselves (`--own-turns`). The last seat is kept for turns of 30 seconds at most.
+- `queue.share`: per cent of the graphics card left to the screen while somebody is at the computer. 0 to 80. Programs that rest through `greenlight.queue.share` read it again every second, also in the middle of a render.
+- `queue.old_lock`: a file or folder that programs outside the line make while they use the card, like `cache/card.lock`. The line waits while somebody else has made it, puts its own there during each turn, and never removes one that isn't its own. Empty: there is none.
+- `queue.ordinary`: names of makers whose programs take ordinary turns from their next start, whatever `--own-turns` says; `["all"]` for everybody.
+- `queue.memory`: gigabytes of the card that all programs with their own turns may have together (`soft`), and how far one of them at a time may go beyond (`hard`). Below the size of the card: the screen and the program in an ordinary turn need room, too.
 - `sweep.days`: how long a scratch file in `cache` stays after its last change before `greenlight sweep` may delete it.
 - `site.port`: where the site listens.
 

@@ -33,7 +33,15 @@ DEFAULTS = {
     'talks': [],
     'read_whole': [],
     'also': {'clock': {}, 'show': []},
-    'queue': {'seats': 4, 'share': 25},
+    'queue': {
+        'seats': 4,
+        'share': 25,
+        'old_lock': '',
+        'ordinary': [],
+        'memory': {'soft': 10, 'hard': 14},
+        'living': [],
+        'may_read_living': [],
+    },
     'sweep': {'days': 2},
 }
 FILMS = ('.mp4', '.webm', '.mov', '.mkv')
