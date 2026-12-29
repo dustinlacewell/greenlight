@@ -43,7 +43,6 @@
 .th-to button { grid-column: 3; width: 28px; min-width: 0; height: 28px; min-height: 0; padding: 0; border: 0; background: none; color: var(--dim); font-size: var(--t4); line-height: 1; }
 .th-to button:hover { color: var(--text); }
 .opened-note > .th-to { grid-column: 1 / -1; }
-.foot > .th-to { padding: 0 12px 8px; }
 
 .th-box { display: grid; gap: var(--s2); margin: var(--s2) 0 var(--s1) 36px; padding: var(--s2); border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); }
 .th-box textarea { width: 100%; resize: none; font-size: var(--t2); }

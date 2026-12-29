@@ -25,7 +25,7 @@ interface Props { film: State; subject: Subject; steering: Steering; onSent: () 
  * The one bar of a single thing: a mark, words, or both. Words alone are a full answer and never a mark: where the file
  * waits they answer it, else they are a note on it.
  */
-export function FilmBar({ subject, mark, steering, onSent, onTimed }: Omit<Props, 'film'> & { mark?: Mark; onTimed?: () => void }) {
+function FilmBar({ subject, mark, steering, onSent, onTimed }: Omit<Props, 'film'> & { mark?: Mark; onTimed?: () => void }) {
   const { media, file, thing } = subject;
   const [words, setWords, sent] = useKept(`verdict:${file}`);
   const pics = usePictures(`verdict:${file}`);

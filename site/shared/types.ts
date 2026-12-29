@@ -9,7 +9,7 @@ export type ShotState = 'planned' | 'concept' | 'test' | 'shown' | 'loved' | 'do
 export type Green = 'yes' | 'later' | 'no';
 export type Grade = 'loved' | 'liked' | 'mixed' | 'refused';
 export type MediaKind = 'image' | 'video' | 'audio';
-export type TalkKind = 'patron' | 'director' | 'maker' | 'shown';
+type TalkKind = 'patron' | 'director' | 'maker' | 'shown';
 
 export interface Media {
   size: number;

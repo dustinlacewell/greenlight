@@ -30,9 +30,8 @@
 .sendbar p { flex-wrap: wrap; font-size: var(--t3); }
 .sendbar p button { min-height: 44px; padding: 0 16px; color: var(--press); font-weight: 700; }
 .back { display: inline-block; margin-top: 14px; }
-.head .acts .to-choose { border-color: var(--needs); color: var(--needs); font-weight: 600; }
 
-.caption small, .meta small { color: var(--faint); font-size: var(--t1); overflow-wrap: anywhere; }
+.meta small { color: var(--faint); font-size: var(--t1); overflow-wrap: anywhere; }
 
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .choose { padding: 10px 12px 28px; }

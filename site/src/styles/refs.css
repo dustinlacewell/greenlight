@@ -1,5 +1,4 @@
 /* What the patron brought: the place for a picture, and the rows. */
-.references { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 16px; }
 .dropbox { display: block; border: 1px dashed var(--faint); border-radius: 6px; padding: 24px 16px; text-align: center; cursor: pointer; font-size: var(--t4); }
 .dropbox.over { border-color: var(--press); }
 .dropbox input { position: absolute; width: 1px; height: 1px; opacity: 0; }

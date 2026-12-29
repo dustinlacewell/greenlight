@@ -1,9 +1,6 @@
 /** The crew's words, said plainly to the patron. Pure. */
 import { hours } from './format.ts';
 
-const STATE: Record<string, string> = { concept: 'idea', test: 'early test', 'in hand': 'now' };
-export const stateWords = (state: string) => STATE[state] ?? state;
-
 /** The state of a shot or a scene at the desk, where it wears no mark of theirs. */
 export const STANDING = { waits: 'waits for you', making: 'being made', none: 'no film yet', film: 'has a film', dropped: 'dropped' } as const;
 

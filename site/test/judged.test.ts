@@ -1,9 +1,8 @@
-/** What their verdicts do on the phone: what counts as made, which is the better judged, and which versions stand first. */
+/** What their verdicts do: what counts as made, and which is the better judged. */
 import { describe, expect, it } from 'vitest';
 import type { Entry, Grade, Media, Scene, Shot } from '../shared/types.ts';
 import { nextLine, outcomes } from '../src/deck/outcomes.ts';
 import { standing, stillMade } from '../src/film/standing.ts';
-import { versions } from '../src/shot/phone/versions.ts';
 
 const film = (path: string, shownAt: number | undefined, grade?: Grade): Media => ({ path, kind: 'video', mtime: 1, size: 1, shownAt, grade });
 const still = (path: string, grade?: Grade): Media => ({ path, kind: 'image', mtime: 1, size: 1, grade });
@@ -34,16 +33,6 @@ describe('the best judged one', () => {
 });
 
 const entry = (e: Partial<Entry> & Pick<Entry, 'id' | 'kind' | 'ts'>): Entry => ({ who: '', when: '2026-12-26 12:00', body: e.id, links: ['a'], ...e });
-
-describe('the versions of a shot', () => {
-  it('puts what they had before them first, and keeps the rest behind', () => {
-    const { theirs, rest } = versions(shot([still('try.png'), film('a.mp4', 1), film('b.mp4', 2, 'liked')]));
-    expect(theirs.map((m) => m.path)).toEqual(['b.mp4', 'a.mp4']);
-    expect(rest.map((m) => m.path)).toEqual(['try.png']);
-  });
-  it('puts the better judged of one showing first', () =>
-    expect(versions(shot([film('one.mp4', 2), film('loved.mp4', 2, 'loved'), film('new.mp4', 3)])).theirs.map((m) => m.path)).toEqual(['new.mp4', 'loved.mp4', 'one.mp4']));
-});
 
 describe('after the last answer', () => {
   it('gives their words newest first, with our answer where there is one', () => {

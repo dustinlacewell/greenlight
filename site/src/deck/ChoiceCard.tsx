@@ -35,7 +35,7 @@ interface Props {
 export function ChoiceCard({ card, onDone }: Props) {
   const room = useRef<HTMLDivElement>(null);
   const size = useRoom(room);
-  const { screen, second, play, stop } = usePlaying(card.options[0]?.media.kind === 'video');
+  const { screen, second, play, stop } = usePlaying();
   const pics = usePictures(sayKey(card.key));
   const playing = second !== undefined;
   const { draft, set } = useDraft(card.key);

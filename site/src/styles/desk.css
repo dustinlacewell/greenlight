@@ -16,14 +16,9 @@
 .panel-acts { flex: none; display: flex; align-items: center; gap: var(--s1); margin-left: auto; }
 .desk .panel-acts :is(button, .button) { padding: 1px var(--s3); font-size: var(--t2); line-height: 1.6; color: var(--dim); }
 .desk .panel-acts :is(button, .button):hover, .desk .panel-acts button.on { color: var(--text); }
-.desk .panel-acts .deed-wait { border-color: var(--needs); color: var(--needs); font-weight: 600; }
 .panel-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
 .panel-body > .nothing-yet { padding: var(--s3); margin: 0; }
 /* A part: an area inside another, one below the next. It keeps its head and takes its room. */
-.panel.part { flex: none; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
-.panel.part > .panel-head { border-bottom-color: var(--high); }
-.panel.part > .panel-body { flex: none; overflow: visible; }
-.panel.part .panel-name { font-size: var(--t3); }
 
 /* Buttons are quiet; a deed that needs nothing from them is light grey. */
 .desk :is(button:hover:not(:disabled), .button:hover) { background: var(--high); }
@@ -58,3 +53,11 @@
 .help-keys div { display: flex; gap: var(--s2); }
 .help-keys dt { color: var(--text); font-weight: 600; }
 .help-keys dd { margin: 0; color: var(--dim); }
+
+/* What the pages on the desk wear a little smaller. */
+.desk .green { margin-bottom: var(--s2); }
+.desk .move-scene select { min-height: 0; font-size: var(--t2); padding: var(--s1) var(--s2); background: transparent; }
+.desk .card:hover { background: var(--raised); }
+.desk .card { border-bottom: 0; background: var(--panel); }
+.desk .card.fresh { box-shadow: 0 0 0 1px var(--text); }
+.desk .marked { color: var(--text); font-size: var(--t2); }

@@ -22,9 +22,6 @@
 @media (orientation: landscape) and (max-height: 500px) { .goon textarea { height: 78px; } .goon header { margin-bottom: 6px; } }
 @media (min-width: 800px) { .goon { padding-top: 12vh; } .goon > div { border: 1px solid var(--edge); border-radius: 18px; } }
 
-/* in a talk, their newest word opens on a tap */
-.said .goon-in { display: inline-flex; align-items: center; min-height: 44px; min-width: 88px; justify-content: center; margin-top: 6px;
-  border-radius: 12px; background: var(--main); border: 1px solid var(--edge); color: var(--press); font-weight: 700; }
 .word-mark { color: var(--dim); font-size: .85em; }
 .is-done .lastword { margin: 0 12px 12px; width: auto; }
 
@@ -34,5 +31,3 @@
 .came b em { font-style: normal; color: var(--text); margin-left: var(--s2); }
 .came span { display: block; font-size: var(--t3); overflow-wrap: anywhere; }
 .came.unseen { border-left-color: var(--text); }
-.said .came { margin: var(--s2) 0 0; }
-

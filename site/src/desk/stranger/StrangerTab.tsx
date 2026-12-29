@@ -20,8 +20,3 @@ export function StrangerTab({ id, on }: { id: string; on?: boolean }) {
   if (!on && !offered) return null;
   return <Link to={to(id, film)} className={`st-tab${on ? ' on' : ''}`} aria-current={on ? 'page' : undefined} title={on ? undefined : NAME}><Icon name="words" size={13} />{on ? NAME : SHORT}</Link>;
 }
-
-/** On a phone's page of a shot: one line across. */
-export const StrangerLine = ({ id, film }: { id: string; film?: string }) => (
-  useOffered(id) ? <Link to={to(id, film)} className="play-line"><Icon name="words" size={16} />{NAME}</Link> : null
-);

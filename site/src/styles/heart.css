@@ -29,8 +29,8 @@
 /* The words at the foot of a large picture leave it its corner. */
 .heart-on > .large .on-it.on-it.on-it { padding-right: 52px; }
 /* A small still with its mark at the foot: the sign stands above it. */
-:is(.version-row, .tiles) button { position: relative; }
-:is(.version-row, .tiles) .heart-sign { inset: 3px auto auto 3px; }
+.tiles button { position: relative; }
+.tiles .heart-sign { inset: 3px auto auto 3px; }
 
 .heart-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-width: 0; }
 .heart-row:has(> audio) { width: min(604px, 100%); }

@@ -62,10 +62,7 @@
 @container (max-width: 760px) {
   .desk .shot-tabs:not(.pm-tabs):has(.st-tab) { gap: 0; margin-left: 0; }
   .desk .shot-tabs:not(.pm-tabs):has(.st-tab) a { padding-inline: 6px; }
-  .desk :has(> .panel-count .st-tab) > .panel-name .crumbs a.here { font-size: 15px; flex-shrink: 1; }
 }
-/* Four tabs leave room for one name: the shot's own. Where it belongs is in the list beside it. */
-.desk :has(> .panel-count .st-tab) > .panel-name .crumbs :is(a:not(.here), i) { display: none; }
 .desk .shot-tabs .st-tab:only-child { background: var(--raised); color: var(--text); }
 .desk .shot-tabs .st-tab:only-child:hover { background: var(--high); }
 

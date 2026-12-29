@@ -47,10 +47,3 @@ export function indexOf(film: State): Index {
 /** Seconds of a scene that its shots stand for. A dropped shot stands for nothing, and neither does a refused one. */
 export const filled = (scene: Scene): number =>
   Math.min(scene.seconds, scene.shots.filter(counts).reduce((n, s) => n + s.seconds, 0));
-
-const ORDER = ['planned', 'concept', 'test', 'shown', 'loved', 'done'];
-export function sceneState(scene: Scene, inHand: string): string {
-  if (inHand && inHand.toLowerCase().includes(scene.id)) return 'in hand';
-  const states = scene.shots.filter((s) => s.state !== 'dropped').map((s) => ORDER.indexOf(s.state));
-  return states.length ? ORDER[Math.max(...states)] : 'empty';
-}

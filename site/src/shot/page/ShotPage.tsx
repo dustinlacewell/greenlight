@@ -19,7 +19,6 @@ import { open as openOver } from '../../things/open.ts';
 import { fileThing } from '../../things/thing.ts';
 import { threadsAbout } from '../../threads/useThreads.ts';
 import { usePhone } from '../../ui/useNarrow.ts';
-import { takeArrival } from '../arrival.ts';
 import { Behind } from './Behind.tsx';
 import { Head } from './Head.tsx';
 import { shotKeys } from './keys.ts';
@@ -74,8 +73,7 @@ export function ShotPage({ film, index, route, shot, steering }: Props) {
     if (!wanted) return;
     const { media } = thingOf(wanted);
     if (stage.media?.path !== wanted) {
-      if (media.kind === 'video' && takeArrival()) stage.show(media, 0, true);
-      else if (second === undefined) stage.rest(media);
+      if (second === undefined) stage.rest(media);
       else stage.show(media, second);
       if (media.kind === 'image' && !phone && drawnOn(wanted)) stage.draw();
     } else if (second !== undefined) stage.seek(second, false);
