@@ -19,7 +19,7 @@ Greenlight never holds anything that belongs to one film. A production never hol
   - `production.py` : the one place that finds `greenlight.json`, and turns names (`vision`, `areas`, `departments`) into folders. Nobody else builds a path.
   - `commands/` : one file for each command. It reads, calls the core, writes, prints.
   - `video/` : tools for finished pictures and films: join, contact sheet, look over, lay beside, strips.
-  - `queue/` : one job at a time on the graphics card, fair order, room for the person at the screen. Optional.
+  - `queue/` : one job at a time on the graphics card, fair order, a frozen copy of the code, a warm start, room for the person at the screen. Optional.
   - `template/` : what `greenlight init` lays down for a new production.
 - `craft/` : the shared departments. Each has its purpose, handbook, checks and exam. General craft only.
 - `site/` : the site where the person watches, judges and reads. TypeScript. It reads a production's files and writes only verdicts, notes, answers, hearts, the owner's film (`formats/cut.md`) and the talk with the director.

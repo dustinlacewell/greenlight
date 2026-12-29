@@ -35,7 +35,17 @@ DEFAULTS = {
     'read_whole': [],
     'find': {'also': [], 'not': []},
     'also': {'clock': {}, 'show': []},
-    'queue': {'seats': 4, 'share': 25},
+    'queue': {
+        'seats': 4,
+        'share': 25,
+        'old_lock': '',
+        'ordinary': [],
+        'memory': {'soft': 10, 'hard': 14},
+        'frozen': '',
+        'living': [],
+        'may_read_living': [],
+        'code': [],
+    },
     'sweep': {'days': 2},
 }
 FILMS = ('.mp4', '.webm', '.mov', '.mkv')
