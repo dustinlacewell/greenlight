@@ -9,10 +9,12 @@ import { writeWhole } from '../write/atomic.ts';
 import { claude } from './claude.ts';
 import { director } from './director.ts';
 import { house } from './house.ts';
+import { keepTheHour } from './hour.ts';
 import { hostFile, keptIn, talkFile, talkIn, type Host } from './keep.ts';
 import { lineOfProduction } from './link.ts';
 import { momentOf } from './moment.ts';
-import { settingsOf, versionOf } from './start.ts';
+import { settingsOf } from './settings.ts';
+import { versionOf } from './start.ts';
 import { instructions } from './who.ts';
 
 const { root, patron, model, asks, reads, readonly } = openProduction();
@@ -30,6 +32,7 @@ try {
   writeWhole(hostFile(root), `${JSON.stringify({ pid: process.pid, folder: join(import.meta.dirname, '..', '..', '..'), since: clockText(new Date()) } satisfies Host)}\n`);
   say('begins');
   one.wake();
+  keepTheHour({ root, tell: one.wakeWith });
 } catch (e) {
   // Two sites asked for it at the same moment: the other one is enough.
   if ((e as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw e;

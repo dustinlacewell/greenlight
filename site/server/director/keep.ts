@@ -8,7 +8,7 @@ import { lineOf, readTalk, unanswered } from './talk.ts';
 
 export const talkFile = (): string => `${DIR.record}/director.jsonl`;
 /** In the folder the sweep leaves alone (src/greenlight/production.py, own_cache). */
-const own = (root: string, name: string) => join(root, DIR.cache, 'greenlight', 'director', name);
+export const ownFile = (root: string, name: string): string => join(root, DIR.cache, 'greenlight', 'director', name);
 
 function json<T>(path: string): T | undefined {
   try { return JSON.parse(readFileSync(path, 'utf8')) as T; } catch { return undefined; }
@@ -41,7 +41,7 @@ export function talkIn(root: string): Talk {
 export interface Kept { session?: string; busy?: boolean; makers?: string[] }
 export interface Keeper { read(): Kept; write(kept: Kept): void }
 export function keptIn(root: string): Keeper {
-  const path = own(root, 'session.json');
+  const path = ownFile(root, 'session.json');
   return { read: () => json<Kept>(path) ?? {}, write: (kept) => writeWhole(path, `${JSON.stringify(kept)}\n`) };
 }
 
@@ -51,5 +51,5 @@ export const cutOff = ({ session, busy, makers }: Kept, talk: Said[]): boolean =
 
 /** The program in which the director runs now, for whoever wants to clear its folder away. */
 export interface Host { pid: number; folder: string; since: string }
-export const hostFile = (root: string): string => own(root, 'host.json');
-export const hostLog = (root: string): string => own(root, 'host.log');
+export const hostFile = (root: string): string => ownFile(root, 'host.json');
+export const hostLog = (root: string): string => ownFile(root, 'host.log');

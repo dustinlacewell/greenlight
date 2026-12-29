@@ -3,10 +3,11 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { closeSync, globSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { FILE } from '../production.ts';
 import type { Way } from './far.ts';
+import { hourPage } from './hour.ts';
 import { cutOff, hostLog, keptIn, talkIn } from './keep.ts';
 import { lineOfProduction } from './link.ts';
+import { settingsOf } from './settings.ts';
 
 const SITE = join(import.meta.dirname, '..', '..');
 const HOST = join(import.meta.dirname, 'host.ts');
@@ -18,8 +19,6 @@ export function versionOf(settings: string, site = SITE): string {
   for (const file of globSync(['server/**/*.ts', 'shared/**/*.ts'], { cwd: site }).sort()) hash.update(file).update(readFileSync(join(site, file)));
   return hash.digest('hex').slice(0, 16);
 }
-const textOf = (path: string): string => { try { return readFileSync(path, 'utf8'); } catch { return ''; } };
-export const settingsOf = (root: string, env = process.env): string => textOf(env['GREENLIGHT_CONFIG'] ? resolve(env['GREENLIGHT_CONFIG']) : join(root, FILE));
 
 /** The site's password is not for it, and it stands in the folder of the production: every path is given whole. */
 export function hostsEnv(env: Record<string, string | undefined>, root: string, from = process.cwd()): Record<string, string | undefined> {
@@ -46,6 +45,7 @@ export function wayTo(root: string): Way {
     line: () => lineOfProduction(root),
     version: () => version,
     start: () => startHost(root, version),
-    owed: () => cutOff(keptIn(root).read(), talkIn(root).read()),
+    // Whoever is to be woken every hour must be there to be woken.
+    owed: () => !!hourPage(root) || cutOff(keptIn(root).read(), talkIn(root).read()),
   };
 }

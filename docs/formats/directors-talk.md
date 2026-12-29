@@ -27,4 +27,4 @@
 - **Masked:** what looks like a key or a password in the words of the director or the site becomes `(a code)`. A mask is a net with holes.
 - Written by the director's own program alone, before the words are handed to the director or shown on the page.
 
-Three small files in `cache/greenlight/director/` belong to one computer and are not part of the talk: `session.json` names the session to go on with, `host.json` says which program the director runs in and from which folder, `host.log` is what that program had to say.
+Four small files in `cache/greenlight/director/` belong to one computer and are not part of the talk: `session.json` names the session to go on with, `host.json` says which program the director runs in and from which folder, `host.log` is what that program had to say, `hour.json` when the last hour began (`director.hour` in [the settings](../greenlight-json.md)). What the site tells the director at the hour does not stand in the talk, and neither does an answer that is only `[quiet]`.
