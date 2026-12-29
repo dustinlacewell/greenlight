@@ -1,0 +1,57 @@
+/**
+ * The talk with the director of this film. Its regions, from the top: the talk; what went wrong; the question that waits;
+ * the one line of what the director does now; the writing box at the foot.
+ */
+import { useEffect } from 'react';
+import type { Trouble } from '../../shared/director.ts';
+import { production } from '../production.ts';
+import type { Route } from '../route.ts';
+import { go } from '../route.ts';
+import { DIRECTOR, pointIn } from './address.ts';
+import { NowLine } from './NowLine.tsx';
+import { outbox, useOutbox } from './outbox.ts';
+import { Questions } from './Questions.tsx';
+import { TalkList } from './TalkList.tsx';
+import { useTalk } from './useTalk.ts';
+import { WritingBox } from './WritingBox.tsx';
+import '../styles/director.css';
+
+function TroubleLine({ of, onAgain }: { of: Trouble; onAgain?: () => void }) {
+  return <div className="trouble" role="alert"><p>{of.words}</p>{onAgain && <button type="button" onClick={onAgain}>Try again</button>}</div>;
+}
+const NotHere = ({ why }: { why: string }) => (
+  <main className="director-page not-here"><div className="talk-empty"><h1>The director is not here</h1><p>{why}</p></div></main>
+);
+
+function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
+  const { said, earlier, standing, lost, refused, deeds } = useTalk();
+  const sending = useOutbox().filter((o) => !said.some((s) => s.id === o.id));
+  const from = pointIn(route.query);
+  // Taken into the writing box once: the address does not point at it again after it was sent.
+  useEffect(() => { if (from) go(DIRECTOR, true); }, []);
+  // A message named in the address, from a notice perhaps.
+  const named = location.hash.slice(1);
+  const there = said.some((s) => s.id === named);
+  useEffect(() => {
+    const it = there && document.getElementById(named);
+    if (!it) return;
+    it.closest('details')?.setAttribute('open', '');
+    it.scrollIntoView({ block: 'center' });
+  }, [named, there]);
+  if (refused) return <NotHere why={`${refused[0].toUpperCase()}${refused.slice(1)}.`} />;
+  const quietly = (job: Promise<void>) => void job.catch(() => { /* the line above says that the site is away */ });
+  return (
+    <main className="director-page">
+      <TalkList said={said} earlier={earlier} standing={standing} sending={sending} onOlder={deeds.older} onAgain={(one) => void deeds.send(one)} onDrop={(one) => outbox.drop(one.id)} />
+      <div className="talk-dock">
+        {standing?.trouble && <TroubleLine of={standing.trouble} onAgain={standing.state === 'working' ? undefined : () => quietly(deeds.again())} />}
+        <Questions asked={standing?.asked ?? []} onAnswer={deeds.answer} />
+        <NowLine standing={standing} lost={lost} onStop={() => quietly(deeds.stop())} onStopOne={(id) => quietly(deeds.stopOne(id))} />
+        <WritingBox from={from} onSend={(one) => { outbox.add(one); void deeds.send(one); }} />
+      </div>
+    </main>
+  );
+}
+
+export const DirectorPage = ({ route }: { route: Pick<Route, 'query'> }) =>
+  production.readonly ? <NotHere why="This site was started for reading only." /> : <OpenTalk route={route} />;

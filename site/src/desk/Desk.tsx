@@ -7,6 +7,7 @@ import type { Route } from '../route.ts';
 import type { Seenness } from '../seen.ts';
 import type { Steering } from '../steering.ts';
 import { CookingPage } from '../cooking/CookingPage.tsx';
+import { DirectorPage } from '../director/DirectorPage.tsx';
 import { DepartmentsPage } from '../departments/index.ts';
 import { ShelfPage } from '../heart/ShelfPage.tsx';
 import { HistoryPage } from '../history/HistoryPage.tsx';
@@ -26,7 +27,7 @@ interface Props { film: State; index: Index; route: Route; seen: Seenness; steer
 
 /** The page of each place in the table (places.ts), and behind the Library's rows a page of its own each. */
 const PAGES: Record<Place, (p: ViewProps) => ReactNode> = { 
-  now: NowPage, judge: JudgePage, history: HistoryPage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, library: LibraryPage,
+  now: NowPage, judge: JudgePage, history: HistoryPage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, library: LibraryPage, director: DirectorPage,
 };
 const BEHIND: Partial<Record<Route['view'], (p: ViewProps) => ReactNode>> = { words: WordsPlace, studio: StudioPage, made: MadeList, hearts: ShelfPage };
 

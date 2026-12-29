@@ -23,12 +23,13 @@ import { giveVerdict } from '../write/verdict.ts';
 import { answered, type Answers } from './answers.ts';
 import { pictureCache } from './cache.ts';
 import { inside } from './safe.ts';
+import type { DirectorDoor } from './director.ts';
 import type { Live } from './live.ts';
 import * as send from './send.ts';
 
-export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; folder: typeof showInFolder }
+export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; folder: typeof showInFolder; director: DirectorDoor }
 
-async function body(req: IncomingMessage, max = 36_000_000): Promise<any> {
+export async function body(req: IncomingMessage, max = 36_000_000): Promise<any> {
   const parts: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {

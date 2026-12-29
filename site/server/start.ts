@@ -12,7 +12,10 @@ try {
   const door = doorOf(process.env, port);
   const ctx = context(root);
   ctx.live.start();
+  // Its session ends with the site and is gone on with at the next start.
+  for (const end of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(end, () => { ctx.director.end(); process.exit(0); });
   serve(ctx, door).listen(port, door.host, () => {
+    ctx.director.begin(`http://${door.host}:${port}`);
     console.log(`Greenlight, ${name}: http://${door.host}:${port}${door.password ? ' (with the password)' : ' (this machine only)'}${readonly ? ', reading only' : ''}`);
   });
 } catch (e) {

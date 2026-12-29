@@ -13,7 +13,7 @@ It is for somebody who has a film in their head, a coding agent on their compute
 - **a memory:** what you loved, what you refused, in your own words, handed to every new maker
 - **a screening room:** a site on your own computer where you watch, draw on the picture, and answer
 
-Everything is a plain text file in your own folder. There is no account and no database, and Greenlight itself sends nothing anywhere.
+Everything is a plain text file in your own folder. There is no account and no database, and Greenlight itself sends nothing anywhere. Only the page "Director" of the site, if you use it, starts Claude Code on your computer, and that talks to Claude.
 
 ## Install
 
@@ -44,6 +44,8 @@ cd my-film
 3. **Lay down the first piece:** `greenlight new piece opening/fog "Fog, a lamp, and the sound of water leaving."`
 4. **`greenlight clock`** says what is missing next. The director runs it once an hour from here on.
 5. **Open the site:** `GREENLIGHT_PRODUCTION=path/to/my-film pnpm start` in `site/`. Work appears there when it is ready for you.
+
+**Or let the site hold the director.** Its page "Director" is one lasting talk with the director of the film, with no other program open. It needs [Claude Code](https://code.claude.com/docs/en/overview) on the same computer. Each person uses their own Claude login or API key, the one their Claude Code has; Greenlight never asks for it, keeps it or offers one: see [what the Agent SDK says about it](https://code.claude.com/docs/en/agent-sdk/overview).
 
 What happens then is told in [the life of a piece](docs/arrangement/the-life-of-a-piece.md).
 

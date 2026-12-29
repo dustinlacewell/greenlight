@@ -15,7 +15,7 @@ export function TabBar({ on, counts = {} }: { on: Place; counts?: Counts }) {
             <Icon name={p.icon} />
             {p.badge && !!counts[p.id] && <em className={p.badge}>{counts[p.id]}</em>}
           </span>
-          <span>{p.name}</span>
+          <span>{p.short ?? p.name}</span>
         </Link>
       ))}
     </nav>

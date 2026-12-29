@@ -1,5 +1,5 @@
 /**
- * Shift+1 to 7 the places, R a picture or a link (? shows them all), Esc one level up, J and K through the shots,
+ * Shift+1 to 8 the places, R a picture or a link (? shows them all), Esc one level up, J and K through the shots,
  * N to write, ctrl+z to take back. At the desk 1 to 4 alone are the marks, and the row of Judge has J and K for itself.
  */
 import { useEffect } from 'react';
