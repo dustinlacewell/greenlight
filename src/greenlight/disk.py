@@ -43,15 +43,45 @@ def _move(half, path, patience=5):
             time.sleep(.02)
 
 
-def append(path, text):
-    """One call to a file opened for appending: two who write at once do not mix."""
+def append_line(path, line):
+    """Adds to the end of a page, whole, while others do the same; a missing line end is put there. No lock is needed."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    f = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, 'O_BINARY', 0), 0o644)
-    try:
-        os.write(f, text.encode('utf-8'))
-    finally:
-        os.close(f)
+    _at_the_end(path, (line if line.endswith('\n') else line + '\n').encode('utf-8'))
+
+
+def _at_the_end(path, data, patience=5):
+    """Windows refuses while somebody puts a new page in the place of this one, so try for a moment."""
+    end = time.time() + patience
+    while True:
+        try:
+            return _append(path, data)
+        except PermissionError:
+            if time.time() > end:
+                raise
+            time.sleep(.02)
+
+
+if os.name == 'nt':
+    import _winapi
+
+    FILE_APPEND_DATA, SHARED_WITH_ALL, OPEN_OR_MAKE, NORMAL = 4, 7, 4, 0x80
+
+    def _append(path, data):
+        """O_APPEND looks for the end and then writes, in two steps, and loses lines when many write. A file opened
+        only for appending is placed at its end by Windows itself, in one step."""
+        handle = _winapi.CreateFile(str(path), FILE_APPEND_DATA, SHARED_WITH_ALL, 0, OPEN_OR_MAKE, NORMAL, 0)
+        try:
+            _winapi.WriteFile(handle, data)
+        finally:
+            _winapi.CloseHandle(handle)
+else:
+    def _append(path, data):
+        handle = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        try:
+            os.write(handle, data)
+        finally:
+            os.close(handle)
 
 
 @contextlib.contextmanager

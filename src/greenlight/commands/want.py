@@ -5,7 +5,7 @@
     greenlight want --sign JOB             yes: do it"""
 from greenlight.core import jobs
 from greenlight.core.pages import one_line, top
-from greenlight.disk import Refusal, append, read, rewrite
+from greenlight.disk import Refusal, append_line, read, rewrite
 
 TITLE = top('what makers want to do that nobody ordered', 'raw', 'recorded', 'written by greenlight want', 'Wants')
 
@@ -26,7 +26,7 @@ def run(production, args):
         raise Refusal('Say it in a sentence: greenlight want JOB "I want ..."')
     if not production.wants.exists():
         rewrite(production.wants, lambda text: text or TITLE)
-    append(production.wants, f'- [ ] {production.now()} | {args.job} | {words}\n')
+    append_line(production.wants, f'- [ ] {production.now()} | {args.job} | {words}\n')
     print('written down; the director sees it in greenlight clock')
 
 

@@ -15,7 +15,7 @@ from pathlib import Path
 from greenlight.commands._waiting import hearts
 from greenlight.core import sweep
 from greenlight.core.pages import top
-from greenlight.disk import append, read, rewrite
+from greenlight.disk import append_line, read, rewrite
 
 TITLE = top('what was cleaned away, and when', 'raw', 'computed', 'written by greenlight sweep', 'Swept')
 DAY = 86400
@@ -37,7 +37,7 @@ def run(production, args):
     bare(production)
     if not production.swept.exists():
         rewrite(production.swept, lambda text: text or TITLE)
-    append(production.swept, f'- {production.now()}: {len(gone)} files, {size / 1e6:.1f} MB\n')
+    append_line(production.swept, f'- {production.now()}: {len(gone)} files, {size / 1e6:.1f} MB\n')
     print(f'{len(gone)} removed')
 
 

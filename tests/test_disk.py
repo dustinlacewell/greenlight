@@ -6,18 +6,28 @@ import unittest
 from pathlib import Path
 
 import studio
-from greenlight.disk import Refusal, alone, append, mark, read, rewrite, write
+from greenlight.disk import Refusal, alone, append_line, mark, read, rewrite, write
 
 MANY = 40
 WRITER = '''
 import sys
 sys.path.insert(0, sys.argv[1])
-from greenlight.disk import append, rewrite
+from greenlight.disk import append_line, rewrite
 name, page, log = sys.argv[2:]
 for k in range(%d):
-    append(log, f"{name} {k}\\n")
+    append_line(log, f"{name} {k}\\n")
     rewrite(page, lambda text: text + f"{name} {k}\\n")
 ''' % MANY
+
+
+SPEAKER = '''
+import sys
+sys.path.insert(0, sys.argv[1])
+from greenlight.disk import append_line
+name, log = sys.argv[2:]
+for k in range(%d):
+    append_line(log, f"{name} {k}")
+''' % (5 * MANY)
 
 
 class Disk(unittest.TestCase):
@@ -35,6 +45,12 @@ class Disk(unittest.TestCase):
         self.assertEqual(sorted(read(log).split('\n')[:-1]), wanted)
         self.assertEqual({p.name for p in self.top.iterdir()}, {'page.md', 'log.md'})
 
+    def test_eight_speak_at_once_and_no_line_is_lost(self):
+        log = self.top / 'talk.md'
+        running = [subprocess.Popen([sys.executable, '-c', SPEAKER, str(studio.TOP / 'src'), name, str(log)]) for name in 'abcdefgh']
+        self.assertEqual([p.wait(60) for p in running], [0] * 8)
+        self.assertEqual(sorted(read(log).split('\n')[:-1]), sorted(f'{n} {k}' for n in 'abcdefgh' for k in range(5 * MANY)))
+
     def test_a_page_that_fails_stays_as_it_was(self):
         page = self.top / 'page.md'
         write(page, 'whole\n')
@@ -51,8 +67,8 @@ class Disk(unittest.TestCase):
 
     def test_a_missing_page_is_empty_and_the_same_file_has_the_same_mark(self):
         self.assertEqual(read(self.top / 'nothing.md'), '')
-        append(self.top / 'a/b.md', 'x')
-        write(self.top / 'c.md', 'x')
+        append_line(self.top / 'a/b.md', 'x')
+        write(self.top / 'c.md', 'x\n')
         self.assertEqual(mark(self.top / 'a/b.md'), mark(self.top / 'c.md'))
 
 

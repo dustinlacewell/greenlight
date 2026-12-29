@@ -12,7 +12,7 @@ import os
 import time
 
 from greenlight.core import order
-from greenlight.disk import append, read
+from greenlight.disk import append_line, read
 from greenlight.queue.lock import FileLock, is_held
 
 HOLDS = 'GREENLIGHT_HOLDS'      # set for what runs inside a turn, so that it does not wait for itself
@@ -75,7 +75,7 @@ class Line:
         finally:
             del os.environ[HOLDS]
             held = self.clock() - mine['since']
-            append(self.log, json.dumps(dict(who=who, what=what, began=round(mine['since']), waited=round(mine['since'] - mine['came'], 1), held=round(held, 1))) + '\n')
+            append_line(self.log, json.dumps(dict(who=who, what=what, began=round(mine['since']), waited=round(mine['since'] - mine['came'], 1), held=round(held, 1))) + '\n')
             lock.close()
 
     def _wait(self, who, what, behind, say):
