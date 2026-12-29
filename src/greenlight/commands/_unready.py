@@ -1,9 +1,10 @@
-"""Why a job may not be handed in yet. Empty: the maker began, wanted something, learned something, and changed something."""
+"""Why the review gate stays shut. Empty: the maker began, wanted something, handed in, and the department keeps its journal and exam."""
 import re
 from datetime import datetime, timedelta
 
 from greenlight.commands._begun import NOBODY
-from greenlight.core import jobs, lookbacks
+from greenlight.commands._hand_ins import account, newest
+from greenlight.core import jobs
 from greenlight.disk import mtime, read
 
 EXAM_AFTER_JOBS = 3
@@ -18,25 +19,18 @@ def unready(production, job):
     out = []
     if not any(w.job == job for w in jobs.wants(read(production.wants))):
         out.append(f'the maker wanted nothing of their own: greenlight want {job} "I want ..."')
-    out += look_back(production, job, since)
+    out += handed_in(production, job, since)
     for department in begun.departments:
         out += journal(production, department, since) + exam(production, department)
     return out
 
 
-def look_back(production, job, since):
-    page = production.look_back(job)
-    text = read(page)
-    if not text or mtime(page) < since:
-        return [f'no look-back of this job: greenlight look-back {job}']
-    out = list(lookbacks.unfinished(text))
-    named = [production.page_named(f) for f in lookbacks.changed_files(text)]
-    changed = [f for f in named if f and f != page.resolve() and mtime(f) >= since]
-    if not changed and not lookbacks.learned_nothing(text):
-        out.append('the look-back names no file that was really changed since the job began: "changed: FILE". '
-                   'A lesson counts when the next maker is handed a different page, check or tool. '
-                   'If there was nothing to learn, say why: "Nothing new: ..."')
-    return out
+def handed_in(production, job, since):
+    """The hand-in looked at the look-back and at what it changed; here it only has to be there."""
+    last = newest(production, job)
+    if last and production.when(last['at'][:16]).timestamp() >= since:
+        return []
+    return [f'nothing of this job was handed in: greenlight hand-in {job} FILE', *account(production, job).lacks]
 
 
 def journal(production, department, since):

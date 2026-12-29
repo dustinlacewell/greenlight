@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 import studio
-from greenlight.disk import read, write
+from greenlight.disk import mark, read, write
 
 FILM = 'studio/output/harbour/first-boat/tilt-1.mp4'
 SAW = 'A boat stands in the mud, a rope pulls tight, and then the boat lies down slowly on its side while nobody is there to see it.'
@@ -77,14 +77,16 @@ class Life(studio.Studio):
         self.no('room', 'harbour/first-boat', 'hear', 'sound', '--called', '--wait', 0)
 
         said = self.no('gate', 'review', 'boat-fall', *LOOKED)
-        for wanted in ('wanted nothing', 'no look-back', 'journal'):
+        for wanted in ('wanted nothing', 'nothing of this job was handed in', 'no look-back', 'journal'):
             self.assertIn(wanted, said)
         self.yes('want', 'boat-fall', 'I want the rope to sing before anybody sees it.')
+        self.film()
         self.look_back()
+        self.assertIn('not handed in', self.no('sent', FILM, 'The boat falls, a first try, still rough'))
+        self.yes('hand-in', 'boat-fall', FILM)
         self.yes('gate', 'review', 'boat-fall', *LOOKED)
         self.yes('board', 'boat-fall', 'back')
 
-        self.film()
         note = 'The boat falls, a first try; the mud is a stand-in'
         self.assertIn('greenlight gate show', self.no('sent', FILM, note))
         self.assertIn('SHUT', self.no('gate', 'show', FILM, 'NO: I have not watched it yet', *SHOWN[1:]))
@@ -112,6 +114,8 @@ class Life(studio.Studio):
         self.change(page, 'What is different for the next maker? Name the file: a page, a check or a tool.', f'changed: `{lesson.split("departments/")[-1]}`')
         self.change(page, 'one line each, `- [ ] DEPARTMENT: what and why`', '\n- [ ] sound: spread the blow over a fifth of a second')
         self.change(page, 'We learned ..., so from now on ...', 'We learned that a heavy thing lands on one end, so from now on every fall has two moments.')
+        self.write('studio/stock/matter/hull/card.md', '# A hull that lands on one end\n')
+        self.change(page, 'Won: ... -> kept: ...', 'Won: a hull that lands on one end first -> kept: `stock/matter/hull`')
         self.change('studio/departments/motion/journal.md', 'NOBODY HAS WRITTEN HERE YET', 'Written by the first maker')
         self.yes('look-back', 'boat-fall')
         self.assertIn('spread the blow', self.yes('begin', 'boat-blow', 'harbour/first-boat', 'sound'))
@@ -122,6 +126,7 @@ class Life(studio.Studio):
         self.seen()
         self.yes('gate', 'show', FILM, *SHOWN)
         self.film('another film')
+        write(self.top / self.moved('studio/departments/production/open/hand-ins/1.json'), json.dumps({'job': 'x', 'files': [{'path': FILM, 'mark': mark(self.top / FILM)}]}))
         self.assertIn('another', self.no('sent', FILM, 'The boat falls, a second try, still rough'))
 
     def test_a_production_has_its_own_words_for_strangers(self):

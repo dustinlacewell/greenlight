@@ -1,11 +1,11 @@
-"""What a maker learned from a job, and what others were asked to change.
+"""What a maker learned and won in a job, and what others were asked to change.
 
     greenlight look-back JOB                lays down the page to fill in, or says what it still lacks
     greenlight look-back                    every open line that asks something of a department
     greenlight look-back --of DEPARTMENT    the open lines of one department
 
 Answer an open line with `greenlight answer SIGN "changed: FILE"`."""
-from greenlight.commands._unready import look_back
+from greenlight.commands._hand_ins import account
 from greenlight.core import jobs, lookbacks
 from greenlight.core.signs import sign
 from greenlight.disk import Refusal, read, write
@@ -30,8 +30,8 @@ def run(production, args):
         write(page, lookbacks.form(args.job, production.now().split()[0]))
         print(f'Fill in {production.shown(page)}, then call this again.')
         return 0
-    missing = look_back(production, args.job, production.when(begun.at).timestamp())
-    print(*(missing or ['It is whole.']), sep='\n')
+    missing = account(production, args.job).lacks
+    print(*(missing or [f'It is whole. Hand in the piece with it: greenlight hand-in {args.job} FILE']), sep='\n')
     return bool(missing)
 
 

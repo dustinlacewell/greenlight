@@ -1,4 +1,5 @@
 """What was won once is still there in the next piece, or it does not go out."""
+import json
 import re
 import shutil
 import tempfile
@@ -7,7 +8,7 @@ from pathlib import Path
 
 import studio
 from greenlight.core import masters
-from greenlight.disk import read
+from greenlight.disk import mark, read
 
 PIECE, WHY = 'studio/output/harbour/quay/new.png', 'the fall is hidden behind the wall here'
 BOAT = '''---
@@ -64,6 +65,8 @@ class Masters(studio.Studio):
         self.write('studio/masters/boat.md', BOAT)
 
     def sent(self):
+        kept = {'job': 'x', 'files': [{'path': PIECE, 'mark': mark(self.top / PIECE)}]}
+        self.write('studio/departments/production/open/hand-ins/1.json', json.dumps(kept))
         return self.no('sent', PIECE, 'The boat from the quay, a first and still rough try')
 
     def answer(self, *words, says='no'):

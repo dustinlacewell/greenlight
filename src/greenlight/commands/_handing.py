@@ -125,5 +125,7 @@ def own_words(production, job, where, _):
 2. Look for what we have already: greenlight find WORDS
 3. Speak with the others: greenlight room {where if where != "-" else "AREA/PIECE"} say {job} "..."
 4. Change one page, check or tool so that the next maker starts further on. Your own layer is {production.shown(production.departments)}/DEPARTMENT/.
-5. Write down what you learned: greenlight look-back {job}
-6. Rewrite the journal of your department where it is no longer true.''')
+5. Lay down what you won, every new look, trick or tool, where the next maker can call it: greenlight new stock KIND/NAME "what it is", or the master of the thing.
+6. Write down what you learned: greenlight look-back {job}
+7. Rewrite the journal of your department where it is no longer true.
+8. Hand in the piece: greenlight hand-in {job} FILE. It says no while one of these is missing.''')

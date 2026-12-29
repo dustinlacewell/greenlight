@@ -133,6 +133,8 @@ class Production:
     @property
     def look_backs(self): return self.open / 'look-backs'
     @property
+    def hand_ins(self): return self.open / 'hand-ins'
+    @property
     def board(self): return self.open / 'board.md'
     @property
     def begun(self): return self.open / 'begun.md'
@@ -209,12 +211,24 @@ class Production:
         return path.relative_to(self.top).as_posix() if path.is_relative_to(self.top) else path.as_posix()
 
     def page_named(self, name):
-        """A file as a maker names it: from the top, from the departments, or from the folder above them. None: no such file"""
-        for start in (self.top, self.departments, self.departments.parent):
-            full = (start / name).resolve()
-            if full.is_file() and full.is_relative_to(self.top):
-                return full
+        """A file as a maker names it: from the top, from the departments, or from the folder above departments, stock or masters. None: no such file"""
+        for start in (self.top, self.departments, self.departments.parent, self.stock.parent, self.masters.parent):
+            for full in ((start / name).resolve(), (start / name / 'card.md').resolve()):     # a thing in stock may be named by its folder
+                if full.is_file() and full.is_relative_to(self.top):
+                    return full
         return None
+
+    def hands_on(self, path):
+        """Is this a page, a check or a tool that the next maker is handed? A journal, an exam and the open work are not."""
+        path = Path(path).resolve()
+        if path.is_relative_to(self.departments):
+            inside = path.relative_to(self.departments).parts
+            return 'open' not in inside and inside[-1] != 'journal.md' and not any(p.startswith('exam') for p in inside[1:])
+        return self.keeps(path)
+
+    def keeps(self, path):
+        """Does it lie where a thing that was won stands ready for others?"""
+        return any(Path(path).resolve().is_relative_to(home) for home in (self.stock, self.masters))
 
     # ---- areas and pieces
     def area_names(self):

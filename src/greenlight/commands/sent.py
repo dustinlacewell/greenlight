@@ -4,7 +4,7 @@
     greenlight sent                       what waits for the patron's word
 
 A choice between two or three: send them one after the other with notes that begin with `Option 1: Name.`, `Option 2: Name.`"""
-from greenlight.commands import _masters, _sight
+from greenlight.commands import _hand_ins, _masters, _sight
 from greenlight.commands._waiting import waiting
 from greenlight.core import gates, verdicts
 from greenlight.core.pages import one_line, top
@@ -41,6 +41,8 @@ def refuse(production, path, name, note):
         raise Refusal(f'{name} was shown on {before[0].at} and is another file now. What was shown is never written over: give the new one a new name.')
     if before:
         raise Refusal(f'{name} was shown already, on {before[0].at}.')
+    if not _hand_ins.stands(production, path):
+        raise Refusal(f'It was not handed in. Its maker looks back first: greenlight hand-in JOB {name}')
     if lost := _masters.shut(production, path, name):
         raise Refusal('\n- '.join(['Not everything that was won is still there:', *lost]))
     if not gates.is_open(read(production.gates), 'show', name):

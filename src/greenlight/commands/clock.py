@@ -6,6 +6,7 @@ import shutil
 
 from greenlight.commands import _also
 from greenlight.commands._begun import NOBODY
+from greenlight.commands._hand_ins import records
 from greenlight.commands._open_lines import open_lines
 from greenlight.commands._unready import EXAM_AFTER_JOBS, EXAM_EVERY_DAYS, days_since_exam
 from greenlight.commands._waiting import waiting
@@ -46,6 +47,7 @@ def parts(production):
     yield 'TO BEGIN WITH', beginning(production)
     yield f'{production.patron.upper()} SPOKE. When something came of it: greenlight answer SIGN "what"', (x for x in lines if x.kind != 'asked')
     yield 'JOBS IN HAND', (f'{r.who} at {r.place}, {r.stage}{late(production, r)}' for r in running)
+    yield 'HANDED IN, AND YOU HAVE NOT REVIEWED IT: greenlight gate review JOB', unreviewed(production)
     yield 'MAKERS WANT, AND YOU HAVE NOT SIGNED', (f'{w.job}: {w.words}' for w in jobs.wants(read(production.wants)) if not w.signed and production.counts(w.at))
     yield 'ASKED OF DEPARTMENTS, answered the same way', (x for x in lines if x.kind == 'asked')
     yield 'DEPARTMENTS THAT DO NOT GROW', silent(production)
@@ -55,6 +57,15 @@ def parts(production):
     yield 'THE HOUR AND THE DRIVE', house(production)
     for title, command in production.settings['also']['clock'].items():
         yield title, _also.lines(production, command)
+
+
+
+def unreviewed(production):
+    answered = read(production.gates)
+    for r in records(production):
+        review = gates.newest(answered, 'review', r['job'])
+        if production.counts(r['at'][:16]) and (not review or review[0] < r['at'][:16]):
+            yield f'{r["job"]}: {", ".join(f["path"] for f in r["files"])}'
 
 
 def house(production):

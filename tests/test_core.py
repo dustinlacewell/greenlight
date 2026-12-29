@@ -76,7 +76,8 @@ class Gates(unittest.TestCase):
 class LookBacks(unittest.TestCase):
     def test_the_empty_form_is_seen(self):
         form = lookbacks.form('boat', '2027-03-02')
-        self.assertTrue(list(lookbacks.unfinished(form)))
+        self.assertEqual(list(lookbacks.lacks(form, True, 1, 1)), ['the look-back is still the empty form'])
+        self.assertEqual((lookbacks.learned(form), lookbacks.won(form)), ('', []))
 
     def test_files_and_lines_for_others(self):
         text = 'changed: `a/b.md`, c.py\n- [ ] motion, light: later\n- [ ] nobody: lost\n- [x] sound: done'
@@ -84,8 +85,15 @@ class LookBacks(unittest.TestCase):
         self.assertEqual(lookbacks.open_lines(text, ['motion', 'light', 'sound']), ['- [ ] motion, light: later'])
 
     def test_nothing_new_needs_a_reason(self):
-        self.assertFalse(lookbacks.learned_nothing('Nothing new: all fine'))
-        self.assertTrue(lookbacks.learned_nothing('Nothing new: the page on ropes was right in every single point'))
+        self.assertFalse(lookbacks.nothing_new('Nothing new: all fine'))
+        self.assertTrue(lookbacks.nothing_new('Nothing new: the page on ropes was right in every single point'))
+
+    def test_what_was_won_and_learned(self):
+        text = ('- **Won:** a rope that sings before it moves -> kept: `stock/sound/rope`.\nWon: ropes -> kept: a.md\n'
+                '*We learned that ropes sing, so from now on they lead.*\n')
+        self.assertEqual(lookbacks.won(text), [('a rope that sings before it moves', 'stock/sound/rope')])
+        self.assertEqual(lookbacks.learned(text), 'We learned that ropes sing, so from now on they lead.')
+        self.assertEqual(lookbacks.learned('We learned a lot.'), '')
 
 
 class Talk(unittest.TestCase):
