@@ -46,6 +46,7 @@ import { FilmView } from './film/FilmView.tsx';
 import { FilmPhone } from './film/phone/FilmPhone.tsx';
 import { ScenePhone } from './film/phone/ScenePhone.tsx';
 import { ShotPhone } from './shot/phone/ShotPhone.tsx';
+import { Table } from './ui/table/Table.tsx';
 import { usePhone } from './ui/useNarrow.ts';
 
 /** The page, and the thing that is opened over it: both have the same film and the same way back. */
@@ -53,7 +54,7 @@ function Site({ film, lost }: { film: State; lost: boolean }) {
   const index = useMemo(() => indexOf(film), [film]);
   const steering = useSteering();
   const here = { film, index, steering };
-  return <HereProvider value={here}><Page {...here} lost={lost} /><Opened /><HeartKey /></HereProvider>;
+  return <HereProvider value={here}><Table /><Page {...here} lost={lost} /><Opened /><HeartKey /></HereProvider>;
 }
 
 function Page({ film, index, steering, lost }: Here & { lost: boolean }) {

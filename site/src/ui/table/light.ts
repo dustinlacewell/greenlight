@@ -1,0 +1,73 @@
+/**
+ * Lays the light of the picture that is looked at on the table (Table.tsx). The two small canvases take turns, so that one
+ * light passes into the next; their blur is the whole softness. The colour goes to every edge by `--glow` (colour.css).
+ */
+import { brightest, colourOf } from './brightest.ts';
+
+type Lamp = HTMLImageElement | HTMLVideoElement;
+const PICTURES = '#root :is(img, video)';
+const LOOK_MS = 400;
+const MOVES_MS = 160;
+/** the light reaches this much further than the picture */
+const WIDER = 1.42;
+const HIGHER = 1.75;
+
+const isFilm = (l: Lamp): l is HTMLVideoElement => l.tagName === 'VIDEO';
+const ready = (l: Lamp) => (isFilm(l) ? l.readyState > 1 : l.complete && l.naturalWidth > 0);
+
+export function lightRoom(spill: HTMLElement): () => void {
+  const sheets = [...spill.querySelectorAll('canvas')];
+  const pens = sheets.map((s) => s.getContext('2d', { willReadFrequently: true })!);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let lamp: Lamp | undefined;
+  let shown = '';
+  let top = 0;
+
+  const follow = () => {
+    if (!lamp?.isConnected) return;
+    const b = lamp.getBoundingClientRect();
+    const [w, h] = [b.width * WIDER, b.height * HIGHER];
+    spill.style.width = `${w}px`;
+    spill.style.height = `${h}px`;
+    spill.style.transform = `translate(${b.left - (w - b.width) / 2}px, ${b.top - (h - b.height) / 2}px)`;
+  };
+  const paint = (l: Lamp) => {
+    try {
+      pens[top].drawImage(l, 0, 0, 32, 14);
+      const colour = colourOf(pens[top].getImageData(0, 0, 32, 14).data);
+      if (colour) document.documentElement.style.setProperty('--glow', `rgb(${colour.join(' ')})`);
+    } catch { /* a picture from elsewhere gives no light */ }
+  };
+  const look = () => {
+    if (document.hidden) return;
+    const all = [...document.querySelectorAll<Lamp>(PICTURES)];
+    const next = all[brightest(all.map((l) => l.getBoundingClientRect()), innerWidth, innerHeight)];
+    const name = next?.currentSrc ?? '';
+    if (!next) {
+      lamp = undefined; shown = '';
+      sheets.forEach((s) => s.classList.remove('on'));
+      document.documentElement.style.removeProperty('--glow');
+    } else if ((next !== lamp || name !== shown) && ready(next)) {
+      lamp = next; shown = name; top ^= 1;
+      paint(next);
+      sheets[top].classList.add('on');
+      sheets[top ^ 1].classList.remove('on');
+    }
+    follow();
+  };
+  const moves = () => { if (lamp && isFilm(lamp) && !lamp.paused && !still.matches && !document.hidden) paint(lamp); };
+
+  let asked = 0;
+  const onScroll = () => { asked ||= requestAnimationFrame(() => { asked = 0; follow(); }); };
+  const timers = [setInterval(look, LOOK_MS), setInterval(moves, MOVES_MS)];
+  // Scrolling is heard on its way down: what scrolls is a part of the page, never the page.
+  addEventListener('scroll', onScroll, { capture: true, passive: true });
+  addEventListener('resize', onScroll);
+  look();
+  return () => {
+    timers.forEach(clearInterval);
+    cancelAnimationFrame(asked);
+    removeEventListener('scroll', onScroll, { capture: true });
+    removeEventListener('resize', onScroll);
+  };
+}

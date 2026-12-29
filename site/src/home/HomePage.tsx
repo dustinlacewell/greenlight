@@ -1,7 +1,6 @@
 /**
- * Home. Its regions at the desk: at the top the film as a row of windows; in the middle the feed; at the right who is at
- * work, and beneath it the days, which stay in sight while the feed goes by. On a narrower desk and on a phone it is one
- * column: the film, who is at work, the feed; the days are a page of their own behind the sign at the top.
+ * Home. Its regions at the desk: in the middle the feed; at the right who is at work, and beneath it the days, which
+ * stay in sight while the feed goes by. On a narrower desk and on a phone it is one column: who is at work, the feed; the days are a page of their own behind the sign at the top.
  */
 import { useState } from 'react';
 import { DAYS } from '../history/address.ts';
@@ -14,7 +13,6 @@ import { AtWork } from './AtWork.tsx';
 import { dayAsked } from './address.ts';
 import { DaysAside } from './DaysAside.tsx';
 import { Feed } from './Feed.tsx';
-import { Windows } from './Windows.tsx';
 import '../styles/home.css';
 
 export function HomePage({ route }: { route: Route }) {
@@ -36,7 +34,6 @@ export function HomePage({ route }: { route: Route }) {
   const working = efforts.efforts && <AtWork efforts={efforts.efforts} few={wide ? 5 : 2} tight={!wide} />;
   return (
     <div className="home" ref={setRoom}>
-      <div className="hm-top"><Windows /></div>
       <div className="hm-main">
         {!wide && working}
         {!wide && !phone && <Link className="hm-all" to={DAYS}>All days</Link>}

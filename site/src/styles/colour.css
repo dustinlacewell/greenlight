@@ -1,3 +1,5 @@
+/* the colour of the light that lies on the table now */
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #6d7488; }
 /* The one table of colours: what each says, one meaning each, one value for phone and desk (colour.md; the measures are
    there too). No other rule names a raw colour: test/colour.test.ts reads them all. */
 :root {
@@ -16,8 +18,16 @@
   /* a plain fact: three greys */
   --text: #ebebeb; --dim: #b4b4b4; --faint: #8f8f8f;
 
-  /* the room: grounds from the wall to the raised thing, a hairline, the edge of a button. Neutral, so pictures keep their colour */
-  --bg: #0d0d0d; --panel: #151515; --main: #1c1c1c; --raised: #242424; --high: #292929; --line: #2c2c2c; --edge: #404040;
+  /* the room is one dense matte black: grounds from the table to the raised thing, a hairline, the edge of a button. Neutral, so pictures keep their colour */
+  --bg: #0c0c0d; --panel: #131314; --main: #171718; --raised: #1e1e20; --high: #28282b; --line: #232325; --edge: #38383c;
+  /* It has no shine. Three things show it: its grain, the cut of its edges, and the light of the picture that lies on it (ui/table) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.075'/%3E%3C/svg%3E");
+  --lip: color-mix(in srgb, var(--glow) 34%, #ffffff1f);
+  --lit: linear-gradient(color-mix(in srgb, var(--glow) 9%, transparent), transparent 340px);
+  /* what one can take or press stands up; what holds something, or is chosen, is sunk */
+  --stands: inset 0 1px 0 var(--lip), inset 0 0 0 1px #ffffff08, inset 0 -1px 1px #000a, 0 1px 1px #000, 0 10px 22px -10px #000;
+  --sunk: inset 0 2px 5px #000, inset 0 0 0 1px #0009, 0 1px 0 color-mix(in srgb, var(--glow) 24%, #ffffff12);
+  --hole: #060607; --touch: #ffffff0c;
   /* words on gold or on white; white under the pointer */
   --ink: #141414; --bright: #ffffff;
   /* behind and over pictures */

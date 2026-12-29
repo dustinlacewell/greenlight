@@ -6,8 +6,8 @@
 .desk-rail .brand small { display: none; font-size: var(--t2); color: var(--dim); }
 .places { display: grid; align-content: start; gap: var(--s1); min-height: 0; overflow-y: auto; scrollbar-width: none; }
 .places a { position: relative; display: grid; justify-items: center; gap: 3px; padding: 10px 0 var(--s2); border-radius: 10px; font-size: var(--t1); line-height: 1.2; letter-spacing: -.01em; color: var(--dim); }
-.places a:hover { background: var(--raised); color: var(--text); }
-.places a.on { color: var(--text); font-weight: 650; background: var(--high); }
+.places a:hover { background: var(--touch); color: var(--text); }
+.places a.on { color: var(--text); font-weight: 650; background: var(--hole); box-shadow: var(--sunk); }
 .places i { position: absolute; top: 4px; left: calc(50% + 4px); min-width: 18px; padding: 0 5px; border-radius: 9px; font-style: normal; font-size: var(--t1); font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .places i.needs { background: var(--needs); color: var(--ink); }
 .places i.news { display: flex; align-items: center; gap: var(--s1); padding: 0 3px; background: var(--bg); color: var(--text); }
