@@ -66,10 +66,13 @@ class Life(studio.Studio):
         self.piece()
         self.yes('board', 'add', 'boat-fall', 'harbour/first-boat', 45, 'the fall in grey')
         handed = self.yes('begin', 'boat-fall', 'harbour/first-boat', 'motion')
+        copy = (self.top / 'cache/greenlight/begin/boat-fall.txt').read_text(encoding='utf-8')
+        self.assertIn(copy.strip(), handed, 'a window may cut a long text off: the whole lies in a file')
         for wanted in ('The sea goes out', 'A rope goes tight', 'What pushes', 'weight.md', 'greenlight look-back boat-fall'):
             self.assertIn(wanted, handed)
 
-        self.yes('room', 'harbour/first-boat', 'say', 'motion', 'sound: the hull touches at second two')
+        said = self.yes('room', 'harbour/first-boat', 'say', 'motion', 'sound: the hull touches at second two')
+        self.assertIn('said in ', said)
         self.assertIn('second two', self.yes('room', 'harbour/first-boat', 'hear', 'sound', '--called', '--wait', 0))
         self.no('room', 'harbour/first-boat', 'hear', 'sound', '--called', '--wait', 0)
 
