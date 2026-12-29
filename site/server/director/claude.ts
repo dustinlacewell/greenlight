@@ -1,5 +1,5 @@
 /**
- * The director as a Claude session, through the Claude Agent SDK. The only file that knows it, and it is loaded only when
+ * The director as a Claude session, through the Claude Agent SDK. It is loaded only when
  * the first words are sent. Login, model and permissions are Claude Code's own: nothing is allowed here beforehand, no key
  * is read, and what the program writes to its error line stays unwritten.
  */
@@ -25,6 +25,14 @@ function told(m: SDKMessage, held: { until?: number; error?: string; stopping: b
     return [{ is: 'works' }, ...m.message.content.flatMap((part): Heard[] =>
       part.type === 'text' && part.text.trim() ? [{ is: 'says', words: part.text.trim() }]
         : part.type === 'tool_use' ? [{ is: 'does', tool: part.name, input: (part.input ?? {}) as Record<string, unknown> }] : [])];
+  }
+  if (m.type === 'stream_event') {
+    if (m.parent_tool_use_id) return [];
+    // All that the steps before it brought is in: from here on it thinks about it.
+    if (m.event.type === 'message_start') return [{ is: 'thinks' }];
+    if (m.event.type !== 'content_block_start') return [];
+    const part = m.event.content_block;
+    return part.type === 'text' ? [{ is: 'writes' }] : part.type === 'tool_use' ? [{ is: 'writes', tool: part.name }] : [{ is: 'thinks' }];
   }
   if (m.type === 'rate_limit_event') {
     held.until = m.rate_limit_info.status === 'rejected' && m.rate_limit_info.resetsAt ? m.rate_limit_info.resetsAt * 1000 : undefined;
@@ -76,7 +84,7 @@ export const claude: Runner = async ({ folder, instructions, resume, model, neve
     prompt: words.all,
     options: {
       cwd: folder, resume, ...(model ? { model } : {}), env: directorsEnv(process.env),
-      permissionMode: neverAsks ? 'auto' : 'default', canUseTool: neverAsks ? nobodyAsked : asker(hear), disallowedTools: NOT_HERE,
+      permissionMode: neverAsks ? 'auto' : 'default', canUseTool: neverAsks ? nobodyAsked : asker(hear), disallowedTools: NOT_HERE, includePartialMessages: true,
       systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions },
     },
   });

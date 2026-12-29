@@ -15,11 +15,13 @@
 | `id` | `m-` and 12 signs. It names the message for good, also in the address `/director#ID`. |
 | `at` | when it was written, as in [the page heads](page-heads.md) |
 | `who` | `patron`, `director`, or `site`: what the site itself says of the talk |
-| `words` | as they were typed, with line breaks. The director writes simple Markdown. |
+| `words` | as they were typed, with line breaks. The director writes simple Markdown, and shows pictures, films and sounds in it (below). |
 | `kind` | missing for plain words. `question`: the director asks whether it may do something. `answer`: the yes or no to it. |
 | `to`, `yes` | only of an answer: the question it belongs to, and which it was. Where they chose not to be asked again, `words` says for what. |
 | `pictures` | pictures the patron sent with it: their paths, in the folder of [the marks](marks.md) |
 | `on` | what the patron points at: `thing` (as in [the notes](notes.md)), `file`, `second`. Each may be missing. |
+
+**What a message shows.** `![what one sees](studio/output/harbour/first-boat/tilt-2.mp4#t=12.4)`: a picture, a film or a sound of the production, by its path from the top. The words in the brackets stand beneath it and may be missing; `#t=` is the second a film begins at. Lines that follow one another are one group, up to 24 in a message. A line of nothing but paths in back quotes is read the same way, and a path inside a sentence is shown at the foot of the message. Addresses outside the production stay words.
 
 - **For readers:** the order of the lines is the order of the talk; `at` has no seconds. Skip a line that is not JSON: a computer that lost its power leaves half of one. Keep keys you don't know.
 - **A question without an answer** was never decided: the director or its program stopped before. It is not open any more once the director's program has started again.

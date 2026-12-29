@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import type { Asked, News, Point, Said, Standing, TroubleKind } from '../../shared/director.ts';
 import { clockText } from '../write/notes.ts';
 import { afterCut, firstWords, handed } from './hand.ts';
-import { asking, doing, openSigns } from './in-words.ts';
+import { asking, doing, openSigns, writing } from './in-words.ts';
 import { cutOff, type Keeper, type Kept, type Talk } from './keep.ts';
 import { masked } from './mask.ts';
 import type { MomentOf } from './moment.ts';
@@ -93,6 +93,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     if (h.is === 'rests' || h.is === 'trouble' || h.is === 'ended') turnEnds?.();
     if (h.is === 'session') keep({ session: h.id });
     else if (h.is === 'works') stand({ state: 'working', trouble: undefined });
+    else if (h.is === 'thinks') stand({ state: 'working', doing: undefined });
+    else if (h.is === 'writes') stand({ state: 'working', doing: writing(h.tool) });
     else if (h.is === 'says') write({ who: 'director', words: h.words });
     else if (h.is === 'does') stand({ state: 'working', doing: masked(doing(h.tool, h.input, root)) });
     else if (h.is === 'atWork') { stand({ atWork: h.list }); keep({ makers: h.list.filter((t) => t.maker).map((t) => t.what) }); }
@@ -136,11 +138,12 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   /** Hands over all that has no answer yet, or only `one` where a session runs already. */
   async function handOver(one?: Said): Promise<void> {
     const ran = !!session;
+    const atIt = ran && standing.state === 'working';
     stand({ state: 'working', trouble: undefined });
     const here = await running();
     if (!here) return;
     // A film that cannot be read keeps no words back.
-    const theirs = await Promise.all((ran && one ? [one] : unanswered(talk.read())).map(async (s) => handed(s, s.on && await moment(s.on).catch(() => undefined))));
+    const theirs = await Promise.all((ran && one ? [one] : unanswered(talk.read())).map(async (s) => handed(s, s.on && await moment(s.on).catch(() => undefined), atIt)));
     if (session !== here) return;
     const words = [before, ...theirs].filter(Boolean).join('\n\n');
     before = '';

@@ -1,4 +1,4 @@
-/** Under the words: the pictures that go with them, small, in one line that scrolls sideways, each with its way off. */
+/** Above the words: the pictures that go with them, small, in one line that scrolls sideways, each with its way off. */
 import { useEffect, useState } from 'react';
 import { Icon } from '../deck/icons.tsx';
 import { getPicture } from './store.ts';
@@ -28,7 +28,7 @@ function One({ id, n, onOff, onLost }: { id: string; n: number; onOff: () => voi
 export function PictureRow({ pics }: { pics: Pictures }) {
   if (!pics.any && !pics.busy && !pics.wrong) return null;
   return (
-    <div className="pics-under">
+    <div className="pics-with">
       {(pics.any || pics.busy) && (
         <ul className="pics" data-sideways aria-label="Pictures that go with your words">
           {pics.ids.map((id, i) => <One key={id} id={id} n={i + 1} onOff={() => pics.remove(id)} onLost={() => pics.remove(id, 'This browser has lost one of the pictures. Put it in again.')} />)}

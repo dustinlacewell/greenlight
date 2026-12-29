@@ -1,4 +1,4 @@
-/* The pictures that go with their words: the quiet button at the end of the field, and the row under it. It is set after
+/* The pictures that go with their words: the quiet button at the end of the field, and the row above it. It is set after
    the sheets of the fields, because it stands around each of them. */
 .pic-field { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
 .pic-line { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
@@ -7,10 +7,10 @@
   background: none; border: 0; border-radius: 8px; color: var(--dim); }
 .pic-field.pic-field .pic-add:is(:hover, :focus-visible) { background: none; color: var(--press); }
 /* Beside a field that has grown, a button keeps its own height. */
-:has(> .pic-field > .pics-under) > button { align-self: start; min-height: 44px; }
+:has(> .pic-field > .pics-with) > button { align-self: end; min-height: 44px; }
 
-.pics-under { min-width: 0; display: grid; gap: var(--s1); }
-.pics-under p { margin: 0; font-size: var(--t2); line-height: 1.35; color: var(--text); }
+.pics-with { min-width: 0; display: grid; gap: var(--s1); }
+.pics-with p { margin: 0; font-size: var(--t2); line-height: 1.35; color: var(--text); }
 .pics { display: flex; gap: var(--s2); min-width: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .pics::-webkit-scrollbar { display: none; }
 .pics > li { position: relative; flex: none; width: 72px; height: 60px; border-radius: 8px; overflow: hidden; background: var(--well); }

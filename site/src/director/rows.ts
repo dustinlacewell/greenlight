@@ -1,11 +1,11 @@
 /** The talk as it stands on the page: days between the messages, and each question together with its answer. Pure. */
 import type { Said, Standing } from '../../shared/director.ts';
-import { filmPaths } from './named.ts';
+import { partsOf, type Part } from './parts.ts';
 
 export interface Answered { one: Said; /** missing: never decided */ answer?: Said }
 export type Row =
   | { is: 'day'; key: string; ts: number }
-  | { is: 'words'; key: string; one: Said; ts: number; /** the same person goes on, within a few minutes */ goesOn: boolean; files: string[] }
+  | { is: 'words'; key: string; one: Said; ts: number; /** the same person goes on, within a few minutes */ goesOn: boolean; /** and nothing of theirs follows at once: the hour stands under this one */ ends: boolean; parts: Part[] }
   | { is: 'questions'; key: string; list: Answered[] }
   | { is: 'note'; key: string; one: Said; ts: number };
 
@@ -36,7 +36,9 @@ export function rowsOf(said: Said[], open: Set<string> = new Set()): Row[] {
       rows.push({ is: 'note', key: one.id, one, ts });
       last = undefined;
     } else {
-      rows.push({ is: 'words', key: one.id, one, ts, goesOn: last?.who === one.who && ts - timeOf(last.at) < NEAR, files: one.who === 'director' ? filmPaths(one.words) : [] });
+      const [before, goesOn] = [rows.at(-1), last?.who === one.who && ts - timeOf(last.at) < NEAR];
+      if (goesOn && before?.is === 'words') before.ends = false;
+      rows.push({ is: 'words', key: one.id, one, ts, goesOn, ends: true, parts: one.who === 'director' ? partsOf(one.words) : [{ is: 'text', text: one.words }] });
       last = one;
     }
   }

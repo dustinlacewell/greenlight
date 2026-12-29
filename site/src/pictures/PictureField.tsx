@@ -1,6 +1,6 @@
 /**
  * What gives a field its pictures. It stands around the field: paste and drop put a picture in, the quiet button at the
- * end of the field opens the photos, and the row of what goes with the words stands under it.
+ * end of the field opens the photos, and the row of what goes with the words stands above it.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { PictureButton } from './PictureButton.tsx';
@@ -25,8 +25,8 @@ export function PictureField({ pics, children, className = '', alone }: Props) {
   return (
     <div className={`pic-field ${className}`} onPaste={pics.onPaste} onDragOver={(e) => { if (carriesFiles(e)) e.preventDefault(); }}
       onDrop={(e) => { if (!carriesFiles(e)) return; e.preventDefault(); void pics.add([...e.dataTransfer.files]); }}>
-      <div className="pic-line">{children}<PictureButton pics={pics} /></div>
       <PictureRow pics={pics} />
+      <div className="pic-line">{children}<PictureButton pics={pics} /></div>
     </div>
   );
 }

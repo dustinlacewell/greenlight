@@ -47,9 +47,15 @@ One lasting talk with the director of this production. The first message starts 
 - **One production, one director.** Every site of the same production on this computer shows the same one. A session you opened yourself in Claude Code is not noticed.
 - **The site may end and start again.** The director and its makers work on, and the page finds them again. Its program ends by itself when no site has been there for ten minutes and nothing is in hand. After a new version of Greenlight or a change in `greenlight.json` it moves over as soon as nothing is in hand.
 - **When its program ends in the middle of work,** with the computer for example, the makers' work ends too. The director is told of it at the next start.
+- **What it shows.** It can put pictures, films and sounds of the production into the talk, one or many. A film plays there, a picture opens large.
+- **Your words while it works** reach it between two of its steps. The line over the writing box says whether it thinks, writes or runs a step.
 - **When it does not start,** `cache/greenlight/director/host.log` in the production says why.
 
 The talk lies in `studio/record/director.jsonl`: [its form](../docs/formats/directors-talk.md).
+
+## The week's tokens
+
+At the foot of the menu stands how far the tokens of your plan are ahead of an even pace up to the reset, or behind it. The bar is what is used; the mark on it is where an even pace would stand. The site asks Claude Code for it, at most every five minutes and only while a page is open. It opens a session for the question and says nothing to a model, so it costs no tokens. The account is the one the director uses. Without a plan that has a week, or without Claude Code, nothing is shown.
 
 ## Work on it
 

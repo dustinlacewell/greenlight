@@ -60,13 +60,15 @@ describe('the talk', () => {
   });
   it('takes words while he works, in one session, and the same message once', async () => {
     const play = player();
-    const { one } = open(play);
+    const { one, now } = open(play);
     one.say('One', { id: id(1) });
     one.say('Two', { id: id(2) });
     one.say('Two', { id: id(2) });
     await soon(() => expect(play.last?.sent.join()).toContain('Two'));
     one.say('Three', { id: id(3) });
-    await soon(() => expect(play.last.sent.at(-1)).toBe('Three'));
+    await soon(() => expect(play.last.sent.at(-1)).toMatch(/^Three\n\n\[The site: they wrote this while you work/));
+    const told = (h: Heard) => { play.last.hear(h); return now().doing; };
+    expect([told({ is: 'does', tool: 'Bash', input: {} }), told({ is: 'thinks' }), told({ is: 'writes', tool: 'Write' }), told({ is: 'writes' })]).toEqual(['Runs a command', undefined, 'Writes a file', 'Writes to you']);
     expect(play.starts).toHaveLength(1);
     expect(one.read()).toHaveLength(3);
     one.end();

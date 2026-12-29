@@ -65,7 +65,7 @@
 .cutroom.cutroom .sp-foot .sp-pen[aria-pressed=true] { background: var(--here); color: var(--on-here); }
 .cutroom.cutroom .sp-send { margin-left: auto; height: 34px; padding: 0 16px; border-radius: 9px; font-size: 14px; font-weight: 600; background: var(--text); color: var(--ink); }
 .cutroom.cutroom .sp-send:disabled { background: var(--grain), var(--raised); box-shadow: var(--stands); color: var(--faint); pointer-events: none; }
-.sp-box > .pics-under, .sp-box > .pics { margin: 0; padding: 4px 13px; }
+.sp-box > .pics-with, .sp-box > .pics { margin: 0; padding: 4px 13px; }
 .undo-line { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin: 8px 0 0; padding: 0 4px; font-size: 13.5px; }
 .undo-line span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cutroom.cutroom .undo-line button { flex: none; padding: 4px 8px; border-radius: 7px; font-weight: 700; }
