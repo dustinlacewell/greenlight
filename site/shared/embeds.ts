@@ -14,6 +14,9 @@ export interface Shown {
   meant?: boolean;
 }
 
+/** One thing that is shown keeps this name, however often its message is read. */
+export const keyOf = ({ file, at }: Shown): string => `${file}#${at ?? ''}`;
+
 /** The path as the site writes it; nothing where it is no picture, film or sound of this production. */
 export function mediaPath(written: string): string | undefined {
   const path = written.trim().replaceAll('\\', '/').replace(/^\.\//, '');

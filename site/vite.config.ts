@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import { productionFiles } from './server/http/plugin.ts';
 import { PORT } from './server/production.ts';
 
@@ -9,4 +9,5 @@ export default defineConfig({
   plugins: [react(), productionFiles(port)],
   server: { host: '127.0.0.1', port, strictPort: true, fs: { strict: true, allow: [import.meta.dirname] } },
   build: { outDir: 'dist' },
+  test: { setupFiles: ['test/alone.ts'] },
 });

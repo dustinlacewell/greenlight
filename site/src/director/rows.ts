@@ -60,6 +60,12 @@ export function joined(here: Said[], came: Said[]): Said[] {
   return fresh.length ? [...here, ...fresh] : here;
 }
 
+/** The line was mended and the newest page came whole: what had been read before it stays, and what plays there with it. */
+export function renewed(here: Said[], came: Said[]): Said[] {
+  const at = here.findIndex((s) => s.id === came[0]?.id);
+  return at > 0 ? [...here.slice(0, at), ...came] : came;
+}
+
 /** It is busy with something of its own: that stands at the foot of the talk, where its next words will come. */
 export const busy = (standing?: Standing): standing is Standing => standing?.state === 'working' && !standing.asked.length;
 

@@ -32,19 +32,12 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
   useEffect(() => { if (from) go(DIRECTOR, true); }, []);
   // A message named in the address, from a notice perhaps.
   const named = location.hash.slice(1);
-  const there = said.some((s) => s.id === named);
-  useEffect(() => {
-    const it = there && document.getElementById(named);
-    if (!it) return;
-    it.closest('details')?.setAttribute('open', '');
-    it.scrollIntoView({ block: 'center' });
-  }, [named, there]);
   if (refused) return <NotHere why={`${refused[0].toUpperCase()}${refused.slice(1)}.`} />;
   const trouble = standing && troubleShown(standing);
   const quietly = (job: Promise<void>) => void job.catch(() => { /* the line above says that the site is away */ });
   return (
     <main className="director-page">
-      <TalkList said={said} earlier={earlier} standing={standing} lost={lost} sending={sending} onOlder={deeds.older} onAgain={(one) => void deeds.send(one)} onDrop={(one) => outbox.drop(one.id)} />
+      <TalkList named={named} onNamed={() => go(DIRECTOR, true)} said={said} earlier={earlier} standing={standing} lost={lost} sending={sending} onOlder={deeds.older} onAgain={(one) => void deeds.send(one)} onDrop={(one) => outbox.drop(one.id)} />
       <div className="talk-dock">
         {standing && trouble && <TroubleLine of={trouble} onAgain={standing.state === 'working' ? undefined : () => quietly(deeds.again())} />}
         <Questions asked={standing?.asked ?? []} onAnswer={deeds.answer} />

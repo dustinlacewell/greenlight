@@ -1,5 +1,5 @@
 /** A message as it stands on the page: its words, and between them what it shows, each where the director put it. Pure. */
-import { mediaPath, takenOut, type Shown } from '../../shared/embeds.ts';
+import { keyOf, mediaPath, takenOut, type Shown } from '../../shared/embeds.ts';
 
 export type Part = { is: 'text'; text: string } | { is: 'shown'; of: Shown[] };
 
@@ -7,7 +7,6 @@ export type Part = { is: 'text'; text: string } | { is: 'shown'; of: Shown[] };
 const MOST = 24;
 const MOST_NAMED = 6;
 const CODE = /`([^`\n]+)`/g;
-const keyOf = ({ file, at }: Shown) => `${file}#${at ?? ''}`;
 
 /** The pictures, films and sounds a message names in back quotes. */
 export const namedIn = (words: string): string[] => [...new Set([...words.matchAll(CODE)].flatMap((m) => mediaPath(m[1]) ?? []))];

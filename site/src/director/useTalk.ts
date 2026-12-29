@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { TOKEN_HEADER, type News, type Said, type Standing } from '../../shared/director.ts';
 import { bring, settle } from '../pictures/bring.ts';
 import { outbox, type Outgoing } from './outbox.ts';
-import { joined } from './rows.ts';
+import { joined, renewed } from './rows.ts';
 
 export interface Talk {
   said: Said[];
@@ -32,8 +32,8 @@ export function useTalk(): Talk {
   const [lost, setLost] = useState(false);
   const [refused, setRefused] = useState('');
   const token = useRef('');
-  const first = useRef<string>(undefined);
-  first.current = said[0]?.id;
+  const held = useRef(said);
+  held.current = said;
 
   const deeds = useMemo<Deeds>(() => {
     async function post(what: string, body: object): Promise<any> {
@@ -61,7 +61,7 @@ export function useTalk(): Talk {
       stopOne: (id) => post('stop-one', { id }),
       again: () => post('again', {}),
       async older() {
-        const answer = await fetch(`${DOOR}earlier?before=${first.current}`);
+        const answer = await fetch(`${DOOR}earlier?before=${held.current[0]?.id}`);
         if (!answer.ok) return;
         const page = (await answer.json()) as { said: Said[]; earlier: boolean };
         setSaid((here) => joined(page.said, here));
@@ -77,8 +77,10 @@ export function useTalk(): Talk {
     function hear(news: News): void {
       if (news.token) token.current = news.token;
       if (news.standing) setStanding(news.standing);
-      if (news.said) setSaid((here) => (news.whole ? news.said! : joined(here, news.said!)));
-      if (news.earlier !== undefined) setEarlier(news.earlier);
+      const longer = !!news.whole && !!news.said && renewed(held.current, news.said).length > news.said.length;
+      if (news.said) setSaid((here) => (news.whole ? renewed : joined)(here, news.said!));
+      // Where more is held than came, it is known already whether there is anything before it.
+      if (news.earlier !== undefined && !longer) setEarlier(news.earlier);
       // What did not arrive goes once more, in its order, now that the line stands.
       if (news.whole) void (async () => { for (const one of outbox.all()) await deeds.send(one); })();
     }
