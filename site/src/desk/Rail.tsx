@@ -1,6 +1,6 @@
 /**
  * The rail at the left of the desk. Its regions, from the top: the name of the site and of the production; the places,
- * each with what it counts; at the foot the bell and "?". On Home the names stand beside the signs, elsewhere under them.
+ * each with what it counts; at the foot the bell and "?".
  */
 import type { State } from '../../shared/types.ts';
 import { production, SITE } from '../production.ts';
@@ -22,7 +22,7 @@ export function Rail({ film, place, lost, onHelp }: Props) {
   const counts = useCounts();
   return (
     <header className="desk-rail">
-      <Link to={HOME} className="brand" title={production.name || SITE} onClick={toTop}><b>{SITE}</b>{production.name && <small>{production.name}</small>}</Link>
+      <Link to={HOME} className="brand" title={production.name || SITE} onClick={toTop}><b>{SITE}</b></Link>
       <nav className="places" aria-label="The places">
         {PLACES.map((p, i) => (
           <Link key={p.id} to={p.to} title={`${p.title} (Shift+${i + 1})`} className={p.id === place ? 'on' : ''} aria-current={p.id === place ? 'page' : undefined} onClick={p.id === 'home' ? toTop : undefined}>
