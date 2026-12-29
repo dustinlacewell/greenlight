@@ -45,6 +45,7 @@ describe('what a maker says of a picture', () => {
   it('passes over rows of measurements and the names of files', () => {
     expect(saysOf('Numbers: 56 s (.85,.32,-.42), 60 (.89,.29), 62. Today the land lies on the sea and nobody sees the light. More.', new Set())).toMatch(/^Today the land lies/);
     expect(saysOf('`a-1.png`: eight pictures of it in `b.png`. Your two points are in now. More.', new Set())).toMatch(/^Your two points are in now/);
+    expect(saysOf('The harbour wall, old and new beside each other: try/wall-old-and-new.png.', new Set())).toBe('The harbour wall, old and new beside each other.');
     expect(saysOf('`a-1.png` 1 2 3 4 5 6 7', new Set())).toBeUndefined();
   });
 });

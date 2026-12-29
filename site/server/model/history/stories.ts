@@ -58,7 +58,7 @@ export const saysOf = (text: string, voices: Set<string>): string | undefined =>
   // The first sentence made of words: a row of measurements is for the colleagues, and one with a hole where a file stood reads badly.
   const starts = [0, ...[...all.matchAll(/[.!?]\s+(?=[A-Z"“])/g)].map((m) => m.index + m[0].length)].slice(0, 8);
   const some = starts.map((at) => sentence(all.slice(at), 200)).filter((s) => s.split(' ').length > 4 && (s.match(NUMBERS)?.length ?? 0) < 4);
-  const said = some.find((s) => !s.includes(HOLE)) ?? some[0]?.replaceAll(HOLE, '').replace(/\s+/g, ' ').trim();
+  const said = some.find((s) => !s.includes(HOLE)) ?? some[0]?.replaceAll(HOLE, '').replace(/[\s:,;]+(?=[.!?]|\s*$)/g, '').replace(/\s+/g, ' ').trim();
   return said && cap(said.replace(/^(?:Director|All|Everybody)[,:.] /i, ''));
 };
 
