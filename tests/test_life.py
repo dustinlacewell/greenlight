@@ -163,6 +163,15 @@ class Life(studio.Studio):
         for wanted in ('Two threads', 'what we found in old films', 'techniques/: 1 pages', 'must be better. It'):
             self.assertIn(wanted, handed)
 
+    def test_craft_and_this_film_stay_apart_and_both_are_handed_over(self):
+        self.piece()
+        self.write('studio/vision/departments/motion.md', '---\nwhat: motion here\nstate: argued\nbasis: argued\nfrom: x\n---\n# Motion\n\nNothing bounces here.\n')
+        said = self.yes('begin', 'one', 'harbour/first-boat', 'motion')
+        self.assertIn('===== motion IN THIS FILM =====\n# Motion\n\nNothing bounces here.', said)
+        self.assertNotIn('IN THIS FILM', self.yes('begin', 'two', 'harbour/first-boat', 'sound'))
+        self.write('studio/vision/departments/tailors.md', 'x')
+        self.assertIn('tailors.md speaks to a department that does not exist', self.no('place'))
+
     def test_programs_of_the_production_speak_in_the_clock_and_at_the_gate(self):
         self.film()
         python = Path(sys.executable).as_posix()
@@ -304,8 +313,8 @@ class Moved(Life):
     def lay_down(self):
         super().lay_down()
         settings = json.loads(self.page('greenlight.json'))
-        settings['paths'] = {'vision': 'film', 'areas': 'slate', 'verdicts': 'film/verdicts', 'departments': 'crew'}
-        for old, new in (('studio/verdicts', 'film/verdicts'), ('studio/areas', 'slate'), ('studio/departments', 'crew')):
+        settings['paths'] = {'vision': 'film', 'areas': 'slate', 'verdicts': 'film/verdicts', 'departments': 'crew', 'in_this_film': 'crew-here'}
+        for old, new in (('studio/vision/departments', 'crew-here'), ('studio/verdicts', 'film/verdicts'), ('studio/areas', 'slate'), ('studio/departments', 'crew')):
             (self.top / new).parent.mkdir(parents=True, exist_ok=True)
             shutil.move(self.top / old, self.top / new)
         for page in (self.top / 'studio/vision').iterdir():
@@ -315,7 +324,7 @@ class Moved(Life):
         outside = self.top.parent / 'settings.json'
         write(outside, json.dumps(settings))
         self.set('GREENLIGHT_CONFIG', str(outside))
-        self.was = {'studio/vision/': 'film/', 'studio/verdicts/': 'film/verdicts/', 'studio/areas/': 'slate/', 'studio/departments/': 'crew/'}
+        self.was = {'studio/vision/departments/': 'crew-here/', 'studio/vision/': 'film/', 'studio/verdicts/': 'film/verdicts/', 'studio/areas/': 'slate/', 'studio/departments/': 'crew/'}
 
     def moved(self, name):
         for old, new in getattr(self, 'was', {}).items():

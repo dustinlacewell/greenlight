@@ -85,6 +85,7 @@ def patron_said(production, _, where, __):
 def departments(production, _, __, names):
     for name in names:
         yield from section(f'YOUR DEPARTMENT: {name}', pages.body(read(production.department_card(name))))
+        yield from section(f'{name} IN THIS FILM', pages.body(read(production.in_this_film / f'{name}.md')))
         for kind, call in (('handbook', 'Pages to open when you need them'), ('checks', 'Checks before you hand in')):
             by_folder = {}
             for page in production.craft_pages(name, kind).values():
@@ -121,10 +122,13 @@ def lessons(production, _, __, names):
 
 
 def own_words(production, job, where, _):
+    yield from section('BEFORE YOU BEGIN', '''Look for what we have already: greenlight find WORDS . Say what you make, or what looks wrong, as you would say it to a friend. Ask in two or three wordings, and again whenever something looks wrong. If nothing fits, say so in the room: that is a gap.
+Is this KIND of thing new to us? Then look first how others have made it: papers, manuals, makers who talk about their work. Bring back causes and recipes with their sources, never code or pictures. No word about this film or its people goes into a search.
+Before a render that costs much: one still, and one stranger who says what they see. greenlight first-sight STILL''')
     yield from section('BEFORE YOU HAND IN', f'''1. Say what YOU want from this, that nobody ordered: greenlight want {job} "I want ..."
-2. Look for what we have already: greenlight find WORDS
+2. Look again for what we have: greenlight find WORDS
 3. Speak with the others: greenlight room {where if where != "-" else "AREA/PIECE"} say {job} "..."
-4. Change one page, check or tool so that the next maker starts further on. Your own layer is {production.shown(production.departments)}/DEPARTMENT/.
+4. Change one page, check or tool so that the next maker starts further on. Your own layer is {production.shown(production.departments)}/DEPARTMENT/. What holds only for this film goes into {production.shown(production.in_this_film)}/DEPARTMENT.md.
 5. Lay down what you won, every new look, trick or tool, where the next maker can call it: greenlight new stock KIND/NAME "what it is", or the master of the thing.
 6. Write down what you learned: greenlight look-back {job}
 7. Rewrite the journal of your department where it is no longer true.

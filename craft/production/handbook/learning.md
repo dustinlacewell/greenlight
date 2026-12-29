@@ -11,6 +11,7 @@ Makers do not remember. The next one knows only what it is handed. So a lesson c
 | What you learned is about | It goes into |
 |---|---|
 | how a thing is made, or why it works | `departments/D/handbook/`, one page for one question |
+| what holds for this film and need not hold for the next: its colours, what its patron refused | `vision/departments/D.md` |
 | what good looks like | `departments/D/checks/` |
 | a thing somebody can use as it is | `stock/` |
 | what the department can and can't do | `departments/D/journal.md` |

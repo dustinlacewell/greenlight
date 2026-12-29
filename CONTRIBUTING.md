@@ -4,7 +4,7 @@
 
 Your production learned something that would help any film. Then:
 
-1. Write it as a page of a department in your production: `studio/departments/DEPARTMENT/handbook/PAGE.md`. One page answers one question. Say what to do, why, and how one notices that it went wrong.
+1. Write it as a page of a department in your production: `studio/departments/DEPARTMENT/handbook/PAGE.md`. One page answers one question. What holds only for your film stands beside its vision, in `studio/vision/departments/DEPARTMENT.md`, and stays there. Say what to do, why, and how one notices that it went wrong.
 2. `greenlight offer PAGE --to PATH/TO/greenlight/craft`. It says no while the page still holds a name, a path, a day or words from your film. Tell a painful day as an invented example.
 3. Read it once more as a stranger. The check knows names, not stories.
 4. Open a pull request. Say in it where the lesson held: in one place, or in several.

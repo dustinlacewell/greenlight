@@ -28,7 +28,7 @@ def run(production, args):
     found = offer.leaks(text, names(production), said(production))
     problems = [f'line {n}: {what}: {words}' for n, what, words in found] + [f'the page {f}' for f in faults(text)]
     if problems:
-        raise Refusal('\n'.join([f'{name} still belongs to your film:', *problems]))
+        raise Refusal('\n'.join([f'{name} still belongs to your film. What holds only for it goes into {production.shown(production.in_this_film / department)}.md:', *problems]))
     craft = Path(args.to) if args.to else production.craft
     if not (craft / 'production/department.md').is_file() or craft.parent.name == 'greenlight' and not (craft.parent / 'pyproject.toml').is_file():
         raise Refusal('Where is your checkout of Greenlight? greenlight offer PAGE --to PATH/TO/greenlight/craft')

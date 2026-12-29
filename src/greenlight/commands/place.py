@@ -17,7 +17,7 @@ def arguments(parser):
 
 def run(production, args):
     print(f'{production.name}: {production.top}')
-    found = [*folders(production), *order(production), *pieces(production), *board(production), *masters(production), *(heads(production) if args.heads else [])]
+    found = [*folders(production), *for_departments(production), *order(production), *pieces(production), *board(production), *masters(production), *(heads(production) if args.heads else [])]
     for program in ('ffmpeg', 'ffprobe'):
         if not shutil.which(program):
             print(f'note: {program} is not installed; `films` and `first-sight` need it')
@@ -29,6 +29,12 @@ def folders(production):
     for name, folder in production.settings['paths'].items():
         if name in ('vision', 'departments') and not production.folder(name).is_dir():
             yield f'the folder for {name} is missing: {folder}'
+
+
+def for_departments(production):
+    for page in sorted(production.in_this_film.glob('*.md')):
+        if page.stem not in production.department_names() and page.stem != 'how-it-works':
+            yield f'{production.shown(page)} speaks to a department that does not exist, so nobody is handed it'
 
 
 def order(production):
@@ -72,7 +78,7 @@ def masters(production):
 
 
 def heads(production):
-    for top in (production.vision, production.departments, production.areas, production.knowledge, production.stock, production.masters, production.verdicts):
+    for top in (production.vision, *([] if production.in_this_film.is_relative_to(production.vision) else [production.in_this_film]), production.departments, production.areas, production.knowledge, production.stock, production.masters, production.verdicts):
         for page in sorted(top.rglob('*.md')):
             for fault in pages.faults(read(page)):
                 yield f'{production.shown(page)} {fault}'

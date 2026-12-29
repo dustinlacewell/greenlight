@@ -12,6 +12,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
   "paths": {
     "vision": "studio/vision",
     "departments": "studio/departments",
+    "in_this_film": "",
     "areas": "studio/areas",
     "knowledge": "studio/knowledge",
     "stock": "studio/stock",
@@ -38,6 +39,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `week`: the running week of a token budget, and how many per cent of it may be used by its end. `from`: per cent already used at the start. Empty: no pace is kept.
 - `paths`: folders, from the top of the production. Only the ones that differ need to be written.
 - `not_pieces`: names of folders inside an area that are no pieces, like `code` or `sketches`. `greenlight place` then asks for no row for them.
+- `paths.in_this_film`: one page for each department, `DEPARTMENT.md`: how it makes this film, and what need not hold for another. Empty: `departments/` in the folder of the vision.
 - `paths.output`: finished and half-finished things; those of a piece lie in `OUTPUT/AREA/PIECE/`.
 - `paths.shared_output`: where the copies of loved things (`hearts/`) and the pictures of departments and stock lie. Empty: in `output`, beside the areas.
 - `talks`: session files of the director's agent, from which `greenlight record` files the crew's conversations. Empty: nothing is filed.

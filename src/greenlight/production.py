@@ -17,6 +17,7 @@ DEFAULTS = {
     'paths': {
         'vision': 'studio/vision',
         'departments': 'studio/departments',
+        'in_this_film': '',
         'areas': 'studio/areas',
         'knowledge': 'studio/knowledge',
         'stock': 'studio/stock',
@@ -112,6 +113,10 @@ class Production:
     def knowledge(self): return self.folder('knowledge')
     @property
     def stock(self): return self.folder('stock')
+    @property
+    def in_this_film(self):
+        """One page for each department: what holds for this film and need not hold for another"""
+        return self.folder('in_this_film') if self.settings['paths']['in_this_film'] else self.vision / 'departments'
     @property
     def masters(self): return self.folder('masters')
     @property
@@ -224,7 +229,7 @@ class Production:
         if path.is_relative_to(self.departments):
             inside = path.relative_to(self.departments).parts
             return 'open' not in inside and inside[-1] != 'journal.md' and not any(p.startswith('exam') for p in inside[1:])
-        return self.keeps(path)
+        return self.keeps(path) or path.is_relative_to(self.in_this_film.resolve())
 
     def keeps(self, path):
         """Does it lie where a thing that was won stands ready for others?"""
