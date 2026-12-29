@@ -95,7 +95,7 @@ class TheHand(InAFolder):
     def test_inside_a_turn_that_has_ended_it_takes_its_own(self):
         outer = self.line.turn('outer', 'x')
         outer.__enter__()
-        hand = self.hand(look=0.)
+        hand = self.hand(look=-1)
         with hand:
             self.assertTrue(hand.turn.inside)
         was = os.environ[HOLDS]
@@ -106,7 +106,7 @@ class TheHand(InAFolder):
 
     def test_it_ends_between_two_launches_when_its_sender_is_gone(self):
         with sender.at_home(self.top, {}) as environment:
-            hand = self.hand(over=lambda: sender.is_gone(environment), look=0.)
+            hand = self.hand(over=lambda: sender.is_gone(environment), look=-1)
             with hand:
                 pass
         with self.assertRaises(SystemExit), hand:

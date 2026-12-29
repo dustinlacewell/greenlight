@@ -21,6 +21,7 @@ packages = [
   "greenlight.commands",
   "greenlight.video",
   "greenlight.queue",
+  "greenlight.queue.on_start",
   "greenlight.template",
   "greenlight.craft",
 ]

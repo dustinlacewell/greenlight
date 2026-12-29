@@ -41,6 +41,7 @@ DEFAULTS = {
         'memory': {'soft': 10, 'hard': 14},
         'living': [],
         'may_read_living': [],
+        'code': [],
     },
     'sweep': {'days': 2},
 }

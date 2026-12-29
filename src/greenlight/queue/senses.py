@@ -56,7 +56,7 @@ def _guid(text):
 
 
 class Heat:
-    """Degrees of the first card, from NVIDIA's driver library (docs.nvidia.com/deploy/nvml-api, nvmlDeviceGetTemperature)"""
+    """Degrees of the first card, from NVIDIA's driver library (docs.nvidia.com/deploy/nvml-api/api/group__nvmlDeviceQueries.html, nvmlDeviceGetTemperature)"""
     CORE = 0
 
     def __init__(self):

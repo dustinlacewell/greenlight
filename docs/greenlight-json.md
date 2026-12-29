@@ -33,7 +33,10 @@ It stands at the top of a production. `greenlight` looks for it from the current
     "share": 25,
     "old_lock": "",
     "ordinary": [],
-    "memory": {"soft": 10, "hard": 14}
+    "memory": {"soft": 10, "hard": 14},
+    "living": [],
+    "may_read_living": [],
+    "code": []
   },
   "sweep": {"days": 2},
   "site": {"port": 8791}
@@ -58,6 +61,9 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `queue.old_lock`: a file or folder that programs outside the line make while they use the card, like `cache/card.lock`. The line waits while somebody else has made it, puts its own there during each turn, and never removes one that isn't its own. Empty: there is none.
 - `queue.ordinary`: names of makers whose programs take ordinary turns from their next start, whatever `--own-turns` says; `["all"]` for everybody.
 - `queue.memory`: gigabytes of the card that all programs with their own turns may have together (`soft`), and how far one of them at a time may go beyond (`hard`). Below the size of the card: the screen and the program in an ordinary turn need room, too.
+- `queue.living`: folders with code that others change while a job waits. `greenlight card send` leads paths into them to the frozen copy. Empty: everything but the folders of `paths.output`, `paths.shared_output`, `paths.cache` and `paths.intake`.
+- `queue.may_read_living`: files and folders a job may read where they lie, because nobody changes them, like releases with a number.
+- `queue.code`: endings that count as code besides the usual ones (`greenlight/core/living.py`), like `".show"`.
 - `sweep.days`: how long a scratch file in `cache` stays after its last change before `greenlight sweep` may delete it.
 - `site.port`: where the site listens.
 

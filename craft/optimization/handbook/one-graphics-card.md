@@ -7,6 +7,7 @@ from: shared craft of Greenlight
 # One graphics card
 
 - **Everybody goes through the line:** `greenlight card run WHO "what" -- COMMAND`. Two renders at once are slower than one after the other, and when memory runs out both are gone.
+- **Send a frozen copy.** `greenlight card send WHO "what" PROGRAM.py -- ARGUMENTS`. Code that is changed while a job waits or runs can stop the card, and it needn't be you who changes it. Results go to the output or the cache by their full path: what a program writes beside itself lies in the copy.
 - **Hold it for minutes, not for hours.** Render in blocks and let others in between. A program in Python lets others in between two pictures with `turn.step_aside()` (`greenlight.queue.line`).
 - **Load before your turn, not in it.** With `--own-turns` a program loads and compiles while others draw, takes the card at its first launch and is off it two seconds after its last. It must draw through `greenlight.queue.hand`, every launch of it. Prove that first: the same picture both ways, bit for bit.
 - **Say it when you are quick.** `--quick 5` goes before the long ones. Hold the card three times as long, and your word doesn't count for seven turns.
