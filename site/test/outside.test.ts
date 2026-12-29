@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { certsOfCloudflare, refusal, type Keys } from '../server/http/access.ts';
 import { context, serve } from '../server/http/app.ts';
-import { doorOf, type Door } from '../server/http/guard.ts';
+import { admit, doorOf, fromHere, type Door } from '../server/http/guard.ts';
 import { outsideOf } from '../server/http/outside.ts';
 import { fixture } from './fixture.ts';
 
@@ -101,6 +101,43 @@ describe('who says they are here', () => {
     expect(opened).toEqual([]);
     expect(await ask('/api/folder', { ...local(), ...json, origin: `http://127.0.0.1:${door.port}` }, file)).toBe(200);
     expect(opened).toHaveLength(1);
+  });
+});
+
+/** What a tunnel hands on that hides where the request came from: the name the site has outside, and no word of a proxy. */
+const hidden = (said?: string): Headers => ({ host: HOST, ...(said === undefined ? {} : { 'cf-access-jwt-assertion': said }) });
+const ADDRESSES = ['/', '/judge', '/assets/x.js', '/api/state', '/api/words', '/api/events', '/api/studio/plan', '/api/file?p=studio/output/opening/quay-gate/door.png',
+  '/api/director', '/api/director/events', '/api/director/say', '/api/director/x/y', '/api/no-such-door'];
+
+describe('a tunnel that hides itself', () => {
+  it.each(ADDRESSES)('%s is refused without a token', async (path) => {
+    expect([await ask(path, hidden()), await ask(path, hidden('')), await ask(path, hidden(token({}, { key: other.privateKey })))]).toEqual([403, 403, 403]);
+  });
+  it('and opens with one', async () => expect([await ask('/', hidden(token())), await state(hidden(token()))]).toEqual([200, 200]));
+  it.each(ADDRESSES)('%s with a local name and the public one beside it is refused', async (path) => {
+    const forgeries: Headers[] = [{ 'x-forwarded-host': HOST }, { forwarded: `host=${HOST}` }, { 'x-original-host': HOST }, { cookie: 'a=b; CF_Authorization=x' }, { origin: `https://${HOST}` }];
+    for (const forged of forgeries) {
+      expect(await ask(path, { ...local(), ...forged })).toBe(403);
+    }
+  });
+  it.each(['/api/director/say', '/api/director/stop', '/api/note'])('nothing is sent to %s without a token', async (path) => {
+    const json = { 'content-type': 'application/json', origin: `https://${HOST}` };
+    expect([await ask(path, { ...hidden(), ...json }, {}), await ask(path, { ...local(), 'x-forwarded-for': '1.2.3.4', ...json }, {})]).toEqual([403, 403]);
+  });
+  it('a line of news and a web socket are refused as a page is', async () => {
+    const socket = { connection: 'Upgrade', upgrade: 'websocket', 'sec-websocket-version': '13', 'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==' };
+    for (const path of ['/', '/api/events', '/api/director/events']) {
+      expect([await ask(path, { ...hidden(), ...socket }), await ask(path, { ...hidden(), accept: 'text/event-stream' })]).toEqual([403, 403]);
+    }
+  });
+  it('is never at home, with a token or without', () => {
+    const port = door.port;
+    expect([hidden(), hidden(token()), { host: `${HOST}:${port}` }].map((h) => fromHere(h, port, '127.0.0.1'))).toEqual([false, false, false]);
+  });
+  it('a local name from another machine is refused, also with a token', async () => {
+    const from = async (h: Headers, address?: string) => (await admit('GET', h, door, address)).ok;
+    expect([await from(local(), '127.0.0.1'), await from(local(), '::1'), await from(local(), '192.168.1.7'), await from(local(), undefined),
+      await from({ ...local(), 'cf-access-jwt-assertion': token() }, '192.168.1.7')]).toEqual([true, true, false, false, true]);
   });
 });
 

@@ -36,15 +36,20 @@ function given(header: string | undefined): string | undefined {
   return pair ? pair.slice(pair.indexOf(':') + 1) : undefined;
 }
 
-/** Headers only a proxy adds: such a request came from elsewhere, whatever Host it names. */
-const proxied = (h: IncomingHttpHeaders) => Object.keys(h).some((k) => /^(cf-|x-forwarded-|x-real-ip$|forwarded$|via$|cdn-loop$)/.test(k));
+/** Headers only a proxy adds, and the cookie of the login: such a request came from elsewhere, whatever Host it names. */
+const PROXY = /^(cf-|x-forwarded|x-original-|x-real-ip$|x-client-ip$|true-client-ip$|forwarded$|via$|cdn-loop$)/;
+const proxied = (h: IncomingHttpHeaders) => Object.keys(h).some((k) => PROXY.test(k)) || /(^|;\s*)CF_Authorization=/i.test(h.cookie ?? '');
 
 const named = (h: IncomingHttpHeaders, port: number) => HOME.some((name) => (h.host ?? '').toLowerCase() === `${name}:${port}`);
 
-/** Whether this machine speaks to itself. `address` is the other end of the line: a Host alone is only a claim. */
+/**
+ * Whether this machine speaks to itself: the line comes from here, the Host is one of its own names, and nothing says
+ * that a proxy handed it on. All three, for a tunnel's line comes from here too. The name it has outside is never one of these.
+ */
 export const fromHere = (h: IncomingHttpHeaders, port: number, address: string | undefined): boolean =>
   /^(::ffff:)?127\.|^::1$/.test(address ?? '') && named(h, port) && !proxied(h);
 
+/** The one check before every address of the site: nothing is looked up, sent or done before it has said yes. */
 export async function admit(method: string, h: IncomingHttpHeaders, door: Door, address: string | undefined): Promise<Verdict> {
   const host = (h.host ?? '').toLowerCase();
   const here = fromHere(h, door.port, address);
