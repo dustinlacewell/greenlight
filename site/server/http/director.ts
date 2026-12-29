@@ -23,6 +23,8 @@ export const isDirectors = (path: string): boolean => path.startsWith(PATH);
 /** so many messages come with the page, and so many more each time they ask for older ones */
 const PAGE = 120;
 const BEAT = 25_000;
+/** so often it is looked whether a director that must be there is there */
+const LOOK = 60_000;
 const isName = (v: unknown): v is string => typeof v === 'string' && /^m-[0-9a-f]{12}$/.test(v);
 
 export interface Visitor { home: boolean; password: boolean }
@@ -43,6 +45,7 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
   const token = randomBytes(32).toString('hex');
   const lines = new Set<ServerResponse>();
   const talk = talkIn(root);
+  let watch: ReturnType<typeof setInterval> | undefined;
 
   function listen(res: ServerResponse): void {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' });
@@ -78,8 +81,12 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
   return {
     token,
     /** The director's program is looked for, and started where work was cut off. */
-    begin(): void { if (!production.readonly) one.wake(); },
-    end(): void { one.end(); for (const res of lines) res.end(); },
+    begin(): void {
+      if (production.readonly) return;
+      one.wake();
+      watch ??= setInterval(() => one.wake(), LOOK);
+    },
+    end(): void { clearInterval(watch); one.end(); for (const res of lines) res.end(); },
     async handle(req: IncomingMessage, res: ServerResponse, url: URL, { home, password }: Visitor): Promise<void> {
       const [writes, given, from] = [req.method === 'POST', req.headers[TOKEN_HEADER], req.headers['sec-fetch-site']];
       const why = mayNot({ writes, home, password, readonly: production.readonly, from: from as string | undefined, token: given as string | undefined, right: token });

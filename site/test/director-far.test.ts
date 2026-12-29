@@ -90,6 +90,15 @@ describe('the site and the director\'s program', () => {
     await far.say('More', { id: id(2) });
     await soon(() => expect(p.all[1].sent.join()).toContain('More'));
   });
+  it('one that leaves as soon as it is asked is followed by the next, where one must be there', async () => {
+    const p = program();
+    await p.start('v1');
+    await new Promise((r) => setTimeout(r, 150)); // nothing was in hand for a while: it goes at once
+    const newer = p.site('v2', { owed: () => true, brief: 3000 });
+    await soon(() => expect(p.all).toHaveLength(2));
+    await soon(() => expect(newer.now().state).toBe('asleep'));
+    expect([p.all[0].ended, newer.now().trouble]).toEqual([true, undefined]);
+  });
   it('ends by itself when no site is there and nothing is in hand', async () => {
     const p = program();
     const mine = await p.start();

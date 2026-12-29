@@ -40,6 +40,8 @@ export function farDirector({ line, version, start, owed, patience = 20_000, bri
   /** where nobody answers, the program is to be started */
   let needed = false;
   let tried = false;
+  /** the program at the other end was asked to leave: its end is no fall */
+  let leaves = false;
   let over = false;
   let count = 0;
 
@@ -49,7 +51,7 @@ export function farDirector({ line, version, start, owed, patience = 20_000, bri
     if ('hello' in message) {
       // What was said while the line was broken is not told again: whoever shows the talk reads it anew.
       tell({ standing: message.hello.standing, whole: true });
-      if (message.hello.version !== version()) put?.({ n: 0, do: 'leave', with: [] });
+      if (message.hello.version !== version()) { leaves = true; put?.({ n: 0, do: 'leave', with: [] }); }
     } else if ('news' in message) tell(message.news);
     else {
       const one = open.get(message.n);
@@ -67,6 +69,7 @@ export function farDirector({ line, version, start, owed, patience = 20_000, bri
   function linked(to: Socket): void {
     const since = Date.now();
     socket = to;
+    leaves = false;
     put = wire<Tell, Ask>(to, hear);
     to.on('error', () => { /* its end says it */ });
     to.on('close', () => {
@@ -74,7 +77,7 @@ export function farDirector({ line, version, start, owed, patience = 20_000, bri
       if (over) return;
       tell({ standing: { state: 'asleep', atWork: [], asked: [] } });
       if (!open.size && !owed()) return;
-      if (Date.now() - since < brief) giveUp();
+      if (!leaves && Date.now() - since < brief) giveUp();
       else void link(true);
     });
     for (const { ask } of open.values()) put(ask);
