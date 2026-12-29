@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { readExtras, type Extras } from './extras.ts';
-import { DIR, useFolders, useOlder, type Folders } from '../shared/folders.ts';
+import { DIR, insidePath, useFolders, useOlder, type Folders } from '../shared/folders.ts';
 
 const FILE = 'greenlight.json';
 export const PORT = 8791;
@@ -21,11 +21,13 @@ export interface Production {
   readonly: boolean;
   /** which Claude the director is; empty: Claude Code's own choice */
   model: string;
+  /** pages the director is handed whole, each time it starts */
+  reads: readonly string[];
   /** what only some productions have */
   extras: Extras;
 }
 
-export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', extras: {} };
+export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', reads: [], extras: {} };
 
 type Env = Record<string, string | undefined>;
 type Loose = Record<string, unknown>;
@@ -64,6 +66,7 @@ export function readSettings(text: string, root: string, env: Env = {}): { produ
       port: isPort(asked) ? asked : isPort(site['port']) ? site['port'] : PORT,
       readonly: env['GREENLIGHT_READONLY'] === '1',
       model: typeof director['model'] === 'string' ? director['model'].trim() : '',
+      reads: (Array.isArray(director['read_whole']) ? director['read_whole'] : []).flatMap((v) => insidePath(v) || []),
       extras: readExtras(site),
     },
     folders: isObject(all['paths']) ? all['paths'] : {},

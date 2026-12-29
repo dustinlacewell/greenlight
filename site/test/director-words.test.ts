@@ -1,4 +1,7 @@
 /** The pure parts of the talk with the director: its lines, what is said of a tool, of trouble and of a rule. */
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Said } from '../shared/director.ts';
 import { askAddress, pointIn } from '../src/director/address.ts';
@@ -11,9 +14,10 @@ import { asking, doing } from '../server/director/in-words.ts';
 import { heldBy } from '../server/director/keep.ts';
 import { masked } from '../server/director/mask.ts';
 import { mayNot, type Caller } from '../server/director/may.ts';
+import { readSettings } from '../server/production.ts';
 import { lineOf, pageOf, readTalk, unanswered } from '../server/director/talk.ts';
 import { isLostSession, kindOfError, troubleOf } from '../server/director/trouble.ts';
-import { belowTheLine } from '../server/director/who.ts';
+import { belowTheLine, inItsFolders, instructions, ofThisFilm } from '../server/director/who.ts';
 
 const said = (id: string, who: Said['who'], more: Partial<Said> = {}): Said => ({ id, at: '2027-03-02 14:05', who, words: id, ...more });
 
@@ -126,6 +130,28 @@ describe('what the director\'s program is told', () => {
     expect(directorsEnv({ CLAUDE_CODE_MAX_OUTPUT_TOKENS: '5' })).toEqual({ CLAUDE_CODE_MAX_OUTPUT_TOKENS: '5' });
   });
   it('takes the instructions from below the line of greenlight\'s own page', () => expect(belowTheLine('# For the agent\n\n---\n\nYou direct a film.\n')).toBe('You direct a film.'));
+  it('names the folder in which this production keeps its vision', () =>
+    expect(inItsFolders('Read `studio/vision/the-work.md` whole.', 'film/heart')).toBe('Read `film/heart/the-work.md` whole.'));
+  it('holds the pages of the film whole, and names one that is not there', () => {
+    const told = ofThisFilm([{ path: 'a/now.md', text: '# Now\n\nThe gull waits.\n' }, { path: 'a/gone.md', text: '' }]);
+    expect(told).toContain('<page path="a/now.md">\n# Now\n\nThe gull waits.\n</page>');
+    expect(told).toMatch(/not there: `a\/gone\.md`/);
+    expect(ofThisFilm([])).toBe('');
+  });
+  it('reads those pages anew at each start, and none from outside the production', () => {
+    const root = mkdtempSync(join(tmpdir(), 'told-'));
+    writeFileSync(join(root, 'now.md'), 'first');
+    const told = () => instructions(root, { patron: 'Ada', talk: 't.jsonl', vision: 'studio/vision', reads: ['now.md', '../out.md'] });
+    expect(told()).toContain('first');
+    writeFileSync(join(root, 'now.md'), 'second');
+    expect(told()).toMatch(/second[\s\S]*not there: `\.\.\/out\.md`/);
+    rmSync(root, { recursive: true });
+  });
+  it('takes the pages from the settings, and only paths inside the production', () => {
+    const reads = (v: unknown) => readSettings(JSON.stringify({ director: { read_whole: v } }), '/x').production.reads;
+    expect(reads(['a/now.md', '../b.md', 3, './c.md'])).toEqual(['a/now.md', 'c.md']);
+    expect(reads(undefined)).toEqual([]);
+  });
   it('masks what looks like a key', () => {
     expect(masked(`use sk-${'x1'.repeat(12)} now`)).toBe('use (a code) now');
     expect(masked('password=hunter2hunter2 and a tokenring')).toBe('password=(a code) and a tokenring');

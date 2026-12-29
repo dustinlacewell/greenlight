@@ -1,9 +1,12 @@
 /**
  * What the director is told of itself before all else. How to direct stands in greenlight's own page for it
- * (src/greenlight/template/director-agent.md): it is read there, never written a second time here.
+ * (src/greenlight/template/director-agent.md): it is read there, never written a second time here. What this one film
+ * wants its director to know stands in pages of the film (`director.read_whole` in the settings), handed over whole: they
+ * are part of what it is told, so it still knows them after its memory was cut.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { inside } from '../http/safe.ts';
 
 const FILE = 'director-agent.md';
 const TEMPLATE = join(import.meta.dirname, '..', '..', '..', 'src', 'greenlight', 'template', FILE);
@@ -23,10 +26,27 @@ export const ofThisPage = (patron: string, talk: string): string => `You are the
 - What they say here about a film or a picture is a remark as anywhere else: write it down as you were told to.
 - The whole talk stands in \`${talk}\`, one line of JSON for each message. The site writes it, you only read it.`;
 
-export function instructions(root: string, patron: string, talk: string, template = TEMPLATE): string {
+/** The page speaks of the folders a new production has. This one may have put its vision elsewhere. Pure. */
+export const inItsFolders = (how: string, vision: string): string => how.replaceAll('studio/vision/', `${vision}/`);
+
+/** The pages of the film, each under its path. One that is not there is named, so that the director can say so. Pure. */
+export const ofThisFilm = (pages: readonly { path: string; text: string }[]): string => {
+  const there = pages.filter((p) => p.text.trim());
+  const missing = pages.filter((p) => !p.text.trim()).map((p) => `\`${p.path}\``);
+  return [
+    there.length ? 'These pages of the film are yours to know. They are handed to you whole, as they stand when you start.' : '',
+    ...there.map((p) => `<page path="${p.path}">\n${p.text.trim()}\n</page>`),
+    missing.length ? `You were to be handed these pages too, but they are not there: ${missing.join(', ')}. Tell the patron once.` : '',
+  ].filter(Boolean).join('\n\n');
+};
+
+export interface Known { patron: string; talk: string; vision: string; reads: readonly string[] }
+
+export function instructions(root: string, { patron, talk, vision, reads }: Known, template = TEMPLATE): string {
   // `greenlight init` asks for the page to be copied into the agent's instructions. Where that was done they are read by themselves.
   const own = [join(root, 'CLAUDE.md'), join(root, '.claude', 'CLAUDE.md')].map(read).join('\n');
   const how = belowTheLine(read(existsSync(join(root, FILE)) ? join(root, FILE) : template));
   const known = how && own.includes(how.split('\n')[0]);
-  return [known ? '' : how, ofThisPage(patron, talk)].filter(Boolean).join('\n\n---\n\n');
+  const pages = reads.map((path) => { const full = inside(root, path); return { path, text: full ? read(full) : '' }; });
+  return [known ? '' : inItsFolders(how, vision), ofThisPage(patron, talk), ofThisFilm(pages)].filter(Boolean).join('\n\n---\n\n');
 }

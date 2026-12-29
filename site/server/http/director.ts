@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { MOST_WORDS, TOKEN_HEADER, type News, type Point } from '../../shared/director.ts';
-import { ID } from '../../shared/folders.ts';
+import { DIR, ID } from '../../shared/folders.ts';
 import { claude } from '../director/claude.ts';
 import { director, type Director } from '../director/director.ts';
 import { keptIn, placeIn, talkFile, talkIn } from '../director/keep.ts';
@@ -49,7 +49,7 @@ export function directorDoor(root: string, moment?: MomentOf, runner: Runner = c
   /** Made when it is first needed, once the production's settings are read. */
   const his = (): Director => (one ??= director({
     root, runner, moment, talk: talkIn(root), kept: keptIn(root), place: placeIn(root, where, token.slice(0, 12)), model: production.model, file: talkFile(),
-    instructions: () => instructions(root, production.patron, talkFile()),
+    instructions: () => instructions(root, { patron: production.patron, talk: talkFile(), vision: DIR.vision, reads: production.reads }),
   }));
 
   function listen(res: ServerResponse): void {
