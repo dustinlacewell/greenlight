@@ -7,14 +7,10 @@
 .place-tabs b { min-width: 0; font-weight: inherit; }
 .place-tabs a.on { background: var(--high); color: var(--text); font-weight: 600; }
 .place-tabs a :is(span, i) { font-style: normal; font-size: var(--t2); font-weight: 400; color: var(--dim); font-variant-numeric: tabular-nums; }
-.place-tabs a i.news { display: flex; align-items: center; gap: var(--s1); font-weight: 700; color: var(--text); }
-.place-tabs a i.news::before { content: ''; width: 7px; height: 7px; border-radius: 7px; background: var(--text); }
 
 /* The list below the tabs: the tab says its name already. */
 .under-tabs { padding-top: var(--s4); }
 
-/* A place with pages: its tabs, and the page that stands. */
-.place { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: var(--s2); height: 100%; min-height: 0; }
 
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   /* Cells of one size: three in a row at most, all in one row on a phone on its side. A long name takes two lines. */

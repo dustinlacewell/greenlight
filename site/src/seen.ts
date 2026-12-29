@@ -21,7 +21,7 @@ const keep = (seen: Seen) => {
 };
 
 /** An answer to their words is new until it has stood before their eyes once. `key` names the answer. */
-export function isUnseen(key: string, ts: number): boolean {
+function isUnseen(key: string, ts: number): boolean {
   const held = load();
   return ts > Math.max(held.since, held.things[key] ?? 0);
 }

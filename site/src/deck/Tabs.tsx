@@ -13,7 +13,7 @@ export function TabBar({ on, counts = {} }: { on?: Place; counts?: Counts }) {
         <Link key={p.id} to={p.to} className={on === p.id ? 'on' : ''} aria-current={on === p.id ? 'page' : undefined}>
           <span className="tab-sign">
             <Icon name={p.icon} />
-            {p.badge && !!counts[p.id] && <em className={p.badge}>{counts[p.id]}</em>}
+            {p.counts && !!counts[p.id] && <em className="needs">{counts[p.id]}</em>}
           </span>
           <span>{p.short ?? p.name}</span>
         </Link>

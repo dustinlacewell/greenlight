@@ -4,17 +4,17 @@ import '../styles/column.css';
 import { Link } from './Link.tsx';
 import { useScroll } from './useScroll.ts';
 
-/** `news`: how much of it they have not seen. `under`: what stands below the row while it is open. */
-export interface ColumnRow { id: string; to: string; name: string; count?: number; news?: number; under?: ReactNode }
+/** `under`: what stands below the row while it is open. */
+export interface ColumnRow { id: string; to: string; name: string; count?: number; under?: ReactNode }
 type Way = (props: ComponentPropsWithRef<'a'> & { to: string }) => ReactNode;
 interface RowsProps { rows: ColumnRow[]; on?: string; /** what leads from row to row, where that is more than a link */ by?: Way }
 
 export const Rows = ({ rows, on, by: To = Link }: RowsProps) => (
   <ul className="col-rows">
-    {rows.map(({ id, to, name, count, news, under }) => (
+    {rows.map(({ id, to, name, count, under }) => (
       <li key={id}>
         <To to={to} aria-current={on === id ? 'page' : undefined} className={count === 0 ? 'none' : undefined}>
-          <span>{name}</span>{news ? <b title={news === 1 ? 'a new answer' : 'new answers'}>{news}</b> : count !== undefined && <small>{count}</small>}
+          <span>{name}</span>{count !== undefined && <small>{count}</small>}
         </To>
         {under}
       </li>

@@ -1,7 +1,5 @@
 /* Your words: what you said at the left of each pair, what came of it at the right; under each other where there is no room. */
 .said-came { container-type: inline-size; }
-.filters { display: flex; gap: 2px; }
-.filters span { margin-left: var(--s2); color: var(--faint); }
 .word-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s5); padding: var(--s4); border-radius: 12px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
 .word-pair + .word-pair { margin-top: 10px; }
 .pair-said { min-width: 0; }
@@ -22,27 +20,4 @@
   .word-pair { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); padding: var(--s3) var(--s4); }
   .pair-came { padding: var(--s3) 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .pair-still { flex-basis: 96px; }
-}
-
-/* Something they brought: taken back by the words under it. */
-.card-says.used { color: var(--faint); }
-.desk .ref-turn, .ref-turn { display: block; height: auto; min-height: 0; margin: 2px 3px 0; padding: 2px 0; border: 0; background: none; box-shadow: none; color: var(--faint); font-size: var(--t2); font-weight: 400; }
-.desk .ref-turn:hover, .ref-turn:hover { background: none; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-
-.say { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s2) var(--s4) var(--s4); }
-.say :is(label, .say-words) { display: grid; gap: var(--s1); min-width: 0; }
-.say :is(label, .say-words) > span { font-size: var(--t2); color: var(--dim); }
-.say :is(select, textarea, input[type=url]) { width: 100%; min-width: 0; }
-.say textarea { resize: vertical; font-size: var(--t3); }
-.say .dropbox { padding: var(--s5) var(--s3); font-size: var(--t3); color: var(--dim); border-radius: 10px; }
-.say .say-send { min-height: 44px; font-weight: 700; }
-.say button.say-send.ready { background: var(--text); border-color: var(--text); color: var(--ink); }
-.say-said { margin: 0; min-height: 22px; font-size: var(--t2); color: var(--text); }
-
-@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .part-acts > .filters { flex: 1; display: grid; grid-template-columns: auto auto minmax(0, auto); gap: 2px; }
-  .part-acts > .filters button { min-height: 44px; padding: 0 var(--s2); font-size: var(--t2); line-height: 1.2; }
-  .part-acts > .filters span { margin-left: var(--s1); }
-  .ref-turn { min-height: 44px; }
-  .say :is(select, input[type=url], .say-send) { min-height: 48px; font-size: 16px; }
 }

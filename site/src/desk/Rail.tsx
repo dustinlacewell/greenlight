@@ -29,7 +29,7 @@ export function Rail({ film, place, lost, onHelp }: Props) {
           <Link key={p.id} to={p.to} title={`${p.title} (Shift+${i + 1})`} className={p.id === place ? 'on' : ''} aria-current={p.id === place ? 'page' : undefined} onClick={p.id === 'home' ? toTop : undefined}>
             <Icon name={p.icon} size={22} />
             <span>{p.name}</span>
-            {p.badge && !!counts[p.id] && <i className={p.badge} title={p.badge === 'needs' ? 'wait for you' : 'new answers'}>{counts[p.id]}</i>}
+            {p.counts && !!counts[p.id] && <i className="needs" title="wait for you">{counts[p.id]}</i>}
           </Link>
         ))}
       </nav>

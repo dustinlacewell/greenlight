@@ -4,10 +4,10 @@ import { giveMark, givenMarks, takeMark, wornBy } from '../src/deck/worn.ts';
 import { stillPicked } from '../src/desk/judge/picked.ts';
 import { askAbout } from '../src/desk/judge/queue.ts';
 import { pageNamed, PLACES, placeOf } from '../src/desk/places.ts';
-import { CREW_SHELVES, listAt, WORD_SHELVES } from '../src/desk/shelves.ts';
+import { CREW_SHELVES, listAt } from '../src/desk/shelves.ts';
 import { newAddress } from '../shared/old-addresses.ts';
 import { shotStanding, standingWords } from '../src/desk/standing.ts';
-import { byDay, pairsOf } from '../src/desk/words/pairs.ts';
+import { pairsOf } from '../src/desk/words/pairs.ts';
 import { parse } from '../src/route.ts';
 
 const film = (path: string, more: Partial<Media> = {}): Media => ({ path, kind: 'video', size: 1, mtime: 1, ...more });
@@ -48,13 +48,15 @@ describe('the places', () => {
   it('opens each place, and each list at its own address, in the place it belongs to', () => {
     for (const place of PLACES) expect(at(place.to)[0]).toBe(place.id);
     for (const shelf of CREW_SHELVES) expect(at(shelf.to)).toEqual(['departments', shelf.name]);
-    for (const shelf of WORD_SHELVES) expect(at(shelf.to)).toEqual(['director', shelf.name]);
     expect(at('/hearts')).toEqual(['loved', undefined]);
     expect(at('/departments/research/tides/a/x')).toEqual(['departments', 'What we know']);
     expect(at('/departments/light')).toEqual(['departments', undefined]);
   });
   it('the old Library opens the departments, which keep most of its lists', () => expect(at(newAddress('/library'))).toEqual(['departments', undefined]));
-  it('opens the first page where the address names none it knows', () => expect(at('/words/nothing')).toEqual(['director', 'Your words']));
+  it('leads the lists the director had to the talk, and leaves the bets', () => {
+    for (const old of ['/words', '/words/', '/words/showed', '/words/nothing']) expect(newAddress(old)).toBe('/director');
+    expect(newAddress('/words/eye')).toBe('/words/eye');
+  });
   it('a list is the same one whatever is opened beside it', () => {
     expect(listAt('/studio/talks?q=arm&page=a')).toBe('/studio/talks?q=arm');
     expect(listAt('/studio/owned?part=a/b')).toBe('/studio/owned');
@@ -63,15 +65,9 @@ describe('the places', () => {
 });
 
 describe('what they said', () => {
-  const now = new Date(2026, 11, 26, 23).getTime();
-  const today = new Date(2026, 11, 26, 10).getTime();
   it('sets beside each word what came of it, or that nothing has yet', () => {
     const pairs = pairsOf([entry({ id: '1', body: 'x', came: { words: 'done it', ts: 2 } }), entry({ id: '2', body: 'y' }), entry({ id: '3', kind: 'shown', body: 'z' })]);
     expect(pairs.map((p) => [p.e.id, p.open, p.answer])).toEqual([['1', false, 'done it'], ['2', true, undefined]]);
-  });
-  it('parts the days', () => {
-    const days = byDay(pairsOf([entry({ ts: today, body: 'a' }), entry({ ts: today - 86_400_000, body: 'b' })]), now).map((d) => d.day);
-    expect(days.length).toBe(2);
   });
 });
 

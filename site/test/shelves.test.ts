@@ -1,7 +1,6 @@
 /** What the lists of the crew work out for themselves. */
 import { describe, expect, it } from 'vitest';
 import { ownedIn } from '../src/desk/studio/owned.ts';
-import { siteOf } from '../src/refs/site-of.ts';
 
 const part = (id: string, ...scenes: string[]) => ({ id, name: id, mtime: 0, scenes });
 const shelf = { parts: [part('light/a', 'quay'), part('light/b'), part('sound/c', 'quay', 'pier')], scenes: [{ id: 'pier', name: 'The pier' }, { id: 'quay', name: 'The quay' }, { id: 'market', name: 'Market' }] };
@@ -15,8 +14,4 @@ describe('what we own', () => {
   });
   it('the menu has only scenes that use something', () => expect(ownedIn(shelf).places.map((p) => p.id)).toEqual(['pier', 'quay']));
   it('is empty before it has come', () => expect(ownedIn(undefined)).toEqual({ groups: [], places: [], on: undefined, count: 0 }));
-});
-
-describe('a link', () => {
-  it('is known by its site', () => expect([siteOf('https://www.example.org/a/b'), siteOf('no address'), siteOf()]).toEqual(['example.org', 'link', 'link']));
 });

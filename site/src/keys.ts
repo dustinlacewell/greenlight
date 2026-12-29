@@ -1,10 +1,11 @@
 /**
- * Shift+1 to 7 the places, R a picture or a link (? shows them all), Esc one level up, J and K through the shots,
+ * Shift+1 to 7 the places, R a picture or a word for the director (? shows them all), Esc one level up, J and K through the shots,
  * ctrl+z to take back. At the desk 1 to 4 alone are the marks, and the row of Judge has J and K for itself.
  */
 import { useEffect } from 'react';
 import type { Index } from './film-index.ts';
 import { PLACES, placeOf, placeRow } from './desk/places.ts';
+import { askAddress, DIRECTOR } from './director/address.ts';
 import { shelfNamed } from './desk/shelves.ts';
 import { go, type Route } from './route.ts';
 
@@ -21,7 +22,7 @@ export function useKeys(route: Route, index: Index, undo: () => void) {
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.lightbox')) return;
       const place = /^Digit[1-9]$/.test(e.code) && e.shiftKey ? PLACES[+e.code.slice(5) - 1] : undefined;
       if (place) { e.preventDefault(); go(place.to); } else if (e.key === 'r') {
-        go(route.view === 'shot' ? `/words/showed?to=${route.id}` : '/words/showed?to=film');
+        go(route.view === 'shot' ? askAddress({ thing: route.id }) : DIRECTOR);
       }
       else if ((e.key === 'j' || e.key === 'k') && placeOf(route) !== 'judge') {
         const live = index.shots.filter((s) => s.state !== 'dropped');

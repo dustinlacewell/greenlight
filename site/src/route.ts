@@ -1,5 +1,5 @@
 /**
- * Every place has an address: /shot/harbour%2Ffirst-boat, /words, /cooking; a page of a place stands under it: /words/showed,
+ * Every place has an address: /shot/harbour%2Ffirst-boat, /director, /cooking; a page of a place stands under it: /departments/research,
  * /work/harbour-first-boat/media. Back works, and a link can be sent.
  */
 import { useSyncExternalStore } from 'react';

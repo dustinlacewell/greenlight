@@ -11,7 +11,4 @@
   .tabbar em { position: absolute; left: calc(100% - 6px); top: -3px; min-width: 20px; height: 18px; padding: 0 5px; border-radius: 9px;
     font-style: normal; font-size: var(--t1); font-weight: 700; line-height: 18px; text-align: center; }
   .tabbar em.needs { background: var(--needs); color: var(--ink); }
-  /* news asks for nothing: a white dot and its number, as at the desk */
-  .tabbar em.news { display: flex; align-items: center; gap: 3px; min-width: 0; padding: 0 3px; left: auto; right: -14px; background: var(--bg); color: var(--text); }
-  .tabbar em.news::before { content: ''; width: 7px; height: 7px; border-radius: 7px; background: var(--text); }
 }

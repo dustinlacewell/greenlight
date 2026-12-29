@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { PLACES } from '../desk/places.ts';
 
 const KEYS = [[`Shift 1 to ${PLACES.length}`, 'The places'], ['j  k', 'Next shot, earlier shot'], ['← →', 'Other versions'], ['1 to 4', 'On a choice: the mark'], ['space', 'Play'], ['f', 'Whole screen'], ['h', 'Love it, or take it back'],
-  ['n', 'Write a note'], ['r', 'Show us something'], ['Esc', 'One level up'], ['Ctrl+Z', 'Take back']];
+  ['n', 'Write a note'], ['r', 'Bring a picture'], ['Esc', 'One level up'], ['Ctrl+Z', 'Take back']];
 
 /** `keys`: of a page that has its own. */
 export function KeySheet({ keys = KEYS }: { keys?: string[][] }) {

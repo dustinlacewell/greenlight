@@ -8,7 +8,7 @@ import { DEPARTMENTS } from '../departments/address.ts';
 import { DIRECTOR } from '../director/address.ts';
 import { HEARTS } from '../heart/address.ts';
 import { HOME } from '../home/address.ts';
-import { crewShelfAt, shelfNamed, wordShelfAt } from './shelves.ts';
+import { crewShelfAt, shelfNamed } from './shelves.ts';
 
 export type Place = 'home' | 'judge' | 'departments' | 'cooking' | 'film' | 'loved' | 'director';
 
@@ -21,14 +21,14 @@ export interface PlaceRow {
   icon: IconName;
   /** what one does there */
   title: string;
-  /** how the number beside its name reads: something needs them, or something is new */
-  badge?: 'needs' | 'news';
+  /** a number beside its name says how much there waits for them */
+  counts?: boolean;
 }
 
 export const PLACES: PlaceRow[] = [
   { id: 'home', to: HOME, name: 'Home', icon: 'home', title: 'What is being worked on now, and what happened, newest first' },
-  { id: 'director', to: DIRECTOR, name: 'Director', icon: 'words', title: 'Talk with the director of this film, and find what you said and showed before', badge: 'news' },
-  { id: 'judge', to: '/judge', name: 'Judge', icon: 'eye', title: 'Look at one film and say what it is', badge: 'needs' },
+  { id: 'director', to: DIRECTOR, name: 'Director', icon: 'words', title: 'Talk with the director of this film' },
+  { id: 'judge', to: '/judge', name: 'Judge', icon: 'eye', title: 'Look at one film and say what it is', counts: true },
   { id: 'departments', to: DEPARTMENTS, name: 'Departments', short: 'Crew', icon: 'crew', title: 'Who does which part of the work, what they know and own, and how the shots were made' },
   { id: 'film', to: '/film', name: 'Film', icon: 'film', title: 'Put the film together: its scenes, and the shots in them' },
   { id: 'loved', to: HEARTS, name: 'Loved', icon: 'heart', title: 'Everything you gave a heart, newest first' },
@@ -41,9 +41,9 @@ export const placeRow = (id: Place): PlaceRow => PLACES.find((p) => p.id === id)
 export interface PageRow { id: string; to: string; name: string }
 
 const AT: Partial<Record<Route['view'], Place>> = {
-  home: 'home', work: 'home', days: 'home', day: 'home', judge: 'judge', choose: 'judge', departments: 'departments', cooking: 'cooking', hearts: 'loved', director: 'director',
+  home: 'home', work: 'home', days: 'home', day: 'home', judge: 'judge', choose: 'judge', departments: 'departments', cooking: 'cooking', hearts: 'loved', director: 'director', words: 'director',
 };
-export const placeOf = (route: Pick<Route, 'view' | 'id'>): Place => (crewShelfAt(route) ? 'departments' : wordShelfAt(route) ? 'director' : AT[route.view] ?? 'film');
+export const placeOf = (route: Pick<Route, 'view' | 'id'>): Place => (crewShelfAt(route) ? 'departments' : AT[route.view] ?? 'film');
 
 /** What the page is called where that is not the name of its place. */
 export function pageNamed(route: Pick<Route, 'view' | 'id'>): string | undefined {

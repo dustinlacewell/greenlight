@@ -12,20 +12,14 @@ interface Props {
   on?: string;
   help: string;
   search?: ReactNode;
-  /** what stands scrolls by itself, and fills all the room beside the names */
-  whole?: boolean;
   /** a page below one of the lists: on a phone it has its own way back, and no tabs */
   below?: boolean;
   children: ReactNode;
 }
 
-const marksOf = (rows: ColumnRow[]) =>
-  Object.fromEntries(rows.map((r) => [r.id, r.news ? <i className="news" title={r.news === 1 ? 'a new answer' : 'new answers'}>{r.news}</i> : null]));
-
-export function Parts({ name, rows, on = '', help, search, whole, below, children }: Props) {
+export function Parts({ name, rows, on = '', help, search, below, children }: Props) {
   const phone = usePhone();
   const at = listAt(address());
-  const side = phone ? !below && <PlaceTabs pages={rows} on={on} marks={marksOf(rows)} /> : <Column name={name} rows={rows} on={on} search={search} help={help} />;
-  if (whole) return <div className={phone ? 'place' : 'col-room'}>{side}{children}</div>;
+  const side = phone ? !below && <PlaceTabs pages={rows} on={on} /> : <Column name={name} rows={rows} on={on} search={search} help={help} />;
   return phone ? <Room at={at}>{side}<div className="under-tabs">{children}</div></Room> : <Room at={at} side={side}>{children}</Room>;
 }
