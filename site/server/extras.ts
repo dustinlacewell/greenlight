@@ -11,6 +11,8 @@ export interface Extras {
   dailies?: string;
   /** folders from before the areas, laid out like them (shared/folders.ts) */
   older?: string[];
+  /** the page where the crew writes down which option it bets the patron will choose (read/bets.ts) */
+  bets?: string;
 }
 
 const path = (v: unknown): string | undefined => insidePath(v) || undefined;
@@ -23,4 +25,5 @@ export const readExtras = (site: Record<string, unknown>): Extras => ({
   youtube: path(site['youtube']),
   dailies: path(site['dailies']),
   older: paths(site['older']),
+  bets: path(site['bets']),
 });

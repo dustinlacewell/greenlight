@@ -5,6 +5,7 @@
 import type { IconName } from '../deck/icons.tsx';
 import type { Route } from '../route.ts';
 import { DEPARTMENTS } from '../departments/address.ts';
+import { production } from '../production.ts';
 import { HISTORY } from '../history/address.ts';
 import { OWNED, TALKS } from './studio/address.ts';
 
@@ -35,8 +36,10 @@ export const placeRow = (id: Place): PlaceRow => PLACES.find((p) => p.id === id)
 
 /** A page among others that belong together, a tab at their top. The first is the one their own address opens. */
 export interface PageRow { id: string; to: string; name: string }
+const BETS: PageRow = { id: 'eye', to: '/words/eye', name: 'Do they know your eye?' };
 export const PARTS: Record<'words' | 'studio', PageRow[]> = {
-  words: [{ id: '', to: '/words', name: 'What you said' }, { id: 'showed', to: '/words/showed', name: 'What you showed us' }],
+  words: [{ id: '', to: '/words', name: 'What you said' }, { id: 'showed', to: '/words/showed', name: 'What you showed us' },
+    ...(production.bets ? [BETS] : [])],
   studio: [{ id: 'owned', to: OWNED, name: 'What we own' },
     { id: 'talks', to: TALKS, name: 'All talks' }],
 };

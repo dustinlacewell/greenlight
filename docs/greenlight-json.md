@@ -28,7 +28,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
   "also": {"clock": {}, "show": []},
   "queue": {"seats": 4, "share": 25},
   "sweep": {"days": 2},
-  "site": {"port": 8791, "youtube": "", "dailies": "", "older": []}
+  "site": {"port": 8791, "youtube": "", "dailies": "", "older": [], "bets": ""}
 }
 ```
 
@@ -51,6 +51,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
 - `site.youtube`: the page that says which films are on YouTube ([its format](formats/youtube-list.md)). With it, somebody who opens the site from outside watches films there and gets none from this computer. Empty: films are sent from here to everybody who may enter.
 - `site.dailies`: a folder where the crew puts films out to be shown, whatever piece they are of. A film stands with its piece when its name begins with the area and holds the piece, `harbour-first-boat-3.mp4`, or when a page of the piece names its path. Empty: films lie with their pieces in `output` only.
 - `site.older`: folders from before the areas, laid out like them, `AREA/PIECE/…`. Nothing new goes there; what was loved, judged and said of what lies in them still finds its area. Empty: there are none.
+- `site.bets`: the page where the crew writes down which option it bets the patron will choose ([its format](formats/bets.md)). The site tells a bet only after the choice. Empty: no page, no line and no word of it.
 
 To open the site from outside your home, behind a login: [the site's own page](../site/README.md).
 

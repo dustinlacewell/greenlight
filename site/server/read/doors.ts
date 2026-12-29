@@ -1,6 +1,8 @@
 /** The answers that are made of much reading, each by its address. They are given in a thread beside the server (http/answers.ts). */
 import type { State } from '../../shared/types.ts';
 import { departmentsAnswer } from '../departments/answer.ts';
+import { production } from '../production.ts';
+import { betsAnswer } from './bets.ts';
 import { effortAnswer } from './effort-facts.ts';
 import { historyAnswer } from './history.ts';
 import { madeAnswer } from './made.ts';
@@ -22,6 +24,7 @@ function studio(root: string, url: URL): StudioAnswer | Promise<StudioAnswer> {
   if (at.startsWith('/api/studio/made/')) return madeAnswer(root, url);
   if (at.startsWith('/api/studio/play/')) return playAnswer(root, url);
   if (at.startsWith('/api/studio/stranger/')) return strangerAnswer(root, url);
+  if (at === '/api/studio/bets' && production.extras.bets) return betsAnswer(root, production.extras.bets);
   return studioAnswer(root, url);
 }
 

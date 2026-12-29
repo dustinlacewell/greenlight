@@ -5,6 +5,7 @@
 import type { Choice, State } from '../../shared/types.ts';
 import { countLine } from '../deck/marks.ts';
 import { MarkTiles } from '../deck/MarkTiles.tsx';
+import { BetLine } from '../desk/bet/BetLine.tsx';
 import type { Index } from '../film-index.ts';
 import type { Steering } from '../steering.ts';
 import { Link } from '../ui/Link.tsx';
@@ -27,6 +28,7 @@ function Judge({ film, index, shot, steering, offer }: Judging) {
         <h1>{scene.name}: {options.length} to choose from</h1>
         <p>{held.name}<span className="keys-line"> · keys 1 Loved, 2 Liked, 3 Mixed, 4 Refused · ← → which one</span></p>
       </header>
+      <BetLine film={film} at={{ shot, ts: offer.ts }} />
       <MarkTiles options={options} wears={wears} at={at} onShow={setAt} />
       <div className={`choose-wall of${options.length}`}>
         {options.map((o, i) => (
