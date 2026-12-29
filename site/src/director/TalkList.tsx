@@ -102,7 +102,7 @@ export function TalkList({ said, earlier, standing, lost, sending, onOlder, onAg
           {!lost && busy(standing) && <Busy standing={standing} />}
         </div>
       </div>
-      {away && <button type="button" className="talk-newest" onClick={toFoot}>To the newest</button>}
+      {away && <button type="button" className="talk-newest" data-hold onClick={toFoot}>To the newest</button>}
     </div>
   );
 }

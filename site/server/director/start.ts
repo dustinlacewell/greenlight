@@ -40,13 +40,14 @@ function startHost(root: string, version: string): void {
   closeSync(out);
 }
 
-export function wayTo(root: string): Way {
+/** `leads`: this site starts the program and puts a newer one in its place. Only one of the sites of a production may, or they would exchange it for ever. */
+export function wayTo(root: string, leads = () => true): Way {
   const version = versionOf(settingsOf(root));
   return {
     line: () => lineOfProduction(root),
-    version: () => version,
-    start: () => startHost(root, version),
+    version: () => (leads() ? version : undefined),
+    start: () => { if (leads()) startHost(root, version); },
     // Whoever is to be woken by the hour or by the pages must be there to be woken.
-    owed: () => !!hourPage(root) || hears(root) || cutOff(keptIn(root).read(), talkIn(root).read()),
+    owed: () => leads() && (!!hourPage(root) || hears(root) || cutOff(keptIn(root).read(), talkIn(root).read())),
   };
 }

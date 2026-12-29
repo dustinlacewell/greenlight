@@ -70,6 +70,8 @@ pnpm test
 
 ## Work on it while it runs
 
+Two sites can stand beside each other on one production: the lasting one, from a tested copy, and `pnpm dev` on another port, which shows each change as it is saved. The lasting one leads: it alone starts the director's program and makes small pictures beforehand. The rest of this chapter is about the lasting one.
+
 The site reads its code when it starts, but its page from `dist` each time. So work on Greenlight in one folder, and let the site run from another:
 
 ```

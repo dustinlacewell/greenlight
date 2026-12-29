@@ -42,7 +42,7 @@ export function WritingBox({ from, onSend }: { /** what the address points at */
       <div className="writing-line">
         <button type="button" className="point-open" aria-label="Point at a shot or a film" title="Point at a shot or a film" onClick={() => setChoosing(true)}><Icon name="shotOn" size={24} /></button>
         <PictureField pics={pics} alone>
-          <textarea ref={field} rows={1} value={words} placeholder="Write to the director" aria-label="Write to the director" onChange={(e) => setWords(e.target.value)}
+          <textarea ref={field} data-kept rows={1} value={words} placeholder="Write to the director" aria-label="Write to the director" onChange={(e) => setWords(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && byKeys()) { e.preventDefault(); if (ready) void send(); } }} />
         </PictureField>
         <button type="button" className="send yes" disabled={!ready} onClick={() => void send()}>Send</button>

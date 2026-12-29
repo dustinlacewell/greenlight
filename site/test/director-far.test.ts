@@ -60,6 +60,17 @@ describe('the site and the director\'s program', () => {
     await soon(() => expect(news.flatMap((n) => n.said ?? []).map((s) => s.words)).toEqual(['Hello', 'Good morning. ☀']));
     expect(now().state).toBe('working');
   });
+  it('a site that does not lead takes the program as it is, and starts none', async () => {
+    const p = program('v1');
+    const aside = p.site(undefined, { version: () => undefined, start: () => {}, patience: 300 });
+    await expect(aside.far.say('Hello', { id: id(1) })).rejects.toThrow();
+    expect(p.all).toHaveLength(0);
+    await p.start('v2');
+    const later = p.site(undefined, { version: () => undefined, start: () => {} });
+    await later.far.say('Hello again', { id: id(2) });
+    await new Promise((r) => setTimeout(r, 200)); // longer than one asked to leave stays with nothing in hand
+    expect([p.all.length, p.all[0].ended]).toEqual([1, false]);
+  });
   it('the site ends and begins anew, and the director and its maker work on', async () => {
     const p = program();
     const first = p.site();

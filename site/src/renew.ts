@@ -11,7 +11,7 @@ export const QUIET = 60_000;
 
 export interface Now {
   playing: boolean;
-  /** a field has the cursor, or holds words that are kept nowhere else */
+  /** a field was written in just now, or holds words that are kept nowhere else */
   typing: boolean;
   /** a sheet, the screen after an answer, a film over the whole screen: all would be gone */
   holding: boolean;
@@ -35,7 +35,7 @@ function look(away: boolean, quiet: number): Now {
       || !!document.querySelector('[data-playing="true"]')
       // a player that has not told yet, and was just touched
       || (!away && at?.tagName === 'IFRAME'),
-    typing: !!at?.matches(FIELDS)
+    typing: (!!at?.matches(FIELDS) && quiet < QUIET)
       || [...document.querySelectorAll<HTMLInputElement>(FIELDS)].some((f) => f.dataset.kept === undefined && f.value !== f.defaultValue),
     holding: !!document.querySelector('[data-hold]'),
     sending: !!box.held() || box.queue().length > 0 || posting() > 0,
@@ -43,8 +43,29 @@ function look(away: boolean, quiet: number): Now {
   };
 }
 
+const CURSOR = 'greenlight.cursor';
+/** The field that has the cursor has it again on the new page: a chat's cursor rests there all day. */
+function keepCursor(): void {
+  const at = document.activeElement;
+  if (at instanceof HTMLTextAreaElement && at.dataset.kept !== undefined) sessionStorage.setItem(CURSOR, at.getAttribute('aria-label') ?? '');
+}
+function giveCursor(): () => void {
+  const label = sessionStorage.getItem(CURSOR);
+  sessionStorage.removeItem(CURSOR);
+  if (!label) return () => {};
+  // Its page may come a moment later.
+  const until = Date.now() + 5000;
+  const look = setInterval(() => {
+    const field = [...document.querySelectorAll('textarea')].find((f) => f.getAttribute('aria-label') === label);
+    if (field && document.activeElement === document.body) { field.focus({ preventScroll: true }); field.setSelectionRange(field.value.length, field.value.length); }
+    if (field || Date.now() > until) clearInterval(look);
+  }, 100);
+  return () => clearInterval(look);
+}
+
 /** Asks now and then, and at every coming back, whether there is a newer page. */
 export function useRenewal(): void {
+  useEffect(giveCursor, []);
   useEffect(() => {
     const own = document.querySelector('script[type="module"][src]')?.getAttribute('src');
     let touched = Date.now();
@@ -60,6 +81,7 @@ export function useRenewal(): void {
         // Once for one version: a page that stays old must not load for ever.
         if (sessionStorage.getItem('greenlight.renewed') === newest) return;
         sessionStorage.setItem('greenlight.renewed', newest);
+        keepCursor();
         location.reload();
       } catch { /* no line: then another time */ }
     }

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { cacheRoot } from '../media/small.ts';
 import { queue } from '../media/queue.ts';
 import { rank } from '../media/rank.ts';
+import { HALF } from '../media/half.ts';
 
 export const STILLS = 12;
 const [WIDE, HIGH] = [220, 92];
@@ -33,7 +34,7 @@ export async function strip(root: string, full: string, seconds: number): Promis
   const dir = cacheRoot(root);
   const out = join(dir, `${createHash('sha1').update(`${full}|${s.mtimeMs}|${s.size}|strip${STILLS}`).digest('hex').slice(0, 20)}.jpg`);
   if (existsSync(out)) return out;
-  const half = out.replace(/\.jpg$/, '.writing.jpg');
+  const half = out.replace(/\.jpg$/, `.${HALF}.jpg`);
   const good = await line(out, async () => {
     mkdirSync(dir, { recursive: true });
     if (!(await ffmpeg([...stripArgs(full, seconds), half])) || !existsSync(half)) {

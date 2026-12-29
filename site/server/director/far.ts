@@ -10,8 +10,8 @@ import { troubleOf } from './trouble.ts';
 
 export interface Way {
   line(): string;
-  /** of the code of this site. A program of another one is asked to leave when it has nothing in hand. */
-  version(): string;
+  /** of the code of this site. A program of another one is asked to leave when it has nothing in hand. None: another site looks after the program, and this one takes it as it is. */
+  version(): string | undefined;
   /** starts the director's program */
   start(): void;
   /** work was cut off: the program is started without being asked */
@@ -51,7 +51,8 @@ export function farDirector({ line, version, start, owed, patience = 20_000, bri
     if ('hello' in message) {
       // What was said while the line was broken is not told again: whoever shows the talk reads it anew.
       tell({ standing: message.hello.standing, whole: true });
-      if (message.hello.version !== version()) { leaves = true; put?.({ n: 0, do: 'leave', with: [] }); }
+      const own = version();
+      if (own && message.hello.version !== own) { leaves = true; put?.({ n: 0, do: 'leave', with: [] }); }
     } else if ('news' in message) tell(message.news);
     else {
       const one = open.get(message.n);

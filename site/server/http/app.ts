@@ -16,6 +16,8 @@ import { askClaude } from '../allowance/ask.ts';
 import { answers } from './answers.ts';
 import { api, type Ctx } from './api.ts';
 import { CACHE } from './cache.ts';
+import { farDirector } from '../director/far.ts';
+import { wayTo } from '../director/start.ts';
 import { directorDoor, isDirectors } from './director.ts';
 import { earlyLinks } from './early.ts';
 import { admit, fromHere, type Door } from './guard.ts';
@@ -31,11 +33,12 @@ export const POLICY = "default-src 'self'; img-src 'self' data: blob:; media-src
 /** From outside, films are watched in YouTube's player: its script and its frame, by exact host. This machine asks Google nothing. */
 export const AWAY_POLICY = `${POLICY}; script-src 'self' https://www.youtube.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com`;
 
-export function context(root: string, folder = showInFolder): Ctx {
+/** `leads`: false while another site of this production makes the pictures beforehand and looks after the director's program. */
+export function context(root: string, folder = showInFolder, leads = () => true): Ctx {
   const [film, small] = [live(root), pictures(root)];
-  film.follow((news) => { if ('ahead' in news) small.beforehand(news.ahead); });
+  film.follow((news) => { if ('ahead' in news && leads()) small.beforehand(news.ahead); });
   const [still, heard] = [frames(root), sounds()];
-  return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), allowance: allowance(() => askClaude(root)), folder, live: film, answers: answers(root, film), director: directorDoor(root) };
+  return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), allowance: allowance(() => askClaude(root)), folder, live: film, answers: answers(root, film), director: directorDoor(root, farDirector(wayTo(root, leads))) };
 }
 
 export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {

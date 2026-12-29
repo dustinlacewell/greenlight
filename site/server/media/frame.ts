@@ -13,6 +13,7 @@ import { burnt } from './burn.ts';
 import { cacheRoot } from './small.ts';
 import { queue } from './queue.ts';
 import { rank } from './rank.ts';
+import { HALF } from './half.ts';
 
 /** What the tool wrote to its way out; nothing where it failed. */
 function ffmpeg(args: string[], input?: Buffer): Promise<Buffer | undefined> {
@@ -52,10 +53,10 @@ export function frames(root: string) {
         // Made meanwhile, as a neighbour of the one before it in the line.
         if (existsSync(place(wanted))) return true;
         mkdirSync(dir, { recursive: true });
-        const half = (frame: number) => join(dir, `${name}-f${frame}.writing.jpg`);
+        const half = (frame: number) => join(dir, `${name}-f${frame}.${HALF}.jpg`);
         const many = wanted - first + 1 + BESIDE;
         await ffmpeg([...from(first, film, full), '-frames:v', String(many), '-vf', `scale='min(${WIDEST},iw)':-2`, '-pix_fmt', 'yuvj420p', '-q:v', '3',
-          '-start_number', String(first), join(dir, `${name}-f%d.writing.jpg`)]);
+          '-start_number', String(first), join(dir, `${name}-f%d.${HALF}.jpg`)]);
         for (let frame = first; frame < first + many; frame++) {
           if (!existsSync(half(frame))) continue;
           if (existsSync(place(frame))) rmSync(half(frame), { force: true });

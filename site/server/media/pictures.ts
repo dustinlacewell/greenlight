@@ -7,6 +7,7 @@ import { kindOf } from './kinds.ts';
 import { line, type Job, type Run } from './line.ts';
 import { rank } from './rank.ts';
 import { placeOf, waysTo, type Small } from './small.ts';
+import { HALF } from './half.ts';
 
 function ffmpeg(args: string[], run: Run): Promise<boolean> {
   return new Promise((done) => {
@@ -50,8 +51,8 @@ export function pictures(root: string) {
       looked.add(out);
       return true;
     }
-    const half = out.replace(/(\.\w+)$/, '.writing$1');
-    const dark = out.replace(/(\.\w+)$/, '.writing-dark$1');
+    const half = out.replace(/(\.\w+)$/, `.${HALF}$1`);
+    const dark = out.replace(/(\.\w+)$/, `.${HALF}-dark$1`);
     mkdirSync(dirname(out), { recursive: true });
     let kept = false;
     for (const args of waysTo(full, small, film ? await lengthOf(full) : 0)) {

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { queue } from './queue.ts';
 import { cacheRoot } from './small.ts';
+import { HALF } from './half.ts';
 
 /** `tag`: what is made of it, with its ending. `make` writes to the place it is given, and says whether it could. */
 export function keeper(root: string, atOnce: number) {
@@ -16,7 +17,7 @@ export function keeper(root: string, atOnce: number) {
     if (existsSync(out)) return out;
     const made = await line(out, async () => {
       mkdirSync(dir, { recursive: true });
-      const half = join(dir, `${name}.writing.${ending}`);
+      const half = join(dir, `${name}.${HALF}.${ending}`);
       const good = await make(half) && existsSync(half);
       if (good) renameSync(half, out);
       else rmSync(half, { force: true });
