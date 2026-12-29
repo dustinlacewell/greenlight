@@ -10,16 +10,16 @@ function again(until: number | undefined, now: Date): string {
   return `It is free again ${d.toDateString() === now.toDateString() ? 'at' : `on ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} at`} ${hour}.`;
 }
 
-const WORDS: Record<Exclude<TroubleKind, 'limit' | 'taken'>, string> = {
+const WORDS: Record<Exclude<TroubleKind, 'limit'>, string> = {
   missing: 'The director needs Claude Code, and it is not installed here. Open a terminal in the folder "site" of Greenlight, type pnpm install, then start the site again.',
   login: 'Claude Code is not logged in on this computer. Open a terminal, type claude, and log in there. Then press "Try again".',
   network: 'The director cannot reach Claude. Is this computer on the internet? Your words are kept.',
   busy: 'Claude is overloaded just now. Your words are kept. Try again in a few minutes.',
+  program: 'The program the director runs in does not start. What went wrong stands in the file host.log, in the folder greenlight/director of the cache of this film.',
   other: 'The director stopped, and did not say why. Your words are kept.',
 };
-export function troubleOf(kind: TroubleKind, { until, now = new Date(), where }: { until?: number; now?: Date; where?: string } = {}): Trouble {
+export function troubleOf(kind: TroubleKind, { until, now = new Date() }: { until?: number; now?: Date } = {}): Trouble {
   if (kind === 'limit') return { kind, words: `The limit of your Claude plan is reached. ${again(until, now)} Your words are kept.` };
-  if (kind === 'taken') return { kind, words: `The director of this film runs already${where ? ` at ${where}` : ' in another site on this computer'}. Talk there, or stop that site first.` };
   return { kind, words: WORDS[kind] };
 }
 

@@ -1,13 +1,14 @@
 /**
  * The one lasting talk with the director of this production. Each word is written down before it is handed on; the
- * session is started with the first words, gone on with after a restart, and begun anew when it is lost.
+ * session is started with the first words, gone on with after a restart, and begun anew when it is lost. It runs in a
+ * program of its own (host.ts), so that the site can be started again beneath it.
  */
 import { randomBytes } from 'node:crypto';
 import type { Asked, News, Point, Said, Standing, TroubleKind } from '../../shared/director.ts';
 import { clockText } from '../write/notes.ts';
 import { afterCut, firstWords, handed } from './hand.ts';
 import { asking, doing, openSigns } from './in-words.ts';
-import type { Keeper, Kept, Place, Talk } from './keep.ts';
+import { cutOff, type Keeper, type Kept, type Talk } from './keep.ts';
 import { masked } from './mask.ts';
 import type { MomentOf } from './moment.ts';
 import type { Heard, Runner, Session } from './runner.ts';
@@ -19,7 +20,6 @@ export interface Parts {
   runner: Runner;
   talk: Talk;
   kept: Keeper;
-  place: Place;
   model: string;
   neverAsks?: boolean;
   /** the talk's path from the top of the production */
@@ -33,7 +33,7 @@ type Asks = Extract<Heard, { is: 'asks' }>;
 const STOP_WAITS = 5000;
 const newId = () => `m-${randomBytes(6).toString('hex')}`;
 
-export function director({ root, runner, talk, kept, place, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date() }: Parts) {
+export function director({ root, runner, talk, kept, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date() }: Parts) {
   const pages = new Set<(news: News) => void>();
   const open = new Map<string, Asks & { asked: Asked }>();
   let standing: Standing = { state: 'asleep', atWork: [], asked: [] };
@@ -79,7 +79,6 @@ export function director({ root, runner, talk, kept, place, model, neverAsks = f
   function gone(): void {
     session = undefined;
     open.clear();
-    place.leave();
     stand({ state: 'asleep', atWork: [], asked: [] });
   }
   /** The session they talked in cannot be opened again. */
@@ -122,7 +121,6 @@ export function director({ root, runner, talk, kept, place, model, neverAsks = f
     try {
       mine = await runner({ folder: root, instructions: instructions(), resume, model, neverAsks }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
     } catch (e) {
-      place.leave();
       stand({ state: 'asleep' });
       inTrouble(kindOfError('', `${(e as NodeJS.ErrnoException).code ?? ''} ${(e as Error).message}`));
       return undefined;
@@ -135,15 +133,8 @@ export function director({ root, runner, talk, kept, place, model, neverAsks = f
     if (session) return Promise.resolve(session);
     return starting ??= start().finally(() => { starting = undefined; });
   }
-  /** Whoever has the director now, said on the page. */
-  function elsewhere(): boolean {
-    const holder = place.take(() => { session?.end(); gone(); inTrouble('taken'); });
-    if (holder) inTrouble('taken', { where: holder.where });
-    return !!holder;
-  }
   /** Hands over all that has no answer yet, or only `one` where a session runs already. */
   async function handOver(one?: Said): Promise<void> {
-    if (elsewhere()) return;
     const ran = !!session;
     stand({ state: 'working', trouble: undefined });
     const here = await running();
@@ -159,14 +150,13 @@ export function director({ root, runner, talk, kept, place, model, neverAsks = f
   }
   // One after another: words that come while the session is being started wait for it.
   let line: Promise<unknown> = Promise.resolve();
-  const inLine = (job: () => Promise<void>) => { line = line.then(job).catch((e) => { console.error('the director:', (e as Error).message); stand({ state: session ? 'resting' : 'asleep' }); inTrouble('other'); }); };
+  let inHand = 0;
+  const inLine = (job: () => Promise<void>) => {
+    inHand++;
+    line = line.then(job).catch((e) => { console.error('the director:', (e as Error).message); stand({ state: session ? 'resting' : 'asleep' }); inTrouble('other'); }).finally(() => { inHand--; });
+  };
 
   return {
-    /** Why nothing can be said here: another site has the director. Words written here would lie in the talk with nobody to answer them. */
-    taken(): string | undefined {
-      const holder = session ? undefined : place.other();
-      return holder && troubleOf('taken', { where: holder.where }).words;
-    },
     /** Writes it down, then hands it on. The same `id` sent again changes nothing. */
     say(words: string, more: { id: string; pictures?: string[]; on?: Point }): Said {
       const known = talk.read().find((s) => s.id === more.id);
@@ -201,23 +191,18 @@ export function director({ root, runner, talk, kept, place, model, neverAsks = f
     },
     async stopOne(id: string): Promise<void> { await session?.stopOne(id); },
     again(): void { inLine(() => handOver()); },
-    /** With the start of the site: work that was cut off goes on; else nothing is started before they write. */
-    wake(): void {
-      const { session: had, busy, makers } = kept.read();
-      if (busy || makers?.length || (had && unanswered(talk.read()).length)) inLine(() => handOver());
-    },
+    /** With the start of its program: work that was cut off goes on; else nothing is started before they write. */
+    wake(): void { if (cutOff(kept.read(), talk.read())) inLine(() => handOver()); },
+    /** Nothing is lost if its program ends now: no turn, no maker, no program it left running, no question, no words on the way. */
+    idle: (): boolean => !inHand && !starting && !open.size && standing.state !== 'working' && !standing.atWork.length,
     end(): void {
       if (!session) return;
       session.end();
       session = undefined;
-      place.leave();
     },
     read: () => talk.read(),
     /** As it stands now, and then each change, until the returned function is called. */
     listen(page: (news: News) => void): { standing: Standing; stop(): void } {
-      const holder = session ? undefined : place.other();
-      if (holder) standing = { ...standing, trouble: troubleOf('taken', { where: holder.where }) };
-      else if (standing.trouble?.kind === 'taken') standing = { ...standing, trouble: undefined };
       pages.add(page);
       return { standing, stop: () => pages.delete(page) };
     },

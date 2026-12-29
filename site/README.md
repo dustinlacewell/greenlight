@@ -39,13 +39,15 @@ Instead of a password, a login can stand before it: a Cloudflare tunnel to `http
 
 ## The page "Director"
 
-One lasting talk with the director of this production. The first message starts a Claude Code session in the production's folder; it goes on after a restart. It needs Claude Code, logged in, and `greenlight` on the PATH of the program that starts the site. The rest of the site works without it.
+One lasting talk with the director of this production. The first message starts a Claude Code session in the production's folder. It runs in a program of its own beside the site. It needs Claude Code, logged in, and `greenlight` on the PATH of the program that starts the site. The rest of the site works without it.
 
-- **It asks before it acts.** What Claude Code's own settings do not allow stands on the page as a question: No, Yes, or Yes and don't ask again. The last holds until the site is started anew, and is written into nobody's settings.
+- **It asks before it acts.** What Claude Code's own settings do not allow stands on the page as a question: No, Yes, or Yes and don't ask again. The last holds until the director is started anew, and is written into nobody's settings.
 - **Who may talk to it.** Whoever can write here can make programs run on this computer. So it is there only on this computer or behind the password, only for pages this very start of the site has given out, and not at all with `GREENLIGHT_READONLY=1`.
 - **What this does not stop.** Another program that runs under your name on this computer can read the page as you do. Without a password, so can other people who are logged in to the same computer.
-- **One production, one director.** A second site of the same production says where the first one is. A session you opened yourself in Claude Code is not noticed.
-- **Work that runs when the site ends is ended too.** The director is told of it at the next start.
+- **One production, one director.** Every site of the same production on this computer shows the same one. A session you opened yourself in Claude Code is not noticed.
+- **The site may end and start again.** The director and its makers work on, and the page finds them again. Its program ends by itself when no site has been there for ten minutes and nothing is in hand. After a new version of Greenlight or a change in `greenlight.json` it moves over as soon as nothing is in hand.
+- **When its program ends in the middle of work,** with the computer for example, the makers' work ends too. The director is told of it at the next start.
+- **When it does not start,** `cache/greenlight/director/host.log` in the production says why.
 
 The talk lies in `studio/record/director.jsonl`: [its form](../docs/formats/directors-talk.md).
 
@@ -60,12 +62,28 @@ pnpm test
 
 `node tools/shots.ts OUT 1400x900 home=/ film=/film` takes pictures of the pages with a headless Chrome.
 
+## Work on it while it runs
+
+The site reads its code when it starts, but its page from `dist` each time. So work on Greenlight in one folder, and let the site run from another:
+
+```
+GREENLIGHT_PRODUCTION=path/to/my-film node tools/release.ts ../../greenlight-live
+```
+
+It copies the last commit into `greenlight-live/COMMIT`, installs, tests and builds it there, lets it show the film once for reading only, and only then ends the site that runs. `greenlight-live/live` names the copy to run. What keeps your site alive starts it from there, again each time it ends:
+
+```
+while true; do (cd "greenlight-live/$(cat greenlight-live/live)/site" && node server/start.ts); sleep 1; done
+```
+
+If the new copy does not come up, the one before runs again. The director and its makers are not touched, so the director itself can work on Greenlight and put it live.
+
 ## How it is arranged
 
 - `shared/`: plain data and rules that both sides use. `folders.ts` holds every folder name of a production.
 - `server/production.ts`: the one place that finds and reads the settings.
 - `server/read/`: from the disk to data. `server/model/`: the rules on that data, without a disk. `server/write/`: the person's words, back into the pages.
-- `server/director/`: the talk with the director. `claude.ts` is the only file that knows the Agent SDK, and loads it with the first message; `runner.ts` is what the rest sees of it.
+- `server/director/`: the talk with the director. The site holds one end of a line (`far.ts`), the director's own program the other (`host.ts`, `house.ts`); `link.ts` is what goes over it, and may only grow, because the two may be of different versions. `director.ts` is the talk itself. `claude.ts` is the only file that knows the Agent SDK, and loads it with the first message; `runner.ts` is what the rest sees of it.
 - `server/http/`: addresses, and who may ask. `server/media/`: small pictures, frames and sound, made with ffmpeg.
 - `src/`: the pages. A view never reads the disk; it asks the server.
 - `test/`: one file for each subject.

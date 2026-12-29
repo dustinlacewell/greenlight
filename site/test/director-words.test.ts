@@ -12,7 +12,7 @@ import { directorsEnv } from '../server/director/env.ts';
 import { forGood } from '../server/director/for-good.ts';
 import { afterCut, endOf, firstWords, handed } from '../server/director/hand.ts';
 import { asking, doing } from '../server/director/in-words.ts';
-import { heldBy } from '../server/director/keep.ts';
+import { cutOff } from '../server/director/keep.ts';
 import { masked } from '../server/director/mask.ts';
 import { mayNot, type Caller } from '../server/director/may.ts';
 import { readSettings } from '../server/production.ts';
@@ -100,7 +100,7 @@ describe('trouble', () => {
     expect(troubleOf('limit', { now, until: new Date(2027, 2, 4, 9, 0).getTime() }).words).toContain('on Thursday 4 March at 09:00');
     expect(troubleOf('limit', { now }).words).toContain('Try again later');
   });
-  it('names the site that has the director', () => expect(troubleOf('taken', { where: 'http://127.0.0.1:8791' }).words).toContain('8791'));
+  it('says where to look when its program does not start', () => expect(troubleOf('program').words).toContain('host.log'));
 });
 
 describe('who may talk to the director', () => {
@@ -116,11 +116,11 @@ describe('who may talk to the director', () => {
   ])('else it says why not: %s', (why, change) => expect(mayNot({ ...good, ...change })).toContain(why));
 });
 
-describe('one production, one director', () => {
-  const holder = { pid: 7, key: 'a', at: 100_000, where: 'x' };
-  it('is held by who lives and beats, and by nobody else', () => {
-    expect(heldBy(holder, 'b', 110_000, () => true)).toBe(holder);
-    expect([heldBy(holder, 'a', 110_000, () => true), heldBy(holder, 'b', 110_000, () => false), heldBy(holder, 'b', 300_000, () => true), heldBy(undefined, 'b', 0, () => true)]).toEqual([undefined, undefined, undefined, undefined]);
+describe('what goes on by itself after a cut', () => {
+  const words = { id: 'm-000000000001', at: '2027-03-02 14:05', who: 'patron' as const, words: 'Go on' };
+  it('is work in hand, a maker at work, or words without an answer in a talk that was going on', () => {
+    expect([cutOff({ busy: true }, []), cutOff({ makers: ['a quay'] }, []), cutOff({ session: 's' }, [words])]).toEqual([true, true, true]);
+    expect([cutOff({}, []), cutOff({ session: 's', busy: false, makers: [] }, []), cutOff({}, [words])]).toEqual([false, false, false]);
   });
 });
 

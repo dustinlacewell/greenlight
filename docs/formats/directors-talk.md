@@ -22,9 +22,9 @@
 | `on` | what the patron points at: `thing` (as in [the notes](notes.md)), `file`, `second`. Each may be missing. |
 
 - **For readers:** the order of the lines is the order of the talk; `at` has no seconds. Skip a line that is not JSON: a computer that lost its power leaves half of one. Keep keys you don't know.
-- **A question without an answer** was never decided: the site or the director stopped before. It is not open any more once the site has started again.
+- **A question without an answer** was never decided: the director or its program stopped before. It is not open any more once the director's program has started again.
 - **What was asked in full** is not kept here, only its one sentence: a command may hold something private.
 - **Masked:** what looks like a key or a password in the words of the director or the site becomes `(a code)`. A mask is a net with holes.
-- Written by the site alone, before the words are handed to the director or shown on the page.
+- Written by the director's own program alone, before the words are handed to the director or shown on the page.
 
-Two small files in `cache/greenlight/director/` belong to one computer and are not part of the talk: `session.json` names the session to go on with, `here.json` says which site runs the director now.
+Three small files in `cache/greenlight/director/` belong to one computer and are not part of the talk: `session.json` names the session to go on with, `host.json` says which program the director runs in and from which folder, `host.log` is what that program had to say.

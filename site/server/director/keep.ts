@@ -1,10 +1,10 @@
-/** What the site keeps of the talk on this disk: the talk itself, in the production's record; and beside the cache, which session it is and who runs it. */
-import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, rmSync } from 'node:fs';
+/** What the site keeps of the talk on this disk: the talk itself, in the production's record; and beside the cache, which session it is and which program runs it. */
+import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Said } from '../../shared/director.ts';
 import { DIR } from '../../shared/folders.ts';
-import { locked, writeWhole } from '../write/atomic.ts';
-import { lineOf, readTalk } from './talk.ts';
+import { writeWhole } from '../write/atomic.ts';
+import { lineOf, readTalk, unanswered } from './talk.ts';
 
 export const talkFile = (): string => `${DIR.record}/director.jsonl`;
 /** In the folder the sweep leaves alone (src/greenlight/production.py, own_cache). */
@@ -45,49 +45,11 @@ export function keptIn(root: string): Keeper {
   return { read: () => json<Kept>(path) ?? {}, write: (kept) => writeWhole(path, `${JSON.stringify(kept)}\n`) };
 }
 
-export interface Holder { pid: number; key: string; at: number; where: string }
-const BEAT = 15_000;
-const SILENT = 90_000;
-function lives(pid: number): boolean {
-  try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; }
-}
-/** Somebody else runs the director now. Pure but for `alive`. */
-export const heldBy = (holder: Holder | undefined, key: string, now: number, alive: (pid: number) => boolean): Holder | undefined =>
-  holder && holder.key !== key && now - holder.at < SILENT && alive(holder.pid) ? holder : undefined;
+/** Work was cut off, or words lie there without an answer in a talk that was going on: the director goes on by itself. Pure. */
+export const cutOff = ({ session, busy, makers }: Kept, talk: Said[]): boolean =>
+  !!busy || !!makers?.length || (!!session && unanswered(talk).length > 0);
 
-export interface Place {
-  /** Who runs the director elsewhere, if somebody does. */
-  other(): Holder | undefined;
-  /** Takes it, or says who has it. `lost`: somebody took it over, while this computer slept perhaps. */
-  take(lost: () => void): Holder | undefined;
-  leave(): void;
-}
-/** One production, one director. `where`: the address of this site. */
-export function placeIn(root: string, where: string, key: string, alive = lives): Place {
-  const path = own(root, 'here.json');
-  let beat: ReturnType<typeof setInterval> | undefined;
-  const other = () => heldBy(json<Holder>(path), key, Date.now(), alive);
-  const write = () => writeWhole(path, `${JSON.stringify({ pid: process.pid, key, at: Date.now(), where } satisfies Holder)}\n`);
-  const claim = () => locked(path, () => { const held = other(); if (!held) write(); return held; });
-  const rest = () => { clearInterval(beat); beat = undefined; };
-  return {
-    other,
-    take(lost) {
-      const held = claim();
-      if (!held && !beat) {
-        beat = setInterval(() => {
-          let gone: Holder | undefined;
-          try { gone = claim(); } catch { return; }
-          if (gone) { rest(); lost(); }
-        }, BEAT);
-        beat.unref();
-      }
-      return held;
-    },
-    leave() {
-      if (!beat) return;
-      rest();
-      try { locked(path, () => { if (json<Holder>(path)?.key === key) rmSync(path, { force: true }); }); } catch { /* it grows old by itself */ }
-    },
-  };
-}
+/** The program in which the director runs now, for whoever wants to clear its folder away. */
+export interface Host { pid: number; folder: string; since: string }
+export const hostFile = (root: string): string => own(root, 'host.json');
+export const hostLog = (root: string): string => own(root, 'host.log');

@@ -8,7 +8,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { readExtras, type Extras } from './extras.ts';
 import { DIR, insidePath, useFolders, useOlder, type Folders } from '../shared/folders.ts';
 
-const FILE = 'greenlight.json';
+export const FILE = 'greenlight.json';
 export const PORT = 8791;
 
 export interface Production {

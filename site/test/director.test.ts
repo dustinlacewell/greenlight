@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TOKEN_HEADER, type News, type Standing } from '../shared/director.ts';
 import { director, type Director } from '../server/director/director.ts';
-import { keptIn, placeIn, talkFile, talkIn } from '../server/director/keep.ts';
+import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
 import type { Heard, Order, Runner } from '../server/director/runner.ts';
 import { context, serve } from '../server/http/app.ts';
 import { directorDoor } from '../server/http/director.ts';
@@ -33,8 +33,8 @@ let f: ReturnType<typeof fixture>;
 beforeEach(() => { f = fixture(); });
 afterEach(() => f.remove());
 
-function open(play: ReturnType<typeof player>, key = 'here') {
-  const one: Director = director({ root: f.root, runner: play.runner, talk: talkIn(f.root), kept: keptIn(f.root), place: placeIn(f.root, `http://${key}`, key, () => true), model: '', file: talkFile(), instructions: () => 'You direct.' });
+function open(play: ReturnType<typeof player>) {
+  const one: Director = director({ root: f.root, runner: play.runner, talk: talkIn(f.root), kept: keptIn(f.root), model: '', file: talkFile(), instructions: () => 'You direct.' });
   let standing!: Standing;
   standing = one.listen((news: News) => { if (news.standing) standing = news.standing; }).standing;
   return { one, now: () => standing, words: () => one.read().map((s) => `${s.who}: ${s.words}`) };
@@ -118,7 +118,7 @@ describe('the talk', () => {
   });
 });
 
-describe('after a new start of the site', () => {
+describe('after a new start of its program', () => {
   it('goes on with the same session, and hands over what had no answer and who was cut off', async () => {
     const before = player();
     const first = open(before);
@@ -202,22 +202,6 @@ describe('when it goes wrong', () => {
     expect(now()).toMatchObject({ state: 'asleep', trouble: { kind: 'limit' } });
     one.end();
   });
-  it('a second site of the same production is refused, and may have him when the first is gone', async () => {
-    const [a, b] = [player(), player()];
-    const first = open(a, 'first');
-    first.one.say('Hello', { id: id(1) });
-    await soon(() => expect(a.last?.sent).toHaveLength(1));
-    const second = open(b, 'second');
-    expect(second.now().trouble).toMatchObject({ kind: 'taken' });
-    expect([first.one.taken(), second.one.taken()]).toEqual([undefined, expect.stringContaining('http://first')]);
-    second.one.again();
-    await soon(() => expect(second.now().trouble?.words).toContain('http://first'));
-    expect(b.starts).toHaveLength(0);
-    first.one.end();
-    second.one.again();
-    await soon(() => expect(b.last?.sent).toHaveLength(1));
-    second.one.end();
-  });
 });
 
 describe('at the door', () => {
@@ -229,7 +213,8 @@ describe('at the door', () => {
   let end = () => {};
   beforeAll(async () => {
     own = fixture();
-    const ctx = { ...context(own.root), director: directorDoor(own.root, async ({ second }) => `cache/frame-${second}.jpg`, play.runner) };
+    const one = director({ root: own.root, runner: play.runner, talk: talkIn(own.root), kept: keptIn(own.root), model: '', file: talkFile(), instructions: () => 'You direct.', moment: async ({ second }) => `cache/frame-${second}.jpg` });
+    const ctx = { ...context(own.root), director: directorDoor(own.root, one) };
     token = ctx.director.token;
     end = ctx.director.end;
     server = serve(ctx, door, own.root);
@@ -290,14 +275,6 @@ describe('at the door', () => {
       .toEqual(Array(11).fill(400));
     nothing();
   });
-  it('nothing is written while another site has the director', async () => {
-    const other = placeIn(own.root, 'http://127.0.0.1:1', 'other');
-    other.take(() => {});
-    const { status, body } = await ask('say', {}, hello(1));
-    other.leave();
-    expect([status, body]).toEqual([400, expect.stringContaining('runs already')]);
-    nothing();
-  });
   it('the page of this site gets through, and its words are written and handed over', async () => {
     const { body } = await ask('events', { 'sec-fetch-site': 'same-origin' });
     expect(JSON.parse(body.slice(6))).toMatchObject({ token, whole: true, said: [], standing: { state: 'asleep' } });
@@ -305,7 +282,6 @@ describe('at the door', () => {
     expect(said.status).toBe(200);
     await soon(() => expect(play.last?.sent[0]).toContain('`cache/frame-2.5.jpg`'));
     expect(readFileSync(join(own.root, talkFile()), 'utf8')).toContain('"second":2.5');
-    expect(play.last.order.instructions).toMatch(/You direct a film\.[\s\S]*page "Director"/);
   });
 });
 

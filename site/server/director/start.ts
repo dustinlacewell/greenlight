@@ -1,0 +1,51 @@
+/** How the site finds and starts the director's program: the pieces of far.ts that touch this computer. */
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { closeSync, globSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { FILE } from '../production.ts';
+import type { Way } from './far.ts';
+import { cutOff, hostLog, keptIn, talkIn } from './keep.ts';
+import { lineOfProduction } from './link.ts';
+
+const SITE = join(import.meta.dirname, '..', '..');
+const HOST = join(import.meta.dirname, 'host.ts');
+const MOST_LOG = 1_000_000;
+
+/** Another number for other code, or for other settings of the production: then the director's program is one of yesterday. */
+export function versionOf(settings: string, site = SITE): string {
+  const hash = createHash('sha256').update(settings);
+  for (const file of globSync(['server/**/*.ts', 'shared/**/*.ts'], { cwd: site }).sort()) hash.update(file).update(readFileSync(join(site, file)));
+  return hash.digest('hex').slice(0, 16);
+}
+const textOf = (path: string): string => { try { return readFileSync(path, 'utf8'); } catch { return ''; } };
+export const settingsOf = (root: string, env = process.env): string => textOf(env['GREENLIGHT_CONFIG'] ? resolve(env['GREENLIGHT_CONFIG']) : join(root, FILE));
+
+/** The site's password is not for it, and it stands in the folder of the production: every path is given whole. */
+export function hostsEnv(env: Record<string, string | undefined>, root: string, from = process.cwd()): Record<string, string | undefined> {
+  const { GREENLIGHT_PASSWORD: _, ...rest } = env;
+  const whole = (name: string) => (rest[name] ? { [name]: resolve(from, rest[name]) } : {});
+  return { ...rest, ...whole('GREENLIGHT_CONFIG'), ...whole('GREENLIGHT_CACHE'), GREENLIGHT_PRODUCTION: resolve(from, root) };
+}
+
+function startHost(root: string, version: string): void {
+  const log = hostLog(root);
+  mkdirSync(dirname(log), { recursive: true });
+  const long = (statSync(log, { throwIfNoEntry: false })?.size ?? 0) > MOST_LOG;
+  const out = openSync(log, long ? 'w' : 'a');
+  // On its own: neither the end of the site nor a new start of it touches the director.
+  const child = spawn(process.execPath, [HOST, version], { cwd: root, env: hostsEnv(process.env, root), detached: true, windowsHide: true, stdio: ['ignore', out, out] });
+  child.on('error', (e) => console.error('the director\'s program:', e.message));
+  child.unref();
+  closeSync(out);
+}
+
+export function wayTo(root: string): Way {
+  const version = versionOf(settingsOf(root));
+  return {
+    line: () => lineOfProduction(root),
+    version: () => version,
+    start: () => startHost(root, version),
+    owed: () => cutOff(keptIn(root).read(), talkIn(root).read()),
+  };
+}

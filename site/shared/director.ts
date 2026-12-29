@@ -22,7 +22,7 @@ export interface Said {
 export interface Asked { id: string; words: string; detail?: string; forGood?: string }
 /** `maker`: an agent; else a program the director left running. */
 export interface AtWork { id: string; what: string; maker: boolean }
-export type TroubleKind = 'missing' | 'login' | 'limit' | 'network' | 'busy' | 'taken' | 'other';
+export type TroubleKind = 'missing' | 'login' | 'limit' | 'network' | 'busy' | 'program' | 'other';
 export interface Trouble { kind: TroubleKind; words: string }
 
 /** How things stand now. None of it is kept. */
