@@ -11,7 +11,6 @@ import './styles/choose.css';
 import './styles/refs.css';
 import './styles/phone.css';
 import './styles/deck.css';
-import './styles/film-phone.css';
 import './styles/phone-head.css';
 import './styles/pages-phone.css';
 import './styles/theatre.css';

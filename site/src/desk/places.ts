@@ -30,7 +30,7 @@ export const PLACES: PlaceRow[] = [
   { id: 'judge', to: '/judge', name: 'Judge', icon: 'eye', title: 'Look at one film and say what it is', badge: 'needs' },
   { id: 'departments', to: DEPARTMENTS, name: 'Departments', short: 'Crew', icon: 'crew', title: 'Who does which part of the work, how they think, and what they found out' },
   { id: 'cooking', to: '/cooking', name: 'Cooking', icon: 'cook', title: 'What the graphics card draws now, what waits for it, and what came out today' },
-  { id: 'film', to: '/film', name: 'Film', icon: 'film', title: 'Walk through the film, open any scene or shot' },
+  { id: 'film', to: '/film', name: 'Film', icon: 'film', title: 'Put the film together: its scenes, and the shots in them' },
   { id: 'library', to: '/library', name: 'Library', icon: 'books', title: 'What you love, your words, how it was made, what we know, every talk', badge: 'news' },
   { id: 'director', to: DIRECTOR, name: 'Director', icon: 'words', title: 'Talk with the director of this film' },
 ];

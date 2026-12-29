@@ -105,27 +105,6 @@
 .page-phone .after .say-row .deed { background: var(--text); color: var(--ink); border-color: var(--text); }
 @keyframes foot-rise { from { transform: translateY(24px); opacity: 0; } }
 
-.scene-phone > main { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 8px 0 calc(24px + env(safe-area-inset-bottom)); }
-.scene-phone > main > * { flex: none; }
-.scene-phone > main > .shot-line { padding: 0 16px 8px; }
-.scene-phone .large { position: relative; display: block; aspect-ratio: 2.388; background: var(--main); overflow: hidden; }
-.scene-phone .large img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.scene-phone .large.bare { aspect-ratio: auto; margin-inline: 0; }
-.scene-phone .large.bare .on-it { position: static; min-height: 56px; align-items: center; padding: 8px 16px; background: none; }
-.scene-phone .large em { position: absolute; top: 8px; right: 8px; padding: 1px 10px; border-radius: 10px; background: var(--shade); font-style: normal; font-weight: 650; }
-.scene-phone .large .on-it { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
-  padding: 36px 16px 8px; background: linear-gradient(transparent, var(--shade-deep)); text-shadow: 0 1px 3px var(--well); font-variant-numeric: tabular-nums; }
-.scene-phone .large b { font-size: var(--t4); line-height: 26px; min-width: 0; overflow-wrap: anywhere; }
-.scene-phone .large b i { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 4px; background: var(--text); vertical-align: middle; }
-.scene-phone .large .on-it > span { flex: none; }
-.scene-phone .acts { display: grid; gap: 8px; padding: 12px; }
-.scene-phone .acts > button { min-height: 56px; border-radius: 16px; background: var(--main); border: 1px solid var(--edge); font-weight: 600; }
-.scene-phone .acts > button.on { border-color: var(--text); }
-.scene-phone .add { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.scene-phone .add em { font-style: normal; color: var(--press); font-size: var(--t5); line-height: 20px; }
-.scene-phone .add small { font-size: var(--t3); color: var(--dim); font-weight: 400; }
-.scene-phone .quiet a { margin-left: 8px; color: var(--press); text-decoration: underline; }
-.scene-phone > main > :not(.large, .shot-line, .acts) { margin-inline: 12px; }
 
 /* a sheet from the foot */
 .page-phone .sheet-back { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end; background: var(--shade); }

@@ -1,7 +1,6 @@
 /** What one does with a shot now and then, each in a sheet from the foot: more, change it, move it. */
 import { useState } from 'react';
 import type { Shot, State } from '../../../shared/types.ts';
-import { readyLengths } from '../../film/phone/ready.ts';
 import type { Index } from '../../film-index.ts';
 import type { Steering } from '../../steering.ts';
 import { SceneTime } from '../../timeline/SceneTime.tsx';
@@ -22,7 +21,7 @@ function Change({ shot, index, steering, close }: { shot: Shot; index: Index; st
   const [v, setV] = useState({ name: shot.name, seconds: shot.seconds, line: shot.line });
   const scene = index.sceneOf(shot.id)!;
   const order = scene.shots.findIndex((s) => s.id === shot.id);
-  const lengths = [...new Set([shot.seconds, ...readyLengths(0)])].filter((n) => n > 0).sort((a, b) => a - b);
+  const lengths = [...new Set([shot.seconds, 15, 30, 60, 90])].filter((n) => n > 0).sort((a, b) => a - b);
   const move = (to: number) => void steering.apply({ op: 'move', id: shot.id, scene: scene.id, index: to });
   const dropped = shot.state === 'dropped';
   return (

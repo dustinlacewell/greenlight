@@ -1,7 +1,7 @@
 /** The desk, 800 px and wider: the rail with the places at the left, wide on Home and small elsewhere, and the page beside it. */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { State } from '../../shared/types.ts';
-import type { ViewProps } from '../film/FilmView.tsx';
+import type { ViewProps } from '../film/view.ts';
 import type { Index } from '../film-index.ts';
 import type { Route } from '../route.ts';
 import type { Seenness } from '../seen.ts';
@@ -17,6 +17,8 @@ import { HomePage } from '../home/HomePage.tsx';
 import { WorkPage } from '../now/WorkPage.tsx';
 import { Toast } from '../shell/Toast.tsx';
 import { Rail } from './Rail.tsx';
+import { production } from '../production.ts';
+import { keysTold } from '../editor/keys.ts';
 import { FilmPage, ofAShot } from './film/FilmPage.tsx';
 import { Help } from './Help.tsx';
 import { JudgePage } from './judge/JudgePage.tsx';
@@ -45,13 +47,14 @@ export function Desk({ film, index, route, seen, steering, lost }: Props) {
     return () => window.removeEventListener('keydown', on);
   }, []);
   const Page = BEHIND[route.view] ?? PAGES[place];
+  const atFilm = place === 'film' && !ofAShot(route);
   return (
-    <div className={`desk${route.view === 'home' ? ' at-home' : place === 'film' && !ofAShot(route) ? ' at-film' : ''}`}>
+    <div className={`desk${route.view === 'home' ? ' at-home' : atFilm ? ' at-film' : ''}`}>
       <Rail film={film} place={route.view === 'notifications' ? undefined : place} lost={lost} onHelp={() => setHelp(true)} />
       <main className="desk-page">
         <Page film={film} index={index} route={route} seen={seen} steering={steering} />
       </main>
-      {help && <Help onClose={closeHelp} />}
+      {help && <Help onClose={closeHelp} keys={atFilm ? keysTold(production.readonly) : undefined} />}
       <Toast steering={steering} />
     </div>
   );

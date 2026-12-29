@@ -19,7 +19,8 @@ const boxes = (): Box[] => [...document.querySelectorAll<HTMLElement>('.desk [da
   return [{ left: r.left, top, width: r.width, height: bottom - top, name: el.querySelector('.panel-name')?.textContent ?? '', text: el.dataset.help! }];
 });
 
-export function Help({ onClose }: { onClose: () => void }) {
+/** `keys`: of a page that has its own. */
+export function Help({ onClose, keys = KEYS }: { onClose: () => void; keys?: string[][] }) {
   const [shown, setShown] = useState<Box[]>([]);
   useLayoutEffect(() => {
     const measure = () => setShown(boxes());
@@ -45,7 +46,7 @@ export function Help({ onClose }: { onClose: () => void }) {
         </div>
       ))}
       <dl className="help-keys">
-        {KEYS.map(([key, what]) => <div key={key}><dt>{key}</dt><dd>{what}</dd></div>)}
+        {keys.map(([key, what]) => <div key={key}><dt>{key}</dt><dd>{what}</dd></div>)}
       </dl>
     </div>
   );

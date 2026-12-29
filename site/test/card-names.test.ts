@@ -1,7 +1,6 @@
-/** The phone's film page and the names on its cards: the pure parts. */
+/** The names on the cards of a phone, and the reasons it offers: the pure parts. */
 import { describe, expect, it } from 'vitest';
 import type { Scene, Shot } from '../shared/types.ts';
-import { begun, scrollFor, starts, timeAt, type Row } from '../src/film/phone/scale.ts';
 import { choiceTitle, optionName, optionWords } from '../src/deck/naming.ts';
 import { reasons, reasonWords } from '../src/deck/why.ts';
 
@@ -10,33 +9,6 @@ const shot = (id: string, seconds: number, state: Shot['state'] = 'test', pictur
   best: pictured ? { path: `${id}.png`, kind: 'image', mtime: 1, size: 1 } : undefined,
 });
 const scene = (seconds: number, ...shots: Shot[]): Scene => ({ id: 's', name: 'The opening', seconds, domain: '', knows: '', shots, shelf: [] });
-
-describe('what has a picture', () => {
-  it('is begun with a shot that has a picture, never with an idea, a plan or a dropped one', () => {
-    expect(begun(scene(180, shot('a', 75)))).toBe(true);
-    expect(begun(scene(180, shot('b', 30, 'concept'), shot('c', 30, 'planned'), shot('d', 30, 'dropped'), shot('e', 30, 'test', false)))).toBe(false);
-  });
-});
-
-describe('the bar and the list', () => {
-  // a tall picture, then two thin bands
-  const rows: Row[] = [{ top: 0, height: 160, start: 0, seconds: 180 }, { top: 162, height: 48, start: 180, seconds: 240 }, { top: 212, height: 48, start: 420, seconds: 120 }];
-  it('knows the second at a height', () => {
-    expect(timeAt(rows, 0)).toBe(0);
-    expect(timeAt(rows, 80)).toBe(90);
-    expect(timeAt(rows, 161)).toBe(180);
-    expect(timeAt(rows, 999)).toBe(540);
-  });
-  it('scrolls so that the finger\'s second is in the middle', () => {
-    const at = scrollFor(rows, 100, 160, 180);
-    expect((timeAt(rows, at) + timeAt(rows, at + 100)) / 2).toBeCloseTo(180, 0);
-  });
-  it('stops at the two ends', () => {
-    expect(scrollFor(rows, 100, 160, 0)).toBeCloseTo(0, 3);
-    expect(scrollFor(rows, 100, 160, 540)).toBeCloseTo(160, 3);
-  });
-  it('places each scene after the ones before', () => expect(starts([scene(180), scene(240)]).map((r) => r.start)).toEqual([0, 180]));
-});
 
 describe('names', () => {
   it('an option is called by the first words of its note', () => {

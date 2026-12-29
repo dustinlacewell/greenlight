@@ -4,8 +4,10 @@ import type { Media, Scene, Shot } from '../shared/types.ts';
 
 vi.hoisted(() => { (globalThis as { window?: unknown }).window = { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) }; });
 import type { Editor } from '../src/editor/editor.ts';
+import { filmKeys, keysTold } from '../src/editor/keys.ts';
 import { insteadOf } from '../src/editor/Picture.tsx';
 import { EVERY, find, shelves, tilesOf } from '../src/editor/tiles.ts';
+import { parse } from '../src/route.ts';
 
 const film = (path: string): Media => ({ path, kind: 'video', mtime: 1, size: 1, shownAt: 1, seconds: 4 });
 const shot = (id: string, name: string, media: Media[] = [], more: Partial<Shot> = {}): Shot => ({ id, name, seconds: 0, state: 'test', line: '', media, best: media[0], pages: [], ...more });
@@ -37,4 +39,35 @@ describe('where there is no picture it says why', () => {
     ['nothing filmed at all', { tiles: [{}] }, 'Nothing is filmed yet'], ['a film that is gone', lies(), 'The film is gone'], ['a length that is not read', lies(film('a')), 'The film is being read'],
     ['a picture', { ...lies(film('a'), 4), seen: () => ({ media: film('a') }) }, ''],
   ])('%s', (_, more, words) => expect(page(more)).toBe(words));
+});
+
+describe('the keys alone', () => {
+  vi.stubGlobal('document', { querySelector: () => null });
+  const press = (key: string, on?: string, more: object = {}, fixed = false) => {
+    const did: unknown[][] = [];
+    const editor = new Proxy({ fixed, selected: 'chosen', letGo: undefined } as Record<string, unknown>, { get: (o, name) => (name in o ? o[name as string] : (...said: unknown[]) => { did.push([name, ...said]); }) });
+    const el = { dataset: { id: 'wave', shot: 'wave' }, matches: (s: string) => s === on, getBoundingClientRect: () => ({ left: 0, top: 0 }) };
+    const target = { matches: () => false, closest: (s: string) => (on && s.split(', ').includes(on) ? el : null) };
+    filmKeys(editor as unknown as Editor, () => {})({ key, target, preventDefault() {}, ...more } as unknown as KeyboardEvent);
+    return did;
+  };
+  it('open the menu of what has the focus', () => {
+    expect(press('F10', '.ed-card', { shiftKey: true })).toEqual([['shotMenu', 'wave', 12, 24]]);
+    expect(press('ContextMenu', '.ed-clip')).toEqual([['clipMenu', 'wave', 12, 24]]);
+    expect(press('ContextMenu')).toEqual([]);
+  });
+  it('open the shot, and take out the one that has the focus, else the one that is chosen', () => {
+    expect([press('Enter', '.ed-card'), press('Enter', '.ed-clip'), press('Enter')]).toEqual([[['openShot', 'wave']], [['openShotOf', 'wave']], [['openShotOf', 'chosen']]]);
+    expect([press('Delete', '.ed-clip'), press('Delete')]).toEqual([[['remove', 'wave']], [['remove', 'chosen']]]);
+  });
+  it('change nothing where nothing may be changed, and do not say that they could', () => {
+    expect([press('Delete', '.ed-clip', {}, true), press('z', undefined, { ctrlKey: true, code: 'KeyZ' }, true)]).toEqual([[], []]);
+    const told = (fixed: boolean) => keysTold(fixed).map(([key]) => key);
+    expect(told(false)).toContain('Delete');
+    expect(told(true).filter((key) => ['Delete', 'Ctrl+Z', 'Ctrl+Y'].includes(key))).toEqual([]);
+  });
+});
+
+describe('an address', () => {
+  it.each([['/film', 'film', 'film'], ['/scene/harbour', 'scene', 'harbour'], ['/section/day', 'film', 'film']])('%s', (path, view, id) => expect(parse(path, '')).toMatchObject({ view, id }));
 });

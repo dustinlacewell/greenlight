@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { Entry, Media } from '../../shared/types.ts';
 import { fileUrl, thumbUrl } from '../api.ts';
-import type { Mark } from '../film/FilmView.tsx';
+import type { Mark } from '../film/view.ts';
 import { HeartRow } from '../heart/Heart.tsx';
 import { open } from '../things/open.ts';
 import { fileThing } from '../things/thing.ts';

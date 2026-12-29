@@ -7,24 +7,22 @@
 .ruler span:first-child { transform: none; }
 .ruler span.end { transform: translateX(-100%); }
 .tracks { position: relative; display: flex; height: 107px; }
-.section { display: flex; flex-direction: column; min-width: 0; padding-right: 2px; }
-.section-name, .scene-name { border: 0; border-radius: 3px; padding: 0 4px; text-align: left; white-space: nowrap; overflow: hidden;
+.scene-name { border: 0; border-radius: 3px; padding: 0 4px; text-align: left; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; min-width: 0; }
-.section-name { height: 18px; font-size: var(--t1); line-height: 17px; color: var(--dim); background: none; border-bottom: 1px solid var(--high); }
 .scenes { display: flex; flex: 1; min-height: 0; }
 .scene { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 2px 1px 0; }
 .fit { display: flex; flex-wrap: wrap; align-content: flex-start; height: 1.4em; line-height: 1.4em; overflow: hidden; min-width: 0; }
 .fit::before { content: ''; width: 0; height: 1.4em; }
 .fit > span { flex: none; white-space: nowrap; }
 /* The pointer and the chosen thing are named whole, over their neighbours. */
-.timeline :is(.section-name, .scene-name, .slot):is(:hover, .chosen, .lifted) { overflow: visible; z-index: 2; }
-.timeline :is(.section-name, .scene-name, .slot):is(:hover, .chosen, .lifted) .fit { flex-wrap: nowrap; overflow: visible; }
-.timeline :is(.section-name, .scene-name, .slot):is(:hover, .chosen, .lifted) .fit > span { position: relative; background: var(--bg); padding-right: var(--s1); }
-.timeline .section:last-child .scene:last-child :is(.scene-name, .slot):is(:hover, .chosen) .fit { justify-content: flex-end; }
+.timeline :is(.scene-name, .slot):is(:hover, .chosen, .lifted) { overflow: visible; z-index: 2; }
+.timeline :is(.scene-name, .slot):is(:hover, .chosen, .lifted) .fit { flex-wrap: nowrap; overflow: visible; }
+.timeline :is(.scene-name, .slot):is(:hover, .chosen, .lifted) .fit > span { position: relative; background: var(--bg); padding-right: var(--s1); }
+.timeline .scene:last-child :is(.scene-name, .slot):is(:hover, .chosen) .fit { justify-content: flex-end; }
 .timeline .slot:is(:hover, .chosen, .lifted) .label { overflow: visible; background: none; }
 /* The mark of the chosen scene grows with its name. */
 .timeline .scene-name:is(:hover, .chosen) { width: max-content; min-width: 100%; }
-.timeline .section:last-child .scene:last-child .scene-name:is(:hover, .chosen) { align-self: flex-end; }
+.timeline .scene:last-child .scene-name:is(:hover, .chosen) { align-self: flex-end; }
 .scene-name { height: 34px; font-size: var(--t2); background: var(--raised); padding: 0 1px; letter-spacing: -.01em; }
 /* A scene's name may take two lines, so that a short scene is named too. */
 .fit.two { display: block; height: 2.5em; line-height: 1.25em; white-space: normal; }
@@ -51,14 +49,13 @@
 .slot.lifted { z-index: 1; opacity: .8; outline: 2px solid var(--text); outline-offset: -2px; }
 .hole { border: 1px dashed var(--faint); border-radius: 2px; background: repeating-linear-gradient(135deg, transparent 0 7px, var(--hatch) 7px 8px);
   padding: 0; min-width: 0; overflow: hidden; color: var(--faint); font-size: var(--t1); }
-.slot.chosen, .scene-name.chosen, .section-name.chosen { outline: 2px solid var(--text); outline-offset: -2px; }
+.slot.chosen, .scene-name.chosen { outline: 2px solid var(--text); outline-offset: -2px; }
 .slot.fresh::before { content: ""; position: absolute; z-index: 1; top: 3px; left: 3px; width: 9px; height: 9px; border-radius: 9px;
   background: var(--text); box-shadow: 0 0 0 2px var(--shade); }
 .scene-name.fresh { box-shadow: inset 0 -2px 0 var(--text); }
 
 .columns { display: grid; min-height: 0; }
 .columns.one { grid-template-columns: minmax(0, 640px); justify-content: center; }
-.film-view { grid-template-columns: 280px minmax(0, 1fr) 380px; }
 .region { overflow-y: auto; min-height: 0; min-width: 0; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
 .columns > .region:first-child { border-right: 1px solid var(--line); background: var(--panel); }
 .columns > .region:last-child:not(:first-child) { border-left: 1px solid var(--line); background: var(--panel); }

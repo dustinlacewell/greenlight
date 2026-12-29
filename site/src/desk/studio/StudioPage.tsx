@@ -1,6 +1,6 @@
 /** What the whole crew shares: what we own, and all talks, as tabs of their own. */
 import { useEffect } from 'react';
-import type { ViewProps } from '../../film/FilmView.tsx';
+import type { ViewProps } from '../../film/view.ts';
 import { go } from '../../route.ts';
 import { PlaceTabs } from '../../ui/PlaceTabs.tsx';
 import { pageOf, PARTS } from '../places.ts';

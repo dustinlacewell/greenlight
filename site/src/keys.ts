@@ -20,7 +20,7 @@ export function useKeys(route: Route, index: Index, undo: () => void) {
       if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.lightbox')) return;
       const place = /^Digit[1-9]$/.test(e.code) && e.shiftKey ? PLACES[+e.code.slice(5) - 1] : undefined;
       if (place) { e.preventDefault(); go(place.to); } else if (e.key === 'r') {
-        go(route.view === 'shot' || route.view === 'scene' ? `/words/showed?to=${route.id}` : '/words/showed?to=film');
+        go(route.view === 'shot' ? `/words/showed?to=${route.id}` : '/words/showed?to=film');
       }
       else if (e.key === 'n') { e.preventDefault(); document.querySelector<HTMLTextAreaElement>('.notebox textarea')?.focus(); }
       else if ((e.key === 'j' || e.key === 'k') && placeOf(route) !== 'judge') {
@@ -31,7 +31,7 @@ export function useKeys(route: Route, index: Index, undo: () => void) {
       } else if (e.key === 'Escape') {
         if (route.view === 'compare') go(`/shot/${encodeURIComponent(route.id)}`);
         else if (route.view === 'shot') go(`/scene/${encodeURIComponent(index.sceneOf(route.id)?.id ?? '')}`);
-        else if (['scene', 'section', 'made'].includes(route.view)) go('/film');
+        else if (route.view === 'made') go('/film');
         else if (route.view !== 'home') go('/');
       }
     };

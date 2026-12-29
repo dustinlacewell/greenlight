@@ -1,19 +1,12 @@
 /* A phone, upright or on its side: one region at a time, the places at the foot (tabbar.css), everything for a thumb. */
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   :root { font-size: var(--t3); }
-  .columns, .film-view, .columns.one { display: block; overflow-y: auto; min-height: 0; }
+  .columns, .columns.one { display: block; overflow-y: auto; min-height: 0; }
   .columns > .region { overflow: visible; border: 0 !important; }
   .columns.one > .region { padding: 14px 10px; }
 
-  /* Film: the list of scenes with their shots. */
-  .view-film .middle, .view-film .talk, .view-section .tree, .view-section .talk, .view-scene .tree, .view-shot .tree, .view-compare .tree,
-  .view-compare .talk, .view-see .tree { display: none; }
-  .tree { background: none !important; }
-  .tree-sum { display: block; padding: 6px 15px 4px; font-size: var(--t4); color: var(--dim); }
-  .tree-sum b { color: var(--text); }
   .row { min-height: 44px; }
   .row.d2 { grid-template-columns: 64px minmax(0, 1fr) 42px 58px; min-height: 52px; padding-left: 20px; }
-  .row.add { padding-top: 6px; min-height: 36px; }
 
   .page { padding: 14px 12px 24px; }
   h1 { font-size: var(--t5); }
@@ -22,8 +15,6 @@
   /* A choice that waits has a line of its own, over the two quiet buttons. */
   .head .acts .to-choose { grid-column: 1 / -1; text-align: center; min-height: 44px; }
   .meta { flex-wrap: wrap; }
-  .scene-row { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
-  .scene-row .fill, .scene-row > .state { display: none; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .stage { height: auto; min-height: 0; margin: 0 -12px; border-radius: 0; }
   .empty-stage { min-height: 160px; padding: 24px 12px; margin: 0 0 16px; border-radius: 6px; }

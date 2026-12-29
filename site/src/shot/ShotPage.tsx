@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { headLength, planned } from '../../shared/length.ts';
 import type { Shot } from '../../shared/types.ts';
-import type { Mark, ViewProps } from '../film/FilmView.tsx';
+import type { Mark, ViewProps } from '../film/view.ts';
 import { base, hours, when } from '../ui/format.ts';
 import { Folded } from '../ui/Folded.tsx';
 import { GREEN_WORDS } from '../ui/green.ts';

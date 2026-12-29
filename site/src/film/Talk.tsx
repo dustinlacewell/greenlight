@@ -13,7 +13,7 @@ import { AnyFile } from '../things/AnyFile.tsx';
 import { AnyPart } from '../things/AnyPart.tsx';
 import { ThreadList } from '../threads/ThreadList.tsx';
 import { threadsAbout } from '../threads/useThreads.ts';
-import type { Mark as Spot } from './FilmView.tsx';
+import type { Mark as Spot } from './view.ts';
 import { NoteBox } from './NoteBox.tsx';
 
 const KINDS: Partial<Record<TalkKind, string>> = { director: 'Director', maker: 'Maker' };

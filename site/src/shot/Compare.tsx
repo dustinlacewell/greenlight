@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { Shot } from '../../shared/types.ts';
 import { fileUrl, thumbUrl } from '../api.ts';
-import type { ViewProps } from '../film/FilmView.tsx';
+import type { ViewProps } from '../film/view.ts';
 import { Heart } from '../heart/Heart.tsx';
 import { base, length } from '../ui/format.ts';
 import { titleOf } from '../ui/title.ts';
