@@ -1,11 +1,14 @@
 """Show the others on a piece what you made, comment on theirs, and hear what they said to you.
 
-    greenlight feed post AREA/PIECE WHO KIND FILE "one line"    KIND: previz test study question take. FILE: - for none
+    greenlight feed post AREA/PIECE WHO KIND FILE "one sentence" [--touches DEPARTMENT,...] [--asks "..."]
+                                                               KIND: previz test study question take. FILE: - for none.
+                                                               The sentence says what is different now
     greenlight feed comment WHO ID "words" [--at SECOND]        under the post ID; --to COMMENT-ID answers a comment
     greenlight feed open WHO ID                                 the post, its file and its comments; they count as read then
     greenlight feed took WHO COMMENT-ID                         this comment changed my work
     greenlight feed waiting WHO [--all]                         what waits for you; --all: everything you never opened
     greenlight feed follow WHO AREA/PIECE                       and `leave`. Who begins on a piece or posts there follows it
+    greenlight feed sleep WHO AREA/PIECE ["what I wait for"]    nothing useful to do now: say so and end your turn
 
 Post early: grey boxes and failed tests too. `@NAME` in your words reaches a maker or a department wherever they are.
 With GREENLIGHT_ME=NAME in your shell, every greenlight command shows beneath its answer what waits for you."""
@@ -17,7 +20,7 @@ from greenlight.disk import Refusal
 
 
 def arguments(parser):
-    does = parser.add_subparsers(dest='does', required=True, metavar='post | comment | open | took | waiting | follow | leave')
+    does = parser.add_subparsers(dest='does', required=True, metavar='post | comment | open | took | waiting | follow | leave | sleep')
 
     def way(name, *words):
         one = does.add_parser(name)
@@ -27,6 +30,9 @@ def arguments(parser):
     way('post', 'place', 'who').add_argument('kind', choices=feed.KINDS)
     for word in ('file', 'words'):
         does.choices['post'].add_argument(word)
+    does.choices['post'].add_argument('--touches', action='append', default=[], metavar='DEPARTMENT', help='whom it touches; more than once, or with commas')
+    does.choices['post'].add_argument('--asks', default='', metavar='WHAT', help='what you ask of them')
+    way('sleep', 'who', 'place').add_argument('waits', nargs='?', default='')
     comment = way('comment', 'who', 'id', 'words')
     comment.add_argument('--at', type=float, metavar='SECOND', help='the second of the film you speak of')
     comment.add_argument('--to', default='', metavar='COMMENT-ID', help='the comment you answer')
@@ -45,13 +51,27 @@ def run(production, args):
 
 def post(production, args):
     place, words = production.somewhere(args.place), one_line(args.words)
-    if not words:
-        raise Refusal('One line, please: what is it, or what do you want to know?')
+    if not feed.judged_by(words):
+        raise Refusal(f'One whole sentence, please: what is different now, or what do you want to know? Others decide by it whether to look, and "{words}" is too short.')
+    touches = departments(production, args.touches)
     file = '' if args.file == '-' else production.file(args.file)[1]
-    e = _feed.add(production, args.who, place, 'post', words, follows=True, kind=args.kind, file=file)
+    e = _feed.add(production, args.who, place, 'post', words, follows=True, kind=args.kind, file=file, touches=touches, asks=one_line(args.asks))
     put(production, production.talk(place), args.who, f'posted {feed.KINDS[args.kind]}{": " + file if file else ""}. {words} ({e.id})')
     print(f'posted: {e.id}')
     show(_feed.hand_over(production, args.who, posted=True))
+
+
+def departments(production, given):
+    named = tuple(dict.fromkeys(name.strip() for one in given for name in one.split(',') if name.strip()))
+    there = production.department_names()
+    if unknown := [name for name in named if name not in there]:
+        raise Refusal(f'No department {", ".join(unknown)}. There are: {", ".join(there)}')
+    return named
+
+
+def sleep(production, args):
+    _feed.sleep(production, args.who, production.somewhere(args.place), one_line(args.waits))
+    print('Noted: you are asleep. End your turn now. A call by your name or a new film wakes you.')
 
 
 def comment(production, args):
@@ -81,6 +101,10 @@ def open_(production, args):
     under = [e for e in events if e.what == 'comment' and e.of == post.id]
     took = {e.of: e.who for e in events if e.what == 'took'}
     print(f'{post.id}, {post.when[:16].replace("T", " ")}, {post.place}: {post.who} posted {feed.KINDS.get(post.kind, post.kind)}\n{post.words}')
+    if post.touches:
+        print(f'Touches: {", ".join(post.touches)}')
+    if post.asks:
+        print(f'Asks: {post.asks}')
     if post.file:
         print(post.file)
     for e in under:
@@ -131,4 +155,4 @@ def leave(production, args):
     print(f'{args.who} no longer follows {args.place}')
 
 
-WAYS = {'post': post, 'comment': comment, 'open': open_, 'took': took, 'waiting': waiting, 'follow': follow, 'leave': leave}
+WAYS = {'post': post, 'comment': comment, 'open': open_, 'took': took, 'waiting': waiting, 'follow': follow, 'leave': leave, 'sleep': sleep}

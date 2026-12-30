@@ -3,6 +3,7 @@
     greenlight board                                             what runs, and what is late
     greenlight board add JOB AREA/PIECE MINUTES "what it hands over"
     greenlight board JOB taken|back|dropped|waits|parked         the job's new stage; any other words mean it runs"""
+from greenlight.commands import _feed
 from greenlight.core import jobs, times
 from greenlight.core.pages import one_line, top
 from greenlight.disk import Refusal, read, rewrite
@@ -38,6 +39,8 @@ def show(production):
 
 
 def late(production, row):
+    if (waits := _feed.asleep(production, row.who)) is not None:
+        return f', asleep, waits for {waits}' if waits else ', asleep'
     began = production.when(row.began)
     minutes = times.minutes_between(began, production.clock()) if began else 0
     if minutes < 0:

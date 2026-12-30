@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 import unittest
+from datetime import datetime
 
 import studio
 from greenlight.core import feed, told
@@ -76,6 +77,23 @@ class Rules(unittest.TestCase):
         self.assertFalse(told.named('see @glass-drop and a@glass', {'glass'}))
 
 
+class Sleep(unittest.TestCase):
+    def test_an_old_post_reads_as_before(self):
+        e = feed.parse('{"id": "glass-1", "when": "2027-03-02T14:00:00", "who": "glass", "what": "post", "words": "first falls"}')[0]
+        self.assertEqual((e.touches, e.asks), ((), ''))
+        self.assertNotIn('touches', json.loads(feed.line(e)))
+
+    def test_asleep_for_an_hour_unless_woken(self):
+        now = datetime(2027, 3, 2, 15, 0)
+        asleep = {'since': '2027-03-02T14:30:00', 'waits': 'x'}
+        self.assertEqual(feed.sleeping(asleep, '', now), 'x')
+        self.assertEqual(feed.sleeping(asleep, '2027-03-02T14:29:59', now), 'x')
+        for woke in ('2027-03-02T14:30:00', '2027-03-02T14:45:00'):
+            self.assertIsNone(feed.sleeping(asleep, woke, now))
+        self.assertIsNone(feed.sleeping(asleep, '', datetime(2027, 3, 2, 15, 31)))
+        self.assertIsNone(feed.sleeping(None, '', now))
+
+
 class Feeds(studio.Studio):
     where = 'studio/areas'
 
@@ -85,7 +103,7 @@ class Feeds(studio.Studio):
         self.yes('new', 'area', 'harbour', 'The sea goes out and does not come back.')
         self.yes('new', 'piece', 'harbour/first-boat', 'A rope goes tight, and a boat lies down on its side.')
 
-    def post(self, who='motion-1', words='the fall, in grey'):
+    def post(self, who='motion-1', words='The fall stands in grey now.'):
         said = self.yes('feed', 'post', 'harbour/first-boat', who, 'test', self.write('studio/output/harbour/first-boat/grey.png', 'x'), words)
         return re.search(r'posted: (\S+)', said)[1]
 
@@ -113,20 +131,49 @@ class Feeds(studio.Studio):
         self.post()
         self.assertIn('Only the patron', self.no('feed', 'comment', 'patron', 'motion-1-1', 'I like it'))
         self.assertIn('Nobody posted', self.no('feed', 'comment', 'light-1', 'motion-9', 'Where?'))
-        self.no('feed', 'post', 'harbour/nowhere', 'light-1', 'test', '-', 'one line')
-        self.no('feed', 'post', 'harbour/first-boat', 'light-1', 'test', 'gone.png', 'one line')
+        self.no('feed', 'post', 'harbour/nowhere', 'light-1', 'test', '-', 'One line that is long enough.')
+        self.no('feed', 'post', 'harbour/first-boat', 'light-1', 'test', 'gone.png', 'One line that is long enough.')
         self.no('feed', 'post', 'harbour/first-boat', 'light-1', 'question', '-', ' ')
+
+    def test_a_post_says_whom_it_touches_and_what_it_asks(self):
+        for short in ('first falls', 'grey'):
+            self.assertIn('too short', self.no('feed', 'post', 'harbour/first-boat', 'motion-1', 'test', '-', short))
+        self.assertIn('No department nobody', self.no('feed', 'post', 'harbour/first-boat', 'motion-1', 'test', '-', 'The rope is wet now.', '--touches', 'nobody'))
+        self.yes('feed', 'post', 'harbour/first-boat', 'motion-1', 'test', '-', 'The rope is wet now.', '--touches', 'sound,light', '--asks', 'Does it creak?')
+        e = feed.parse(read(self.top / self.where / 'harbour/first-boat/room/feed.jsonl'))[0]
+        self.assertEqual((e.touches, e.asks), (('sound', 'light'), 'Does it creak?'))
+        self.assertIn('Touches: sound, light\nAsks: Does it creak?', self.yes('feed', 'open', 'sound-1', 'motion-1-1'))
+
+    def test_who_sleeps_is_not_late_until_it_speaks_is_woken_or_too_long(self):
+        self.yes('begin', 'rope-sound', 'harbour/first-boat', 'sound')
+        self.assertIn('THE BOARD OF YOUR SHOT', self.page('cache/greenlight/begin/rope-sound.txt'))
+        self.yes('board', 'add', 'rope-sound', 'harbour/first-boat', '0', 'the creak')
+        self.assertIn('End your turn now', self.yes('feed', 'sleep', 'rope-sound', 'harbour/first-boat', 'the camera'))
+        self.assertIn('asleep, waits for the camera', self.yes('board'))
+        self.assertIn('asleep, waits for the camera', self.yes('clock'))
+        self.post('rope-sound')
+        self.assertNotIn('asleep', self.yes('board'))
+        self.yes('feed', 'sleep', 'rope-sound', 'harbour/first-boat')
+        self.assertIn('asleep', self.yes('board'))
+        self.write('cache/greenlight/news/rope-sound.json', json.dumps({'told': [], 'woke': '2999-01-01T00:00:00'}))
+        self.assertNotIn('asleep', self.yes('board'))
+
+    def test_what_was_handed_between_steps_is_not_told_again(self):
+        self.yes('begin', 'rope-sound', 'harbour/first-boat', 'sound')
+        first = self.post(words='@sound does the rope sing now?')
+        self.write('cache/greenlight/news/rope-sound.json', json.dumps({'told': [first]}))
+        self.assertIn('Nothing waits', self.yes('feed', 'waiting', 'rope-sound'))
 
     def test_who_begins_follows_and_hears_beneath_any_command(self):
         self.yes('begin', 'rope-sound', 'harbour/first-boat', 'sound')
-        self.post(words='@sound does the rope sing?')
+        self.post(words='@sound does the rope sing now?')
         self.set('GREENLIGHT_ME', 'rope-sound')
         said = self.yes('heard')
         self.assertIn('--- rope-sound, this waits for you', said)
         self.assertIn('motion-1 posted a test and calls you', said)
         self.assertNotIn('waits for you', self.yes('heard'))
         self.yes('feed', 'leave', 'rope-sound', 'harbour/first-boat')
-        self.post(words='another')
+        self.post(words='Here is another one of them.')
         self.assertIn('Nothing waits', self.yes('feed', 'waiting', 'rope-sound'))
 
     def test_a_fault_in_the_feed_stops_no_command(self):
@@ -172,7 +219,7 @@ class Feeds(studio.Studio):
 
     def test_many_at_once_lose_no_line_and_no_name_is_given_twice(self):
         env = {**os.environ, 'PYTHONPATH': str(studio.TOP / 'src')}
-        say = lambda who, k: subprocess.Popen([sys.executable, '-m', 'greenlight', 'feed', 'post', 'harbour/first-boat', who, 'test', '-', f'number {k}'],
+        say = lambda who, k: subprocess.Popen([sys.executable, '-m', 'greenlight', 'feed', 'post', 'harbour/first-boat', who, 'test', '-', f'This is take number {k}.'],
                                               env=env, stdout=subprocess.DEVNULL)
         running = [say(who, k) for who in ('light-1', 'sound-1') for k in range(5)]
         self.assertEqual([p.wait(60) for p in running], [0] * 10)

@@ -121,6 +121,14 @@ def lessons(production, _, __, names):
         yield 'Answer what you deal with: greenlight answer SIGN "changed: FILE"  (or "refused: why", "waits: on whom", "let go: why")'
 
 
+def news(production, job, where, _):
+    if where == '-':
+        return
+    yield from section('THE BOARD OF YOUR SHOT', f'''What the others post reaches you between two steps; you never ask for news. News may change what was ordered: fit your work to it, or answer why not.
+Show what is different now: greenlight feed post {where} {job} test FILE "one whole sentence" --touches DEPARTMENT --asks "what you want of them"
+Nothing useful to do now? Never make work for yourself: greenlight feed sleep {job} {where} "what you wait for", and end your turn. A call by @name or a new film wakes you.''')
+
+
 def own_words(production, job, where, _):
     yield from section('BEFORE YOU BEGIN', '''Look for what we have already: greenlight find WORDS . Say what you make, or what looks wrong, as you would say it to a friend. Ask in two or three wordings, and again whenever something looks wrong. If nothing fits, say so in the room: that is a gap.
 Is this KIND of thing new to us? Then look first how others have made it: papers, manuals, makers who talk about their work. Bring back causes and recipes with their sources, never code or pictures. No word about this film or its people goes into a search.
@@ -128,7 +136,7 @@ Before a render that costs much: one still, and one stranger who says what they 
     yield from section('BEFORE YOU HAND IN', f'''1. Say what YOU want from this, that nobody ordered: greenlight want {job} "I want ..."
 2. Look again for what we have: greenlight find WORDS
 3. Speak with the others: greenlight room {where if where != "-" else "AREA/PIECE"} say {job} "..."
-   Show them what you make while it is still rough: greenlight feed post {where if where != "-" else "AREA/PIECE"} {job} test FILE "one line"
+   Show them what you make while it is still rough: greenlight feed post {where if where != "-" else "AREA/PIECE"} {job} test FILE "one sentence on what is different now"
    Put GREENLIGHT_ME={job} into the first line of each shell. Then greenlight shows you beneath every answer what the others said to you.
 4. Change one page, check or tool so that the next maker starts further on. Your own layer is {production.shown(production.departments)}/DEPARTMENT/. What holds only for this film goes into {production.shown(production.in_this_film)}/DEPARTMENT.md.
 5. Lay down what you won, every new look, trick or tool, where the next maker can call it: greenlight new stock KIND/NAME "what it is", or the master of the thing.

@@ -2,6 +2,7 @@
 import json
 import re
 from dataclasses import dataclass, fields, replace
+from datetime import datetime
 
 KINDS = {'previz': 'a previz', 'test': 'a test', 'study': 'a study', 'question': 'a question', 'take': 'a take'}
 PATRON = 'patron'       # how the person who owns the vision is called in every feed, whatever greenlight.json calls them
@@ -21,6 +22,8 @@ class Event:
     at: float | None = None     # the second of the film a comment speaks of
     words: str = ''
     pictures: tuple = ()        # pictures that came with a comment
+    touches: tuple = ()         # of a post: the departments it touches
+    asks: str = ''              # of a post: what it asks of them
 
 
 WRITTEN = [f.name for f in fields(Event) if f.name != 'place']
@@ -37,10 +40,30 @@ def parse(text, place=''):
     for written in text.split('\n'):
         try:
             given = {k: v for k, v in json.loads(written).items() if k in WRITTEN}
-            out.append(replace(Event(**given), place=place, pictures=tuple(given.get('pictures', ()))))
+            out.append(replace(Event(**given), place=place, pictures=tuple(given.get('pictures', ())), touches=tuple(given.get('touches', ()))))
         except (ValueError, TypeError, AttributeError):
             continue
     return out
+
+
+WORDS = 5       # fewer say too little to judge by
+HELD = 60 * 60  # seconds: longer than the director's program holds a sleeping maker
+
+
+def judged_by(words):
+    """A sentence one can decide by whether to look"""
+    return len(words.split()) >= WORDS
+
+
+def sleeping(asleep, woke, now):
+    """`asleep`: as the maker's page holds it. `woke`: when it was woken or let go of last, or ''. What it waits for;
+    None: it is not asleep."""
+    try:
+        since = datetime.fromisoformat(asleep['since'])
+        waits = str(asleep.get('waits', ''))
+    except (TypeError, KeyError, ValueError, AttributeError):
+        return None
+    return waits if (now - since).total_seconds() < HELD and str(woke) < asleep['since'] else None
 
 
 def next_id(events, who):

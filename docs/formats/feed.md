@@ -17,7 +17,9 @@
 | `what` | `post`, `comment`, or `took`: "this comment changed my work". |
 | `kind` | Of a post: `previz`, `test`, `study`, `question` or `take`. |
 | `file` | Of a post: what it shows. Missing if there is nothing to show. |
-| `words` | One line. |
+| `words` | One line. Of a post: a whole sentence on what is different now, five words or more. |
+| `touches` | Of a post: the departments it touches, a list. Older posts have none. |
+| `asks` | Of a post: what it asks of them, one line. Older posts have none. |
 | `of` | Of a comment: the post it stands under. Of a `took`: the comment. |
 | `to` | Of a comment: the comment it answers, under the same post. |
 | `at` | Of a comment: the second of the film it speaks of. |
@@ -40,7 +42,13 @@ Together, every quarter of an hour at most or when one posts something oneself: 
 
 Who runs `greenlight begin` on a piece or posts there follows it. The lines stand beneath the answer of every `greenlight` command in a shell that has `GREENLIGHT_ME=NAME`, or come with `greenlight feed waiting NAME`.
 
-`CACHE/greenlight/feed/WHO.json` holds what a maker follows and was told. If it is lost, they are told again.
+`CACHE/greenlight/feed/WHO.json` holds what a maker follows and was told. If it is lost, they are told again. What the director's program [handed to a maker between its steps](news.md) counts as told too.
+
+## Asleep
+
+`greenlight feed sleep WHO AREA/PIECE ["what I wait for"]`: a maker with nothing useful to do now says so and ends its turn. It writes no event. It stands in `WHO.json` as `asleep`: `{"since": "2027-03-02T14:40:00", "place": "harbour/first-boat", "waits": "the camera"}`.
+
+A maker is asleep while `since` is less than an hour ago, it has posted or commented nothing after it, and the director's program has not [woken or let go](news.md) it since. `greenlight board` and `greenlight clock` call it asleep and not late.
 
 ## What the patron has read
 

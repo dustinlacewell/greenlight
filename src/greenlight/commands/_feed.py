@@ -40,12 +40,35 @@ def changing(production, me, patience=5):
             write(production.told(me), json.dumps(kept, indent=1))
 
 
+def handed(production, me):
+    """What the director's program handed to this maker between its steps, and when it woke it last (docs/formats/news.md)."""
+    try:
+        given = json.loads(read(production.own_cache / 'news' / f'{me}.json') or '{}')
+        return {str(one) for one in given.get('told', ())}, str(given.get('woke', ''))
+    except (ValueError, TypeError, AttributeError, OSError):
+        return set(), ''
+
+
+def asleep(production, who):
+    """What this maker waits for while it sleeps; None: it does not sleep."""
+    if not re.fullmatch(r'[\w-]+', who):
+        return None
+    return feed.sleeping(marks(production, who).get('asleep'), handed(production, who)[1], production.clock())
+
+
+def sleep(production, me, place, waits):
+    with changing(production, me) as kept:
+        _follow(kept, place)
+        kept['asleep'] = {'since': f'{production.clock():%Y-%m-%dT%H:%M:%S}', 'place': place, 'waits': waits}
+
+
 def add(production, who, place, what, words='', follows=False, **more):
     """One at a time for each maker, so that no name of an event is given twice."""
     with changing(production, who) as kept:
         when = f'{production.clock():%Y-%m-%dT%H:%M:%S}'
         event = feed.Event(feed.next_id(events(production), who), when, who, what, place, words=words, **more)
         append_line(production.feed(place), feed.line(event))
+        kept.pop('asleep', None)        # who speaks does not sleep
         if follows:
             _follow(kept, place)
     return event
@@ -58,7 +81,8 @@ def hand_over(production, me, posted=False, patience=5):
         return []
     with changing(production, me, patience) as kept:
         now = int(production.clock().timestamp())
-        due = told.due(all_, me, kept['follows'], kept['told'], kept['together_at'], now, kept['names'], posted)
+        heard = {*kept['told'], *handed(production, me)[0]}
+        due = told.due(all_, me, kept['follows'], heard, kept['together_at'], now, kept['names'], posted)
         kept['told'].update(dict.fromkeys(due.ids, now))
         kept['together_at'] = due.together_at
     return due.lines
