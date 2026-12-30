@@ -91,18 +91,12 @@ export function sizes({ chosen, session, show, say, now, every = EVERY }: Parts)
     done(h: Compacted): void {
       compacting = false;
       if (asked === 'runs') asked = undefined;
-      if (known && h.to !== undefined) known = { ...known, used: h.to };
       tell();
-      say(shorterWords(h));
-      void look();
+      // The program's own second number leaves out what stands before every talk; the one asked for has it, as the first one does.
+      void look().then(() => say(shorterWords({ ...h, to: known?.used ?? h.to })));
     },
-    async choose(tokens: number | null): Promise<void> {
-      chosen.write(tokens);
-      tell();
-      // A program that does not take it now takes it when it is next started.
-      await session()?.compactAt(tokens).catch((e: Error) => console.error('the size of the memory was not taken:', e.message));
-      if (session()) void look();
-    },
+    choose(tokens: number | null): void { chosen.write(tokens); tell(); },
+    look: (): void => void look(),
     gone(): void { question++; known = undefined; asked = undefined; compacting = false; last = -Infinity; tell(); },
   };
 }

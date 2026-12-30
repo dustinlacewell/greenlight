@@ -22,7 +22,7 @@ function player(fails?: () => Error | undefined) {
     if (wrong) throw wrong;
     const one = { order, sent: [] as string[], hear, stopped: 0, letGo: 0, ended: false };
     starts.push(one);
-    return { send: (w) => { one.sent.push(w); }, async stop() { one.stopped++; }, async stopOne() {}, async letGo() { one.letGo++; }, async size() { return undefined; }, async compactAt() {}, compact() {}, end() { one.ended = true; } };
+    return { send: (w) => { one.sent.push(w); }, async stop() { one.stopped++; }, async stopOne() {}, async letGo() { one.letGo++; }, async size() { return undefined; }, compact() {}, end() { one.ended = true; } };
   };
   return { runner, starts, get last() { return starts[starts.length - 1]; } };
 }

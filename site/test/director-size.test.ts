@@ -25,8 +25,8 @@ function open() {
     runner: async (order, h) => {
       hear = h;
       orders.push(order);
-      return { send: () => { did.push('words'); }, async stop() {}, async stopOne() {}, async letGo() {}, end() {}, compact: () => { did.push('compact'); },
-        async compactAt(tokens) { did.push(`at ${tokens}`); }, async size() { did.push('size'); if (used instanceof Error) throw used; return { used, most: 200_000, window: 180_000 }; } };
+      return { send: () => { did.push('words'); }, async stop() {}, async stopOne() {}, async letGo() {}, end() { did.push('end'); }, compact: () => { did.push('compact'); },
+        async size() { did.push('size'); if (used instanceof Error) throw used; return { used, most: 200_000, window: 180_000 }; } };
     } });
   ends.push(one.end);
   let standing: Standing = one.listen((n) => { if (n.standing) standing = n.standing; }).standing;
@@ -69,26 +69,36 @@ describe('the size', () => {
     expect(t.now().size).toBeUndefined();
   });
   it('is read from what the program answers', () => {
-    const answer = { totalTokens: 76_000, rawMaxTokens: 200_000, autoCompactThreshold: 167_000, isAutoCompactEnabled: true, model: 'a-model' };
-    expect(sizeIn(answer, 'high')).toEqual({ used: 76_000, window: 167_000, most: 200_000, model: 'a-model', effort: 'high' });
-    expect(sizeIn({ ...answer, isAutoCompactEnabled: false })).toEqual({ used: 76_000, most: 200_000, model: 'a-model' });
+    const answer = { totalTokens: 76_000, autoCompactThreshold: 167_000, isAutoCompactEnabled: true, model: 'a-model' };
+    expect(sizeIn(answer, { effort: 'high', most: 200_000 })).toEqual({ used: 76_000, window: 167_000, most: 200_000, model: 'a-model', effort: 'high' });
+    expect(sizeIn({ ...answer, isAutoCompactEnabled: false })).toEqual({ used: 76_000, model: 'a-model' });
   });
 });
 
 describe('the window they choose', () => {
-  it('holds at once, after a new start, and until they give it back', async () => {
+  it('opens the same session anew with it as soon as nothing is in hand, and holds after a new start', async () => {
     const t = open();
     await t.begin();
+    t.hear({ is: 'session', id: 's-1' });
+    t.hear({ is: 'says', words: 'Good morning.' });
+    t.hear({ is: 'atWork', list: [{ id: 'a', what: 'paint the quay', maker: true }] });
+    t.one.compactAt(150_000);
     t.hear({ is: 'rests' });
-    await t.one.compactAt(150_000);
-    expect([t.did.includes('at 150000'), chosenIn(f.root).read()]).toEqual([true, 150_000]);
     await soon(() => expect(t.now().size?.chosen).toBe(150_000));
+    expect([t.orders.length, t.count('end')]).toEqual([1, 0]);
+    t.hear({ is: 'atWork', list: [] });
+    await soon(() => expect(t.orders).toHaveLength(2));
+    expect([t.orders[1].resume, t.orders[1].compactAt, t.count('end'), t.count('words')]).toEqual(['s-1', 150_000, 1, 1]);
+    await soon(() => expect(t.now()).toMatchObject({ state: 'resting', size: { chosen: 150_000 } }));
+    t.hear({ is: 'rests' });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(t.orders).toHaveLength(2);
     t.one.end();
     const later = open();
     await later.begin(2);
-    expect(later.orders[0].compactAt).toBe(150_000);
-    await later.one.compactAt(null);
-    expect([later.did.includes('at null'), chosenIn(f.root).read()]).toEqual([true, undefined]);
+    expect([later.orders[0].compactAt, chosenIn(f.root).read()]).toEqual([150_000, 150_000]);
+    later.one.compactAt(null);
+    expect(chosenIn(f.root).read()).toBeUndefined();
   });
 });
 
@@ -107,11 +117,11 @@ describe('making it shorter', () => {
     t.hear({ is: 'compacting', on: true });
     t.one.compact();
     t.full(38_000);
-    t.hear({ is: 'compacted', from: 412_000, to: 38_000 });
+    t.hear({ is: 'compacted', from: 412_000, to: 9_000 });
     t.hear({ is: 'rests' });
     await soon(() => expect(t.now().size).toEqual({ used: 38_000, most: 200_000, window: 180_000 }));
     expect([t.count('compact'), t.now().state]).toEqual([1, 'resting']);
-    expect(t.one.read().map((s) => `${s.who}: ${s.words}`)).toEqual(['patron: Go', "site: The director's memory was made shorter: 412k to 38k."]);
+    await soon(() => expect(t.one.read().map((s) => `${s.who}: ${s.words}`)).toEqual(['patron: Go', "site: The director's memory was made shorter: 412k to 38k."]));
   });
   it('goes at once at rest, and after a new start of the program in the old session', async () => {
     const first = open();

@@ -108,11 +108,22 @@ export function told(m: SDKMessage, held: Held): Heard[] {
 }
 
 type Usage = Awaited<ReturnType<Awaited<ReturnType<typeof import('@anthropic-ai/claude-agent-sdk')['query']>>['getContextUsage']>>;
-/** Pure. */
-export const sizeIn = (u: Pick<Usage, 'totalTokens' | 'rawMaxTokens' | 'autoCompactThreshold' | 'isAutoCompactEnabled' | 'model'>, effort?: string): Size => ({
+/** `most`: what the model itself can hold, told with the end of each turn; the limit in the answer is only the window that was set. Pure. */
+export const sizeIn = (u: Pick<Usage, 'totalTokens' | 'autoCompactThreshold' | 'isAutoCompactEnabled' | 'model'>, { effort, most }: { effort?: string; most?: number } = {}): Size => ({
   used: u.totalTokens, ...(u.isAutoCompactEnabled && u.autoCompactThreshold ? { window: u.autoCompactThreshold } : {}),
-  ...(u.rawMaxTokens ? { most: u.rawMaxTokens } : {}), ...(u.model ? { model: u.model } : {}), ...(effort ? { effort } : {}),
+  ...(most ? { most } : {}), ...(u.model ? { model: u.model } : {}), ...(effort ? { effort } : {}),
 });
+
+/** The program answers this, and the library's types do not name it: whatever else comes back is "not known". */
+async function effortOf(session: object): Promise<string | undefined> {
+  try {
+    const told = await (session as { getSettings?(): Promise<{ applied?: { effort?: unknown } }> }).getSettings?.();
+    return typeof told?.applied?.effort === 'string' ? told.applied.effort : undefined;
+  } catch { return undefined; }
+}
+
+/** What each model can hold, as the turns told it. It holds for the next session too. */
+const limits = new Map<string, number>();
 
 /** Every question goes to the patron. Nobody answers in their place, and no time runs out. */
 const asker = (hear: Hear): CanUseTool => (tool, input, { signal, toolUseID, agentID, blockedPath, suggestions, suppressAlwaysAllowRule }) => new Promise((done) => {
@@ -148,13 +159,12 @@ export const claude: Runner = async ({ folder, instructions, resume, model, neve
     },
   });
   const held = nothingHeld();
-  let effort: string | undefined;
   let over = false;
   const end = (text: string) => { if (!over) hear({ is: 'ended', text }); over = true; };
   void (async () => {
     try {
       for await (const m of session) {
-        if (m.type === 'system' && m.subtype === 'init' && m.effort) effort = m.effort;
+        if (m.type === 'result') for (const [model, used] of Object.entries(m.modelUsage ?? {})) if (used.contextWindow) limits.set(model, used.contextWindow);
         for (const heard of told(m, held)) if (!over) hear(heard);
       }
       end('');
@@ -166,8 +176,10 @@ export const claude: Runner = async ({ folder, instructions, resume, model, neve
     stopOne: (id) => session.stopTask(id),
     // Each by its name: without one, the steps of its makers would be let go of too.
     async letGo() { for (const id of [...held.steps]) await session.backgroundTasks(id); },
-    async size() { return sizeIn(await session.getContextUsage({ detail: 'summary' }), effort); },
-    compactAt: (tokens) => session.applyFlagSettings({ autoCompactWindow: tokens }),
+    async size() {
+      const [usage, effort] = await Promise.all([session.getContextUsage({ detail: 'summary' }), effortOf(session)]);
+      return sizeIn(usage, { effort, most: limits.get(usage.model) });
+    },
     compact() { held.compacts = true; words.put(message('/compact')); },
     end() { over = true; words.close(); session.close(); },
   };

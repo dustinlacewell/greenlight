@@ -60,7 +60,7 @@ describe('the director', () => {
     let now = 1_000_000;
     const news: News[] = [];
     const one = director({ root: f.root, talk: talkIn(f.root), kept: keptIn(f.root), model: '', file: talkFile(), instructions: () => '', now: () => new Date(now),
-      runner: async (_, h) => { hear = h; return { send() {}, async stop() {}, async stopOne() {}, async letGo() {}, async size() { return undefined; }, async compactAt() {}, compact() {}, end() {} }; } });
+      runner: async (_, h) => { hear = h; return { send() {}, async stop() {}, async stopOne() {}, async letGo() {}, async size() { return undefined; }, compact() {}, end() {} }; } });
     ends.push(one.end);
     one.listen((n) => news.push(n));
     one.say('Go', { id: 'm-000000000001' });

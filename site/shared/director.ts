@@ -30,9 +30,9 @@ export interface Trouble { kind: TroubleKind; words: string }
 /** How full the memory of the talk is, in tokens. */
 export interface Size {
   used: number;
-  /** where it is made shorter by itself; missing where that is switched off */
+  /** where it is made shorter by itself, some 33,000 before the end of the size that was chosen; missing where that is switched off */
   window?: number;
-  /** the window the patron chose; missing: as the program would do it */
+  /** the size the patron chose; missing: as the program would do it. It holds as soon as nothing is in hand, `window` tells when */
   chosen?: number;
   /** the limit of the model itself, where it is known */
   most?: number;
@@ -41,7 +41,7 @@ export interface Size {
   /** it is being made shorter now, or will be as soon as the work in hand is done */
   compacting?: boolean;
 }
-/** The window the patron may choose, in whole tokens, up to the limit of the model. */
+/** The least size the patron may choose, in whole tokens; the most is the limit of the model. */
 export const LEAST_WINDOW = 100_000;
 
 /** How things stand now. None of it is kept. */

@@ -11,7 +11,7 @@ export interface Order {
   model?: string;
   /** nobody is asked whether it may: a safety check of Claude Code decides, and what does not pass is not done */
   neverAsks?: boolean;
-  /** the talk's memory is made shorter by itself at so many tokens; missing: where the program would do it */
+  /** the window of the talk's memory, in tokens: near its end it is made shorter by itself. Missing: the program's own choice. A session keeps the one it was started with */
   compactAt?: number;
 }
 
@@ -53,8 +53,6 @@ export interface Session {
   letGo(): Promise<void>;
   /** how full its memory is */
   size(): Promise<Omit<Size, 'chosen' | 'compacting'> | undefined>;
-  /** `null`: where the program would do it */
-  compactAt(tokens: number | null): Promise<void>;
   /** makes the memory shorter, once what it has in hand is done */
   compact(): void;
   end(): void;

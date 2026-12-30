@@ -49,6 +49,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   let turnEnds: (() => void) | undefined;
   /** what the next session must be told before their words */
   let before = '';
+  /** they chose another size for its memory than this session was started with */
+  let otherWindow = false;
   // Where a step cannot be let go of, their words wait for its end, as they always did.
   const reaching = reach(() => { session?.letGo().catch(() => reaching.heard()); });
 
@@ -119,6 +121,17 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     write({ who: 'site', words: 'The old session could not be opened again, so a new director has begun. It reads the pages of the film and this talk first.' });
     void handOver();
   }
+  /** A session keeps the window it was started with. At rest, with nothing beside it, the same one is opened anew with the other. */
+  function renew(): void {
+    const quiet = () => standing.state === 'resting' && !standing.atWork.length && !open.size;
+    if (!otherWindow || !quiet() || !kept.read().session) return;
+    inLine(async () => {
+      if (!otherWindow || !session || !quiet()) return;
+      session.end();
+      session = undefined;
+      if (await running()) size.look();
+    });
+  }
   function hear(h: Heard): void {
     if (h.is === 'rests' || h.is === 'trouble' || h.is === 'ended') turnEnds?.();
     if ((h.is === 'thinks' && h.anew) || h.is === 'rests' || h.is === 'trouble') reaching.heard();
@@ -133,11 +146,11 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     else if (h.is === 'did') steps.did(h);
     else if (h.is === 'compacting') { size.hear(h); if (h.on) stand({ state: 'working', doing: SHORTENS }); }
     else if (h.is === 'compacted') size.done(h);
-    else if (h.is === 'atWork') { stand({ atWork: h.list }); keep({ makers: h.list.filter((t) => t.maker).map((t) => t.what) }); }
+    else if (h.is === 'atWork') { stand({ atWork: h.list }); keep({ makers: h.list.filter((t) => t.maker).map((t) => t.what) }); renew(); }
     else if (h.is === 'asks') ask(h);
     else if (h.is === 'withdrawn') withdraw(h.id);
     else if (h.is === 'retries') triesAgain(h);
-    else if (h.is === 'rests') { keep({ busy: false }); stand(size.rests() ? { state: 'working', doing: SHORTENS, trouble: undefined } : { state: 'resting', trouble: undefined }); }
+    else if (h.is === 'rests') { keep({ busy: false }); stand(size.rests() ? { state: 'working', doing: SHORTENS, trouble: undefined } : { state: 'resting', trouble: undefined }); renew(); }
     else if (isLostSession(h.text)) beginAnew();
     else if (h.is === 'trouble') { keep({ busy: false }); size.rests(false); stand({ state: 'resting' }); stops(h); }
     else {
@@ -153,6 +166,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     const all = talk.read();
     const open = unanswered(all);
     before = !resume ? firstWords(all.filter((s) => !open.includes(s)), file) : busy || makers.length ? afterCut(makers, open) : '';
+    otherWindow = false;
     // Only news of the session that runs now is heard.
     let mine: Session | undefined;
     const early: Heard[] = [];
@@ -229,7 +243,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
       keep({ busy: false });
       stand({ state: 'resting' });
     },
-    compactAt: (tokens: number | null): Promise<void> => size.choose(tokens),
+    compactAt(tokens: number | null): void { size.choose(tokens); otherWindow = !!session; renew(); },
     /** At rest it goes at once, in the middle of a turn when that turn ends. A talk that never began has nothing to make shorter. */
     compact(): void {
       if (standing.state === 'working') return size.ask(true);
