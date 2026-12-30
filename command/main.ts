@@ -2,6 +2,7 @@
 /** The command `greenlight`: finds the production, hands it to one file of commands/, says what went wrong. */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { text } from 'node:stream/consumers';
 import { setTimeout } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { findProduction } from '../core/production.ts';
@@ -77,7 +78,7 @@ if (import.meta.main) {
   for (const stream of [process.stdout, process.stderr]) stream.on('error', (e: NodeJS.ErrnoException) => { if (e.code !== 'EPIPE') throw e; });
   process.on('SIGINT', () => process.exit(130));
   process.exitCode = await main(process.argv.slice(2), {
-    now: clockOf(process.env), env: process.env, folder: process.cwd(), run: spawn, pause: (seconds) => setTimeout(1000 * seconds),
+    now: clockOf(process.env), env: process.env, folder: process.cwd(), run: spawn, pause: (seconds) => setTimeout(1000 * seconds), input: () => text(process.stdin),
     say: (words = '') => { process.stdout.write(`${words}\n`); }, warn: (words) => { process.stderr.write(`${words}\n`); },
   });
 }

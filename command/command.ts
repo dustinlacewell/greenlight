@@ -16,6 +16,8 @@ export interface World {
   /** the same, beside the answer: it stays out of files and pipes */
   warn(words: string): void;
   run: Run;
+  /** all that is piped in, for an answer that is not typed */
+  input(): Promise<string>;
 }
 /** The world, and the production the caller stands in. */
 export interface Desk extends World { production: Production }

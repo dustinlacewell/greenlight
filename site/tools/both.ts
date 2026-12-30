@@ -37,12 +37,15 @@ if (!where) throw new Error('node tools/both.ts PRODUCTION [--in FOLDER] [--now 
 const source = openProduction(where);
 const now = (values.now && when(values.now, new Date())) || newestLine(source);
 const home = resolve(values.in ?? join(tmpdir(), 'greenlight-both'));
+/** What a command lays outside of the production lands beside the copies, and goes away with them. */
+const temp = join(home, 'temp');
+mkdirSync(temp, { recursive: true });
 
 const copies = Object.fromEntries(SIDES.map((side) => [side, copyOf(source, join(home, side), now)])) as Record<Side, Production>;
 try {
   process.exitCode = await compareAll();
 } finally {
-  for (const side of SIDES) rmSync(join(home, side), { recursive: true, force: true, maxRetries: 5 });
+  for (const side of [...SIDES, 'temp']) rmSync(join(home, side), { recursive: true, force: true, maxRetries: 5 });
 }
 
 async function compareAll(): Promise<number> {
@@ -87,7 +90,7 @@ function call(side: Side, { typed, env = {} }: Run): Promise<Said> {
   const bare = Object.entries(process.env).filter(([name]) => !name.startsWith('GREENLIGHT_'));
   const child = spawn(program, [...first, ...typed], {
     cwd: copies[side].root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...Object.fromEntries(bare), PYTHONPATH: join(TOP, 'src'), PYTHONDONTWRITEBYTECODE: '1', PYTHONHASHSEED: '0', GREENLIGHT_NOW: `${clockText(now).replace(' ', 'T')}:00`, ...env },
+    env: { ...Object.fromEntries(bare), PYTHONPATH: join(TOP, 'src'), PYTHONDONTWRITEBYTECODE: '1', PYTHONHASHSEED: '0', GREENLIGHT_NOW: `${clockText(now).replace(' ', 'T')}:00`, TEMP: temp, TMP: temp, TMPDIR: temp, ...env },
   });
   const [stdout, stderr]: Buffer[][] = [[], []];
   child.stdout.on('data', (part: Buffer) => stdout.push(part));
@@ -100,8 +103,14 @@ function call(side: Side, { typed, env = {} }: Run): Promise<Said> {
 /** The copies lie in two folders: a path that begins with one of them is told as if it were the same. */
 function anywhere(side: Side, text: string): string {
   const { root } = copies[side];
-  const plain = text.replace(/ @ [0-9a-f]{8,}\]/g, ' @ here]'); // ffmpeg tells a place in its memory
+  const plain = looks(text.replace(/ @ [0-9a-f]{8,}\]/g, ' @ here]')); // ffmpeg tells a place in its memory
   return [JSON.stringify(root).slice(1, -1), root, root.replaceAll('\\', '/')].reduce((out, path) => out.replaceAll(path, 'TOP'), plain);
+}
+
+/** A folder for one look has a name nobody can know before: it is told as LOOK, and the words that lie in it are told with it. */
+function looks(text: string): string {
+  const told = text.replace(/[^\s"'`]*[\\/]look-\w+[\\/]read-me\.txt/g, (file) => `LOOK/read-me.txt, which says <<\n${existsSync(file) ? readFileSync(file, 'utf8') : '(nothing)'}>>`);
+  return told.replace(/[^\s"'`]*[\\/]look-\w+[\\/]/g, 'LOOK/');
 }
 
 // ---- what differs

@@ -6,7 +6,7 @@ export interface Run {
   typed: string[];
   env?: Record<string, string>;
   /** pages laid into both copies first, by their path; `null` takes one away */
-  before?: Record<string, string | null>;
+  before?: Record<string, string | Uint8Array | null>;
   /** where the new one shall differ from the old one, and why. A difference that is not there any more is told, too. */
   wanted?: Partial<Record<'stdout' | 'stderr' | 'code' | 'files', string>>;
 }
