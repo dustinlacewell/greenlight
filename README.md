@@ -17,14 +17,14 @@ Everything is a plain text file in your own folder. There is no account and no d
 
 ## Install
 
-Python 3.10 or newer. ffmpeg, for everything that opens a film. Then, in a checkout of this repository:
+Python 3.10 or newer, and Node 24 or newer. ffmpeg, for everything that opens a film. Then, in a checkout of this repository:
 
 ```
 pip install .
 greenlight help
 ```
 
-The site needs Node 24 or newer and pnpm:
+The site needs pnpm, too:
 
 ```
 cd site

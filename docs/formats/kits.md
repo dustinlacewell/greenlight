@@ -20,7 +20,7 @@ A kit is a folder with parts for film making that somebody hands to another prod
 - `name`: small letters, digits and dashes. Every later version of the kit keeps it: that is how a production knows it again.
 - `what`, `version`: may be missing. The command only shows them.
 - `stock`: files and folders. Each goes into the production's stock under the same path, so that parts which find each other from the top of the kit still do. `kits` is taken.
-- `departments`: pages, each for the handbook of that department (`DEPARTMENTS/NAME/handbook/PAGE.md`). `greenlight begin` hands them to its makers. One page may go to several departments.
+- `departments`: pages, each for the handbook of that department (`DEPARTMENTS/NAME/handbook/PAGE.md`). `greenlight begin` lists them for its makers when they are relevant to the task. One page may go to several departments.
 - `not`: what of all these stays behind: a path, a folder, or a sign like `*.wav`. Hidden files and caches (`__pycache__`, `node_modules`) always do.
 - `next`: what somebody does first when the kit is in, in one line. The command prints it.
 - Everything else in the folder is not taken: a README, tests, finished films.

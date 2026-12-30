@@ -5,12 +5,11 @@
 import shutil
 
 from greenlight.commands import _also
-from greenlight.commands._begun import NOBODY
+from greenlight.commands._begun import NOBODY, UNFILLED
 from greenlight.commands._hand_ins import records
 from greenlight.commands._open_lines import open_lines
 from greenlight.commands._unready import EXAM_AFTER_JOBS, EXAM_EVERY_DAYS, days_since_exam
 from greenlight.commands._waiting import waiting
-from greenlight.commands.begin import UNFILLED
 from greenlight.commands.board import late
 from greenlight.commands.pace import standing
 from greenlight.core import gates, jobs, notes, times, way

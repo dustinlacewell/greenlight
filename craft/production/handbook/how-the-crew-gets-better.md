@@ -9,7 +9,7 @@ from: shared craft of Greenlight
 Makers forget everything when their job ends. A crew gets better in one way only: **what the next maker is handed is better than what this one was handed.** The loop sees to that. It turns once with every job.
 
 ## The loop
-1. **Begin.** `greenlight begin JOB PLACE DEPARTMENT` hands over all that was learned so far. Here the last turn pays.
+1. **Begin.** `greenlight begin JOB PLACE DEPARTMENT` lists what was learned so far for this task. Here the last turn pays.
 2. **Look back.** `greenlight look-back JOB` lays down a page: what happened, and what is there now that nobody had yesterday.
 3. **Change one thing.** A line in the handbook, a question in a check, a tool. The wrong line is mended, no second one is laid below it. A lesson that stands there for the second time becomes a check or a tool: nobody can forget those.
 4. **Keep what was won.** `greenlight new stock KIND/NAME "what it is"` for what others can call. `greenlight new master NAME "what it is"` for a loved thing that comes back in the film.

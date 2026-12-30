@@ -42,10 +42,6 @@ class Row:
         return '| ' + ' | '.join(str(c).replace('|', '/') for c in cells) + ' |'
 
 
-def begun_line(at, job, place, departments):
-    return f'- {at} | {job} | {place} | {" ".join(departments)}\n'
-
-
 def begun(page):
     found = re.findall(r'^- (\S+ \S+) \| (\S+) \| (\S+) \| (.*)$', page, re.M)
     return [Begun(at, job, place, ds.split()) for at, job, place, ds in found]

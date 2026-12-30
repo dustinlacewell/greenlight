@@ -9,7 +9,7 @@ export const MOMENTS: Readonly<Record<string, Readonly<Record<string, string>>>>
   'start a job': {
     gate: "The director's checklists, asked and answered in writing. A gate can say no.",
     board: 'Every job in hand: who has it, since when, for how long.',
-    begin: "Hand a maker everything a job needs: vision, place, the patron's words, the departments, open lessons.",
+    begin: "Hand a maker what a job needs: whole what it must keep to, and a list of the departments' materials for its task.",
     heard: 'Everything the patron was shown of a place and what they said: verdicts, notes, hearts. Newest first.',
     want: 'Say what you want from a job that nobody ordered; the director signs what goes into the work.',
     find: "What does this production know already? One search over everything it keeps: masters, stock, the patron's words, faults, craft, the library, and what happened.",

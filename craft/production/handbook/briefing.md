@@ -10,7 +10,7 @@ A maker starts with an empty head. The brief is all they will ever know of what 
 
 ## Its shape
 
-1. **The first line:** `greenlight begin JOB AREA/PIECE DEPARTMENT`. It hands over the vision, the place, the patron's words and the craft. Do not retell them.
+1. **The first line:** `greenlight begin JOB AREA/PIECE DEPARTMENT`. It hands over the vision, the place and the patron's words, and a list of the craft that is relevant to the task. Do not retell them. The list is searched with what the board says the job hands over; add `--for "WORDS"` when that says too little, and name the sound, the tools and the stuffs, too.
 2. **The thing** in one plain sentence, then the patron's own words for it, whole.
 3. **What you want from it.** Say what would make you jump up. A list of measures is not a wish.
 4. **Where it stands:** what comes before it, what after, what sets it going.

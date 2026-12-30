@@ -4,7 +4,7 @@ import importlib
 import sys
 
 from greenlight import __version__
-from greenlight.commands import _feed
+from greenlight.commands import _feed, _moved
 from greenlight.disk import Refusal, speak_utf8
 from greenlight.production import find
 
@@ -26,7 +26,7 @@ def load(name):
 
 
 def summary(name):
-    return load(name).__doc__.strip().split('\n', 1)[0]
+    return _moved.SUMMARIES.get(name) or load(name).__doc__.strip().split('\n', 1)[0]
 
 
 def overview():
@@ -48,6 +48,8 @@ def main(argv=None):
     speak_utf8()
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0] in ('help', '-h', '--help'):
+        if len(argv) > 1 and argv[1] in _moved.SUMMARIES:
+            return handed_over(['help', argv[1]])
         if len(argv) > 1 and argv[1] in NAMES:
             parser_of(argv[1]).print_help()
         else:
@@ -59,7 +61,17 @@ def main(argv=None):
     if argv[0] not in NAMES:
         print(f'There is no command `{argv[0]}`.\n\n{overview()}', file=sys.stderr)
         return 2
-    return run(argv[0], argv[1:])
+    return handed_over(argv) if argv[0] in _moved.SUMMARIES else run(argv[0], argv[1:])
+
+
+def handed_over(argv):
+    try:
+        return _moved.hand_over(argv)
+    except Refusal as no:
+        print(no, file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130
 
 
 def run(name, argv):

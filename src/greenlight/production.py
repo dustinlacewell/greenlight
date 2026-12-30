@@ -85,13 +85,20 @@ def above(here):
     return next((folder for folder in (here, *here.parents) if (folder / SETTINGS).is_file()), None)
 
 
+PACKAGE = Path(__file__).resolve().parent
+
+
+def checkout():
+    """The top of the repository this runs from; None when it is installed."""
+    top = PACKAGE.parent.parent
+    return top if (top / 'pyproject.toml').is_file() else None
+
+
 def craft_folder(environment=os.environ):
     """The shared departments: beside the source in a checkout, inside the package when installed."""
     if named := environment.get('GREENLIGHT_CRAFT'):
         return Path(named)
-    package = Path(__file__).resolve().parent
-    checkout = package.parent.parent / 'craft'
-    return checkout if (checkout.parent / 'pyproject.toml').is_file() else package / 'craft'
+    return (checkout() or PACKAGE) / 'craft'
 
 
 class Production:

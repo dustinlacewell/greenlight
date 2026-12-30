@@ -59,7 +59,7 @@ What can't be used is not replaced by its default: the command and the pages of 
 - `paths.shared_output`: where the copies of loved things (`hearts/`) and the pictures of departments and stock lie. Empty: in `output`, beside the areas.
 - `talks`: session files of the director's agent, from which `greenlight record` files the crew's conversations. Empty: nothing is filed.
 - `since`: for a production that moved in with work behind it, the minute it began with greenlight, `"2027-03-02 09:00"`. `clock` and `answer` don't ask any more for older verdicts, wants and things shown; `heard` and `find` still show them. Notes are always asked for.
-- `read_whole`: pages of the vision that every maker is handed whole, in this order; the others are named with their first line. Empty: as many pages as fit into 3000 words.
+- `read_whole`: pages of the vision that every maker is handed whole, in this order; the others are named with their first line. Empty: as many pages as fit into 3000 words. Keep them short: a handover for one department has at most 25,000 signs, and what does not fit is cut at a section ([begun](formats/begun.md)).
 - `paths.words`: the crew's own names for things, and the signs of trouble: [the word list](formats/words.md).
 - `find.also`: pages and programs outside these folders that `greenlight find` reads, too, like `"studio/*.py"`. Of a program it reads what it says of itself.
 - `find.not`: folders that `greenlight find` leaves out, like an exam with the answers in it.

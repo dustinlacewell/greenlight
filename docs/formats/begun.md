@@ -2,6 +2,15 @@
 
 `departments/production/open/begun.md`: one line for each maker who was handed the vision, the place and the department by `greenlight begin`. Newest last; lines are only added. The review gate stays shut for a job without a line here.
 
+What the maker is handed:
+
+- **Whole:** the pages in `read_whole`, the piece's own page, what the patron said there, what was won, the master the piece works on, the card of each department, the rules of the house, open requests, and how to hand in.
+- **As a list:** the materials for this task. For each department about a dozen of its pages and programs, and the best section of its journal and of its page in this film; then stock parts, masters and elements; then known faults. Each line is `PATH:LINE` and one sentence on what it is. A list with nothing in it says so: that is a gap.
+
+The materials are found by the search of `greenlight find`. It is asked with the name of the job, what [the board](board.md) says the job hands over, what the piece's page says it is, and the words behind `--for`. A stock part that programs of this place or its area already call comes further up: nobody writes into an order which tools a job needs.
+
+A handover for one department has at most 25,000 signs; each department more adds 5,000. Where that is not enough, the longest texts are cut at a section, and the line at the cut says where the rest stands.
+
 ```markdown
 ---
 what: who read the vision, the place and the department before a job

@@ -16,6 +16,15 @@ export function areaOrder(theWork: string): { area: string; sentence: string }[]
   });
 }
 
+/** The page with only this area and its two neighbours out of the order of the film. An area that does not stand there changes nothing. */
+export function aroundArea(theWork: string, area: string): string {
+  const order = areaOrder(theWork);
+  const at = order.findIndex((a) => a.area === area);
+  if (at < 0) return theWork;
+  const near = order.slice(Math.max(0, at - 1), at + 2).map((a) => a.area);
+  return theWork.split('\n').filter((line) => areaOrder(line).every((a) => near.includes(a.area))).join('\n');
+}
+
 const AREAS = '## The areas';
 /** The page with one more area, after the last one; where there is none yet, below their heading, and where that is missing, too, at the end. */
 export function withArea(theWork: string, area: string, sentence: string): string {

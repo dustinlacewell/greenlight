@@ -22,7 +22,7 @@ picture: studio/output/harbour/first-boat/tilt-2-at-6.png
 - The boat with its lamp on, from the third try.
 ```
 
-- `places`: the areas and pieces in which it is met, with commas or spaces; `film` means everywhere. `begin` hands the master to everybody who works there.
+- `places`: the areas and pieces in which it is met, with commas or spaces; `film` means everywhere. `begin` names the master to everybody who works there. It hands it over whole where `places` names the very piece, or the task speaks of the thing by its name.
 - `program` and `picture`: from the top of the production. The program is where the next version begins. The picture is what a new piece is held against.
 - **`## Must be there`** makes the page a master. Each line is one thing somebody can look for in a picture, with the patron's words behind it. A number keeps its meaning: a new line goes to the end.
 - A page in this folder without that heading is only a page.

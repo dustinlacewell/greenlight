@@ -88,7 +88,7 @@ class TakeIn(studio.Studio):
         self.assertIn('studio/departments/sound/handbook/drizzle.md', self.yes('find', 'umbrella'))
         self.yes('new', 'piece', 'opening/umbrella', 'Somebody waits under an umbrella.')
         said = self.yes('begin', 'walk', 'opening/umbrella', 'camera')
-        self.assertIn('- walking.md: how a camera walks beside somebody in the drizzle', said)
+        self.assertIn('  how a camera walks beside somebody in the drizzle', said)
         self.assertNotIn('drizzle.md', said)
 
     def test_folders_that_lie_elsewhere(self):

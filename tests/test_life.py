@@ -154,21 +154,31 @@ class Life(studio.Studio):
     def test_a_maker_is_handed_the_rules_of_the_house(self):
         self.piece()
         self.write('studio/departments/production/handbook/house-rules.md', '# Rules\n\nTwo threads and no more.\n')
-        self.write('studio/departments/motion/finds.md', '---\nwhat: what we found in old films\n---\n# Finds\n')
-        self.write('studio/departments/motion/techniques/falls/slow.md', '# Slow falls\n')
         self.write('studio/vision/the-bar.md', '# The bar\n\n' + 'It must be better. ' * 1200)
         self.assertNotIn('must be better. It', self.yes('begin', 'boat-fall', 'harbour/first-boat', 'motion'))
         self.settle(read_whole=['the-bar.md'])
         handed = self.yes('begin', 'boat-fall', 'harbour/first-boat', 'motion')
-        for wanted in ('Two threads', 'what we found in old films', 'techniques/: 1 pages', 'must be better. It'):
+        for wanted in ('Two threads', 'must be better. It'):
             self.assertIn(wanted, handed)
+
+    def test_a_maker_is_handed_a_list_of_what_the_department_has_for_the_task(self):
+        self.piece()
+        self.write('studio/departments/motion/finds.md', '---\nwhat: what we found in old films about slow falls\n---\n# Finds\n')
+        self.write('studio/departments/motion/techniques/falls/slow.md', '# Slow falls\n\nA slow fall has two moments and a rest.\n')
+        self.write('studio/departments/motion/techniques/kites.md', '# Kites\n\nPaper that pulls at a string all day.\n')
+        handed = self.yes('begin', 'boat-tilt', 'harbour/first-boat', 'motion', '--for', 'a slow fall')
+        home = self.moved('studio/departments/motion/')
+        for wanted in ('MATERIALS OF motion', f'- {home}finds.md:1  what we found in old films about slow falls', f'- {home}techniques/falls/slow.md:3  Slow falls'):
+            self.assertIn(wanted, handed)
+        self.assertNotIn('kites.md', handed)
+        self.assertNotIn('NOBODY HAS WRITTEN', handed, 'an empty journal is no material')
 
     def test_craft_and_this_film_stay_apart_and_both_are_handed_over(self):
         self.piece()
-        self.write('studio/vision/departments/motion.md', '---\nwhat: motion here\nstate: argued\nbasis: argued\nfrom: x\n---\n# Motion\n\nNothing bounces here.\n')
-        said = self.yes('begin', 'one', 'harbour/first-boat', 'motion')
-        self.assertIn('===== motion IN THIS FILM =====\n# Motion\n\nNothing bounces here.', said)
-        self.assertNotIn('IN THIS FILM', self.yes('begin', 'two', 'harbour/first-boat', 'sound'))
+        self.write('studio/vision/departments/motion.md', '---\nwhat: motion here\nstate: argued\nbasis: argued\nfrom: x\n---\n# Motion\n\nNo boat that falls ever bounces here.\n')
+        said = self.yes('begin', 'boat-fall', 'harbour/first-boat', 'motion')
+        self.assertIn(f'- {self.moved("studio/vision/departments/motion.md")}:9  Motion: No boat that falls ever bounces here.', said)
+        self.assertNotIn('ever bounces', self.yes('begin', 'two', 'harbour/first-boat', 'sound'))
         self.write('studio/vision/departments/tailors.md', 'x')
         self.assertIn('tailors.md speaks to a department that does not exist', self.no('place'))
 

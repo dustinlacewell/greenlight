@@ -1,59 +1,68 @@
-/** The parts of what `greenlight begin` hands to a maker. Each gives lines of text. */
-import { join } from 'node:path';
+/** The parts of what `greenlight begin` hands to a maker: whole what the job must keep to, and lists of what may help. */
 import { askedOf } from '../core/formats/lookbacks.ts';
 import { body, count, what as whatOf } from '../core/formats/pages.ts';
-import { byName, byPath, strip } from '../core/formats/text.ts';
-import { piecesAbove } from '../core/formats/way.ts';
+import type { Master } from '../core/formats/masters.ts';
+import { byName, strip } from '../core/formats/text.ts';
+import { aroundArea, pieces, piecesAbove } from '../core/formats/way.ts';
 import {
-  at, craftPages, departmentCard, ideaOf, journalOf, page, shown, talkOf, what, wayOf, wonOf, type Production,
+  at, craftPages, departmentCard, ideaOf, page, shown, talkOf, what, wayOf, wonOf, type Production,
 } from '../core/production.ts';
+import type { Told } from '../core/rules/handover.ts';
 import { signOf } from '../core/rules/signs.ts';
-import { isFile, isFolder, matching, namesIn, read } from '../core/store/files.ts';
+import { isFile, matching, read } from '../core/store/files.ts';
 import { standingIn } from './masters.ts';
+import { workedOn, type Lists } from './materials.ts';
 import { askedOfDepartments } from './open-lines.ts';
 import { notesOn, shownOn, verdictsOn } from './said.ts';
 
 /** `where`: an area, a piece, a folder below one, or `-` for the production itself. */
-export interface Handed { production: Production; job: string; where: string; departments: string[] }
-type Part = (handed: Handed) => string[];
+export interface Handed { production: Production; job: string; where: string; departments: string[]; lists: Lists }
+type Part = (handed: Handed) => Told[];
 
 /** lines of the patron's words of one kind */
 const MOST_SAID = 12;
 /** words of the vision handed over whole; the rest by its first line */
 const WHOLE_PAGES = 3000;
+const THE_WORK = 'the-work.md';
 const LISTS = ['wants.md', 'notes.md', 'questions.md'];
-/** what a department has that is not handed over by its name or size */
-const KNOWN = ['department.md', 'journal.md', 'handbook', 'checks', 'open'];
+/** The claims of the parts where all of it cannot be told. Cut last: what the vision and the house ask of every maker; then what this piece asks. */
+const [HOUSE, MUST, SHOULD] = [4, 2, 1];
 
-const section = (title: string, text: string): string[] => (strip(text) ? ['', `===== ${title} =====`, strip(text)] : []);
-const bodyAt = (path: string | undefined): string => (path ? body(read(path)) : '');
-const bodyOf = (p: Production, name: string): string => body(page(p, name));
-/** of a page named whole: a shared one lies outside of the production */
-const about = (full: string): string => whatOf(read(full));
+/** Nothing where there is no text. */
+const section = (title: string, text: string): Told[] => (strip(text) ? [{ title, text: strip(text) }] : []);
+const said = (text: string): Told[] => (text ? [{ text }] : []);
+/** A text that may be cut, and where all of it stands. */
+const long = (title: string, text: string, weight: number, rest: string): Told[] => section(title, text).map((told) => ({ ...told, cut: { weight, rest } }));
+const longPage = (p: Production, title: string, name: string, weight: number): Told[] => long(title, body(page(p, name)), weight, name);
+const longFile = (p: Production, title: string, path: string | undefined, weight: number): Told[] => (path ? long(title, body(read(path)), weight, shown(p, path)) : []);
 
-const vision: Part = ({ production: p, job }) => {
+const vision: Part = ({ production: p, job, where }) => {
   const { whole, short } = wholeOrShort(p);
+  const area = where.split('/')[0];
   return [
-    `${p.settings.name}: you are the maker of \`${job}\`. Read this whole before you do anything.`,
-    ...whole.flatMap((name) => section(`THE VISION: ${name.slice(0, -3)}`, bodyOf(p, `${p.paths.vision}/${name}`))),
+    ...said(`${p.settings.name}: you are the maker of \`${job}\`. Read this whole before you do anything.`),
+    ...whole.flatMap((name) => {
+      const path = `${p.paths.vision}/${name}`;
+      return long(`THE VISION: ${name.slice(0, -3)}`, name === THE_WORK ? aroundArea(body(page(p, path)), area) : body(page(p, path)), HOUSE, path);
+    }),
     ...section('MORE PAGES OF THE VISION', short.map((name) => `- ${p.paths.vision}/${name}: ${what(p, `${p.paths.vision}/${name}`)}`).join('\n')),
   ];
 };
 
 /** The work first. Then the pages that greenlight.json names in `read_whole`, in that order; without it, as many as fit. */
 function wholeOrShort(p: Production): { whole: string[]; short: string[] } {
-  const rank = (name: string): number => (name === 'the-work.md' ? 0 : 1);
+  const rank = (name: string): number => (name === THE_WORK ? 0 : 1);
   const there = matching(at(p, p.paths.vision), '*.md').filter((name) => !LISTS.includes(name)).sort((a, b) => rank(a) - rank(b) || byName(a, b));
   const named = p.settings.read_whole;
   if (named.length) {
-    const whole = [...there.filter((name) => name === 'the-work.md'), ...named.flatMap((one) => there.filter((name) => name === one))];
+    const whole = [...there.filter((name) => name === THE_WORK), ...named.flatMap((one) => there.filter((name) => name === one))];
     return { whole, short: there.filter((name) => !whole.includes(name)) };
   }
   let left = WHOLE_PAGES;
   const whole: string[] = [], short: string[] = [];
   for (const name of there) {
-    left -= count(bodyOf(p, `${p.paths.vision}/${name}`));
-    (left > 0 || name === 'the-work.md' ? whole : short).push(name);
+    left -= count(body(page(p, `${p.paths.vision}/${name}`)));
+    (left > 0 || name === THE_WORK ? whole : short).push(name);
   }
   return { whole, short };
 }
@@ -61,80 +70,72 @@ function wholeOrShort(p: Production): { whole: string[]; short: string[] } {
 const place: Part = ({ production: p, where }) => {
   if (where === '-') return [];
   const area = where.split('/')[0];
-  return [...section(`THE WAY THROUGH ${area}`, bodyOf(p, wayOf(p, area))), ...section('WHAT IS WON HERE AND MUST STAY', bodyOf(p, wonOf(p, area)))];
+  return [...longPage(p, `THE WAY THROUGH ${area}`, wayOf(p, area), SHOULD), ...longPage(p, 'WHAT IS WON HERE AND MUST STAY', wonOf(p, area), SHOULD)];
 };
 
-const masters: Part = ({ production: p, where }) => {
-  const found = where === '-' ? [] : standingIn(p, where);
-  if (!found.length) return [];
+const masters: Part = ({ production: p, where, lists }) => {
+  const mine = where === '-' ? [] : workedOn(p, where, lists.task);
+  const others = where === '-' ? [] : standingIn(p, where).filter((m) => !mine.some((my) => my.name === m.name));
+  if (!mine.length && !others.length) return [];
+  const pageOf = ({ name }: Master): string => `${p.paths.masters}/${name}.md`;
   return [
-    ...section('WHAT STANDS ALREADY', `One version of each thing. Begin from its program and make that one better; never build a second beside it.
-Before your piece leaves the house, somebody who was told nothing looks for every line under "Must be there". Something may be left out on purpose, if you say why: greenlight help masters`),
-    ...found.flatMap((m) => section(`THE MASTER ${m.name}`, body(m.text))),
+    ...section('WHAT STANDS ALREADY', [`One version of each thing. Begin from its program and make that one better; never build a second beside it.
+Before your piece leaves the house, somebody who was told nothing looks for every line under "Must be there". Something may be left out on purpose, if you say why: greenlight help masters`,
+      ...others.map((m) => `- ${pageOf(m)}:1  ${what(p, pageOf(m))}`)].join('\n')),
+    ...mine.flatMap((m) => long(`THE MASTER ${m.name}`, body(m.text), SHOULD, pageOf(m))),
   ];
 };
 
 const patronSaid: Part = ({ production: p, where }) => {
   if (where === '-') return [];
   const area = where.split('/')[0], who = p.settings.patron.toUpperCase();
+  const all = `greenlight heard ${where}`;
   const here = verdictsOn(p, where);
   const around = verdictsOn(p, area).filter((line) => !here.includes(line));
   return [
-    ...section(`WHAT ${who} SAID HERE, NEWEST FIRST`, here.slice(0, MOST_SAID).join('\n')),
-    ...section(`WHAT THEY SAID ELSEWHERE IN ${area}`, around.slice(0, Math.max(3, MOST_SAID - here.length)).join('\n')),
-    ...section(`NOTES OF ${who}, NEWEST FIRST (open every picture that is named)`, notesOn(p, where).slice(0, MOST_SAID).join('\n')),
-    ...section('SHOWN BEFORE YOU, AND NO WORD YET', shownOn(p, where).slice(0, MOST_SAID).join('\n')),
-    `\nAll of it, with the hearts: greenlight heard ${where}`,
+    ...long(`WHAT ${who} SAID HERE, NEWEST FIRST`, here.slice(0, MOST_SAID).join('\n'), MUST, all),
+    ...long(`WHAT THEY SAID ELSEWHERE IN ${area}`, around.slice(0, Math.max(3, MOST_SAID - here.length)).join('\n'), SHOULD, `greenlight heard ${area}`),
+    ...long(`NOTES OF ${who}, NEWEST FIRST (open every picture that is named)`, notesOn(p, where).slice(0, MOST_SAID).join('\n'), SHOULD, all),
+    ...long('SHOWN BEFORE YOU, AND NO WORD YET', shownOn(p, where).slice(0, MOST_SAID).join('\n'), SHOULD, all),
+    ...said(`\nAll of it, with the hearts: ${all}`),
   ];
 };
 
+/** Its page; where nobody wrote one yet, what the way through its area says of it. */
 const idea: Part = ({ production: p, where }) => (where === '-' ? [] : [
-  ...piecesAbove(where).flatMap((piece) => section(`THE PIECE ${piece}`, bodyOf(p, ideaOf(p, piece)))),
-  ...(isFile(at(p, talkOf(p, where))) ? [`\nThe talk about it: greenlight room ${where} read`] : []),
+  ...piecesAbove(where).flatMap((piece) => {
+    const [area, ...name] = piece.split('/');
+    const told = pieces(page(p, wayOf(p, area))).find((one) => one.piece === name.join('/'));
+    const own = longPage(p, `THE PIECE ${piece}`, ideaOf(p, piece), MUST);
+    return own.length ? own : section(`THE PIECE ${piece}`, told && told.happens !== '-' ? `${told.name}: ${told.happens}` : '');
+  }),
+  ...(isFile(at(p, talkOf(p, where))) ? said(`\nThe talk about it: greenlight room ${where} read`) : []),
 ]);
 
-const departments: Part = ({ production: p, departments: names }) => names.flatMap((name) => [
-  ...section(`YOUR DEPARTMENT: ${name}`, bodyAt(departmentCard(p, name))),
-  ...section(`${name} IN THIS FILM`, bodyOf(p, `${p.pages.inThisFilm}/${name}.md`)),
-  ...craftListed(p, name, 'handbook', 'Pages to open when you need them'),
-  ...craftListed(p, name, 'checks', 'Checks before you hand in'),
-  ...moreOf(p, name),
-  ...section(`THE JOURNAL OF ${name}`, bodyOf(p, journalOf(p, name))),
-]);
+const GAP = 'Nothing was found: that is a gap. Say so in the room, and leave here what you make.';
+const listed = (entries: readonly string[] | undefined): string => (entries?.length ? entries.join('\n') : GAP);
 
-/** The pages of one kind, under the folder each lies in. */
-function craftListed(p: Production, department: string, kind: 'handbook' | 'checks', call: string): string[] {
-  const folders = new Map<string, string[]>();
-  for (const [name, full] of craftPages(p, department, kind)) {
-    const folder = shown(p, join(full, '..'));
-    folders.set(folder, [...(folders.get(folder) ?? []), `- ${name}: ${about(full)}`]);
-  }
-  return [...folders].flatMap(([folder, listed]) => [`\n${call}, in ${folder}/`, ...listed]);
-}
-
-/** What a department keeps beside its handbook and checks: single pages by name, folders by their size. */
-function moreOf(p: Production, department: string): string[] {
-  const home = at(p, p.paths.departments, department);
-  const pages = matching(home, '*.md').filter((name) => !KNOWN.includes(name));
-  const folders = namesIn(home).filter((name) => isFolder(join(home, name)) && !KNOWN.includes(name) && !/^[._]/.test(name)).sort(byPath);
-  return [
-    ...pages.map((name) => `- ${p.paths.departments}/${department}/${name}: ${about(join(home, name))}`),
-    ...folders.flatMap((name) => {
-      const many = matching(join(home, name), '**/*.md').length;
-      return many ? [`- ${p.paths.departments}/${department}/${name}/: ${many} pages. greenlight find WORDS --more craft`] : [];
-    }),
-  ];
-}
+const departments: Part = ({ production: p, departments: names, lists }) => [
+  ...names.flatMap((name) => longFile(p, `YOUR DEPARTMENT: ${name}`, departmentCard(p, name), SHOULD)),
+  ...section('YOUR MATERIALS FOR THIS TASK', `These lists are what your departments and the house have that is relevant to this task. Use them by your own judgement, and read what you open.
+Each line is a page or a program with the line to open it at, and what it is. They were searched with: "${lists.task}"`),
+  ...names.flatMap((name) => section(`MATERIALS OF ${name}`, listed(lists.ofDepartment.get(name)))),
+  ...section('STOCK, MASTERS AND ELEMENTS', listed(lists.shared)),
+  ...section('FAULTS WE KNOW', listed(lists.faults)),
+  ...said(`\nMore: greenlight find WORDS , or twenty of one kind: greenlight find WORDS --more stands|rules|faults|craft|facts|happened
+Ask again in other words, and again whenever something looks wrong.`),
+];
 
 /** What every maker of this production must keep to, whatever the job. */
-const house: Part = ({ production: p }) => section('THE RULES OF THIS HOUSE', bodyAt(craftPages(p, 'production', 'handbook').get('house-rules.md')));
+const house: Part = ({ production: p }) =>
+  longFile(p, 'THE RULES OF THIS HOUSE', craftPages(p, 'production', 'handbook').get('house-rules.md'), HOUSE);
 
 const lessons: Part = ({ production: p, departments: names }) => {
-  const listed = askedOfDepartments(p, names).filter(({ line }) => askedOf(line, names).length)
+  const asked = askedOfDepartments(p, names).filter(({ line }) => askedOf(line, names).length)
     .map(({ line, job }) => `- ${signOf(line)}  ${line.slice(6)}  (asked by ${job})`);
-  if (!listed.length) return [];
-  return [...section('OTHERS ASK THIS OF YOUR DEPARTMENT', listed.slice(0, 10).join('\n')),
-    'Answer what you deal with: greenlight answer SIGN "changed: FILE"  (or "refused: why", "waits: on whom", "let go: why")'];
+  if (!asked.length) return [];
+  return [...section('OTHERS ASK THIS OF YOUR DEPARTMENT', asked.slice(0, 10).join('\n')),
+    ...said('Answer what you deal with: greenlight answer SIGN "changed: FILE"  (or "refused: why", "waits: on whom", "let go: why")')];
 };
 
 const news: Part = ({ job, where }) => (where === '-' ? [] : section('THE BOARD OF YOUR SHOT', `What the others post reaches you between two steps; you never ask for news. News may change what was ordered: fit your work to it, or answer why not.
