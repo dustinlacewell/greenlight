@@ -13,9 +13,9 @@ Makers forget everything when their job ends. A crew gets better in one way only
 2. **Look back.** `greenlight look-back JOB` lays down a page: what happened, and what is there now that nobody had yesterday.
 3. **Change one thing.** A line in the handbook, a question in a check, a tool. The wrong line is mended, no second one is laid below it. A lesson that stands there for the second time becomes a check or a tool: nobody can forget those.
 4. **Keep what was won.** `greenlight new stock KIND/NAME "what it is"` for what others can call. `greenlight new master NAME "what it is"` for a loved thing that comes back in the film.
-5. **Hand in.** `greenlight hand-in JOB FILE` says no while a step is missing.
-6. **Review.** `greenlight gate review JOB`. The director opens the changed page itself, not only the film.
-7. **The journal.** The maker rewrites `journal.md` of the department: what it can do now, what it can't, what it tries next.
+5. **The journal.** The maker rewrites `journal.md` of the department: what it can do now, what it can't, what it tries next.
+6. **Hand in.** `greenlight hand-in JOB FILE` says no while a step is missing.
+7. **Review.** `greenlight gate review JOB`. The director opens the changed page itself, not only the film, and signs what the maker wanted: `greenlight want --sign JOB`. While the journal is empty the gate stays shut.
 8. **The exam.** After three jobs, then once a week: one small task that never changes. `greenlight clock` names whoever is due.
 9. **The next brief starts there.** It names the master, the stock part and the changed page. If it doesn't, the loop is open, and everything before was paperwork.
 
