@@ -5,4 +5,4 @@
 .spill canvas.on { opacity: .3; }
 /* the grain lies over the light too */
 .table::after { content: ''; position: absolute; inset: 0; background: var(--grain); mix-blend-mode: multiply; }
-@media (prefers-reduced-motion: reduce) { :root, .spill canvas { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .spill canvas { transition: none; } }

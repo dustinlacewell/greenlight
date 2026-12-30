@@ -3,6 +3,7 @@
  * browser lets a page read the clipboard, it asks first: from the photos, or what they copied.
  */
 import { useRef } from 'react';
+import { Key } from '../console/Key.tsx';
 import { Icon } from '../deck/icons.tsx';
 import { KINDS } from './rules.ts';
 import type { Pictures } from './usePictures.ts';
@@ -15,7 +16,7 @@ async function fromClipboard(): Promise<File[]> {
   return Promise.all(found.map(async ({ i, type }) => new File([await i.getType(type)], 'copied', { type })));
 }
 
-export function PictureButton({ pics }: { pics: Pictures }) {
+export function PictureButton({ pics, keys }: { pics: Pictures; keys?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -36,10 +37,10 @@ export function PictureButton({ pics }: { pics: Pictures }) {
       else pics.say('There is no picture among what you copied.');
     } catch { pics.say('The browser did not let us see what you copied.'); }
   };
+  const told = { ref: button, 'aria-label': 'Add a picture', title: 'Add a picture. Or copy one and press Ctrl+V.', onPointerDown: (e: React.PointerEvent) => e.preventDefault(), onClick: press };
   return (
     <>
-      <button ref={button} type="button" className="pic-add" aria-label="Add a picture" title="Add a picture. Or copy one and press Ctrl+V."
-        onPointerDown={(e) => e.preventDefault()} onClick={press}><Icon name="picture" size={22} /></button>
+      {keys ? <Key {...told} sign="picture" /> : <button {...told} type="button" className="pic-add"><Icon name="picture" size={22} /></button>}
       <input ref={input} type="file" hidden multiple accept={KINDS.join(',')} aria-hidden="true"
         onChange={(e) => { void pics.add([...(e.target.files ?? [])]); e.target.value = ''; }} />
       <div ref={menu} popover="auto" className="pic-menu">

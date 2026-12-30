@@ -5,7 +5,7 @@
   --t1: 12px; --t2: 13px; --t3: 15px; --t4: 19px; --t5: 28px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px;
   font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  color: var(--text); background: var(--bg); color-scheme: dark; transition: --glow .9s;
+  color: var(--text); background: var(--bg); color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }

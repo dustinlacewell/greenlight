@@ -17,7 +17,9 @@ import { StrangerPage } from './desk/stranger/StrangerPage.tsx';
 import { pageNamed, placeOf, placeRow } from './desk/places.ts';
 import { NoticesPage } from './bell/NoticesPage.tsx';
 import { CookingPage } from './cooking/CookingPage.tsx';
-import { DirectorPage } from './director/DirectorPage.tsx';
+import { KEYS_ON_TRIAL } from './console/trial.ts';
+import { DirectorPage as OldPage } from './director/DirectorPage.tsx';
+import { TalkPage } from './talk/TalkPage.tsx';
 import { DepartmentsPage } from './departments/index.ts';
 import { HeartKey } from './heart/HeartKey.tsx';
 import { HistoryPage } from './history/HistoryPage.tsx';
@@ -46,6 +48,7 @@ import { shotKeysTold } from './shot/page/keys.ts';
 import { ShotPage } from './shot/page/ShotPage.tsx';
 import { Table } from './ui/table/Table.tsx';
 import { usePhone } from './ui/useNarrow.ts';
+const DirectorPage = KEYS_ON_TRIAL ? TalkPage : OldPage;
 
 /** The page, and the thing that is opened over it: both have the same film and the same way back. */
 function Site({ film, lost }: { film: State; lost: boolean }) {

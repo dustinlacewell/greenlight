@@ -52,6 +52,8 @@ export function useFoot(box: RefObject<HTMLDivElement | null>, inner: RefObject<
     await job();
     requestAnimationFrame(() => { el.scrollTop = el.scrollHeight - below; });
   }, [box]);
+  /** What a hand opens stays under the hand: the talk does not go to its foot for it. */
+  const letGo = useCallback(() => { rests.current = false; }, []);
   /** Goes to one message, and stays there. */
   const bringTo = useCallback((one: HTMLElement) => {
     rests.current = false;
@@ -59,5 +61,5 @@ export function useFoot(box: RefObject<HTMLDivElement | null>, inner: RefObject<
     one.animate([{ opacity: .3 }, { opacity: 1 }], 700);
     look();
   }, [look]);
-  return { away, toFoot, holding, bringTo };
+  return { away, toFoot, holding, bringTo, letGo };
 }

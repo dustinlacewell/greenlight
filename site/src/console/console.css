@@ -1,0 +1,165 @@
+/* The console: keys, slots, faders and lamps of one matt black moulding. One lamp hangs behind the desk; the film is the
+   only other light. The pictures in made/ hold what each light does to each solid (tools/console/draw.ts); here they are
+   mixed: by how deep a key is (--d: 0 up, 1 at the floor), by where the film stands (--n --e --s --w) and by how far to
+   the right of the lamp a thing lies (--side). A sheet is cut in nine at 12 px: a key has any size from 24 px on. */
+@property --n { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --e { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --s { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --w { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --side { syntax: "<number>"; inherits: true; initial-value: 0; }
+:root { --d: 0; --key: 28px; --travel: 2.82px;
+  /* each sheet at three sizes: what one dot of the screen shows is then already in the sheet */
+  --of-well: image-set(url(made/well-third.webp) 1x, url(made/well-half.webp) 1.5x, url(made/well.webp) 3x);
+  --of-cast: image-set(url(made/cast-third.webp) 1x, url(made/cast-half.webp) 1.5x, url(made/cast.webp) 3x);
+  --of-key-up: image-set(url(made/key-up-third.webp) 1x, url(made/key-up-half.webp) 1.5x, url(made/key-up.webp) 3x);
+  --of-key-down: image-set(url(made/key-down-third.webp) 1x, url(made/key-down-half.webp) 1.5x, url(made/key-down.webp) 3x);
+  --of-key-aside: image-set(url(made/key-aside-third.webp) 1x, url(made/key-aside-half.webp) 1.5x, url(made/key-aside.webp) 3x);
+  --of-key-film: image-set(url(made/key-film-third.webp) 1x, url(made/key-film-half.webp) 1.5x, url(made/key-film.webp) 3x);
+  --of-pale-up: image-set(url(made/pale-up-third.webp) 1x, url(made/pale-up-half.webp) 1.5x, url(made/pale-up.webp) 3x);
+  --of-pale-down: image-set(url(made/pale-down-third.webp) 1x, url(made/pale-down-half.webp) 1.5x, url(made/pale-down.webp) 3x);
+  --of-pale-aside: image-set(url(made/pale-aside-third.webp) 1x, url(made/pale-aside-half.webp) 1.5x, url(made/pale-aside.webp) 3x);
+  --of-pale-film: image-set(url(made/pale-film-third.webp) 1x, url(made/pale-film-half.webp) 1.5x, url(made/pale-film.webp) 3x);
+  --of-slot: image-set(url(made/slot-third.webp) 1x, url(made/slot-half.webp) 1.5x, url(made/slot.webp) 3x);
+  --of-slot-film: image-set(url(made/slot-film-third.webp) 1x, url(made/slot-film-half.webp) 1.5x, url(made/slot-film.webp) 3x);
+}
+
+/* The hole in the desk (::before), the shadow of the cap (::after), the cap. */
+.key.key.key.key { --d: 0; position: relative; display: inline-block; box-sizing: border-box; flex: none; min-width: 26px; width: auto; height: var(--key); min-height: 0; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 5px;
+  background: none; box-shadow: none; color: var(--legend); font-size: var(--t2); font-weight: 600; line-height: 1; letter-spacing: .005em; text-align: center; white-space: nowrap; opacity: 1; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-touch-callout: none; }
+.key::before, .key::after { content: ''; position: absolute; inset: -10px; box-sizing: border-box; border: 22px solid transparent; pointer-events: none; }
+.key::before { border-image: var(--of-well) 32.353% fill / 22px / 0 repeat; }
+.key::after { border-image: var(--of-cast) 32.353% fill / 22px / 0 repeat; opacity: calc(1 - var(--d)); }
+/* What goes below the front edge of the hole is not seen. */
+.cap-cut { position: relative; z-index: 1; display: block; height: 100%; clip-path: inset(-4px 0 0 0 round 0 0 5px 5px); }
+.cap { position: relative; isolation: isolate; display: grid; box-sizing: border-box; height: 100%; min-width: 100%; transform: translateY(calc(var(--d) * var(--travel)));
+  /* under the seams of the cut sheets, where a screen shows them */
+  background: linear-gradient(var(--cap) calc(100% - 4px), var(--cap-front) 0) center / calc(100% - 3px) calc(100% - 2px) no-repeat; border-radius: 6px; }
+.cap::before, .cap::after, .cap-film, .cap-side { content: ''; position: absolute; inset: 0; box-sizing: border-box; border: 12px solid transparent; pointer-events: none; }
+.cap::before { z-index: -4; border-image: var(--of-key-up) 25% fill / 12px / 0 repeat; }
+.cap::after { z-index: -3; border-image: var(--of-key-down) 25% fill / 12px / 0 repeat; opacity: var(--d); }
+/* The lamp stands to the left of what lies to its right; the same sheet, turned round, serves the other side. */
+.cap-side { z-index: -2; border-image: var(--of-key-aside) 25% fill / 12px / 0 repeat; opacity: calc(max(var(--side), -1 * var(--side)) * (1 - .6 * var(--d)) * .9); transform: scaleX(calc(sign(var(--side)) + 1 - abs(sign(var(--side))))); }
+/* Each side of a thing takes the colour of the part of the film it faces. As it sinks, the desk stands before the film. */
+.cap-film, .slot-film, .knob-film { background: linear-gradient(90deg, var(--w), transparent 46% 54%, var(--e)), linear-gradient(var(--n), transparent 60%), linear-gradient(transparent 40%, var(--s)); }
+.cap-film { z-index: -1; border: 0; -webkit-mask-box-image: var(--of-key-film) 25% fill / 12px / 0 repeat; opacity: calc(1 - .72 * var(--d)); }
+@supports not (-webkit-mask-box-image: none) { .cap-film, .slot-film, .knob-film { display: none; } }
+
+/* The lettering stands on the face of the cap, which ends above its front. */
+.cap-face { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0 10px 3px; text-shadow: 0 -.5px 0 var(--cut-dark), 0 .7px 0 var(--cut-lit); }
+.cap-face svg { flex: none; filter: drop-shadow(0 -.5px 0 var(--cut-dark)) drop-shadow(0 .6px 0 var(--cut-lit)); }
+.cap-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-block: 2px; }
+.cap-face > svg:only-child { margin: 0 -4px; }
+
+/* bone: the one key that has to be found */
+.key.is-main { color: var(--legend-bone) !important; }
+.is-main { --cap: var(--bone); --cap-front: var(--bone-front); }
+.is-main .cap::before { border-image-source: var(--of-pale-up); }
+.is-main .cap::after { border-image-source: var(--of-pale-down); }
+.is-main .cap-side { border-image-source: var(--of-pale-aside); }
+.is-main .cap-film { -webkit-mask-box-image-source: var(--of-pale-film); }
+.is-main .cap-face { text-shadow: 0 .7px 0 var(--cut-bone); }
+.is-main .cap-face svg { filter: drop-shadow(0 .6px 0 var(--cut-bone)); }
+.key.is-danger { color: var(--legend-red) !important; }
+
+/* The lamp in a key: a slit, flush with the cap. Out, it is a dark window; lit, it lights the skin around it. */
+.lens { position: relative; flex: none; width: 3px; height: 10px; border-radius: 1.5px; background: var(--unlit); box-shadow: 0 .7px 0 var(--cut-lit); }
+.lens::after { content: ''; position: absolute; inset: -10px; background: var(--lamp); -webkit-mask: url(made/lens.webp) center / 100% 100%; mask: url(made/lens.webp) center / 100% 100%; opacity: 0; transition: opacity .09s; }
+.lens.is-lit::after { opacity: 1; }
+/* Its contact closes past the bump: it burns as the key goes down, and goes out as the key comes up. */
+.lens.when-down::after { opacity: clamp(0, (var(--d) - .42) * 5, 1); transition: none; }
+.lens.is-busy::after { animation: breathe-lamp 1.6s ease-in-out infinite; }
+@keyframes breathe-lamp { 50% { opacity: .22; } }
+
+/* A finger near it: the lettering wakes, the key does not move. */
+@media (hover: hover) { .key.key.key.key:hover:not(:disabled):not(.is-main):not(.is-danger) { color: var(--bright); background: none; } }
+.key.key.key.key:is(.is-on, [aria-expanded=true]):not(.is-main) { color: var(--bright); }
+.key:disabled { cursor: default; }
+.key:disabled .cap-face { opacity: .42; }
+.key:disabled::after { opacity: .55; }
+/* By keyboard: a line of light around the hole. */
+.key.key.key.key:focus-visible { outline: 0; box-shadow: 0 0 0 1.5px var(--press), 0 0 7px var(--press); }
+
+.bank { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: start; gap: 1px; }
+.bank.is-even { grid-auto-columns: minmax(0, 1fr); justify-content: stretch; }
+.bank > .key.key.key.key { width: 100%; }
+
+/* A slot, and a field in it. */
+.slot { position: relative; isolation: isolate; background: linear-gradient(var(--groove), var(--groove)) center / calc(100% - 6px) calc(100% - 6px) no-repeat; box-sizing: border-box; min-width: 0; border-radius: 5px; }
+.slot::before, .slot-film { content: ''; position: absolute; z-index: -1; inset: -4px; box-sizing: border-box; border: 16px solid transparent; pointer-events: none; }
+.slot::before { border-image: var(--of-slot) 28.572% fill / 16px / 0 repeat; }
+.slot-film { border: 0; -webkit-mask-box-image: var(--of-slot-film) 28.572% fill / 16px / 0 repeat; }
+.slot::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--press), inset 0 0 9px -2px var(--press); opacity: 0; transition: opacity .14s; pointer-events: none; }
+.slot:focus-within::after { opacity: .62; }
+.slot.is-wrong::after { box-shadow: inset 0 0 0 1px var(--legend-red), inset 0 0 9px -2px var(--legend-red); opacity: .8; }
+.slot.slot.slot.slot :is(input, textarea):not([type=file]) { box-sizing: border-box; border: 0; border-radius: 5px; outline: 0; background: none; box-shadow: none; color: var(--text); }
+.slot-line input { display: block; width: 100%; height: var(--key); padding: 0 9px; font-size: var(--t2); }
+.slot ::placeholder { color: var(--faint); opacity: 1; }
+
+/* The knob of a fader and of a switch, 12 x 20 px and 8 px of shadow round it. */
+.knob { position: absolute; width: 28px; height: 36px; background: url(made/knob.webp) 0 0 / 100% 100%; pointer-events: none; }
+.knob-film { position: absolute; inset: 0; -webkit-mask: url(made/knob-film.webp) 0 0 / 100% 100%; mask: url(made/knob-film.webp) 0 0 / 100% 100%; }
+.fader { --at: 0; --ready: 0; position: relative; box-sizing: border-box; min-width: 60px; height: var(--key); border-radius: 4px; cursor: pointer; touch-action: none; }
+.groove { position: absolute; left: 0; right: 0; top: calc(50% - 2.5px); height: 5px; border-radius: 2.5px; background: var(--groove); box-shadow: inset 0 1.5px 1.5px var(--well), 0 1px 0 var(--cut-lit), 0 -.5px 0 var(--cut-dark); }
+.groove::before, .groove::after { content: ''; position: absolute; inset: 1.5px 1px; border-radius: 1px; transform-origin: 0 50%; }
+.groove::before { background: var(--high); transform: scaleX(var(--ready)); }
+/* What has run is a slit with light under it: brightest along its middle, and a little of it lies on the lips of the groove. */
+.groove::after { background: linear-gradient(color-mix(in srgb, var(--run) 62%, transparent), var(--run) 45% 65%, color-mix(in srgb, var(--run) 72%, transparent)); box-shadow: 0 0 4px color-mix(in srgb, var(--run) 38%, transparent); transform: scaleX(var(--at)); }
+/* It rides on a sled as wide as its road, so that a shift alone moves it. */
+.sled { position: absolute; inset: 0 12px 0 0; transform: translateX(calc(var(--at) * 100%)); pointer-events: none; }
+.sled .knob { left: -8px; top: calc(50% - 18px); }
+/* The line on it that shows where it stands. */
+.sled .knob::after { content: ''; position: absolute; left: 13.25px; top: 10px; width: 1.5px; height: 11px; border-radius: 1px; background: var(--legend); }
+.fader:focus-visible { outline: 0; box-shadow: 0 0 0 1.5px var(--press), 0 0 7px var(--press); }
+.fader[aria-disabled] { opacity: .45; cursor: default; }
+
+.yes-no { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; min-height: var(--key); font-size: var(--t2); color: var(--legend); cursor: pointer; }
+.yes-no input { position: absolute; opacity: 0; pointer-events: none; }
+.yes-no-slot { position: relative; display: block; width: 34px; height: 14px; border-radius: 4px; background: var(--groove); box-shadow: inset 0 2px 3px var(--well), 0 1px 0 var(--cut-lit); }
+.yes-no .lens { position: absolute; left: 6px; top: 2px; box-shadow: none; }
+.yes-no .knob { left: -7px; top: -11px; transition: transform .11s cubic-bezier(.3, 1.35, .6, 1); }
+.yes-no input:checked + .yes-no-slot .knob { transform: translateX(20px); }
+.yes-no input:focus-visible + .yes-no-slot { box-shadow: 0 0 0 1.5px var(--press), 0 0 7px var(--press); }
+.yes-no input:disabled ~ * { opacity: .45; }
+
+.meter { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.5px; width: 100%; padding: 2px; border-radius: 3px; background: var(--groove); box-shadow: inset 0 1px 1px var(--well), 0 1px 0 var(--cut-lit); }
+.meter i { height: 5px; border-radius: 1px; background: linear-gradient(var(--run), var(--run)); background-color: var(--unlit); opacity: calc(.16 + .84 * var(--much)); }
+.meter b { position: absolute; top: -2px; bottom: -2px; left: var(--mark); width: 2px; margin-left: -1px; border-radius: 1px; background: var(--here); box-shadow: 0 0 0 1px var(--groove); }
+
+.badge { display: inline-block; box-sizing: border-box; min-width: 16px; height: 15px; padding: 0 4px; border-radius: 3.5px; background: var(--needs); box-shadow: inset 0 1px 0 var(--cut-bone), 0 0 0 1px var(--groove), 0 0 6px -1px var(--needs); color: var(--ink); font-size: 11px; font-style: normal; font-weight: 700; line-height: 15px; text-align: center; text-shadow: none; font-variant-numeric: tabular-nums; }
+.signal { flex: none; display: inline-block; position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--unlit); box-shadow: 0 0 0 1px var(--groove), 0 1.5px 0 var(--cut-lit); }
+.signal::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--alive); box-shadow: 0 0 7px var(--alive); animation: breathe-lamp 3.6s ease-in-out infinite; }
+.signal.waits::after { background: none; box-shadow: inset 0 0 0 1px var(--alive); animation: none; }
+
+.chooser { display: inline-block; }
+.chooser-sign { display: inline-block; width: 5px; height: 5px; margin: 0 0 2px 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; vertical-align: middle; }
+.slab { position: fixed; inset: auto; margin: 0; padding: 4px; border: 0; border-radius: 6px; background: var(--grain), var(--slab); box-shadow: var(--lay); color: var(--legend); font-size: var(--t2); list-style: none; outline: 0; }
+.slab li { min-height: 28px; padding: 0 12px 0 20px; border-radius: 3px; line-height: 28px; cursor: pointer; white-space: nowrap; }
+.slab li.is-at { background: var(--high); color: var(--bright); }
+.slab li[aria-selected=true] { background-image: linear-gradient(var(--lamp), var(--lamp)); background-repeat: no-repeat; background-size: 3px 10px; background-position: 9px 9px; }
+
+/* What scrolls has a thin bar in a groove; it wakes under the hand. */
+.roll { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.roll:hover { scrollbar-color: var(--mark-low) transparent; }
+
+/* A thumb: the keys grow a little, and the field that takes it is 44 px and more. */
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px), (pointer: coarse) {
+  :root { --key: 36px; }
+  .key.key.key.key { min-width: 36px; }
+  .slot-line input { font-size: 16px; }
+  /* the field that takes the thumb */
+  .cap-cut::after { content: ''; position: absolute; inset: -4px 0; }
+  .slab li { min-height: 44px; line-height: 44px; background-position-y: 17px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .in-light, .lens::after, .slot::after, .yes-no .knob { transition: none; }
+  .lens.is-busy::after, .signal::after { animation-duration: 6s; }
+}
+/* Where the system asks for strong lines or has colours of its own, a key is a box with an edge. */
+@media (prefers-contrast: more) { :root { --legend: var(--bright); --faint: var(--dim); } .cap { outline: 1px solid var(--dim); outline-offset: -1px; border-radius: 5px; } .key.is-on .cap { outline-width: 2px; outline-color: var(--bright); } .slot { outline: 1px solid var(--dim); } }
+@media (forced-colors: active) {
+  .key.key.key.key { border: 1px solid ButtonBorder; color: ButtonText; }
+  .key.is-on { border-width: 3px !important; }
+  .key::before, .key::after, .cap::before, .cap::after, .cap-side, .cap-film { display: none; }
+  .slot, .groove, .knob { border: 1px solid CanvasText; }
+  .key.key.key.key:focus-visible, .fader:focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+}

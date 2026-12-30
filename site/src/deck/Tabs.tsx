@@ -1,8 +1,9 @@
 /** The places at the foot of the phone: the same table as the desk's bar. */
-import { PLACES, type Place } from '../desk/places.ts';
+import { OF_KEYS, PLACES, type Place } from '../desk/places.ts';
 import { useCounts, type Counts } from '../desk/useCounts.ts';
 import { Link } from '../ui/Link.tsx';
 import { Icon } from './icons.tsx';
+import { KeyTabs } from './KeyTabs.tsx';
 import '../styles/tabbar.css';
 
 /** `counts`: absent while the film has not come yet. */
@@ -22,4 +23,5 @@ export function TabBar({ on, counts = {} }: { on?: Place; counts?: Counts }) {
   );
 }
 
-export const Tabs = ({ on }: { on?: Place }) => <TabBar on={on} counts={useCounts()} />;
+export const Tabs = ({ on }: { on?: Place }) => (OF_KEYS ? <KeyTabs on={on} /> : <PlainTabs on={on} />);
+const PlainTabs = ({ on }: { on?: Place }) => <TabBar on={on} counts={useCounts()} />;

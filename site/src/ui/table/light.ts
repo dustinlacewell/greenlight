@@ -1,13 +1,21 @@
 /**
  * Lays the light of the picture that is looked at on the table (Table.tsx). The two small canvases take turns, so that one
- * light passes into the next; their blur is the whole softness. The colour goes to every edge by `--glow` (colour.css).
+ * light passes into the next; their blur is the whole softness. The colour goes to every edge by `--glow` (colour.css), a step at a time and never
+ * while the page scrolls: each step draws every edge of the page anew. And
+ * the light itself, dot by dot, to the things of the console (console/room).
  */
+import { filmShines } from '../../console/room/room.ts';
 import { brightest, colourOf } from './brightest.ts';
+import { nearer, type Colour } from './nearer.ts';
 
 type Lamp = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement;
 const PICTURES = '#root :is(img, video, canvas[data-lamp])';
 const LOOK_MS = 400;
 const MOVES_MS = 160;
+/** the page rests again so long after it scrolled last */
+const RESTS_MS = 180;
+/** where no picture shines: as it stands in colour.css */
+const NONE: Colour = [109, 116, 136];
 /** the light reaches this much further than the picture */
 const WIDER = 1.42;
 const HIGHER = 1.75;
@@ -24,7 +32,17 @@ export function lightRoom(spill: HTMLElement): () => void {
   let lamp: Lamp | undefined;
   let shown = '';
   let top = 0;
+  let dots: Uint8ClampedArray | undefined;
+  let [glow, aim]: [Colour, Colour] = [NONE, NONE];
+  let scrolled = 0;
 
+  const shine = () => filmShines(lamp && dots && { box: lamp.getBoundingClientRect(), dots, wide: 32, high: 14 });
+  const glowOn = () => {
+    const next = performance.now() - scrolled > RESTS_MS ? nearer(glow, aim, still.matches) : glow;
+    if (next === glow) return;
+    glow = next;
+    document.documentElement.style.setProperty('--glow', `rgb(${glow.map(Math.round).join(' ')})`);
+  };
   const follow = () => {
     if (!lamp?.isConnected) return;
     const b = lamp.getBoundingClientRect();
@@ -36,9 +54,10 @@ export function lightRoom(spill: HTMLElement): () => void {
   const paint = (l: Lamp) => {
     try {
       pens[top].drawImage(l, 0, 0, 32, 14);
-      const colour = colourOf(pens[top].getImageData(0, 0, 32, 14).data);
-      if (colour) document.documentElement.style.setProperty('--glow', `rgb(${colour.join(' ')})`);
-    } catch { /* a picture from elsewhere gives no light */ }
+      dots = pens[top].getImageData(0, 0, 32, 14).data;
+      const colour = colourOf(dots);
+      if (colour) aim = colour as Colour;
+    } catch { dots = undefined; /* a picture from elsewhere gives no light */ }
   };
   const look = () => {
     if (document.hidden) return;
@@ -48,7 +67,7 @@ export function lightRoom(spill: HTMLElement): () => void {
     if (!next) {
       lamp = undefined; shown = '';
       sheets.forEach((s) => s.classList.remove('on'));
-      document.documentElement.style.removeProperty('--glow');
+      aim = NONE;
     } else if ((next !== lamp || name !== shown) && ready(next)) {
       lamp = next; shown = name; top ^= 1;
       paint(next);
@@ -56,20 +75,25 @@ export function lightRoom(spill: HTMLElement): () => void {
       sheets[top ^ 1].classList.remove('on');
     }
     follow();
+    shine();
   };
-  const moves = () => { if (lamp && (isDrawn(lamp) || (isFilm(lamp) && !lamp.paused)) && !still.matches && !document.hidden) paint(lamp); };
+  const moves = () => { glowOn(); if (lamp && (isDrawn(lamp) || (isFilm(lamp) && !lamp.paused)) && !still.matches && !document.hidden) { paint(lamp); shine(); } };
 
+  /** a film that stands was moved to another second */
+  const onSeek = ({ target }: Event) => { if (target === lamp && lamp) { paint(lamp); shine(); } };
   let asked = 0;
-  const onScroll = () => { asked ||= requestAnimationFrame(() => { asked = 0; follow(); }); };
+  const onScroll = () => { scrolled = performance.now(); asked ||= requestAnimationFrame(() => { asked = 0; follow(); shine(); }); };
   const timers = [setInterval(look, LOOK_MS), setInterval(moves, MOVES_MS)];
   // Scrolling is heard on its way down: what scrolls is a part of the page, never the page.
   addEventListener('scroll', onScroll, { capture: true, passive: true });
   addEventListener('resize', onScroll);
+  addEventListener('seeked', onSeek, { capture: true });
   look();
   return () => {
     timers.forEach(clearInterval);
     cancelAnimationFrame(asked);
     removeEventListener('scroll', onScroll, { capture: true });
     removeEventListener('resize', onScroll);
+    removeEventListener('seeked', onSeek, { capture: true });
   };
 }

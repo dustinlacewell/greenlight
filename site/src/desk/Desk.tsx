@@ -8,7 +8,9 @@ import type { Seenness } from '../seen.ts';
 import type { Steering } from '../steering.ts';
 import { NoticesPage } from '../bell/NoticesPage.tsx';
 import { CookingPage } from '../cooking/CookingPage.tsx';
-import { DirectorPage } from '../director/DirectorPage.tsx';
+import { KEYS_ON_TRIAL } from '../console/trial.ts';
+import { DirectorPage as OldPage } from '../director/DirectorPage.tsx';
+import { TalkPage } from '../talk/TalkPage.tsx';
 import { DepartmentsPage } from '../departments/index.ts';
 import { HistoryPage } from '../history/HistoryPage.tsx';
 import { LovedPage } from '../heart/LovedPage.tsx';
@@ -24,6 +26,7 @@ import { Help } from './Help.tsx';
 import { JudgePage } from './judge/JudgePage.tsx';
 import { judgeKeysTold } from './judge/keys.ts';
 import { placeOf, type Place } from './places.ts';
+const DirectorPage = KEYS_ON_TRIAL ? TalkPage : OldPage;
 
 interface Props { film: State; index: Index; route: Route; seen: Seenness; steering: Steering; lost: boolean }
 

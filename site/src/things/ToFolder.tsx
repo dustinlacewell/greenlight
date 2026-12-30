@@ -8,10 +8,11 @@ import { browserName } from './browser-name.ts';
 
 const LOST = 'It could not be shown';
 
-function useFolder(file: string) {
+/** The deed alone, for a page with a key of its own. `there`: it can be done from here. */
+export function useFolder(file: string) {
   const [lost, setLost] = useState(false);
   const show = () => { setLost(false); post('folder', { file }).catch(() => setLost(true)); };
-  return { lost, show, name: `Show in ${browserName(navigator.platform)}` };
+  return { lost, show, there: atHome(location.hostname) && kindOfPath(file) === 'video', name: `Show in ${browserName(navigator.platform)}` };
 }
 
 export function ToFolder({ file }: { file: string }) {

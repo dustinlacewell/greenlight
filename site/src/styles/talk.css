@@ -1,0 +1,236 @@
+/* The talk with the director. All of it is the table itself (ui/table), so the light of a film falls on what lies
+   around it. The talk scrolls in a shallow tray cut into it; the dock stands beneath. In both, one column. The keys, slots and lamps: console/console.css, console/film/film.css. */
+.dt-director-page { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; min-height: 0; }
+
+.dt-talk-region { position: relative; min-height: 0; margin: 5px 5px 0; border-radius: 5px; background: var(--tray); box-shadow: var(--sunk); overflow: hidden; }
+/* Words go out softly at both edges, they are never cut through. */
+.dt-talk-scroll { height: 100%; mask-image: linear-gradient(transparent, var(--well) 20px calc(100% - 14px), transparent); overflow-y: auto; overscroll-behavior: contain; }
+.dt-talk-scroll:focus-visible { outline-offset: -2px; border-radius: 5px; }
+.dt-talk-column, .dt-talk-dock { width: min(100%, 900px); margin: 0 auto; padding-inline: var(--s4); }
+/* A short talk stands at the foot, beside the box. */
+.dt-talk-column { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-block: 20px 16px; }
+.key.key.key.key.dt-talk-older { align-self: center; margin-bottom: var(--s3); }
+.dt-talk-newest { position: absolute; left: 50%; bottom: var(--s3); translate: -50% 0; padding: 4px 4px 6px; border-radius: 8px; background: var(--grain), var(--slab); box-shadow: var(--lay); }
+.dt-talk-day { margin: 18px 0 var(--s2); font-size: 12px; font-weight: 600; color: var(--dim); text-align: center; }
+.dt-talk-day:first-child { margin-top: 0; }
+.dt-talk-note { max-width: 72ch; margin: var(--s2) auto; font-size: var(--t2); line-height: 1.35; color: var(--dim); text-align: center; overflow-wrap: anywhere; }
+.dt-talk-note b { font-weight: 600; color: var(--text); }
+.dt-talk-questions summary { width: fit-content; margin: var(--s1) auto; padding: 0 var(--s3); font-size: var(--t2); line-height: 24px; color: var(--dim); cursor: pointer; list-style: none; border-radius: 4px; }
+.dt-talk-questions summary:hover { color: var(--text); }
+.dt-talk-questions summary::after { content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 0 3px var(--s2); border: solid var(--dim); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+.dt-talk-questions[open] summary::after { margin-bottom: 0; rotate: 225deg; }
+.dt-talk-busy { align-self: flex-start; display: flex; align-items: center; gap: var(--s2); max-width: 100%; min-height: 20px; margin: var(--s3) 0 0; padding: 0 2px; font-size: var(--t2); color: var(--dim); }
+.dt-talk-busy span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* What it did between two messages: a line pressed into the tray, and the list in the same hollow. It is lower than any message. */
+.dt-steps { align-self: stretch; max-width: min(94%, 70ch); margin-top: 8px; border-radius: 5px; font-size: 14.5px; color: var(--dim); }
+.dt-steps > * { font-size: var(--t2); }
+.dt-steps:first-child { margin-top: 0; }
+.dt-steps:has(> [aria-expanded=true]) { background: var(--hole); box-shadow: var(--sunk); }
+.dt-steps button { box-sizing: border-box; min-height: 0; border: 0; border-radius: 5px; background: none; color: inherit; font-size: var(--t2); font-weight: 400; text-align: left; white-space: nowrap; }
+.dt-steps button:focus-visible { outline: 1.5px solid var(--press); outline-offset: -1.5px; }
+.dt-steps .dt-steps-line { display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, auto); grid-auto-columns: auto; justify-content: start; align-items: center; gap: var(--s2); width: 100%; height: 24px; padding: 0 9px; line-height: 24px; }
+.dt-steps.is-live .dt-steps-line { grid-template-columns: auto minmax(0, auto); padding-left: 2px; }
+.dt-steps.is-live:has(> [aria-expanded=true]) .dt-steps-line { padding-left: 9px; }
+.dt-steps button:hover:not(:disabled) { background: none; color: var(--text); }
+.dt-steps-line > span, .dt-step > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dt-steps b { font-weight: 600; color: var(--legend-red); }
+.dt-steps small { font-size: inherit; color: var(--faint); font-variant-numeric: tabular-nums; }
+.dt-steps-line > i:last-child { width: 5px; height: 5px; margin: 0 3px 3px 2px; border: solid; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+.dt-steps-line[aria-expanded=true] > i:last-child { margin-bottom: -3px; rotate: 225deg; }
+.dt-steps ol { max-height: 320px; margin: 0; padding: 0 4px 5px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.dt-steps li + li { box-shadow: 0 -1px 0 var(--line); }
+.dt-steps .dt-step { display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; align-items: center; gap: 8px; width: 100%; height: 26px; padding: 0 6px 0 5px; color: var(--text); }
+.dt-steps .dt-step:hover:not(:disabled) { background: var(--high); }
+.dt-step > :is(svg, .spinner) { justify-self: center; color: var(--dim); }
+.is-wrong .dt-step > svg { color: var(--legend-red); }
+.dt-step time { min-width: 44px; color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
+.dt-step-whole { margin: 0; padding: 1px 6px 8px 29px; }
+.dt-step-whole :is(h4, p) { margin: 5px 0 3px; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--faint); }
+.dt-step-whole pre { max-height: 220px; margin: 0; padding: 7px 9px; overflow: auto; border-radius: 4px; background: var(--groove); font: 12px/1.5 Consolas, ui-monospace, monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; overscroll-behavior: contain; }
+.dt-talk-empty { max-width: 52ch; margin: auto; text-align: center; }
+.dt-talk-empty h1 { font-size: var(--t4); }
+.dt-talk-empty p { margin: var(--s2) 0 0; color: var(--dim); }
+.dt-director-page.not-here { place-items: center; padding: var(--s5); }
+
+.dt-msg { align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 5px; margin-top: 14px; overflow-wrap: anywhere; }
+.dt-msg.mine { align-self: flex-end; justify-items: end; width: min(76%, 60ch); }
+.dt-msg.dt-goes-on { margin-top: 5px; }
+.dt-talk-day + .dt-msg { margin-top: 0; }
+/* The words, and beside them the key that quotes them. */
+.dt-bubble-line { display: grid; grid-template-columns: minmax(0, auto) 28px; gap: 6px; align-items: end; max-width: min(94%, 76ch); }
+.mine .dt-bubble-line { grid-template-columns: 28px minmax(0, auto); max-width: 100%; }
+.mine .dt-bubble-line .dt-reply { grid-area: 1 / 1; }
+.key.key.key.key.dt-reply { opacity: 0; transition: opacity .12s; margin-bottom: 3px; }
+.dt-msg:is(:hover, :focus-within) .key.key.key.key.dt-reply { opacity: 1; }
+@media (hover: none) { .key.key.key.key.dt-reply { opacity: .55; } }
+.dt-quoted { display: block; width: 100%; min-width: 0; padding: 0 0 0 9px; border: 0; border-left: 2px solid var(--press); border-radius: 0; background: none; font-size: var(--t2); font-weight: 400; line-height: 1.4; color: var(--dim); text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.dt-quoted.dt-quoted:hover:not(:disabled) { background: none; color: var(--text); }
+.dt-quoted.dt-quoted:disabled { opacity: 1; cursor: default; }
+.dt-quoted span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.dt-bubble .dt-quoted { margin-bottom: 5px; }
+blockquote.dt-cited { box-sizing: border-box; margin: 0; -webkit-user-select: text; user-select: text; }
+.typed + .dt-cited, .dt-cited + .typed { margin-top: 5px; }
+/* A plate of the same black, thin: its upper edge takes the light. */
+.dt-bubble { max-width: 70ch; padding: 6px 11px 7px; border-radius: 5px; background: var(--grain), var(--raised); box-shadow: inset 0 1px 0 var(--lip), inset 0 -1px 0 var(--shade-thin), 0 1px 1px var(--well), 0 5px 9px -5px var(--well); font-size: 14.5px; line-height: 1.42; }
+.mine .dt-bubble { max-width: 100%; background: var(--grain), var(--high); }
+.dt-msg .dt-mosaic-row { justify-self: start; width: 100%; }
+.dt-msg.mine .dt-mosaic-row { justify-self: end; }
+.dt-msg .typed { margin: 0; white-space: pre-wrap; }
+.dt-msg .typed + .typed { margin-top: var(--s1); color: var(--dim); }
+.dt-msg .md > :first-child { margin-top: 0; }
+.dt-msg .md > :last-child { margin-bottom: 0; }
+.dt-msg code { background: var(--panel); }
+.dt-msg-time { padding: 0 2px; font-size: var(--t1); line-height: 14px; color: var(--faint); }
+.dt-msg.sending:not(:has(.dt-not-sent)) { opacity: .7; }
+.dt-not-sent { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s1); align-items: center; width: 100%; font-size: var(--t2); }
+.dt-point { display: inline-flex; align-items: baseline; gap: var(--s2); max-width: 100%; font-size: var(--t2); font-weight: 600; }
+.dt-msg .dt-point { padding: 0 2px; }
+a.dt-point:hover { color: var(--press); }
+.dt-point small { min-width: 0; font-size: var(--t2); font-weight: 400; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-point time { font-variant-numeric: tabular-nums; }
+
+.dt-talk-dock { display: grid; gap: 5px; padding-block: 5px 9px; }
+.dt-trouble { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: center; padding: 6px 6px 8px 11px; border-radius: 5px; box-shadow: inset 2px 0 0 var(--needs), inset 0 1px 0 var(--lip), 0 1px 1px var(--well); background: var(--raised); font-size: 14px; }
+.dt-trouble p { margin: 0; }
+/* What waits for them: a plate with an amber edge; the lamp in Yes has the same colour. */
+.dt-asked { padding: 9px 11px 11px; border-radius: 5px; box-shadow: 0 0 0 1px var(--needs), 0 0 16px -6px var(--needs), 0 1px 1px var(--well); background: var(--raised); }
+.dt-asked h2 { margin: 0; font-size: var(--t3); line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.dt-asked h2 small { margin-left: var(--s2); font-weight: 400; font-size: var(--t2); color: var(--dim); }
+.dt-exactly { margin-top: 7px; border-radius: 4px; background: var(--hole); box-shadow: var(--sunk); }
+.dt-exactly summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s2); align-items: center; min-height: 28px; padding: 0 10px; cursor: pointer; list-style: none; }
+.dt-exactly summary::before { content: ''; width: 5px; height: 5px; border: solid var(--dim); border-width: 0 1.5px 1.5px 0; rotate: -45deg; }
+.dt-exactly[open] summary::before { rotate: 45deg; }
+.dt-exactly summary code { background: none; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.dt-exactly[open] summary code { visibility: hidden; }
+.dt-exactly small { font-size: var(--t2); color: var(--dim); }
+.dt-exactly pre { max-height: 32vh; margin: 0; padding: 0 10px 10px; overflow: auto; font: var(--t2)/1.45 Consolas, ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dt-asked-foot { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; justify-items: end; gap: 6px; margin-top: 9px; }
+.dt-asked-foot .key.key.key.key:not(.dt-for-good) { grid-row: 1; width: 100%; }
+.dt-asked-foot .key:nth-last-child(2) { grid-column: 2; }
+.dt-asked-foot .key.dt-says-yes { grid-column: 3; --lamp: var(--needs); }
+.dt-asked-foot .dt-for-good { grid-area: 1 / 1; max-width: 100%; margin-right: 6px; }
+.dt-asked-wrong { margin: var(--s1) 0 0; font-size: var(--t2); }
+
+.dt-now-line { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; gap: 6px; align-items: center; min-height: var(--key); font-size: var(--t2); color: var(--dim); }
+.dt-now-line > p { display: flex; align-items: center; gap: var(--s2); min-width: 0; margin: 0; padding-left: 4px; }
+.dt-now-line > p span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-now-line time { flex: none; color: var(--faint); font-variant-numeric: tabular-nums; }
+/* The room that is left: three short meters, each with its name before it and its value beneath. The first is a key. */
+.dt-room { display: grid; grid-auto-flow: column; grid-auto-columns: auto; align-items: center; gap: 12px; margin-right: 8px; }
+.dt-reading { display: grid; grid-template: 9px 12px / auto 46px; gap: 2px 7px; align-items: center; font-size: 11px; line-height: 12px; text-align: left; white-space: nowrap; cursor: default; }
+.dt-reading > b { font-size: 12px; font-weight: 600; color: var(--dim); }
+.dt-reading > span:last-child { grid-column: 2; color: var(--dim); font-variant-numeric: tabular-nums; }
+.dt-reading.warns { --run: var(--needs); }
+.dt-reading.warns > span:last-child { justify-self: end; grid-column: 1 / -1; color: var(--needs); }
+.key .dt-reading { cursor: pointer; }
+.key .dt-reading > b { color: inherit; }
+.dt-size-key .cap-face { padding: 0 9px 3px; }
+.dt-size-key .cap-words { padding: 0; overflow: visible; text-shadow: none; }
+.dt-model { display: grid; margin: 0; font-size: 11px; line-height: 12px; color: var(--faint); text-align: right; white-space: nowrap; }
+.dt-model b { font-weight: 600; color: var(--dim); }
+.dt-size.dt-size { box-sizing: border-box; width: min(348px, calc(100vw - 16px)); padding: 11px 12px 13px; white-space: normal; }
+.dt-size p, .dt-size h3 { margin: 0; font-size: var(--t2); line-height: 1.35; color: var(--dim); }
+.dt-size p b { color: var(--text); }
+.dt-size h3 { margin: 10px 0 6px; font-weight: 600; color: var(--text); }
+.dt-size .dt-size-now { margin-top: 11px; min-height: 1.35em; }
+.dt-size .key.key.key.key { min-width: 0; }
+.dt-size .bank .cap-face { gap: 5px; padding-inline: 3px; }
+.dt-size-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 13px; font-size: var(--t2); color: var(--dim); }
+.dt-at-work { list-style: none; max-height: 30vh; margin: 0 0 6px; padding: 3px 5px 3px 10px; overflow-y: auto; border-radius: 5px; background: var(--hole); box-shadow: var(--sunk); font-size: var(--t2); }
+.dt-at-work li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 3px 0 5px; }
+.dt-at-work li + li { border-top: 1px solid var(--line); }
+.dt-at-work li > span { overflow-wrap: anywhere; line-height: 1.3; }
+
+/* All that goes with the next message: what it points at, its pictures, its words in the slot; the keys stand beside it. */
+.dt-writing { display: grid; gap: 5px; min-width: 0; }
+.dt-writing-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; }
+.dt-writing .pic-field { gap: 5px; }
+.dt-writing .pic-line { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 1px; align-items: end; }
+.dt-writing .slot { margin-right: 6px; }
+.dt-writing .slot.slot.slot.slot textarea { display: block; width: 100%; min-height: calc(var(--key) + 4px); max-height: 34vh; padding: 6px 10px; font-size: 14.5px; line-height: 20px; resize: none; overflow-y: auto; }
+.dt-writing .pic-line > .key, .dt-writing .dt-send { margin-bottom: 3px; }
+.dt-writing .key.key.key.key.dt-send { min-width: 60px; }
+.dt-writing .pics-with { padding: 2px 0 0; }
+.dt-writing .pics > li { width: 96px; height: 62px; border-radius: 4px; }
+.dt-writing .pics.pics > li .key { position: absolute; inset: 3px 3px auto auto; display: inline-block; width: 24px; min-width: 24px; height: 22px; min-height: 0; padding: 0; }
+.dt-point-chip, .dt-quote-chip { display: grid; grid-template-columns: auto minmax(0, auto) auto; justify-content: start; align-items: center; gap: var(--s2); padding: 0 4px; color: var(--dim); }
+.dt-quote-chip { grid-template-columns: auto minmax(0, 1fr) auto; }
+.dt-point-chip .dt-point { color: var(--text); }
+.dt-quote-chip .dt-quoted span { -webkit-line-clamp: 2; }
+
+/* Pointing at a shot: a slab over the desk. At its left the shots, at its right the chosen one with its films. */
+.dt-point-at { width: min(1080px, calc(100vw - 48px)); height: min(720px, calc(100dvh - 48px)); padding: 0; border: 0; border-radius: 8px; background: var(--grain), var(--slab); box-shadow: var(--lay); color: var(--text); overflow: hidden; }
+.dt-point-at[open] { display: grid; grid-template: auto minmax(0, 1fr) / 290px minmax(0, 1fr); }
+.dt-point-at::backdrop { background: var(--shade); }
+.dt-point-at header { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 8px 9px 6px 13px; }
+.dt-point-at header h2 { margin: 0; color: var(--text); }
+.dt-point-list { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; min-height: 0; padding: 0 0 9px 9px; }
+.dt-point-list ul { list-style: none; margin: 0; padding: 4px; overflow-y: auto; border-radius: 5px; background: var(--hole); box-shadow: var(--sunk); }
+.dt-point-list li button { display: grid; grid-template: auto auto / 72px minmax(0, 1fr); column-gap: 10px; align-items: center; width: 100%; padding: 4px; border: 0; border-radius: 3px; background: none; font-size: var(--t2); line-height: 1.3; text-align: left; white-space: normal; }
+.dt-point-list li button:is(:hover, [aria-pressed=true]) { background: var(--high); }
+.dt-point-list li button[aria-pressed=true] { box-shadow: inset 2px 0 0 var(--lamp); }
+.dt-point-list .thumb { grid-row: 1 / 3; width: 72px; }
+.dt-point-list b { align-self: end; font-weight: 600; }
+.dt-point-list small { align-self: start; font-size: var(--t1); font-weight: 400; color: var(--dim); }
+.dt-point-none { padding: var(--s3); color: var(--dim); }
+.dt-point-shot { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--s2); min-width: 0; min-height: 0; padding: 0 11px 11px; }
+p.dt-point-shot { place-content: center; margin: 0; }
+.key.key.key.key.dt-point-back { display: none; justify-self: start; }
+.dt-point-screen { grid-row: 2; display: grid; place-items: center; min-height: 0; border-radius: 4px; overflow: hidden; }
+.dt-point-screen > .thumb, .dt-point-screen > .film-stage { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
+.dt-point-screen > .film-stage:not(:fullscreen) { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.dt-point-screen video { width: 100%; height: 100%; min-height: 0; border-radius: 4px; object-fit: contain; }
+.dt-point-screen .thumb img { object-fit: contain; }
+.dt-point-files { grid-row: 3; display: grid; grid-auto-flow: column; grid-auto-columns: 88px; gap: 4px; margin: 0; padding: 0; list-style: none; overflow-x: auto; }
+.dt-point-files button { display: block; width: 100%; padding: 2px; border: 1px solid transparent; border-radius: 4px; background: none; }
+.dt-point-files button[aria-pressed=true] { border-color: var(--lamp); background: none; }
+.dt-point-foot { grid-row: 4; display: grid; grid-auto-flow: column; justify-content: end; gap: 6px; }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .app.place-phone:has(> main > .dt-director-page) { background: none; }
+  .place-phone > main:has(> .dt-director-page) { padding: 0; }
+  .dt-talk-column { padding-inline: 9px; padding-block: 16px 10px; }
+  .dt-talk-dock { padding: 5px 9px 4px; }
+  .dt-talk-region { margin: 0 4px; }
+  .dt-steps { max-width: 100%; }
+  .dt-steps .dt-steps-line { height: 36px; line-height: 36px; }
+  .dt-steps .dt-step { height: 40px; }
+  .dt-step-whole { padding-left: 8px; }
+  .dt-now-line > p { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s2); line-height: 1.25; }
+  .dt-now-line > p > :not(.signal) { grid-column: 2; }
+  .dt-now-line > p > span:first-child { grid-column: 1 / -1; }
+  .dt-now-line time { font-size: 12px; }
+  .dt-bubble-line { max-width: 100%; grid-template-columns: minmax(0, auto) 32px; }
+  .mine .dt-bubble-line { grid-template-columns: 32px minmax(0, auto); }
+  .dt-bubble { font-size: 15px; }
+  .key.key.key.key.dt-reply { height: 32px; min-width: 32px; }
+  .dt-msg.mine { width: 92%; }
+  .dt-asked-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dt-asked-foot .key:nth-last-child(2) { grid-column: 1; }
+  .dt-asked-foot .key.dt-says-yes { grid-column: 2; }
+  .dt-asked-foot .key.key.key.key.dt-for-good { grid-area: 2 / 1 / 3 / 3; width: 100%; margin: 0; }
+  /* 16 px: with less, an iPhone enlarges the page when the field is touched. */
+  .dt-writing .slot.slot.slot.slot textarea { padding: 9px 9px; font-size: 16px; line-height: 21px; }
+  .dt-writing .dt-send { margin-bottom: 1px; } .dt-writing .pic-line > .key { margin-bottom: 1px; }
+  .dt-writing .key.key.key.key.dt-send { min-width: 58px; }
+  .dt-writing .pics > li { width: 84px; height: 60px; }
+  .dt-writing .pics.pics > li .key { width: 32px; height: 30px; }
+  .dt-not-sent { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dt-not-sent span:first-child { grid-column: 1 / -1; }
+  .dt-point-at { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+  .dt-point-at[open] { grid-template-columns: minmax(0, 1fr); }
+  .dt-point-list { padding: 0 9px 9px; }
+  .dt-point-list li button { min-height: 52px; }
+  .dt-point-at.has-shot .dt-point-list, .dt-point-at:not(.has-shot) .dt-point-shot { display: none; }
+  .key.key.key.key.dt-point-back { display: inline-block; }
+  .dt-point-foot { grid-auto-flow: row; justify-content: stretch; }
+}
+/* An upright phone: the meters have a line of their own. */
+@media (max-width: 700px) {
+  .dt-now-line { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 7px; }
+  .dt-now-line > p { grid-column: 1; } .dt-now-line > .dt-makers { grid-row: 1; grid-column: 2; } .dt-now-line > .dt-stop { grid-row: 1; grid-column: 3; }
+  .dt-room { grid-row: 2; grid-column: 1 / -1; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0; }
+  .dt-room .dt-model { display: none; }
+  .dt-room .dt-reading { grid-template-columns: auto minmax(24px, 1fr); }
+  .dt-room .dt-size-key .cap-words { width: 100%; }
+}

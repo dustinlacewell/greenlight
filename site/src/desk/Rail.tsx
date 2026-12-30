@@ -10,7 +10,8 @@ import { Icon } from '../deck/icons.tsx';
 import { HOME } from '../home/address.ts';
 import { Link } from '../ui/Link.tsx';
 import { unreadWords } from '../ui/words.ts';
-import { PLACES, type Place } from './places.ts';
+import { KeyRail } from './KeyRail.tsx';
+import { OF_KEYS, PLACES, type Place } from './places.ts';
 import { useCounts } from './useCounts.ts';
 import '../styles/rail.css';
 
@@ -21,6 +22,7 @@ const toTop = () => document.querySelector('.home')?.scrollTo({ top: 0 });
 
 export function Rail({ film, place, lost, onHelp }: Props) {
   const counts = useCounts();
+  if (OF_KEYS) return <KeyRail film={film} place={place} lost={lost} onHelp={onHelp} onHome={toTop} />;
   return (
     <header className="desk-rail">
       <Link to={HOME} className="brand" title={production.name || SITE} onClick={toTop}><b>{SITE}</b></Link>

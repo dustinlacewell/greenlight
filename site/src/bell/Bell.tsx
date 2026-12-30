@@ -4,6 +4,8 @@
  * On a phone a press goes to that page.
  */
 import { useEffect, useRef, useState } from 'react';
+import { Badge } from '../console/Badge.tsx';
+import { Key, KeyLink } from '../console/Key.tsx';
 import { Icon } from '../deck/icons.tsx';
 import { Link } from '../ui/Link.tsx';
 import { usePhone } from '../ui/useNarrow.ts';
@@ -20,7 +22,8 @@ function Sign({ count }: { count: number }) {
 }
 const called = (count: number) => (count ? `Notifications, ${count} not read` : 'Notifications');
 
-export function Bell() {
+/** `keys`: it is a key of the console. */
+export function Bell({ keys }: { keys?: boolean }) {
   const { rows, count, read } = useNotices();
   useDirectorRead();
   const phone = usePhone();
@@ -34,11 +37,15 @@ export function Bell() {
     window.addEventListener('keydown', key, true);
     return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('keydown', key, true); };
   }, [open]);
+  const number = count > 0 && <Badge count={count} />;
+  if (phone && keys) return <KeyLink to={NOTICES} sign="bell" signSize={18} aria-label={called(count)}>{number}</KeyLink>;
   if (phone) return <Link to={NOTICES} className="bell" aria-label={called(count)}><Sign count={count} /></Link>;
   const close = () => setOpen(false);
   return (
     <div className="bell-box" ref={box}>
-      <button type="button" className="bell" aria-expanded={open} aria-haspopup="dialog" title="Notifications" aria-label={called(count)} onClick={() => setOpen(!open)}><Sign count={count} /></button>
+      {keys
+        ? <Key sign="bell" signSize={17} on={open} dark aria-pressed={undefined} aria-expanded={open} aria-haspopup="dialog" title="Notifications" aria-label={called(count)} onClick={() => setOpen(!open)}>{number}</Key>
+        : <button type="button" className="bell" aria-expanded={open} aria-haspopup="dialog" title="Notifications" aria-label={called(count)} onClick={() => setOpen(!open)}><Sign count={count} /></button>}
       {open && (
         <section className="bell-panel" role="dialog" aria-label="Notifications">
           <header><h2>Notifications</h2><ReadAll rows={rows} read={read} /></header>

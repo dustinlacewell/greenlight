@@ -22,5 +22,7 @@ import './styles/things.css';
 import './styles/markup.css';
 import './styles/pictures.css';
 import './styles/away.css';
+import './console/console.css';
+import './console/film/film.css';
 
 createRoot(document.getElementById('root')!).render(<App />);

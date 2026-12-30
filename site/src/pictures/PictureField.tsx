@@ -7,11 +7,11 @@ import { PictureButton } from './PictureButton.tsx';
 import { PictureRow } from './PictureRow.tsx';
 import type { Pictures } from './usePictures.ts';
 
-interface Props { pics: Pictures; children: ReactNode; className?: string; /** it is the one field of its page: a paste beside it is meant for it */ alone?: boolean }
+interface Props { pics: Pictures; children: ReactNode; className?: string; /** it is the one field of its page: a paste beside it is meant for it */ alone?: boolean; /** its buttons are keys of the console */ keys?: boolean }
 
 const carriesFiles = (e: React.DragEvent) => e.dataTransfer.types.includes('Files');
 
-export function PictureField({ pics, children, className = '', alone }: Props) {
+export function PictureField({ pics, children, className = '', alone, keys }: Props) {
   const now = useRef(pics);
   now.current = pics;
   useEffect(() => {
@@ -25,8 +25,8 @@ export function PictureField({ pics, children, className = '', alone }: Props) {
   return (
     <div className={`pic-field ${className}`} onPaste={pics.onPaste} onDragOver={(e) => { if (carriesFiles(e)) e.preventDefault(); }}
       onDrop={(e) => { if (!carriesFiles(e)) return; e.preventDefault(); void pics.add([...e.dataTransfer.files]); }}>
-      <PictureRow pics={pics} />
-      <div className="pic-line">{children}<PictureButton pics={pics} /></div>
+      <PictureRow pics={pics} keys={keys} />
+      <div className="pic-line">{children}<PictureButton pics={pics} keys={keys} /></div>
     </div>
   );
 }

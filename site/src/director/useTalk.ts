@@ -1,12 +1,15 @@
 /** The line to the director: what was said, how things stand, and the few things one can do. It mends itself when it breaks. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TOKEN_HEADER, type News, type Said, type Standing } from '../../shared/director.ts';
+import { joined as withNew, type Step } from '../../shared/steps.ts';
 import { bring, settle } from '../pictures/bring.ts';
 import { outbox, type Outgoing } from './outbox.ts';
 import { joined, renewed } from './rows.ts';
 
 export interface Talk {
   said: Said[];
+  /** what the director did between two messages */
+  steps: Step[];
   earlier: boolean;
   standing?: Standing;
   lost: boolean;
@@ -20,6 +23,9 @@ export interface Deeds {
   stop(): Promise<void>;
   stopOne(id: string): Promise<void>;
   again(): Promise<void>;
+  /** the talk is made shorter by itself when it holds so many tokens */
+  compactAt(tokens: number): Promise<void>;
+  compact(): Promise<void>;
   older(): Promise<void>;
 }
 const DOOR = '/api/director/';
@@ -27,6 +33,7 @@ const NOT_THERE = 'The site does not answer. Is it still running?';
 
 export function useTalk(): Talk {
   const [said, setSaid] = useState<Said[]>([]);
+  const [steps, setSteps] = useState<Step[]>([]);
   const [earlier, setEarlier] = useState(false);
   const [standing, setStanding] = useState<Standing>();
   const [lost, setLost] = useState(false);
@@ -60,10 +67,13 @@ export function useTalk(): Talk {
       stop: () => post('stop', {}),
       stopOne: (id) => post('stop-one', { id }),
       again: () => post('again', {}),
+      compactAt: (tokens) => post('compact-at', { tokens }),
+      compact: () => post('compact', {}),
       async older() {
         const answer = await fetch(`${DOOR}earlier?before=${held.current[0]?.id}`);
         if (!answer.ok) return;
-        const page = (await answer.json()) as { said: Said[]; earlier: boolean };
+        const page = (await answer.json()) as { said: Said[]; earlier: boolean; steps?: Step[] };
+        if (page.steps?.length) setSteps((here) => withNew(page.steps!, here));
         setSaid((here) => joined(page.said, here));
         setEarlier(page.earlier);
       },
@@ -77,6 +87,7 @@ export function useTalk(): Talk {
     function hear(news: News): void {
       if (news.token) token.current = news.token;
       if (news.standing) setStanding(news.standing);
+      if (news.steps?.length) setSteps((here) => withNew(here, news.steps!));
       const longer = !!news.whole && !!news.said && renewed(held.current, news.said).length > news.said.length;
       if (news.said) setSaid((here) => (news.whole ? renewed : joined)(here, news.said!));
       // Where more is held than came, it is known already whether there is anything before it.
@@ -105,5 +116,5 @@ export function useTalk(): Talk {
     open();
     return () => { alive = false; clearTimeout(later); line?.close(); document.removeEventListener('visibilitychange', wake); };
   }, [deeds]);
-  return { said, earlier, standing, lost, refused, deeds };
+  return { said, steps, earlier, standing, lost, refused, deeds };
 }
