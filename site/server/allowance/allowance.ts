@@ -5,19 +5,25 @@ const FRESH = 5 * 60_000;
 /** A number that could not be asked for anew is shown for so long. */
 const OLD = 60 * 60_000;
 
-export function allowance(ask: () => Promise<Allowance | undefined>, now = Date.now) {
+/** `keep`: is handed each new answer. */
+export function allowance(ask: () => Promise<Allowance | undefined>, now = Date.now, keep: (known: Allowance) => void = () => {}) {
   let known: Allowance | undefined;
   let [asked, answered] = [-Infinity, -Infinity];
   let going: Promise<void> | undefined;
+  function hold(known: Allowance): void {
+    try { keep(known); } catch (e) { console.error('the allowance was not kept:', (e as Error).message); }
+  }
   async function look(): Promise<void> {
     try {
       known = await ask();
       answered = now();
+      if (known) hold(known);
     } catch { /* what was known before holds for a while */ }
     asked = now();
   }
-  return async (): Promise<Allowance | undefined> => {
-    if (going || now() - asked >= FRESH) await (going ??= look().finally(() => { going = undefined; }));
+  /** `fresh`: an answer younger than that, in ms, is good enough */
+  return async (fresh = FRESH): Promise<Allowance | undefined> => {
+    if (going || now() - asked >= fresh) await (going ??= look().finally(() => { going = undefined; }));
     return now() - answered < OLD ? known : undefined;
   };
 }

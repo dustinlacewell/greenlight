@@ -102,6 +102,8 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
       one.wake();
       watch ??= setInterval(() => one.wake(), LOOK);
     },
+    /** The director is at work, or a maker of it is. */
+    works: (): boolean => { const { state, atWork } = now(); return state === 'working' || atWork.length > 0; },
     end(): void { clearInterval(watch); one.end(); for (const res of lines) res.end(); },
     async handle(req: IncomingMessage, res: ServerResponse, url: URL, { home, password, login }: Visitor): Promise<void> {
       const [writes, given, from] = [req.method === 'POST', req.headers[TOKEN_HEADER], req.headers['sec-fetch-site']];

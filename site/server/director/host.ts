@@ -8,6 +8,7 @@ import { clockText } from '../write/notes.ts';
 import { writeWhole } from '../write/atomic.ts';
 import { claude } from './claude.ts';
 import { director } from './director.ts';
+import { keepTheFive } from './five.ts';
 import { house } from './house.ts';
 import { keepHearing } from './hears.ts';
 import { keepTheHour } from './hour.ts';
@@ -37,6 +38,7 @@ try {
   say('begins');
   one.wake();
   keepTheHour({ root, tell: one.wakeWith });
+  keepTheFive({ root, tell: one.wakeWith });
   stopHearing = keepHearing({ root, tell: one.wakeWith });
 } catch (e) {
   // Two sites asked for it at the same moment: the other one is enough.

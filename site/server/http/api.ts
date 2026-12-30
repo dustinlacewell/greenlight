@@ -34,7 +34,7 @@ import type { DirectorDoor } from './director.ts';
 import type { Live } from './live.ts';
 import * as send from './send.ts';
 
-export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; scrubs: Scrubs; loudness: Loudness; allowance: () => Promise<Allowance | undefined>; folder: typeof showInFolder; director: DirectorDoor }
+export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; scrubs: Scrubs; loudness: Loudness; allowance: (fresh?: number) => Promise<Allowance | undefined>; folder: typeof showInFolder; director: DirectorDoor }
 
 export async function body(req: IncomingMessage, max = 36_000_000): Promise<any> {
   const parts: Buffer[] = [];

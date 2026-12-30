@@ -4,6 +4,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { keptAllowance } from '../allowance/file.ts';
+import { tokensLine } from '../allowance/words.ts';
 import { inside } from '../http/safe.ts';
 import { readSettings } from '../production.ts';
 import { ownFile } from './keep.ts';
@@ -21,8 +23,8 @@ export function hourIs(last: number | undefined, now: number, every = HOUR): 'be
   return now - last >= every ? 'over' : 'runs';
 }
 
-/** Pure. `text`: what the page says; empty where it is not there. */
-export const hourWords = (page: string, text: string): string => `[The site: an hour has passed. This is not from the patron. If you are in the middle of a step, finish it first. Do what the page \`${page}\` says, then go on with your work. What you write is shown to the patron: if there is nothing they need to hear, write only ${QUIET}, which is not shown.]\n\n${
+/** Pure. `text`: what the page says; empty where it is not there. `tokens`: a line on what is left of the plan. */
+export const hourWords = (page: string, text: string, tokens = ''): string => `[The site: an hour has passed. This is not from the patron. If you are in the middle of a step, finish it first. Do what the page \`${page}\` says, then go on with your work. What you write is shown to the patron: if there is nothing they need to hear, write only ${QUIET}, which is not shown.]\n\n${tokens && `${tokens}\n\n`}${
   text.trim() ? `<page path="${page}">\n${text.trim()}\n</page>` : `[That page is not there. Tell the patron once.]`}`;
 
 /** The page of the hour as the settings name it now. A settings file that is being written names none. */
@@ -49,7 +51,10 @@ export function keepTheHour({ root, tell, every = HOUR, look = LOOK, now = Date.
     if (is === 'runs') return;
     // Written first: an hour that cannot be handed over is not tried again every few seconds.
     writeWhole(lastFile(root), `${JSON.stringify({ at: now() })}\n`);
-    if (is === 'over') tell(hourWords(page, textOf(root, page)));
+    if (is === 'over') {
+      const known = keptAllowance(root, now());
+      tell(hourWords(page, textOf(root, page), known && tokensLine(known)));
+    }
   }, look);
   return () => clearInterval(watch);
 }

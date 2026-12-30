@@ -1,5 +1,6 @@
 /** `pnpm start`: the built page and the file server for one production, on this machine alone unless a password or a login is set. */
 import { constants, setPriority } from 'node:os';
+import { keepAsking } from './allowance/watch.ts';
 import { context, serve } from './http/app.ts';
 import { doorOf } from './http/guard.ts';
 import { openProduction } from './production.ts';
@@ -17,7 +18,10 @@ try {
   for (const end of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(end, () => { ctx.director.end(); process.exit(0); });
   serve(ctx, door).listen(port, door.host, () => {
     ctx.director.begin();
-    if (!readonly) itRuns(root, port);
+    if (!readonly) {
+      itRuns(root, port);
+      keepAsking({ works: ctx.director.works, ask: ctx.allowance });
+    }
     const open = door.password ? ' (with the password)' : door.outside ? ` and https://${door.outside.host} with a login` : ' (this machine only)';
     console.log(`Greenlight, ${name}: http://${door.host}:${port}${open}${readonly ? ', reading only' : ''}`);
   });
