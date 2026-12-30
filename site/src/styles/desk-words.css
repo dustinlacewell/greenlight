@@ -15,8 +15,6 @@
 .pair-came > div:not(.pair-still) { flex: 1; min-width: 0; }
 .pair-still { flex: 0 0 160px; }
 .said-came .pair-came .came { margin: 0; padding: 0; border: 0; }
-.said-came .pair-came.open .unanswered { margin: 0; }
-.said-came .pair-came .came + .unanswered { margin-top: var(--s2); }
 @container (max-width: 680px) {
   .word-pair { grid-template-columns: minmax(0, 1fr); row-gap: var(--s3); padding: var(--s3) var(--s4); }
   .pair-came { padding: var(--s3) 0 0; border-left: 0; border-top: 1px solid var(--line); }

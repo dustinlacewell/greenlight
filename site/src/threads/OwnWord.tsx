@@ -1,4 +1,4 @@
-/** What stands under words of theirs from their own pages: that they may not be whole, what came before they finished, that no answer is there yet, and the way to go on with them. */
+/** What stands under words of theirs from their own pages: that they may not be whole, what came before they finished, and the way to go on with them. */
 import type { Entry } from '../../shared/types.ts';
 import { goOn } from '../deck/goOn.ts';
 import { lastWord, wordMark } from '../deck/last.ts';
@@ -16,7 +16,6 @@ export function OwnWord({ e }: { e: Entry }) {
     <>
       {mark && <p className="th-did">{mark}</p>}
       {e.note?.before && <p className="th-did">Answered before you finished it: {plain(e.note.before)}</p>}
-      {e.note && !e.note.done && <p className="th-did">The director has not answered yet.</p>}
       {!production.readonly && e.links[0] && e === lastWord(index.talk(e.links[0])) && <button type="button" className="th-reply" onClick={() => goOn(e.again!)}>Go on writing</button>}
     </>
   );

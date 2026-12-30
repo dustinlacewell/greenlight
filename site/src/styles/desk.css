@@ -43,7 +43,6 @@
 .desk .came.unseen { border-left-color: var(--text); }
 .desk .came b em { color: var(--text); }
 .desk .came b em::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 7px; background: var(--text); margin-right: var(--s1); }
-.unanswered { margin: var(--s2) 0 0; font-size: var(--t2); color: var(--faint); }
 .desk button.goon-in { min-height: 30px; min-width: 0; padding: 0 var(--s3); margin-top: var(--s2); border-radius: 6px; font-size: var(--t2); color: var(--press); }
 
 /* "?": the names over the page. */

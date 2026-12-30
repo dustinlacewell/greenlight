@@ -19,6 +19,7 @@ vi.mock('../src/api.ts', async (original) => ({ ...await original<typeof import(
 import { assemble } from '../server/model/assemble.ts';
 import { addNote } from '../server/write/notes.ts';
 import { keep } from '../src/deck/kept.ts';
+import { Answered } from '../src/desk/Answered.tsx';
 import { subjectOfFile } from '../src/desk/judge/subject.ts';
 import { indexOf } from '../src/film-index.ts';
 import { useSend } from '../src/room/useSend.ts';
@@ -57,6 +58,11 @@ describe('a remark on a loose picture', () => {
     const posts = threadsIn(read().film).filter((t) => t.file === FILE);
     expect([posts.length, posts[0].rest.length]).toEqual([1, 1]);
     expect(panel()).toContain('Smaller, then');
+  });
+  it('is not said to wait for an answer', () => {
+    const { film, index } = read();
+    const own = film.entries.find((e) => e.note?.file === FILE)!;
+    expect(panel() + drawn(createElement(Answered, { e: own, film, index }))).not.toMatch(/answered/i);
   });
 });
 
