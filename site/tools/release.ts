@@ -15,7 +15,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { hostFile, type Host } from '../server/director/keep.ts';
 import { openProduction } from '../server/production.ts';
 import { FOLDER, whatRuns } from '../server/running.ts';
-import { writeWhole } from '../server/write/atomic.ts';
+import { writeWhole } from '../server/store/whole.ts';
 
 const SHARDS = 4;
 const GROUPS = 4;

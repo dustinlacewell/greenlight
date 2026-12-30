@@ -6,7 +6,7 @@ import { frames } from '../media/frame.ts';
 import { sounds } from '../media/sound.ts';
 import { openProduction } from '../production.ts';
 import { clockText } from '../write/notes.ts';
-import { writeWhole } from '../write/atomic.ts';
+import { writeWhole } from '../store/whole.ts';
 import { crewOf } from '../news/crew.ts';
 import { newsDisk } from '../news/disk.ts';
 import { claude } from './claude.ts';

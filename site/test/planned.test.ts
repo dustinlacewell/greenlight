@@ -137,43 +137,43 @@ describe('on the disk', () => {
   beforeEach(() => { f = fixture(); ends = []; });
   afterEach(() => { for (const end of ends) end(); f.remove(); });
   const start = at('2027-03-02T07:00Z');
-  const add = () => changePlans(f.root, 'add', { title: 'The night', words: 'Look.', when: daily }, start)!;
+  const add = async () => (await changePlans(f.root, 'add', { title: 'The night', words: 'Look.', when: daily }, start))!;
 
-  it('is added, changed, paused and dropped', () => {
+  it('is added, changed, paused and dropped', async () => {
     expect([hasPlans(f.root), listPlans(f.root)]).toEqual([false, []]);
-    const { id, next } = add();
+    const { id, next } = await add();
     expect([next, hasPlans(f.root)]).toEqual([start + HOUR, true]);
-    expect(changePlans(f.root, 'change', { id, title: 'Another' }, start)).toMatchObject({ title: 'Another', words: 'Look.', next });
-    expect(changePlans(f.root, 'pause', { id, paused: true }, start)).toMatchObject({ paused: true });
+    expect(await changePlans(f.root, 'change', { id, title: 'Another' }, start)).toMatchObject({ title: 'Another', words: 'Look.', next });
+    expect(await changePlans(f.root, 'pause', { id, paused: true }, start)).toMatchObject({ paused: true });
     expect(hasPlans(f.root)).toBe(false);
-    expect(changePlans(f.root, 'drop', { id }, start)).toBeUndefined();
-    expect(() => changePlans(f.root, 'drop', { id }, start)).toThrow('not planned any more');
-    expect(() => changePlans(f.root, 'add', { title: 'x', words: 'y', when: { every: 'once', on: '2027-03-01', at: '09:00' } }, start)).toThrow('is over');
+    expect(await changePlans(f.root, 'drop', { id }, start)).toBeUndefined();
+    await expect(changePlans(f.root, 'drop', { id }, start)).rejects.toThrow('not planned any more');
+    await expect(changePlans(f.root, 'add', { title: 'x', words: 'y', when: { every: 'once', on: '2027-03-01', at: '09:00' } }, start)).rejects.toThrow('is over');
   });
-  it('a page that cannot be read is not written over', () => {
-    add();
+  it('a page that cannot be read is not written over', async () => {
+    await add();
     writeFileSync(plansFile(f.root), '{"eve');
-    expect(add).toThrow('cannot be read');
+    await expect(add()).rejects.toThrow('cannot be read');
     expect(readFileSync(plansFile(f.root), 'utf8')).toBe('{"eve');
     expect(hasPlans(f.root)).toBe(false);
   });
-  it('whoever asks second gets nothing', () => {
-    add();
-    expect([handOut(f.root, start + HOUR).length, handOut(f.root, start + HOUR).length]).toEqual([1, 0]);
-    turnEnded(f.root, start + HOUR);
+  it('whoever asks second gets nothing', async () => {
+    await add();
+    expect([(await handOut(f.root, start + HOUR)).length, (await handOut(f.root, start + HOUR)).length]).toEqual([1, 0]);
+    await turnEnded(f.root, start + HOUR);
     expect(listPlans(f.root)[0].last).toEqual({ at: start + HOUR, how: 'done' });
   });
 
-  it('takes the reset from the last known numbers where Claude did not name it', () => {
-    add();
+  it('takes the reset from the last known numbers where Claude did not name it', async () => {
+    await add();
     const now = start + HOUR;
-    handOut(f.root, now);
+    await handOut(f.root, now);
     keepAllowance(f.root, { used: 100, resets: now + 40 * HOUR, five: { used: 100, resets: now + 2 * HOUR } }, now - 3 * HOUR);
-    turnEnded(f.root, now, { why: 'The limit.', kind: 'limit' });
+    await turnEnded(f.root, now, { why: 'The limit.', kind: 'limit' });
     expect([listPlans(f.root)[0].next, hasPlans(f.root)]).toEqual([now + 40 * HOUR + 60_000, true]);
   });
   it('two programs hand it out once, also after a new start, and see how the turn ended', async () => {
-    add();
+    await add();
     let now = start;
     let hear = (_: News) => {};
     const said: string[] = [];

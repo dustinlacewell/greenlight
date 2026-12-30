@@ -28,32 +28,32 @@ beforeEach(() => rmSync(at, { force: true }));
 const written = () => JSON.parse(readFileSync(at, 'utf8'));
 const clip = (id: string, shot = 'quay-gate', more: Partial<CutClip> = {}): CutClip => ({ id, shot, ...more });
 const one = (clips: CutClip[], stands: Cut['stands'] = {}): Cut => ({ scenes: [{ id: 'one', name: 'One', clips }], stands });
-const send = (cut: Cut, stamp = '') => setCut(f.root, { ...cut, stamp }).stamp;
+const send = async (cut: Cut, stamp = '') => (await setCut(f.root, { ...cut, stamp })).stamp;
 
 describe('the file', () => {
   it('is not there at first: the scenes of the list stand, all empty', () =>
     expect(assemble(f.root).cut).toEqual({ scenes: [{ id: 'opening', name: 'The opening', clips: [] }], stands: {}, stamp: '' }));
-  it('is written whole, and read back with its stamp', () => {
+  it('is written whole, and read back with its stamp', async () => {
     const cut = one([clip('x', 'second-door'), clip('y', 'quay-gate', { from: 1, to: 2.5 }), clip('z')], { 'quay-gate': DOOR });
-    const stamp = send(cut);
+    const stamp = await send(cut);
     expect(written()).toEqual({ version: 2, ...cut });
     expect(assemble(f.root).cut).toEqual({ ...cut, stamp });
   });
-  it('is refused when another window or a hand changed it since', () => {
-    const stamp = send(one([clip('x')]));
-    expect(() => send(one([]))).toThrow('another window');
+  it('is refused when another window or a hand changed it since', async () => {
+    const stamp = await send(one([clip('x')]));
+    await expect(send(one([]))).rejects.toThrow('another window');
     f.put(pages.cut, JSON.stringify({ version: 2, ...one([]) }));
-    expect(() => send(one([clip('y')]), stamp)).toThrow('another window');
+    await expect(send(one([clip('y')]), stamp)).rejects.toThrow('another window');
     expect(written().scenes[0].clips).toEqual([]);
-    send(one([clip('y')]), assemble(f.root).cut.stamp);
+    await send(one([clip('y')]), assemble(f.root).cut.stamp);
     expect(written().scenes[0].clips).toEqual([clip('y')]);
   });
-  it('takes only shots of the film, and as current only versions that were shown', () => {
-    const no = (cut: unknown, why = '') => expect(() => send(cut as Cut)).toThrow(why);
-    no(one([clip('x', 'no-such-shot')]), 'no such shot');
-    no(one([], { 'quay-gate': `${LIES}/trial.mp4` }), 'Only a version');
-    no(one([], { 'quay-gate': `${LIES}/door.png` }), 'Only a version');
-    no(one([], { 'second-door': DOOR }), 'Only a version');
+  it('takes only shots of the film, and as current only versions that were shown', async () => {
+    const no = (cut: unknown, why = '') => expect(send(cut as Cut)).rejects.toThrow(why);
+    await no(one([clip('x', 'no-such-shot')]), 'no such shot');
+    await no(one([], { 'quay-gate': `${LIES}/trial.mp4` }), 'Only a version');
+    await no(one([], { 'quay-gate': `${LIES}/door.png` }), 'Only a version');
+    await no(one([], { 'second-door': DOOR }), 'Only a version');
     expect(existsSync(at)).toBe(false);
   });
   it.each([
@@ -64,22 +64,22 @@ describe('the file', () => {
     ['a trim before the start', one([clip('x', 'quay-gate', { from: -1 })])],
     ['shots in place of clips', { scenes: [{ id: 'one', name: 'One', clips: ['quay-gate'] }], stands: {} }],
     ['nothing', {}],
-  ])('has a shape: not %s', (_, cut) => {
-    expect(() => send(cut as Cut)).toThrow('not an order');
+  ])('has a shape: not %s', async (_, cut) => {
+    await expect(send(cut as Cut)).rejects.toThrow('not an order');
     expect(existsSync(at)).toBe(false);
   });
-  it('keeps a shot and a version that vanished', () => {
+  it('keeps a shot and a version that vanished', async () => {
     const was = [clip('x', 'gone'), clip('y')];
     f.put(pages.cut, JSON.stringify({ version: 2, ...one(was, { gone: 'gone.mp4' }) }));
     const next = one([was[0], clip('new', 'second-door'), was[1]], { gone: 'gone.mp4' });
-    send(next, assemble(f.root).cut.stamp);
+    await send(next, assemble(f.root).cut.stamp);
     expect(written()).toEqual({ version: 2, ...next });
   });
-  it.each(['{"version": 2, "scenes": [', '{"sections": {"opening": []}}'])('that can\'t be read is told and never written over: %s', (text) => {
+  it.each(['{"version": 2, "scenes": [', '{"sections": {"opening": []}}'])('that can\'t be read is told and never written over: %s', async (text) => {
     f.put(pages.cut, text);
     const state = assemble(f.root);
     expect([state.cut.scenes.length, state.unread.some((w) => w.includes('cut.json'))]).toEqual([1, true]);
-    expect(() => send(one([]), state.cut.stamp)).toThrow('broken');
+    await expect(send(one([]), state.cut.stamp)).rejects.toThrow('broken');
     expect(readFileSync(at, 'utf8')).toBe(text);
   });
   it('goes through the door of the site, and a refusal says why', async () => {

@@ -6,7 +6,7 @@ import sys
 from contextlib import contextmanager
 
 from greenlight.core import feed, told
-from greenlight.disk import Refusal, alone, append_line, read, write
+from greenlight.disk import Refusal, alone, append_line, read, rows_of, write
 
 ME = 'GREENLIGHT_ME'
 FRESH = {'follows': [], 'names': [], 'told': {}, 'opened': [], 'together_at': 0}
@@ -21,10 +21,13 @@ def events(production):
 def marks(production, me):
     """follows: places. names: departments. told: {id: when}. opened: ids. together_at: when the rest was last told."""
     try:
-        kept = json.loads(read(production.told(me)) or '{}')
+        return marks_in(read(production.told(me)))
     except ValueError:
-        kept = {}
-    return {**json.loads(json.dumps(FRESH)), **kept}
+        return marks_in('')
+
+
+def marks_in(text):
+    return {**json.loads(json.dumps(FRESH)), **json.loads(text or '{}')}
 
 
 @contextmanager
@@ -33,7 +36,7 @@ def changing(production, me, patience=5):
     if not re.fullmatch(r'[\w-]+', me):
         raise Refusal(f'Not a name: {me}')
     with alone(production.told(me), patience):
-        kept = marks(production, me)
+        kept = rows_of(production.told(me), marks_in)     # a broken page is not written over
         before = json.dumps(kept)
         yield kept
         if json.dumps(kept) != before:

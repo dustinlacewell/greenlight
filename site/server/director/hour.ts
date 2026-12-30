@@ -10,7 +10,7 @@ import { inside } from '../http/safe.ts';
 import { readSettings } from '../production.ts';
 import { ownFile } from './keep.ts';
 import { settingsOf } from './settings.ts';
-import { writeWhole } from '../write/atomic.ts';
+import { writeWhole } from '../store/whole.ts';
 
 const HOUR = 3600_000;
 const LOOK = 20_000;

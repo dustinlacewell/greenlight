@@ -7,7 +7,7 @@ The line is that of week.starts and week.ends in greenlight.json; without them, 
 from greenlight.commands._allowance import allowance
 from greenlight.core import pace
 from greenlight.core.pages import top
-from greenlight.disk import Refusal, append_line, read, rewrite
+from greenlight.disk import TEXT, Refusal, append_line, change_page, read
 
 TITLE = top("how much of the week's budget is used", 'raw', 'recorded', 'written by greenlight pace', 'Pace') + \
     '| when | used | line | what follows |\n|---|---|---|---|\n'
@@ -39,7 +39,7 @@ def run(production, args):
     used = known.week.used if args.used is None else args.used
     follows = verdict(known, used, line)
     if not production.pace.exists():
-        rewrite(production.pace, lambda text: text or TITLE)
+        change_page(production.pace, TEXT, lambda text: text or TITLE)
     append_line(production.pace, f'| {production.now()} | {used:.0f} % | {line:.0f} % | {follows} |\n')
     print(f'{used:.0f} per cent used, the line stands at {line:.0f}: {follows}')
 

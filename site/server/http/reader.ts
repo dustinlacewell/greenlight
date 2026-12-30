@@ -43,13 +43,13 @@ function part(value: object): Part {
   return { body: new TextEncoder().encode(`{"v":"${version}",${json.slice(1)}`), version };
 }
 
-function build(): State | undefined {
+async function build(): Promise<State | undefined> {
   clearTimeout(due);
   due = undefined;
   first = 0;
   try {
     const whole = assemble(root, new Date(), lengthOf, hashOf);
-    if (!readBell(root)) whole.bell = beginBell(root, whole);
+    if (!readBell(root)) whole.bell = await beginBell(root, whole);
     const parts = split(whole);
     const film: Film = { first: part(parts.first), words: part(parts.words) };
     const version = `${film.first.version} ${film.words.version}`;
@@ -69,7 +69,7 @@ function soon(): void {
 
 /** A change that no watcher told of is caught here, and new pictures are found whose small ones can be made beforehand. */
 async function sweep(): Promise<void> {
-  const film = build();
+  const film = await build();
   if (!film) return;
   const ahead = notMade(wanted(film, (await looked(root)).files, Date.now()));
   const names = ahead.map((a) => a.out).join();
@@ -89,4 +89,4 @@ function start(): void {
   again();
 }
 
-helping(() => { build(); }, start);
+helping(async () => { await build(); }, start);

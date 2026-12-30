@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { keptAllowance, type KeptAllowance } from '../allowance/file.ts';
 import { runsOut, runsOutWords } from '../allowance/words.ts';
-import { writeWhole } from '../write/atomic.ts';
+import { writeWhole } from '../store/whole.ts';
 import { QUIET } from './hour.ts';
 import { ownFile } from './keep.ts';
 

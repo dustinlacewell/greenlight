@@ -7,13 +7,13 @@
 
 Their words whole, never your reading of them. A heart means: the right direction, compared with what they have seen so far."""
 import json
-import shutil
 from pathlib import Path
 
-from greenlight.commands._waiting import all_verdicts, hearts
+from greenlight.commands._waiting import all_verdicts
 from greenlight.core import verdicts
 from greenlight.core.pages import one_line, top
-from greenlight.disk import Refusal, alone, mark, read, rewrite, write
+from greenlight.disk import TEXT, Format, Refusal, change_page, mark, read
+from greenlight.disk import copy as copy_file
 
 
 def arguments(parser):
@@ -49,7 +49,7 @@ def write_down(production, name, args):
                              pictures=' '.join(f'{{picture {production.file(p)[1]}}}' for p in args.picture))
     area = area_of(production, name)
     title = top(f"the patron's verdicts on {area}, newest first", 'argued', 'recorded', 'written by greenlight as it happened', f'Verdicts: {area}')
-    rewrite(production.verdict_page(area), lambda text: verdicts.put_on_top(text or title, verdicts.render(entry)))
+    change_page(production.verdict_page(area), TEXT, lambda text: verdicts.put_on_top(text or title, verdicts.render(entry)))
     print(f'written down in {production.shown(production.verdict_page(area))}. Before you change anything: greenlight gate remark NAME')
 
 
@@ -62,14 +62,22 @@ def give_heart(production, path, name):
     hash_ = mark(path)
     copy = production.heart_copies / f'{hash_}{path.suffix}'
     if not copy.exists():
-        copy.parent.mkdir(parents=True, exist_ok=True)
-        half = copy.with_name(copy.name + '.half')
-        shutil.copyfile(path, half)     # never a link: a program that writes over the film would write over the loved one too
-        half.replace(copy)
-    with alone(production.hearts):
-        given = [h for h in hearts(production) if h.get('hash') != hash_]
-        given.append({'file': name, 'at': production.now(), 'hash': hash_, 'copy': production.shown(copy)})
-        write(production.hearts, json.dumps(given, indent=1, ensure_ascii=False) + '\n')
+        copy_file(path, copy)     # never a link: a program that writes over the film would write over the loved one too
+
+    def given(rows):
+        others = [h for h in rows if h.get('hash') != hash_]
+        return [*others, {'file': name, 'at': production.now(), 'hash': hash_, 'copy': production.shown(copy)}]
+    change_page(production.hearts, HEARTS, given)
+
+
+def hearts_in(text):
+    rows = json.loads(text or '[]')
+    if not isinstance(rows, list) or not all(isinstance(h, dict) for h in rows):
+        raise Refusal('the list of hearts is broken, so nothing was changed')
+    return rows
+
+
+HEARTS = Format(hearts_in, lambda rows: json.dumps(rows, indent=1, ensure_ascii=False) + '\n')
 
 
 def show(production):

@@ -120,7 +120,7 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
   }
   async function change(what: string, data: any): Promise<object> {
     if (what === 'say') return say(data);
-    if (what.startsWith('plan-') && plansCan(what.slice(5))) return { planned: changePlans(root, what.slice(5), data) };
+    if (what.startsWith('plan-') && plansCan(what.slice(5))) return { planned: await changePlans(root, what.slice(5), data) };
     if (what === 'answer') {
       if (!isName(data.id) || typeof data.yes !== 'boolean' || (data.forGood !== undefined && typeof data.forGood !== 'boolean')) throw new Refused('that is not an answer');
       if (!await one.answer(data.id, data.yes, data.forGood)) throw new Refused('this question is not open any more');

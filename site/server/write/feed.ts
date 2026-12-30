@@ -6,7 +6,7 @@ import { short } from '../../shared/folders.ts';
 import { bellPage } from '../read/bell.ts';
 import { feedPages } from '../read/feeds.ts';
 import { flat } from '../read/text.ts';
-import { locked } from './atomic.ts';
+import { held } from '../store/lock.ts';
 import { clockText } from './notes.ts';
 import { Refused } from './ops.ts';
 import { layPictures } from './pictures.ts';
@@ -35,10 +35,10 @@ export function appendLine(path: string, line: string): void {
 const thingOf = (page: string): string => short(page).split('/').slice(1, -2).slice(0, 2).join('/') || 'film';
 
 /** The name of the new comment. */
-export function addComment(root: string, { of, to, at, words: said, pictures: ids }: CommentRequest, now = new Date()): { id: string } {
+export function addComment(root: string, { of, to, at, words: said, pictures: ids }: CommentRequest, now = new Date()): Promise<{ id: string }> {
   const words = flat(String(said ?? ''));
   // One at a time for each who writes, so that no name is given twice. The command takes the same lock.
-  return locked(join(root, bellPage()), () => {
+  return held(join(root, bellPage()), () => {
     const pages = feedPages(root).map((page) => ({ page, events: parseFeed(readFileSync(join(root, page), 'utf8'), []) }));
     const home = pages.find((p) => p.events.some((e) => e.id === of && e.what === 'post'));
     if (!home) throw new Refused('that post is not there any more');

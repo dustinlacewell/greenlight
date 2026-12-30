@@ -11,7 +11,7 @@ from greenlight.commands import _also
 from greenlight.commands._unready import unready
 from greenlight.core import gates
 from greenlight.core.pages import one_line, top
-from greenlight.disk import Refusal, read, rewrite
+from greenlight.disk import TEXT, Refusal, change_page, read
 from greenlight.production import FILMS
 from greenlight.video.look_over import look_over
 
@@ -58,7 +58,7 @@ def answer(production, gate, name, answers):
     def on_top(text):
         head, _, rest = (text or TITLE).partition('# Gates\n')
         return f'{head}# Gates\n\n{entry}\n{rest.lstrip()}'
-    rewrite(production.gates, on_top)
+    change_page(production.gates, TEXT, on_top)
     shut = gates.shut_at(answers)
     if shut:
         print(f'{gate} {name}: SHUT at {", ".join(map(str, shut))}. Mend it, then answer again.')

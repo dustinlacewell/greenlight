@@ -1,9 +1,9 @@
 /** What the site writes is written one at a time, and once: the same answer or try, sent again, finds itself in the ledger. */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Again } from '../../shared/said.ts';
 import { cacheRoot } from '../media/small.ts';
-import { writeWhole } from './atomic.ts';
+import { unix } from '../read/text.ts';
+import { changePage, readPage, type Format } from './page.ts';
 
 export const ledgerAt = (root: string): string => join(cacheRoot(root), 'answers.json');
 const MOST = 1000;
@@ -20,11 +20,18 @@ export function oneAtATime<T>(job: () => T | Promise<T>): Promise<T> {
 export interface Done { at: number; thing: string; wrote?: Again; gave?: unknown }
 export type Ledger = Record<string, Done | number>;
 
-export function ledger(root: string): Ledger {
-  try { return JSON.parse(readFileSync(ledgerAt(root), 'utf8') || '{}'); } catch { return {}; }
-}
-export const keepLedger = (root: string, all: Ledger) =>
-  writeWhole(ledgerAt(root), JSON.stringify(Object.fromEntries(Object.entries(all).slice(-MOST))));
+const LEDGER: Format<Ledger> = {
+  parse(text) {
+    if (!text.trim()) return {};
+    const all = JSON.parse(unix(text));
+    if (!all || typeof all !== 'object' || Array.isArray(all)) throw new Error('not a ledger');
+    return all;
+  },
+  print: (all) => JSON.stringify(Object.fromEntries(Object.entries(all).slice(-MOST))),
+};
+export const ledger = (root: string): Ledger => readPage(ledgerAt(root), LEDGER.parse);
+/** Puts these entries in; what else stands on the page by now stays. */
+export const keepLedger = (root: string, more: Ledger) => changePage(ledgerAt(root), LEDGER, (all) => ({ ...all, ...more }));
 
 /** `id`: the name of this try; a page from before has none, and is written each time. */
 export function once<T>(root: string, id: unknown, job: () => T | Promise<T>): Promise<T> {
@@ -33,7 +40,7 @@ export function once<T>(root: string, id: unknown, job: () => T | Promise<T>): P
     const before = ledger(root)[id];
     if (before) return (typeof before === 'object' ? before.gave : undefined) as T;
     const gave = await job();
-    keepLedger(root, { ...ledger(root), [id]: { at: Date.now(), thing: '', gave } });
+    await keepLedger(root, { [id]: { at: Date.now(), thing: '', gave } });
     return gave;
   });
 }

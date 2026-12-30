@@ -12,7 +12,9 @@ import { readBeginnings, type Began } from '../at-work/makers.ts';
 import { settingsOf } from '../director/settings.ts';
 import { readBoard } from '../read/board.ts';
 import { feedPages } from '../read/feeds.ts';
-import { writeWhole } from '../write/atomic.ts';
+import { unix } from '../read/text.ts';
+import { readPage } from '../store/page.ts';
+import { writeWhole } from '../store/whole.ts';
 import { weekOf, type Week } from './pace.ts';
 import type { Asleep } from './who.ts';
 import type { Posted } from './words.ts';
@@ -41,9 +43,12 @@ export const stampOf = (at: number): string => {
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
 };
 
+/** What a page of the cache holds. A broken one is an error, or the next writing would wipe what it held. Pure. */
+const record = (text: string): Record<string, unknown> => (text ? ((JSON.parse(unix(text)) ?? {}) as Record<string, unknown>) : {});
+
 export function newsDisk(root: string): NewsDisk {
   const text = (rel: string): string => { try { return readFileSync(join(root, rel), 'utf8'); } catch { return ''; } };
-  const json = (rel: string): Record<string, unknown> => { try { return (JSON.parse(text(rel)) ?? {}) as Record<string, unknown>; } catch { return {}; } };
+  const json = (rel: string) => readPage(join(root, rel), record);
   const own = (kind: 'feed' | 'news', job: string) => `${DIR.cache}/greenlight/${kind}/${job}.json`;
   const placeOf = (page: string) => page.slice(DIR.areas.length + 1, -'/room/feed.jsonl'.length);
   return {

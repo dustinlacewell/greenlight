@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIR } from '../shared/folders.ts';
 import { clockText } from './write/notes.ts';
-import { writeWhole } from './write/atomic.ts';
+import { writeWhole } from './store/whole.ts';
 
 export interface Running { pid: number; port: number; folder: string; since: string }
 /** The top of this copy of Greenlight. */

@@ -8,7 +8,7 @@ from greenlight.commands import _hand_ins, _masters, _sight
 from greenlight.commands._waiting import waiting
 from greenlight.core import gates, verdicts
 from greenlight.core.pages import one_line, top
-from greenlight.disk import Refusal, mark, read, rewrite
+from greenlight.disk import TEXT, Refusal, change_page, mark, read
 
 TITLE = top('what was shown to the patron, newest first', 'argued', 'checked', 'written by greenlight as it happened', 'Shown to the patron')
 
@@ -27,7 +27,7 @@ def run(production, args):
     note = one_line(args.note or '')
     refuse(production, path, name, note)
     line = verdicts.sent_line(production.now(), name, mark(path), note)
-    rewrite(production.sent, lambda text: on_top(text or TITLE, line))
+    change_page(production.sent, TEXT, lambda text: on_top(text or TITLE, line))
     for words in _masters.say_it_too(production, path):
         print('Say this too:', words)
     print(f'{name} lies before {production.patron}. Say so in one short message: what it is, and what is still rough.')

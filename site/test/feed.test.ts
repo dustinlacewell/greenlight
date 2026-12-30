@@ -29,30 +29,30 @@ it('names are counted on', () => {
 });
 
 describe('a comment', () => {
-  it('is one line in the feed of its post, with its second', () => {
-    expect(addComment(f.root, { of: 'storm-1', words: 'Too\ncalm', at: 47.234 }, new Date(2027, 2, 2, 14, 5, 6))).toEqual({ id: 'patron-1' });
+  it('is one line in the feed of its post, with its second', async () => {
+    expect(await addComment(f.root, { of: 'storm-1', words: 'Too\ncalm', at: 47.234 }, new Date(2027, 2, 2, 14, 5, 6))).toEqual({ id: 'patron-1' });
     expect(events().at(-1)).toMatchObject({ id: 'patron-1', who: 'patron', of: 'storm-1', at: 47.2, words: 'Too calm', ts: new Date(2027, 2, 2, 14, 5, 6).getTime() });
-    expect(addComment(f.root, { of: 'storm-1', to: 'patron-1', words: 'Or not' }).id).toBe('patron-2');
+    expect((await addComment(f.root, { of: 'storm-1', to: 'patron-1', words: 'Or not' })).id).toBe('patron-2');
   });
-  it('that is empty, or answers what is not there, is refused and nothing is written', () => {
+  it('that is empty, or answers what is not there, is refused and nothing is written', async () => {
     const before = events().length;
-    expect(() => addComment(f.root, { of: 'storm-1', words: ' ' })).toThrow('empty');
-    expect(() => addComment(f.root, { of: 'gone-1', words: 'x' })).toThrow('not there');
-    expect(() => addComment(f.root, { of: 'storm-1', to: 'gone-2', words: 'x' })).toThrow('not there');
+    await expect(addComment(f.root, { of: 'storm-1', words: ' ' })).rejects.toThrow('empty');
+    await expect(addComment(f.root, { of: 'gone-1', words: 'x' })).rejects.toThrow('not there');
+    await expect(addComment(f.root, { of: 'storm-1', to: 'gone-2', words: 'x' })).rejects.toThrow('not there');
     expect(events()).toHaveLength(before);
   });
 });
 
 describe('what was read', () => {
-  it('begins once, with all that is there already', () => {
+  it('begins once, with all that is there already', async () => {
     expect(readBell(f.root)).toBeUndefined();
-    beginBell(f.root, { entries: [], feed: [] }, 100);
-    expect(beginBell(f.root, { entries: [], feed: [] }, 200).since).toBe(100);
+    await beginBell(f.root, { entries: [], feed: [] }, 100);
+    expect((await beginBell(f.root, { entries: [], feed: [] }, 200)).since).toBe(100);
   });
-  it('is kept on the disk, and a second press adds to the first', () => {
-    markRead(f.root, { read: [{ key: 'a', ts: 150 }] });
-    markRead(f.root, { read: [{ key: 'b', ts: 160 }] });
+  it('is kept on the disk, and a second press adds to the first', async () => {
+    await markRead(f.root, { read: [{ key: 'a', ts: 150 }] });
+    await markRead(f.root, { read: [{ key: 'b', ts: 160 }] });
     expect(readBell(f.root)).toEqual({ since: 100, read: { a: 150, b: 160 } });
   });
-  it('is refused when it is not what the bell told', () => expect(() => markRead(f.root, { read: 'all' } as never)).toThrow('bell'));
+  it('is refused when it is not what the bell told', () => expect(markRead(f.root, { read: 'all' } as never)).rejects.toThrow('bell'));
 });

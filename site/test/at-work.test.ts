@@ -65,11 +65,11 @@ describe('the panel', () => {
     expect(now([maker('a1'), command('b1'), command('b2', 'a1'), command('b3')]).running.map((r) => [r.whose, r.whoseWords, r.since]))
       .toEqual([['director', 'the director', BEGAN], ['a1', 'the work of a1', undefined], ['', 'a maker', undefined]]);
   });
-  it('the hour check stands among the events, and it is said when nobody hands them out', () => {
+  it('the hour check stands among the events, and it is said when nobody hands them out', async () => {
     f.put('greenlight.json', JSON.stringify({ director: { hour: 'crew/hour.md' } }));
     expect(now([])).toMatchObject({ planned: [{ id: 'hour', fixed: true }] });
     expect(now([]).plansRest).toBeUndefined();
-    changePlans(f.root, 'add', { title: 'x', words: 'y', when: { every: 'hour', minute: 5 } });
+    await changePlans(f.root, 'add', { title: 'x', words: 'y', when: { every: 'hour', minute: 5 } });
     expect(now([]).plansRest).toContain('not running');
     writeFileSync(hostFile(f.root), JSON.stringify({ pid: process.pid, folder: '', since: '' }));
     expect(now([]).plansRest).toContain('older version');

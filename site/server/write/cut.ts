@@ -12,16 +12,18 @@ import { bare, cutText, isCut, parseCut, stampOf } from '../read/cut.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readSent } from '../read/sent.ts';
 import type { RawShot } from '../read/timeline.ts';
-import { locked, writeWhole } from './atomic.ts';
+import { changePage, type Format } from '../store/page.ts';
 import { Refused } from './ops.ts';
 
-function asItIs(root: string): { cut?: Cut; stamp: string } {
-  const r = reader(root);
-  const text = r.text(pages.cut);
-  try { return { cut: text ? parseCut(text) : undefined, stamp: stampOf(text, r.mtime(pages.cut)) }; } catch {
-    throw new Refused('The order of the film is broken, so nothing was changed.');
-  }
-}
+/** The order, and the text it was read from: the window's stamp is made of that. */
+const CUT: Format<{ text: string; cut?: Cut }> = {
+  parse: (text) => {
+    try { return { text, cut: text ? parseCut(text) : undefined }; } catch {
+      throw new Refused('The order of the film is broken, so nothing was changed.');
+    }
+  },
+  print: (page) => cutText(page.cut!),
+};
 
 /** Every film that lies in the places of a shot: its versions, its tests and its pieces. */
 const filmsIn = (root: string, shot: RawShot): Set<string> => new Set([...shot.where, ...(shot.pieces ?? []).flatMap((p) => p.where), ...(shot.pick ? [shot.pick] : [])]
@@ -42,16 +44,17 @@ function check(root: string, was: Cut | undefined, next: Cut): void {
 }
 
 /** `stamp`: the one the window had read. Answers with the new one. */
-export function setCut(root: string, sent: Cut & { stamp: unknown }): { stamp: string } {
+export async function setCut(root: string, sent: Cut & { stamp: unknown }): Promise<{ stamp: string }> {
   if (!isCut(sent)) throw new Refused('That is not an order of shots.');
   const next = bare(sent);
-  const path = join(root, pages.cut);
-  return locked(path, () => {
-    const { cut: was, stamp } = asItIs(root);
+  const stampNow = (text: string) => stampOf(text, reader(root).mtime(pages.cut));
+  let unchanged: string | undefined;
+  await changePage(join(root, pages.cut), CUT, (page) => {
+    const stamp = stampNow(page.text);
     if (stamp !== sent.stamp) throw new Refused('The film was changed in another window. This change was not saved.');
-    if (was && same(was, next)) return { stamp };
-    check(root, was, next);
-    writeWhole(path, cutText(next));
-    return { stamp: asItIs(root).stamp };
+    if (page.cut && same(page.cut, next)) { unchanged = stamp; return page; }
+    check(root, page.cut, next);
+    return { text: '', cut: next };
   });
+  return { stamp: unchanged ?? stampNow(cutText(next)) };
 }

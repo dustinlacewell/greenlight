@@ -3,15 +3,14 @@
  * that stood on it stays behind it and the line is open again. No other line is touched.
  */
 import { pages } from '../../shared/folders.ts';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ON_FILES } from '../../shared/on-files.ts';
 import { allPictures, pictureMarks, picturesIn } from '../../shared/pictures.ts';
 import { joinSaid, readMarks, splitSaid, writeMarks, type Again } from '../../shared/said.ts';
 import { TYPED } from '../read/verdicts.ts';
 import { readNotes } from '../read/notes.ts';
-import { flat, unix } from '../read/text.ts';
-import { locked, writeWhole } from './atomic.ts';
+import { flat } from '../read/text.ts';
+import { changePage, TEXT } from '../store/page.ts';
 import { arrowless, clockText } from './notes.ts';
 
 /** `pictures`: more of them, by their paths. */
@@ -78,12 +77,11 @@ export async function finishWord(root: string, ref: Again, said: string, writing
   const notes = ref.page === 'notes';
   if (!notes && !/^[\w-]+$/.test(ref.page)) return false;
   const path = join(root, notes ? pages.notes : `${pages.verdicts}/${ref.page}.md`);
-  return locked(path, () => {
-    let old: string;
-    try { old = unix(readFileSync(path, 'utf8')); } catch { return false; }
+  let found = false;
+  await changePage(path, TEXT, (old) => {
     const next = (notes ? finishNote : finishVerdict)(old, ref, { said: arrowless(flat(said)), at, writing, pictures });
-    if (next === undefined) return false;
-    if (next !== old) writeWhole(path, next);
-    return true;
+    found = next !== undefined;
+    return next ?? old;
   });
+  return found;
 }

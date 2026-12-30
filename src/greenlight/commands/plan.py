@@ -19,7 +19,7 @@ import secrets
 
 from greenlight.commands._who_plans import is_a_maker
 from greenlight.core import plans
-from greenlight.disk import Refusal, read, rewrite
+from greenlight.disk import Format, Refusal, change_page, read
 
 
 def arguments(parser):
@@ -51,11 +51,11 @@ def run(production, args):
     change = {'add': add, 'change': alter, 'pause': pause, 'drop': drop}[args.does]
     said = []
 
-    def anew(text):
-        events, line = change(events_in(text), args, when, int(now.timestamp() * 1000))
+    def anew(events):
+        changed, line = change(events, args, when, int(now.timestamp() * 1000))
         said.append(line)
-        return json.dumps({'events': events}, ensure_ascii=False, indent=1) + '\n'
-    rewrite(page, anew)
+        return changed
+    change_page(page, PLANS, anew)
     print(said[0])
 
 
@@ -70,6 +70,9 @@ def events_in(text):
     except (ValueError, KeyError, TypeError):
         pass
     raise Refusal('cache/greenlight/director/planned.json cannot be read. Look at it: nothing was changed.')
+
+
+PLANS = Format(events_in, lambda events: json.dumps({'events': events}, ensure_ascii=False, indent=1) + '\n')
 
 
 def time_in(args, now):

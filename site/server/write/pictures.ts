@@ -7,7 +7,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } 
 import { join } from 'node:path';
 import { asFolder, ID, pages } from '../../shared/folders.ts';
 import { isPictureId, MOST_PICTURES, pictureEnd, pictureName } from '../../shared/pictures.ts';
-import { writeWhole } from './atomic.ts';
+import { writeWhole } from '../store/whole.ts';
 import { Refused } from './ops.ts';
 import { pictureOf } from './reference.ts';
 

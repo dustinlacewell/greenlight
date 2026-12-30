@@ -10,7 +10,7 @@ import type { ReferenceRequest, TakeBackRequest } from '../../shared/types.ts';
 import { readReference, webAddress } from '../read/reference.ts';
 import { flat, slug } from '../read/text.ts';
 import { filmTree } from '../read/film-tree.ts';
-import { writeWhole } from './atomic.ts';
+import { writeWhole } from '../store/whole.ts';
 import { clockText } from './notes.ts';
 import { Refused } from './ops.ts';
 

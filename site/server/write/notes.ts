@@ -8,7 +8,7 @@ import { onFiles, namedFiles } from '../../shared/on-files.ts';
 import type { NoteRequest } from '../../shared/types.ts';
 import { GREEN_WORDS } from '../../src/ui/green.ts';
 import { flat, unix } from '../read/text.ts';
-import { locked, writeWhole } from './atomic.ts';
+import { changePage, TEXT } from '../store/page.ts';
 import { Refused } from './ops.ts';
 import { layPictures } from './pictures.ts';
 
@@ -53,14 +53,9 @@ export function closeGreen(text: string, id: string, at: Date): string {
   return text.replace(open, `- [x]$1 -> ${TAKEN_OFF}, ${clockText(at)}`);
 }
 
-export function closeGreenNotes(root: string, id: string, at = new Date()): void {
+export async function closeGreenNotes(root: string, id: string, at = new Date()): Promise<void> {
   const path = join(root, pages.notes);
-  if (!existsSync(path)) return;
-  locked(path, () => {
-    const old = unix(readFileSync(path, 'utf8'));
-    const next = closeGreen(old, id, at);
-    if (next !== old) writeWhole(path, next);
-  });
+  if (existsSync(path)) await changePage(path, TEXT, (old) => closeGreen(old, id, at));
 }
 
 const again = (written: Note): Again => ({ page: 'notes', when: written.when, key: written.id, said: splitSaid(written.words).said });
@@ -74,13 +69,9 @@ export function noteMarked(root: string, marked: string): Again | undefined {
 }
 
 /** The line it wrote, as it can be gone on with. */
-export function addNote(root: string, note: NoteRequest, at = new Date(), every = false): Again {
+export async function addNote(root: string, note: NoteRequest, at = new Date(), every = false): Promise<Again> {
   // The pictures first and the line last, so that a line never names what is not there.
   const line = noteLine(note, at, layPictures(root, note.id, clockText(at), note.pictures), every);
-  const path = join(root, pages.notes);
-  locked(path, () => {
-    const old = existsSync(path) ? unix(readFileSync(path, 'utf8')) : HEAD;
-    writeWhole(path, `${old.replace(/\n*$/, '\n')}${line}\n`);
-  });
+  await changePage(join(root, pages.notes), TEXT, (old) => `${(old || HEAD).replace(/\n*$/, '\n')}${line}\n`);
   return again(readNotes(line).items[0]);
 }

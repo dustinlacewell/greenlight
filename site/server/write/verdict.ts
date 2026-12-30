@@ -1,12 +1,12 @@
 /** A verdict of the patron, written on the page of its area (docs/formats/verdicts.md). Loved also gives the heart. */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIR } from '../../shared/folders.ts';
 import { pictureMarks } from '../../shared/pictures.ts';
 import type { VerdictRequest } from '../../shared/types.ts';
 import { kindOf } from '../media/kinds.ts';
-import { flat, unix } from '../read/text.ts';
-import { locked, writeWhole } from './atomic.ts';
+import { flat } from '../read/text.ts';
+import { changePage, TEXT } from '../store/page.ts';
 import { setHeart } from './heart.ts';
 import { clockText } from './notes.ts';
 import { Refused } from './ops.ts';
@@ -57,7 +57,7 @@ export async function giveVerdict(root: string, request: VerdictRequest, at = ne
   const when = clockText(at);
   const entry = verdictEntry(request, when, layPictures(root, request.thing ?? 'film', when, request.pictures));
   const path = join(root, DIR.verdicts, `${request.kind}.md`);
-  locked(path, () => writeWhole(path, withEntry(existsSync(path) ? unix(readFileSync(path, 'utf8')) : head(request.kind), entry)));
+  await changePage(path, TEXT, (page) => withEntry(page || head(request.kind), entry));
   // The verdict stands, whatever becomes of the heart.
   if (request.grade === 'loved') await setHeart(root, { file: request.file, on: true }).catch((e) => console.error('no heart was set:', (e as Error).message));
 }

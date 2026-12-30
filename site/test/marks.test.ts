@@ -97,7 +97,7 @@ describe('a card sent', () => {
   });
   it('a card answered elsewhere since the tap changes nothing', async () => {
     const tapped = Date.now() - 3 * 60_000;
-    addNote(f.root, { id: 'quay-gate', words: noneLine(3, '') });
+    await addNote(f.root, { id: 'quay-gate', words: noneLine(3, '') });
     await takeAnswer(f.root, { ...card('after', [[1, A, 'loved']], [2, 3]), at: tapped });
     expect(count(A)).toBe(0);
     expect(notes().at(-1)).toBe('Answered earlier on the phone: Judged 3 options: 1 loved, 2 not judged, 3 not judged');

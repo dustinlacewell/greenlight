@@ -1,7 +1,7 @@
 """Writing down who began."""
 from greenlight.core import jobs
 from greenlight.core.pages import top
-from greenlight.disk import Refusal, append_line, read, rewrite
+from greenlight.disk import TEXT, Refusal, append_line, change_page, read
 
 TITLE = top('who read the vision, the place and the department before a job', 'raw', 'checked', 'written by greenlight begin', 'Begun')
 
@@ -12,7 +12,7 @@ def note(production, job, place, departments):
     if before and before.place != place:
         raise Refusal(f'`{job}` was the name of a job at {before.place}. A name is never used twice.')
     if not production.begun.exists():
-        rewrite(production.begun, lambda text: text or TITLE)
+        change_page(production.begun, TEXT, lambda text: text or TITLE)
     append_line(production.begun, jobs.begun_line(production.now(), job, place, departments))
     for department in departments:
         _journal(production, department)
@@ -20,7 +20,7 @@ def note(production, job, place, departments):
 
 def _journal(production, department):
     if not production.journal(department).exists():
-        rewrite(production.journal(department), lambda text: text or EMPTY.format(d=department))
+        change_page(production.journal(department), TEXT, lambda text: text or EMPTY.format(d=department))
 
 
 NOBODY = 'NOBODY HAS WRITTEN HERE YET'

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import type { Size } from '../../shared/director.ts';
 import { samePair, type ModelNews, type Pair } from '../../shared/models.ts';
-import { writeWhole } from '../write/atomic.ts';
+import { writeWhole } from '../store/whole.ts';
 import { isPair, tooSmallWords } from './grid.ts';
 import { ownFile } from './keep.ts';
 import { masked } from './mask.ts';

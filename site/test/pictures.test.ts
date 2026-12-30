@@ -10,7 +10,7 @@ import { readVerdictPage } from '../server/read/verdicts.ts';
 import { assemble } from '../server/model/assemble.ts';
 import { takeAnswer } from '../server/write/answer.ts';
 import { addNote, noteLine } from '../server/write/notes.ts';
-import { once } from '../server/write/once.ts';
+import { once } from '../server/store/once.ts';
 import { arriving, layPictures, pictureIds, takePicture } from '../server/write/pictures.ts';
 import { outbox } from '../src/deck/outbox.ts';
 import { isPicture, namesAt, refusalOf, roomFor, smaller, takenFrom } from '../src/pictures/rules.ts';
@@ -94,7 +94,7 @@ describe('the server', () => {
   });
   it('writes a note of a field once when its answer was lost', async () => {
     const before = notes().split('\n').length;
-    const go = () => once(f.root, 'try-1-abcdef', () => { addNote(f.root, { id: 'quay-gate', words: 'again', pictures: [] }); return { ok: true }; });
+    const go = () => once(f.root, 'try-1-abcdef', async () => { await addNote(f.root, { id: 'quay-gate', words: 'again', pictures: [] }); return { ok: true }; });
     await go(); await go();
     expect(notes().split('\n').length).toBe(before + 1);
   });
@@ -112,16 +112,16 @@ describe('the server', () => {
     expect(film.entries.filter((e) => e.pictures?.length).length).toBeGreaterThanOrEqual(3);
   });
   it('adds a picture to words that stand', async () => {
-    addNote(f.root, { id: 'quay-gate', words: 'the third lamp' });
+    await addNote(f.root, { id: 'quay-gate', words: 'the third lamp' });
     const e = (await assemble(f.root)).entries.find((x) => x.body === 'the third lamp')!;
     await takeAnswer(f.root, reply('more', { kind: 'finish', words: '', ref: e.again, pictures: [arrive()] }));
     expect(notes().split('\n').filter((l) => l.includes('the third lamp'))).toEqual([expect.stringMatching(/the third lamp \{picture [^}]+\}/)]);
   });
-  it('says so when a picture is gone, and writes nothing', () => {
+  it('says so when a picture is gone, and writes nothing', async () => {
     const id = arrive();
     rmSync(join(f.root, arriving(), `${id}.png`));
     const before = notes();
-    expect(() => addNote(f.root, { id: 'quay-gate', words: 'lost', pictures: [id] })).toThrow();
+    await expect(addNote(f.root, { id: 'quay-gate', words: 'lost', pictures: [id] })).rejects.toThrow();
     expect(notes()).toBe(before);
   });
 });

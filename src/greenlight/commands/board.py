@@ -6,7 +6,7 @@
 from greenlight.commands import _feed
 from greenlight.core import jobs, times
 from greenlight.core.pages import one_line, top
-from greenlight.disk import Refusal, read, rewrite
+from greenlight.disk import TEXT, Refusal, change_page, read
 
 TITLE = top('every job in hand, who has it, when it began, how many minutes it may take', 'raw', 'checked', 'written by greenlight board', 'The board') + \
     '| place | stage | who | began | minutes | what it hands over |\n|---|---|---|---|---|---|\n'
@@ -58,7 +58,7 @@ def add(production, job='', place='', minutes='', *hands_over):
         if any(r.who == job for r in jobs.rows(text)):
             raise Refusal(f'`{job}` stands on the board already. A name is never used twice.')
         return text.rstrip('\n') + f'\n{row}\n'
-    rewrite(production.board, added)
+    change_page(production.board, TEXT, added)
     print(f'{job} is on the board. The first line of its brief: greenlight begin {job} {place} DEPARTMENT')
 
 
@@ -68,5 +68,5 @@ def move(production, job, stage):
         if text is None:
             raise Refusal(f'`{job}` is not on the board.')
         return text
-    rewrite(production.board, moved)
+    change_page(production.board, TEXT, moved)
     print(f'{job}: {stage}')

@@ -6,11 +6,15 @@ import type { ReadMarks } from '../../shared/notices.ts';
 
 export const bellPage = (): string => `${DIR.cache}/greenlight/feed/patron.json`;
 
-/** Nothing where there is no such page yet, or a broken one: the bell begins anew then (write/bell.ts). */
-export function readBell(root: string): ReadMarks | undefined {
+/** Nothing for an empty page or a broken one: the bell begins anew then (write/bell.ts). Pure. */
+export function marksIn(text: string): ReadMarks | undefined {
   try {
-    const { since, read } = JSON.parse(readFileSync(join(root, bellPage()), 'utf8'));
+    const { since, read } = JSON.parse(text);
     if (Number.isFinite(since) && read && typeof read === 'object') return { since, read };
   } catch { /* not there yet */ }
   return undefined;
+}
+
+export function readBell(root: string): ReadMarks | undefined {
+  try { return marksIn(readFileSync(join(root, bellPage()), 'utf8')); } catch { return undefined; }
 }

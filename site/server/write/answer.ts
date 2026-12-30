@@ -20,10 +20,10 @@ import { readQuestions, withAnswer } from '../read/questions.ts';
 import { readSent } from '../read/sent.ts';
 import { flat, unix } from '../read/text.ts';
 import { readVerdictPage } from '../read/verdicts.ts';
-import { locked, writeWhole } from './atomic.ts';
 import { finishWord } from './finish.ts';
 import { addMarked } from './marked.ts';
-import { keepLedger, ledger, oneAtATime, type Ledger } from './once.ts';
+import { keepLedger, ledger, oneAtATime, type Ledger } from '../store/once.ts';
+import { changePage, TEXT } from '../store/page.ts';
 import { layPictures, pictureIds } from './pictures.ts';
 import { addNote, clockText, closeGreenNotes } from './notes.ts';
 import { Refused } from './ops.ts';
@@ -180,11 +180,11 @@ async function verdict(root: string, a: Extract<Reply, { kind: 'verdict' }>) {
   return entry && { page: a.place, when: entry.when, key: a.file, said: entry.words };
 }
 
-function choose(root: string, a: Extract<Reply, { kind: 'pick' | 'none' }>) {
+async function choose(root: string, a: Extract<Reply, { kind: 'pick' | 'none' }>) {
   const line = a.kind === 'pick' ? pickedLine(a.n, a.of, a.words) : noneLine(a.of, a.words);
   const work = a.kind === 'pick' ? a.file : undefined;
   if (decidedSince(root, a.shot, a.at)) return note(root, a, a.shot, `${EARLIER}: ${line}`, work);
-  if (a.kind === 'pick' && hasTimeline(root)) changeTimeline(root, { op: 'pick', id: a.shot, path: a.file });
+  if (a.kind === 'pick' && hasTimeline(root)) await changeTimeline(root, { op: 'pick', id: a.shot, path: a.file });
   // The picked one first: a reader that shows one file of a note shows that one.
   return answerNote(root, a, a.shot, line, [...(work ? [work] : []), ...optionsOf(root, a.shot, a.at)]);
 }
@@ -218,17 +218,17 @@ async function card(root: string, a: Extract<Reply, { kind: 'marks' }>) {
   return answerNote(root, a, a.shot, line, [...optionsOf(root, a.shot, a.at), ...a.marks.map((m) => m.file)]);
 }
 
-function green(root: string, a: Extract<Reply, { kind: 'green' }>) {
+async function green(root: string, a: Extract<Reply, { kind: 'green' }>) {
   // Words and neither yes nor no: the light stays as it was.
   if (!a.value) return note(root, a, a.shot, wordsLine(a.words));
   const now = lightOn(root, a.shot);
   const line = why(GREEN_WORDS[a.value], a.words);
   // A card for an idea stands only while it has no light: one that is there now was given elsewhere, meanwhile.
   if (now && now !== a.value) return note(root, a, a.shot, `${EARLIER}: ${line}`);
-  closeGreenNotes(root, a.shot);
+  await closeGreenNotes(root, a.shot);
   // Without a timeline the note itself is the light.
   if (!hasTimeline(root)) return note(root, a, a.shot, line);
-  changeTimeline(root, { op: 'green', id: a.shot, value: a.value });
+  await changeTimeline(root, { op: 'green', id: a.shot, value: a.value });
   if (a.words || a.pictures) return note(root, a, a.shot, line);
 }
 
@@ -245,8 +245,7 @@ async function question(root: string, a: Extract<Reply, { kind: 'question' }>) {
   const said = a.words ? ` "${a.words.replace(/"/g, "'")}"` : on ? ' "a drawing"' : '';
   const pictures = pictureMarks(layPictures(root, q.about, clockText(new Date()), a.pictures));
   const answer = `${a.choice ? `${a.choice} · ${chosen}` : 'in words'}${said} (${clockText(new Date())})`;
-  const at = join(root, pages.questions);
-  locked(at, () => writeWhole(at, withAnswer(text(root, pages.questions), q.id, answer, pictures)));
+  await changePage(join(root, pages.questions), TEXT, (now) => withAnswer(now, q.id, answer, pictures));
   return wrote;
 }
 
@@ -284,7 +283,7 @@ async function finish(root: string, a: Extract<Reply, { kind: 'finish' }>, all: 
     return;
   }
   const file = ref && ref.page !== 'notes' ? ref.key : undefined;
-  const wrote = note(root, a, thing, a.words, file);
+  const wrote = await note(root, a, thing, a.words, file);
   if (a.writing) await finishWord(root, wrote, a.words, true);
   if (done) done.wrote = wrote;
 }
@@ -302,7 +301,8 @@ export function takeAnswer(root: string, data: unknown): Promise<{ done: string 
         if (wrote && a.writing) await finishWord(root, wrote, wrote.said, true);
         all[a.id] = { at: Date.now(), thing: thingOf(a), wrote };
       }
-      keepLedger(root, all);
+      // The answer's own entry, and the one of the answer it goes on.
+      await keepLedger(root, { ...(a.kind === 'finish' && a.of ? { [a.of]: all[a.of] } : {}), [a.id]: all[a.id] });
     }
     return { done: a.id };
   });

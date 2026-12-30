@@ -26,8 +26,8 @@ interface Plans { root: string; tell(words: string): void; /** the director's ne
 export function keepThePlans({ root, tell, listen, look = LOOK, now = Date.now }: Plans): () => void {
   let last = '';
   /** The same trouble is told once, and never stops the clock. */
-  const safely = (job: () => void) => {
-    try { job(); last = ''; } catch (e) {
+  const safely = async (job: () => Promise<unknown>) => {
+    try { await job(); last = ''; } catch (e) {
       if ((e as Error).message !== last) console.error('the planned events:', last = (e as Error).message);
     }
   };
@@ -43,9 +43,9 @@ export function keepThePlans({ root, tell, listen, look = LOOK, now = Date.now }
       const over = ran && turnOver(latest!);
       if (!over) return;
       ran = false;
-      safely(() => turnEnded(root, now(), over.broke));
+      void safely(() => turnEnded(root, now(), over.broke));
     });
   });
-  const watch = setInterval(() => safely(() => { for (const due of handOut(root, now())) tell(dueWords(due)); }), look);
+  const watch = setInterval(() => void safely(async () => { for (const due of await handOut(root, now())) tell(dueWords(due)); }), look);
   return () => { clearInterval(watch); stop(); };
 }

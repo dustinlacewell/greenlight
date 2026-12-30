@@ -4,10 +4,12 @@ import hashlib
 import os
 import shutil
 import sys
+import threading
 import time
 from pathlib import Path
+from typing import Callable, NamedTuple
 
-LOCK_IS_DEAD = 60  # seconds; the site keeps to the same number (docs/formats/page-heads.md)
+from greenlight import lock as locks
 
 
 class Refusal(Exception):
@@ -39,7 +41,7 @@ def copy(source, path):
 def _whole(path, fill):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    half = path.with_name(f'{path.name}.{os.getpid()}.half')
+    half = path.with_name(f'{path.name}.{os.getpid()}.{threading.get_ident()}.half')
     try:
         fill(half)
         _patiently(lambda: os.replace(half, path))
@@ -105,40 +107,56 @@ else:
 
 
 @contextlib.contextmanager
-def alone(path, patience=15):
-    """One writer at a time for a page that is read in order to be rewritten."""
+def alone(path, patience=15, now=time.time, pause=time.sleep):
+    """One writer at a time for a page."""
     lock = Path(f'{path}.lock')
     lock.parent.mkdir(parents=True, exist_ok=True)
-    end = time.time() + patience
-    while not _take(lock):
-        if time.time() > end:
+    end = now() + patience
+    while not (token := locks.take(lock, now)):
+        if now() > end:
             raise Refusal(f'{lock.name} is held by somebody else. Try again in a minute.')
-        time.sleep(.05)
+        pause(.05)
     try:
         yield
     finally:
-        # A lock that stays behind would shut everybody out for a minute.
-        with contextlib.suppress(OSError):
-            _patiently(lambda: lock.unlink(missing_ok=True))
+        locks.let_go(lock, token)
 
 
-def _take(lock):
+class Format(NamedTuple):
+    """What a page says, and how it is written. Both pure; `parse('')` is the empty page."""
+    parse: Callable
+    print: Callable
+
+
+TEXT = Format(str, str)
+
+
+def rows_of(path, parse):
+    """A page that is not there is empty. One that is there and cannot be read is never taken for an empty one."""
+    path = Path(path)
+    why = 'a page cannot be read, so nothing was changed'
     try:
-        os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
-        return True
-    except (FileExistsError, PermissionError):
-        with contextlib.suppress(OSError):
-            if time.time() - lock.stat().st_mtime > LOCK_IS_DEAD:
-                lock.unlink()
-        return False
+        text = _patiently(lambda: path.read_text(encoding='utf-8-sig'))
+    except FileNotFoundError:
+        text = ''
+    except (OSError, UnicodeError) as fault:
+        raise Refusal(f'{why}: {path}') from fault
+    try:
+        return parse(text.replace('\r\n', '\n'))
+    except Exception as fault:
+        said = str(fault).rstrip('.') if isinstance(fault, Refusal) else why
+        raise Refusal(f'{said}: {path}') from fault
 
 
-def rewrite(path, change):
-    """Read a page, change its text, write it back, with nobody in between."""
-    with alone(path):
-        text = change(read(path))
-        write(path, text)
-    return text
+def change_page(path, format, change, **waits):
+    """Read a page, change what it says, write it back, with nobody in between. `change` gives back what shall stand
+    there; the very thing it was given: nothing is written. The site's twin: `changePage` in site/server/store/."""
+    with alone(path, **waits):
+        rows = rows_of(path, format.parse)
+        changed = change(rows)
+        if changed is not rows:
+            write(path, format.print(changed))
+    return changed
 
 
 def mark(path):

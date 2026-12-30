@@ -1,8 +1,8 @@
 import { pages } from '../../shared/folders.ts';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Green, OpResult, TimelineOp } from '../../shared/types.ts';
-import { locked, writeWhole } from './atomic.ts';
+import { changePage, type Format } from '../store/page.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readNotes } from '../read/notes.ts';
 import { read } from '../read/studio-disk.ts';
@@ -21,26 +21,30 @@ export function lightOn(root: string, id: string): Green | undefined {
 }
 
 /** The order and the lengths stand in the crew's own pages then. A green light is a word of the patron: it goes to their notes. */
-function withoutTimeline(root: string, op: TimelineOp): OpResult {
+async function withoutTimeline(root: string, op: TimelineOp): Promise<OpResult> {
   if (op.op !== 'green') throw new Refused('the crew keeps the order and the lengths in the pages of each scene: write them a note');
   if (op.value !== null && !(op.value in GREEN_WORDS)) throw new Refused('green is yes, later or no');
-  if (op.value !== null) addNote(root, { id: op.id, words: GREEN_WORDS[op.value] });
+  if (op.value !== null) await addNote(root, { id: op.id, words: GREEN_WORDS[op.value] });
   return { id: op.id, inverse: { op: 'green', id: op.id, value: null } };
 }
 
-/** Read fresh, change one thing, write the whole file. Fields this program does not know are kept. */
-export function changeTimeline(root: string, op: TimelineOp): OpResult {
-  if (!hasTimeline(root)) return withoutTimeline(root, op);
-  const path = join(root, pages.timeline);
-  return locked(path, () => {
-    let json: unknown;
-    try {
-      json = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''));
-    } catch {
+const TIMELINE: Format<Record<string, unknown>> = {
+  parse(text) {
+    try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch {
       throw new Refused('timeline.json could not be read, so nothing was changed');
     }
-    const result = applyOp(json as Record<string, unknown>, op);
-    writeWhole(path, `${JSON.stringify(json, null, 1)}\n`);
-    return result;
+  },
+  print: (json) => `${JSON.stringify(json, null, 1)}\n`,
+};
+
+/** Read fresh, change one thing, write the whole file. Fields this program does not know are kept. */
+export async function changeTimeline(root: string, op: TimelineOp): Promise<OpResult> {
+  if (!hasTimeline(root)) return withoutTimeline(root, op);
+  let result!: OpResult;
+  await changePage(join(root, pages.timeline), TIMELINE, (json) => {
+    const next = { ...json };
+    result = applyOp(next, op);
+    return next;
   });
+  return result;
 }

@@ -1,7 +1,7 @@
 /** The list of models as the site keeps it: asked for once a day, and shown from this disk meanwhile. */
 import { readFileSync } from 'node:fs';
 import type { Models } from '../../shared/models.ts';
-import { writeWhole } from '../write/atomic.ts';
+import { writeWhole } from '../store/whole.ts';
 import type { Asked } from './ask-models.ts';
 import { gridIn } from './grid.ts';
 import { ownFile } from './keep.ts';

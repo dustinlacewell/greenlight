@@ -9,7 +9,7 @@ import type { Frames } from '../media/frame.ts';
 import { liesIn } from '../model/made-sheet.ts';
 import type { Sounds } from '../media/sound.ts';
 import { takeAnswer } from '../write/answer.ts';
-import { oneAtATime, once } from '../write/once.ts';
+import { oneAtATime, once } from '../store/once.ts';
 import { arrivedData, pictureIds, takePicture } from '../write/pictures.ts';
 import { sizeOf } from '../read/made-disk.ts';
 import { strip } from '../read/stranger-strip.ts';
@@ -122,11 +122,11 @@ async function folder(file: unknown, ctx: Ctx, home: boolean): Promise<object> {
 }
 
 async function change(path: string, data: any, ctx: Ctx): Promise<unknown> {
-  if (path === '/api/op') {
-    if (data.op === 'green') closeGreenNotes(ctx.root, data.id);
+  if (path === '/api/op') return oneAtATime(async () => {
+    if (data.op === 'green') await closeGreenNotes(ctx.root, data.id);
     return changeTimeline(ctx.root, data);
-  }
-  if (path === '/api/note') return once(ctx.root, data.try, () => void addNote(ctx.root, data));
+  });
+  if (path === '/api/note') return once(ctx.root, data.try, async () => { await addNote(ctx.root, data); });
   if (path === '/api/comment') return once(ctx.root, data.try, () => addComment(ctx.root, data));
   if (path === '/api/read') return oneAtATime(() => markRead(ctx.root, data));
   if (path === '/api/verdict') return once(ctx.root, data.try, () => giveVerdict(ctx.root, data));

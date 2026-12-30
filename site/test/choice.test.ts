@@ -37,33 +37,33 @@ describe('options of one shot', () => {
     expect(state.waiting.filter((w) => w.thing === 'quay-gate')).toEqual([]);
     expect(state.choices).toHaveLength(1);
   });
-  it('a pick is a note and never a verdict', () => {
+  it('a pick is a note and never a verdict', async () => {
     const before = assemble(f.root).entries.filter((e) => e.kind === 'patron' && !e.note).length;
-    addNote(f.root, { id: 'quay-gate', words: pickedLine(2, 3, 'the rock\n'), file: `${DIR}/b.mp4`, named: true }, new Date(2026, 11, 26, 19, 40));
+    await addNote(f.root, { id: 'quay-gate', words: pickedLine(2, 3, 'the rock\n'), file: `${DIR}/b.mp4`, named: true }, new Date(2026, 11, 26, 19, 40));
     expect(readFileSync(join(f.root, 'studio/vision/notes.md'), 'utf8'))
       .toContain(`19:40 | quay-gate | Picked option 2 of 3: the rock [on \`${DIR}/b.mp4\`]`);
     expect(assemble(f.root).entries.filter((e) => e.kind === 'patron' && !e.note).length).toBe(before);
   });
-  it('"none of these" takes the row away, and taking it back returns it', () => {
+  it('"none of these" takes the row away, and taking it back returns it', async () => {
     pick('');
     const rows = () => assemble(f.root).waiting.filter((w) => w.type === 'choice').length;
     const note = (words: string, minute: number) => addNote(f.root, { id: 'quay-gate', words }, new Date(2026, 11, 26, 19, minute));
-    note(noneLine(3, ''), 41);
+    await note(noneLine(3, ''), 41);
     expect(rows()).toBe(0);
-    note(tookBackLine(noneLine(3, '')), 42);
-    note(tookBackLine(pickedLine(2, 3, 'the rock')), 43);
+    await note(tookBackLine(noneLine(3, '')), 42);
+    await note(tookBackLine(pickedLine(2, 3, 'the rock')), 43);
     expect(rows()).toBe(1);
-    note(noneLine(3, 'all too dark'), 44);
+    await note(noneLine(3, 'all too dark'), 44);
     expect(rows()).toBe(0);
   });
-  it('two kept of three take the row away as well', () => {
+  it('two kept of three take the row away as well', async () => {
     const rows = () => assemble(f.root).waiting.filter((w) => w.type === 'choice').length;
     const note = (words: string, minute: number) => addNote(f.root, { id: 'quay-gate', words }, new Date(2026, 11, 26, 19, minute));
-    note(tookBackLine(noneLine(3, 'all too dark')), 45);
-    note('Picked options 1 and 3 of 3: these are best', 46);
+    await note(tookBackLine(noneLine(3, 'all too dark')), 45);
+    await note('Picked options 1 and 3 of 3: these are best', 46);
     expect(rows()).toBe(0);
     expect(assemble(f.root).choices[0]).toMatchObject({ refused: false, several: true });
-    note(tookBackLine('Picked options 1 and 3 of 3: these are best'), 47);
+    await note(tookBackLine('Picked options 1 and 3 of 3: these are best'), 47);
     expect(rows()).toBe(1);
   });
   it('a "none" said before the options were shown does not count for them', () => {

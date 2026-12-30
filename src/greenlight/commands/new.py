@@ -10,7 +10,7 @@ import re
 from greenlight.commands._forms import AREA, DEPARTMENT, IDEA, MASTER, STOCK, TALK, WAY, WON
 from greenlight.core import way
 from greenlight.core.pages import one_line
-from greenlight.disk import Refusal, read, rewrite, write
+from greenlight.disk import TEXT, Refusal, change_page, read, write
 
 
 def arguments(parser):
@@ -40,7 +40,7 @@ def area(production, name, sentence):
             lay(production.won(name), WON.format(name=name))]
     order = way.areas(read(production.the_work))
     if name not in [a for a, _ in order]:
-        rewrite(production.the_work, lambda text: with_area(text, len(order), name, sentence))
+        change_page(production.the_work, TEXT, lambda text: with_area(text, len(order), name, sentence))
         made.append(production.the_work)
     return made
 
@@ -72,7 +72,7 @@ def piece(production, name, sentence):
         if any(p.piece == piece_name for p in way.pieces(text)):
             return text
         return way.with_piece(text, row) or text.rstrip('\n') + '\n\n| ' + ' | '.join(way.HEADINGS) + f' |\n|---|---|---|---|---|\n{row}\n'
-    rewrite(production.way(area_name), added)
+    change_page(production.way(area_name), TEXT, added)
     return made + [production.way(area_name)]
 
 

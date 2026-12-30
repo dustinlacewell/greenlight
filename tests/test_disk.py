@@ -6,17 +6,17 @@ import unittest
 from pathlib import Path
 
 import studio
-from greenlight.disk import Refusal, alone, append_line, mark, read, rewrite, write
+from greenlight.disk import TEXT, Format, Refusal, alone, append_line, change_page, mark, read, write
 
 MANY = 40
 WRITER = '''
 import sys
 sys.path.insert(0, sys.argv[1])
-from greenlight.disk import append_line, rewrite
+from greenlight.disk import TEXT, append_line, change_page
 name, page, log = sys.argv[2:]
 for k in range(%d):
     append_line(log, f"{name} {k}\\n")
-    rewrite(page, lambda text: text + f"{name} {k}\\n")
+    change_page(page, TEXT, lambda text: text + f"{name} {k}\\n")
 ''' % MANY
 
 
@@ -51,13 +51,38 @@ class Disk(unittest.TestCase):
         self.assertEqual([p.wait(60) for p in running], [0] * 8)
         self.assertEqual(sorted(read(log).split('\n')[:-1]), sorted(f'{n} {k}' for n in 'abcdefgh' for k in range(5 * MANY)))
 
+    def test_a_held_page_is_waited_for_and_not_written(self):
+        page, lock = self.top / 'page.md', self.top / 'page.md.lock'
+        write(page, 'whole\n')
+        lock.write_text('another program', encoding='utf-8')
+        waited = []
+
+        def pause(_):
+            waited.append(read(page))
+            lock.unlink()
+        change_page(page, TEXT, lambda text: text + 'and on\n', pause=pause)
+        self.assertEqual(waited, ['whole\n'])
+        self.assertEqual(read(page), 'whole\nand on\n')
+
+    def test_a_missing_page_is_empty_and_a_broken_one_is_told(self):
+        rows = Format(lambda text: int(text or '0'), str)
+        page = self.top / 'count.md'
+        self.assertEqual(change_page(page, rows, lambda n: n + 1), 1)
+        self.assertEqual(read(page), '1')
+        for broken in (b'one', b'\xff\xfe1'):
+            page.write_bytes(broken)
+            with self.assertRaisesRegex(Refusal, 'count.md'):
+                change_page(page, rows, lambda n: n + 1)
+            self.assertEqual(page.read_bytes(), broken)
+        self.assertFalse((self.top / 'count.md.lock').exists())
+
     def test_a_page_that_fails_stays_as_it_was(self):
         page = self.top / 'page.md'
         write(page, 'whole\n')
         with self.assertRaises(ZeroDivisionError):
-            rewrite(page, lambda text: 1 / 0)
+            change_page(page, TEXT, lambda text: 1 / 0)
         self.assertEqual(read(page), 'whole\n')
-        rewrite(page, lambda text: text + 'and on\n')
+        change_page(page, TEXT, lambda text: text + 'and on\n')
         self.assertEqual(read(page), 'whole\nand on\n')
 
     def test_a_locked_page_is_waited_for_and_then_refused(self):

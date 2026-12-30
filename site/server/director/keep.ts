@@ -3,7 +3,7 @@ import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync
 import { dirname, join } from 'node:path';
 import type { Said } from '../../shared/director.ts';
 import { DIR } from '../../shared/folders.ts';
-import { writeWhole } from '../write/atomic.ts';
+import { writeWhole } from '../store/whole.ts';
 import { lineOf, readTalk, unanswered } from './talk.ts';
 
 export const talkFile = (): string => `${DIR.record}/director.jsonl`;

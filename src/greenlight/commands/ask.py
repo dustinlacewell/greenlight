@@ -8,7 +8,7 @@ import secrets
 
 from greenlight.core import notes, verdicts
 from greenlight.core.pages import one_line, top
-from greenlight.disk import Refusal, read, rewrite
+from greenlight.disk import TEXT, Refusal, change_page, read
 
 TITLE = top('questions put to the patron, newest first, each with their answer', 'argued', 'recorded', 'written by greenlight as it happened', 'Questions')
 
@@ -32,5 +32,5 @@ def run(production, args):
     about = args.about if args.about == 'film' else production.place(args.about)
     picture = production.file(args.picture)[1] if args.picture else ''
     entry = notes.question(production.now(), secrets.token_hex(4), *map(one_line, (args.question, args.first, args.second)), args.pick, about, picture)
-    rewrite(production.questions, lambda text: verdicts.put_on_top(text or TITLE, entry))
+    change_page(production.questions, TEXT, lambda text: verdicts.put_on_top(text or TITLE, entry))
     print(f'It lies before {production.patron}. Go on with your own pick until they answer.')

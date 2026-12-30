@@ -5,7 +5,7 @@ from typing import Callable
 from greenlight.commands.look_back import open_lines as asked_of_departments
 from greenlight.core import lookbacks, notes, verdicts
 from greenlight.core.signs import sign
-from greenlight.disk import Refusal, read, rewrite
+from greenlight.disk import TEXT, Refusal, change_page, read
 
 
 @dataclass
@@ -28,7 +28,7 @@ def replace_line(page, old, new):
         if old not in text:
             raise Refusal('The line changed in the meantime. Look again: greenlight answer')
         return text.replace(old, new, 1)
-    rewrite(page, change)
+    change_page(page, TEXT, change)
 
 
 def of_notes(production):
@@ -45,7 +45,7 @@ def of_verdicts(production):
             v = verdicts.parse(block)
             if v and not v.came_of_it and production.counts(v.at):
                 yield Open('verdict', sign(block), f'{v.grade} "{v.words}" {v.work} ({v.at})',
-                           lambda words, page=page, block=block: rewrite(page, lambda text: verdicts.with_answer(text, block, words, production.now())))
+                           lambda words, page=page, block=block: change_page(page, TEXT, lambda text: verdicts.with_answer(text, block, words, production.now())))
 
 
 def of_departments(production):
