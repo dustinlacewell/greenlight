@@ -6,7 +6,7 @@
  *   POST /api/director/account-check    { folder }         -> Checked    some seconds
  *   POST /api/director/account-add      { name, folder }   -> Accounts
  *   POST /api/director/account-add      { name, outside: { journal? } }   a director from outside; `journal`: a file
- *   POST /api/director/account-rename   { id, name }       -> Accounts
+ *   POST /api/director/account-change   { id, name, journal? }   -> Accounts   `journal`: of one from outside; empty takes it away
  *   POST /api/director/account-remove   { id }             -> Accounts   only leaves the list; its folder stays as it is
  *   POST /api/director/account-use      { id }             -> Accounts   answers at once; the makers are wound down first
  *   POST /api/director/account-stay     {}                 -> Accounts   takes a switch back, until the move begins

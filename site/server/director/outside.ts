@@ -6,7 +6,7 @@
 import { readFileSync, rmSync, statSync } from 'node:fs';
 import { appendLine } from '../../../core/store/append.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
-import { askedIn, mailIn, OUTSIDE, readIn, signIn, spokenIn, type From, type Mail, type ReadSoFar, type Sign } from '../../../core/formats/outside.ts';
+import { askedIn, mailIn, OUTSIDE, outsideIn, readIn, signIn, spokenIn, type From, type Mail, type ReadSoFar, type Sign } from '../../../core/formats/outside.ts';
 import { mailboxIn } from '../../../core/outside.ts';
 import { isAway, latest } from '../../../core/rules/outside.ts';
 import { linesAfter } from '../base/lines-after.ts';
@@ -60,7 +60,16 @@ export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; 
   }
 
   const makers = makersOutside(endedIn(folder), now);
-  const journal = noted ? journalAt(noted, { root: folder, makers, now }) : undefined;
+  const follow = (file: string | undefined) => (file ? journalAt(file, { root: folder, makers, now }) : undefined);
+  let [file, journal, chosen] = [noted, follow(noted), changed(path('account'))];
+  /** Its account can be given another journal while it directs. */
+  function followNew(): void {
+    const mark = changed(path('account'));
+    if (mark === chosen) return;
+    chosen = mark;
+    const mine = outsideIn(text(path('account')));
+    if (mine && mine.journal !== file) [file, journal] = [mine.journal, follow(mine.journal)];
+  }
   /** a turn is open: something was sent, or it began to speak by itself, and its end was not told yet */
   let open = !sign().idle || sign().got < last;
   /** the page was told that it works, and not yet that it rests: it can go on after its last words */
@@ -83,6 +92,7 @@ export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; 
   }
   /** The sign is read first and heard last: the command writes the words before the sign that the turn is over. */
   function listen(): void {
+    followNew();
     const mark = changed(path('sign'));
     const mine = sign();
     const { at, idle, out } = mine;

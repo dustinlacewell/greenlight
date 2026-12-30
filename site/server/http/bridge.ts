@@ -48,6 +48,14 @@ function notes(root: string, after: number, limit: number): object {
   return { notes: now.map(note(root)), more: newer.length > now.length };
 }
 
+/** `waits`: what the patron wrote and it did not name as read, for the bridge to say beneath whatever it answers. The hour and the like can wait. */
+function newest(root: string): object {
+  const box = mailbox(root);
+  const { got } = box.sign();
+  const theirs = readInUse(root).outside ? box.mail().filter((one) => one.n > got && one.by === 'patron') : [];
+  return { latest: box.latest(), ...(theirs.length ? { waits: { count: theirs.length, since: new Date(theirs[0].at).toISOString(), after: got } } : {}) };
+}
+
 async function say(root: string, data: any): Promise<object> {
   if (production.readonly) throw new Refused('Nothing was sent: nothing may be changed here');
   const { id, outside } = readInUse(root);
@@ -65,7 +73,7 @@ export async function bridge(req: IncomingMessage, res: ServerResponse, url: URL
   const what = `${req.method} ${url.pathname.slice(PATH.length)}`;
   const asked = url.searchParams;
   try {
-    if (what === 'GET latest') return void send.json(req, res, { latest: mailbox(root).latest() });
+    if (what === 'GET latest') return void send.json(req, res, newest(root));
     if (what === 'GET notes') return void send.json(req, res, notes(root, whole(asked.get('after'), 0), whole(asked.get('limit'), NOTES)));
     if (what === 'POST messages') return void send.json(req, res, await say(root, await body(req, 200_000)));
     send.json(req, res, { error: 'no such door' }, 404);

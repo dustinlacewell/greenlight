@@ -47,11 +47,12 @@ A program on this computer can carry words for such a director and look for new 
 
 | call | answer |
 |---|---|
-| `GET /latest` | `{"latest": 13}`: the number of the newest thing for the director; its own messages have none |
+| `GET /latest` | `{"latest": 13}`: the number of the newest thing for the director; its own messages have none. While words of the owner wait, also `"waits": {"count": 2, "since", "after": 11}` |
 | `GET /notes?after=12&limit=50` | `{"notes": [{"id", "at", "by", "text", "about"?, "file"?, "second"?, "attachments"?}], "more": false}`, the oldest first, 200 at most; paths are whole |
 | `POST /messages` with `{"text", "files", "reply_to"}` | `{"id"}`: the same deed as `greenlight talk say` |
 
 - **The numbers** are those of `--got`. `/latest` changes nothing; `/notes` says that the director is awake, and nothing more. `reply_to` says that everything up to that number was read, and ends the turn if nothing newer waits. A message without it leaves the turn as it is.
+- **`waits`** is for the bridge to say beneath the answer of each call it carries, as `greenlight` does for a maker: so a director who is deep in work or waits for its makers sees that somebody speaks to it. It holds until the words are named as read.
 - **Files** that the text does not name are added below it. A picture, a film or a sound from outside of the production is copied into the marks folder; any other file from there is refused, and so is one that does not exist.
 - **While Claude Code directs**, the first two answer and a message is refused.
 - **No login**, so nobody passes but a program on this computer: refused are a line from another machine, another `Host` than 127.0.0.1 or localhost with the site's port, any header of a proxy, any `Origin`, any browser, a message that is not `application/json`, and every call where the site has a password. A refusal is `{"error": "one sentence"}` with 400 or 403.
@@ -70,15 +71,15 @@ The account can name a file in which the program of that director notes each of 
 - **Not shown:** `greenlight talk`, `read_notes`, `post_message`, and what was noted before the site began to listen.
 - **After the last words** of a turn a new step means that it goes on: the page shows work until two minutes after the last one. `read_command` alone begins none.
 - **A start without an end** counts as over when another one begins ten minutes later.
-- The file may be missing, be cut or be begun anew. **It is never copied:** a command can hold something private. A step is masked like any other, and the last word of a summary that was cut is left out.
+- The file may be missing, be cut or be begun anew, and the account can be given another one at any time, also while it directs. **It is never copied:** a command can hold something private. A step is masked like any other, and the last word of a summary that was cut is left out.
 
 ## Its makers
 
-Its program does not tell who works for it. A maker is known by its commands in the journal: `greenlight begin JOB …`, or `GREENLIGHT_ME=JOB` in the command itself, which must stand in each command where each has a shell of its own.
+Its program does not tell who works for it. A maker is known by its calls in the journal: `greenlight begin JOB …`, or `GREENLIGHT_ME=JOB` in the command itself. A call without a name, such as reading a file, is counted to the maker at work whose job a file or folder in it is called after, like `cache/crane-wind/still.png`; where two are named, or none, it is the director's. So let each maker work in folders that bear the name of its job.
 
 - **From its first command on** it stands in the panel under the departments [it began with](begun.md), with what it did last. Pressed, it opens with its steps.
 - **Until** it hands in, [sleeps](feed.md), or was not heard for fifteen minutes. Its next command brings it back.
-- **Its steps** are no steps of the director, and the director rests while only its makers work. A call without the name of the job, such as reading a file, cannot be told from the director's own.
+- **Its steps** are no steps of the director, and the director rests while only its makers work.
 - **Stop** on a maker is a line in the mailbox: the director stops it.
 - When the site starts anew, the makers are read from the end of the journal.
 

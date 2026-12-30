@@ -85,7 +85,7 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
     if (what === 'check') return accounts.check(data.folder);
     if (what === 'add' && data.outside) accounts.addOutside(data.name, data.outside.journal);
     else if (what === 'add') accounts.add(data.name, data.folder);
-    else if (what === 'rename') accounts.rename(data.id, data.name);
+    else if (what === 'change') accounts.change(data.id, data);
     else if (what === 'remove') accounts.remove(data.id, now());
     else if (what === 'use') {
       const { id, folder, outside } = inUseOf(accounts.ready(data.id));

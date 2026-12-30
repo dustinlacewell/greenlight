@@ -83,7 +83,7 @@ describe('the list', () => {
     expect(await one.check(second)).toEqual({ answer: 'on-list', folder: '~/second', name: 'Second' });
     for (const [name, folder] of [['Again', second], ['second', '~/new'], ['', '~/new'], ['x'.repeat(41), '~/new'], ['P', '~/pictures'], ['N', '~/nowhere'], ['R', 'new']]) expect(() => one.add(name, folder)).toThrow();
     const [, added] = one.all({}).accounts;
-    one.rename(added.id, ' Other  one ');
+    one.change(added.id, { name: ' Other  one ' });
     expect(readList(f.root)).toEqual([{ id: STANDARD, name: 'Standard' }, { id: added.id, name: 'Other one', folder: second }]);
     await soon(() => expect(one.all({}).accounts[1]).toMatchObject({ state: 'signed-out', command: expect.any(String) }));
     rmSync(second, { recursive: true });

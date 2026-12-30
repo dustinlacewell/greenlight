@@ -16,7 +16,7 @@ import type { Heard, Order, Runner } from '../server/director/runner.ts';
 import { wasAsked } from '../server/write/outside.ts';
 import { stepsIn } from '../server/director/steps-file.ts';
 import { atWorkIn } from '../server/at-work/now.ts';
-import { jobOf, unnamed } from '../server/director/makers-outside.ts';
+import { jobIn, jobOf, unnamed } from '../server/director/makers-outside.ts';
 import { stepsOf } from '../server/director/steps-file.ts';
 import { pages } from '../shared/folders.ts';
 import { nowWords } from '../src/director/rows.ts';
@@ -296,6 +296,19 @@ describe('what it does', () => {
   });
 });
 
+it('can be given its journal while it directs', async () => {
+  const h = house();
+  h.list.addOutside('Ada');
+  await h.choose();
+  h.begins('a', 'one');
+  await later();
+  expect(h.steps()).toEqual([]);
+  h.list.change(readInUse(h.root).id, { name: 'Ada', journal: h.noted });
+  await later();
+  h.begins('b', 'two');
+  await soon(() => expect(h.steps()).toEqual(['Running: two ...']));
+});
+
 describe('its makers', () => {
   const BEGUN = '- 2027-03-02 14:10 | crane-wind | harbour/first-boat | motion sound\n- 2027-03-02 14:10 | wind | - | sound\n';
   async function atWork() {
@@ -337,6 +350,22 @@ describe('its makers', () => {
       .toEqual(['Crane wind', 'crane-wind', undefined, ['Running greenlight begin crane-wind', 'Running: python render.py']]);
     expect([h.panel.stepOf('crane-wind', 'j-b')?.asked]).toEqual(['GREENLIGHT_ME=crane-wind python render.py']);
     expect(() => h.panel.stepOf('crane-wind', 'j-c')).toThrow('nothing is kept');
+  });
+
+  it('are known by the places of their name where a call bears none', async () => {
+    const both = ['crane-wind', 'wind'];
+    expect(['P:/a/cache/crane-wind/still.png', 'cache\\_wind\\0001.png', 'cat cache/crane-wind/a.md cache/crane-wind/b.md', 'python wind.py', 'cat cache/wind/a cache/crane-wind/a', 'cat cache/winds/a', 'git log'].map((words) => jobIn(words, both)))
+      .toEqual(['crane-wind', 'wind', 'crane-wind', 'wind', undefined, undefined, undefined]);
+    const h = await atWork();
+    h.begins('a', 'cache/crane-wind/still.png', 'read_file');
+    await soon(() => expect(h.steps()).toHaveLength(1));
+    expect(h.row()).toEqual([]);
+    h.begins('b', 'greenlight begin crane-wind harbour/first-boat motion');
+    h.begins('c', 'cache/crane-wind/still.png', 'read_file');
+    h.begins('d', 'GREENLIGHT_ME=director cat cache/crane-wind/notes.md');
+    await soon(() => expect(h.panel.agent(h.now(), 'crane-wind').items).toHaveLength(2));
+    await soon(() => expect(h.talks()).toHaveLength(2));
+    expect(h.row()[0][2]).toContain('still.png');
   });
 
   it('are gone when they hand in, sleep or fall silent, and come back with their next command', async () => {
@@ -508,8 +537,14 @@ describe('the account', () => {
     await later(5);
     expect(asked).toBe(1);
     await h.choose();
-    list.rename(readInUse(h.root).id, 'Lovelace');
+    const { id } = readInUse(h.root);
+    list.change(id, { name: 'Lovelace' });
     expect(readInUse(h.root).outside).toEqual({ name: 'Lovelace', journal: join(h.root, 'log.jsonl') });
+    expect(() => list.change(id, { name: 'Lovelace', journal: 'log.jsonl' })).toThrow('not a whole path');
+    list.change(id, { name: 'Lovelace', journal: join(h.root, 'other.jsonl') });
+    expect([readInUse(h.root).outside?.journal, list.one(id).outside]).toEqual([join(h.root, 'other.jsonl'), { journal: join(h.root, 'other.jsonl') }]);
+    list.change(id, { name: 'Lovelace', journal: '' });
+    expect([readInUse(h.root).outside, list.one(id).outside]).toEqual([{ name: 'Lovelace' }, {}]);
     expect(() => list.remove(readInUse(h.root).id, h.now())).toThrow('Switch to another one first');
   });
 });

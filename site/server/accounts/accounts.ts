@@ -74,6 +74,14 @@ export function accountsOf({ root, ask, now = Date.now, home = homedir(), env = 
     if (readList(root).some((a) => a.id !== id && a.name.toLowerCase() === name.toLowerCase())) throw new Refused('another account has that name');
     return name;
   }
+  /** The file in which the program of one from outside writes down each call; without one the page shows none. It need not be there yet. */
+  function journalIn(typed: unknown): { journal?: string } {
+    if (typeof typed !== 'string' || !typed.trim()) return {};
+    const journal = cleaned(typed, home);
+    if (!journal) throw new Refused('that is not a whole path to a file');
+    if (isFolder(journal)) throw new Refused('that is a folder. Name the file of the journal');
+    return { journal };
+  }
   /** What can be seen without asking Claude Code. */
   function atPlace(typed: unknown): { answer: Checked['answer']; folder: string; name?: string } {
     const folder = typeof typed === 'string' ? cleaned(typed, home) : undefined;
@@ -100,20 +108,16 @@ export function accountsOf({ root, ask, now = Date.now, home = homedir(), env = 
       writeList(root, [...readList(root), fresh]);
       void look(fresh);
     },
-    /** `journal`: the file in which its own program writes down each call; without one the page shows none. It need not be there yet. */
     addOutside(name: unknown, journal?: unknown): void {
-      const file = typeof journal === 'string' && journal.trim() ? cleaned(journal, home) : undefined;
-      if (journal && !file) throw new Refused('that is not a whole path to a file');
-      if (file && isFolder(file)) throw new Refused('that is a folder. Name the file of the journal');
-      writeList(root, [...readList(root), { id: `a-${randomBytes(4).toString('hex')}`, name: nameIn(name), outside: file ? { journal: file } : {} }]);
+      writeList(root, [...readList(root), { id: `a-${randomBytes(4).toString('hex')}`, name: nameIn(name), outside: journalIn(journal) }]);
     },
-    rename(id: unknown, name: unknown): void {
-      const { id: mine } = one(id);
-      const right = nameIn(name, mine);
-      writeList(root, readList(root).map((a) => (a.id === mine ? { ...a, name: right } : a)));
-      // Its name stands with the one in use too, for those who have no list.
-      const now = readInUse(root);
-      if (now.id === mine && now.outside) writeInUse(root, { ...now, outside: { ...now.outside, name: right } });
+    /** `journal`: of one from outside; left out, it stays as it is, and empty, there is none any more. */
+    change(id: unknown, { name, journal }: { name: unknown; journal?: unknown }): void {
+      const { id: mine, outside } = one(id);
+      const next = { name: nameIn(name, mine), ...(outside ? { outside: journal === undefined ? outside : journalIn(journal) } : {}) };
+      writeList(root, readList(root).map((a) => (a.id === mine ? { ...a, ...next } : a)));
+      // Both stand with the one in use too, for those who have no list.
+      if (next.outside && readInUse(root).id === mine) writeInUse(root, { id: mine, outside: { name: next.name, ...next.outside } });
     },
     remove(id: unknown, standing: Pick<Standing, 'account'>): void {
       const { id: mine } = one(id);

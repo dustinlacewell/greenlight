@@ -55,7 +55,8 @@ describe('what waits', () => {
     // Anybody can cause that one.
     expect(existsSync(own('outside/asked.json'))).toBe(false);
     const before = mailbox(f.root).sign();
-    expect((await ask('latest')).body).toEqual({ latest: 2 });
+    // The words of the patron wait; the hour is no reason to be called out of one's work.
+    expect((await ask('latest')).body).toEqual({ latest: 2, waits: { count: 1, since: expect.stringMatching(/Z$/), after: 0 } });
     expect((await ask('notes?after=0&limit=1')).body).toEqual({ more: true, notes: [{
       id: 1, at: expect.stringMatching(/^\d{4}-\d\d-\d\dT.*Z$/), by: 'the patron', text: 'Show me the door', about: 'opening/quay-gate', file: join(f.root, PICTURE), second: 2.5, attachments: [join(f.root, 'studio/a.png')],
     }] });
@@ -63,8 +64,9 @@ describe('what waits', () => {
     expect(mailbox(f.root).sign()).toEqual(before);
     expect(existsSync(own('outside/asked.json'))).toBe(true);
     await post({ text: 'One of my own' });
-    expect((await ask('latest')).body).toEqual({ latest: 2 });
+    expect((await ask('latest')).body).toMatchObject({ latest: 2, waits: { count: 1 } });
     await runs();
+    await post({ text: 'Here it is', reply_to: 1 });
     expect((await ask('latest')).body).toEqual({ latest: 2 });
     // Another one takes over: its mail begins behind the numbers of the one before.
     session.end();

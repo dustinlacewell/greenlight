@@ -45,6 +45,9 @@ export const isTalk = ({ tool, summary }: Pick<Began, 'tool' | 'summary'>): bool
 /** The maker whose command it is; missing: the director's own. */
 const makerOf = ({ tool, summary }: Began): string | undefined => (TOOLS[tool]?.[1] === 'command' ? jobOf(named(summary)) : undefined);
 
+/** It says itself that it is the director's. */
+const isDirectors = ({ summary }: Began): boolean => /\bGREENLIGHT_ME["']?\s*[=:]\s*["']?director\b/.test(summary);
+
 /** So long is a summary at most. Where it was cut, its last word may be half a key, which nothing would know for one. */
 const CUT = 400;
 const shown = (summary: string): string => masked(summary.length >= CUT ? summary.replace(/\S*$/, '…') : summary);
@@ -71,10 +74,16 @@ export function journalAt(path: string, { root, makers, now = Date.now }: { root
   let [at, which, newest] = [before.at, ino, 0];
   let last = { began: 0, over: 0 };
 
+  /** A call without a name is told by the places in it. */
+  function stepBy(one: Began): ReturnType<typeof stepOf> {
+    const step = stepOf(one);
+    const by = step.by ?? (isDirectors(one) ? undefined : makers.ofPlace(one.summary));
+    return by ? { ...step, by } : step;
+  }
   const begins = (one: Began, { tool, input, by }: ReturnType<typeof stepOf>): void => { if (by) makers.begins(by, one.at, doing(tool, input, root)); };
   for (const one of notedIn(before.text)) {
     newest = Math.max(newest, one.at);
-    if (one.is === 'start' && !isTalk(one)) begins(one, stepOf(one));
+    if (one.is === 'start' && !isTalk(one)) begins(one, stepBy(one));
   }
 
   function added(): Noted[] {
@@ -106,7 +115,7 @@ export function journalAt(path: string, { root, makers, now = Date.now }: { root
         }
         for (const before of open.values()) if (one.at - before.at >= FALLEN) end(before.id, false, '(No answer came.)');
         if (isTalk(one)) continue;
-        const step = stepOf(one);
+        const step = stepBy(one);
         if (!step.by && rested !== undefined && (one.at <= rested || (one.tool === LOOKS_ON && !this.works(rested)))) continue;
         open.set(one.id, { ...one, by: step.by });
         begins(one, step);
