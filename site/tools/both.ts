@@ -103,14 +103,16 @@ function call(side: Side, { typed, env = {} }: Run): Promise<Said> {
 /** The copies lie in two folders: a path that begins with one of them is told as if it were the same. */
 function anywhere(side: Side, text: string): string {
   const { root } = copies[side];
-  const plain = looks(text.replace(/ @ [0-9a-f]{8,}\]/g, ' @ here]')); // ffmpeg tells a place in its memory
+  const known = text.replace(/ @ [0-9a-f]{8,}\]/g, ' @ here]') // ffmpeg tells a place in its memory
+    .replace(/\bq-[0-9a-f]{8}\b/g, 'q-SIGN'); // `ask` draws the name of a question by chance
+  const plain = looks(known);
   return [JSON.stringify(root).slice(1, -1), root, root.replaceAll('\\', '/')].reduce((out, path) => out.replaceAll(path, 'TOP'), plain);
 }
 
 /** A folder for one look has a name nobody can know before: it is told as LOOK, and the words that lie in it are told with it. */
 function looks(text: string): string {
-  const told = text.replace(/[^\s"'`]*[\\/]look-\w+[\\/]read-me\.txt/g, (file) => `LOOK/read-me.txt, which says <<\n${existsSync(file) ? readFileSync(file, 'utf8') : '(nothing)'}>>`);
-  return told.replace(/[^\s"'`]*[\\/]look-\w+[\\/]/g, 'LOOK/');
+  const told = text.replace(/[^\s"'`]*[\\/]look-\w{6,}[\\/]read-me\.txt/g, (file) => `LOOK/read-me.txt, which says <<\n${existsSync(file) ? readFileSync(file, 'utf8') : '(nothing)'}>>`);
+  return told.replace(/[^\s"'`]*[\\/]look-\w{6,}[\\/]/g, 'LOOK/');
 }
 
 // ---- what differs
