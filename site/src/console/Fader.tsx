@@ -1,6 +1,7 @@
 /**
  * A fader: a knob that rides in a groove, for time or loudness. It follows `value`; while a hand is on it, it follows the
  * hand. Something that runs, such as a film, moves it by `ref.move` without drawing the page anew.
+ * It is never marked like text: the browser would take the next pull for one that drags the marked text away.
  */
 import { useImperativeHandle, useRef, type Ref } from 'react';
 import { shareOf, stepped, valueAt } from './fader.ts';
@@ -47,7 +48,7 @@ export function Fader({ label, value = 0, most = 1, step, words, onMove, onHold,
   const hold = (held: boolean) => { if (now.current.held !== held) { now.current.held = held; box.current?.toggleAttribute('data-held', held); onHold?.(held); } };
   return (
     <div ref={box} className={`fader ${className}`} role="slider" tabIndex={disabled ? -1 : 0} aria-label={label} aria-disabled={disabled || undefined}
-      aria-valuemin={0} aria-valuemax={most} aria-valuenow={value} aria-valuetext={words(value)} style={{ '--at': shareOf(value, most) } as React.CSSProperties}
+      aria-valuemin={0} aria-valuemax={most} aria-valuenow={value} aria-valuetext={words(value)} style={{ '--at': shareOf(value, most), userSelect: 'none' } as React.CSSProperties} onDragStart={(e) => e.preventDefault()}
       onPointerDown={(e) => { if (disabled || e.button) return; e.currentTarget.setPointerCapture(e.pointerId); hold(true); follow(e); }}
       onPointerMove={(e) => { if (now.current.held) follow(e); }}
       onPointerUp={() => hold(false)} onPointerCancel={() => hold(false)} onLostPointerCapture={() => hold(false)}
