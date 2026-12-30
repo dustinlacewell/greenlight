@@ -9,8 +9,8 @@ import { readExtras, type Extras } from './extras.ts';
 import { DIR, useFolders, useOlder } from '../shared/folders.ts';
 import { type Folders } from '../../core/formats/folders.ts';
 import { readSettings as readFile } from '../../core/formats/settings.ts';
+import { above, SETTINGS as FILE } from '../../core/production.ts';
 
-export const FILE = 'greenlight.json';
 export const PORT = 8791;
 
 export interface Production {
@@ -49,10 +49,9 @@ export function findSettings(env: Env, from: string): { file?: string; root: str
     return { file, root: root || dirname(file) };
   }
   if (root) return existsSync(join(root, FILE)) ? { file: join(root, FILE), root } : { root };
-  for (let at = resolve(from); ; at = dirname(at)) {
-    if (existsSync(join(at, FILE))) return { file: join(at, FILE), root: at };
-    if (dirname(at) === at) throw new Error(`no ${FILE} here or above: start the site in a production, or name one in GREENLIGHT_PRODUCTION`);
-  }
+  const around = above(resolve(from));
+  if (!around) throw new Error(`no ${FILE} here or above: start the site in a production, or name one in GREENLIGHT_PRODUCTION`);
+  return { file: join(around, FILE), root: around };
 }
 
 const isPort = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) < 65_536;

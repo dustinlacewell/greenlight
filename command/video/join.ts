@@ -6,7 +6,7 @@ import { facts, ffmpeg, type Run } from './ffmpeg.ts';
 import { peak, room } from './loudness.ts';
 import { Refused } from '../../core/refused.ts';
 import { fixed } from '../../core/formats/numbers.ts';
-import { tidy } from './written.ts';
+import { tidy } from '../../core/formats/paths.ts';
 
 const RIGHT_COLOURS = ['-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv,format=yuv420p',
   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];

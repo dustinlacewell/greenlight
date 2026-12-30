@@ -2,16 +2,31 @@
  * What greenlight.json may say (docs/greenlight-json.md), and the one sentence for what neither half can use.
  * Its twin is src/greenlight/core/settings.py; cases/settings.json holds them to each other. Pure.
  */
-import { insidePath } from './folders.ts';
+import { FOLDERS, insidePath, type Folders } from './folders.ts';
 
-/** What is read of it here, once it is checked. A setting that is not written is not there. */
-export interface Settings {
-  name?: string;
-  patron?: string;
-  paths?: Record<string, string>;
+/** Every setting, as it is once each that was not written has its default. */
+export interface Whole {
+  name: string;
+  patron: string;
+  /** so many answers of somebody who knows nothing count as a first sight */
+  strangers: number;
+  /** from this time on the production keeps with greenlight; empty: always */
+  since: string;
+  week: { starts: string; ends: string; from: number; aim: number };
+  paths: Folders;
+  /** folders of an area that are no pieces */
+  not_pieces: string[];
+  talks: string[];
+  read_whole: string[];
+  find: { also: string[]; not: string[] };
+  also: { clock: Record<string, string>; show: string[] };
+  sweep: { days: number };
+}
+/** What is written there and was checked. A setting that is not written is not there. */
+export type Settings = { [K in keyof Whole]?: Whole[K] extends unknown[] | string | number ? Whole[K] : Partial<Whole[K]> } & {
   site?: { port?: number; youtube?: string; dailies?: string; older?: string[]; bets?: string };
   director?: { model?: string; read_whole?: string[]; asks?: boolean; hour?: string; hears?: boolean };
-}
+};
 export type Read = { settings: Settings } | { refused: string };
 
 /** `?`: empty has a meaning of its own. `name`: empty stands for the default. */
@@ -166,3 +181,10 @@ export function readSettings(text: string): Read {
   }
   return { settings: all as Settings };
 }
+
+const DEFAULTS: Omit<Whole, 'week' | 'paths' | 'find' | 'also' | 'sweep'> = { name: 'the film', patron: 'the patron', strangers: 3, since: '', not_pieces: [], talks: [], read_whole: [] };
+/** A group is filled up key by key. */
+export const withDefaults = (s: Settings): Whole => ({
+  ...DEFAULTS, ...s, week: { starts: '', ends: '', from: 0, aim: 96, ...s.week }, paths: { ...FOLDERS, ...s.paths },
+  find: { also: [], not: [], ...s.find }, also: { clock: {}, show: [], ...s.also }, sweep: { days: 2, ...s.sweep },
+});

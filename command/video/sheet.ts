@@ -4,7 +4,7 @@ import { mkdirSync, readdirSync } from 'node:fs';
 import { facts, ffmpeg, raw, type Run } from './ffmpeg.ts';
 import { Refused } from '../../core/refused.ts';
 import { fixed } from '../../core/formats/numbers.ts';
-import { slashed, under } from './written.ts';
+import { slashed, under } from '../../core/formats/paths.ts';
 
 const ACROSS = 4, DOWN = 3;
 const RATE = 8, WIDE = 24, HIGH = 10; // the small grey film in which changes are looked for

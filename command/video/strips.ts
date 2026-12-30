@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 
 import { facts, ffmpeg, type Run } from './ffmpeg.ts';
 import { fixed } from '../../core/formats/numbers.ts';
-import { under } from './written.ts';
+import { under } from '../../core/formats/paths.ts';
 
 export type Scene = [from: number, to: number];
 

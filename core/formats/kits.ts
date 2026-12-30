@@ -1,0 +1,69 @@
+/** A kit: parts for film making that somebody hands to another production (docs/formats/kits.md). Pure. */
+import { Refused } from '../refused.ts';
+import { isGroup } from './json.ts';
+import { unix, words } from './text.ts';
+
+/** `stock`: files and folders of the kit. `departments`: a department and a page of the kit for it. `leave`: what of them stays behind. */
+export interface Kit { name: string; what: string; version: string; stock: string[]; departments: { department: string; page: string }[]; leave: string[]; next: string }
+
+/** where a place in a production begins */
+export const HOMES = ['stock/', 'departments/'];
+/** the folder in the stock that remembers what each kit laid down */
+export const LISTS = 'kits';
+const NAME = /^[a-z0-9][a-z0-9-]*$/;
+const NOT_IN_NAMES = /[\\:*?"<>|]/;
+/** Windows takes these for machines, whatever follows the dot. */
+const DEVICES = /^(con|prn|aux|nul|com\d|lpt\d)(\.[^\n]*)?$/i;
+/** Signs that cannot be printed, or steer a window. */
+const HIDDEN = /[\p{C}\p{Zl}\p{Zp}]|(?! )\p{Zs}/u;
+
+/** The kit that kit.json describes. The refusal says what is wrong with it, and its sentence goes on after the name of the page. */
+export function readKit(text: string): Kit {
+  let given: unknown;
+  try { given = JSON.parse(unix(text)); } catch (e) { throw new Refused(`is not valid JSON: ${(e as Error).message}`); }
+  if (!isGroup(given)) throw new Refused('must hold one group: {"name": ..., "stock": [...]}');
+  const { name } = given;
+  const departments = given.departments || {};
+  if (typeof name !== 'string' || !NAME.test(name) || unfit(name)) throw new Refused('needs a `name` of small letters, digits and dashes. Every later version keeps it.');
+  if (!isGroup(departments)) throw new Refused('`departments` must be a group: {"camera": ["guides/camera.md"]}');
+  const kit: Kit = {
+    name, what: oneLine(given.what), version: oneLine(given.version), stock: paths(given, 'stock'),
+    departments: Object.keys(departments).flatMap((department) => paths(departments, department).map((page) => ({ department, page }))),
+    leave: listed(given, 'not'), next: oneLine(given.next),
+  };
+  if (!kit.stock.length && !kit.departments.length) throw new Refused('names nothing under `stock` or `departments`');
+  if (kit.stock.some((path) => path.split('/')[0].toLowerCase() === LISTS)) throw new Refused(`names \`${LISTS}\` under \`stock\`, and there the production keeps its lists of all kits`);
+  for (const { department, page } of kit.departments) {
+    if (!NAME.test(department)) throw new Refused(`\`${department}\` is no name of a department`);
+    if (!page.endsWith('.md')) throw new Refused(`gives ${page} to ${department}, and a handbook holds only pages that end with .md`);
+  }
+  return kit;
+}
+
+function listed(group: Record<string, unknown>, key: string): string[] {
+  const found = group[key] || [];
+  if (!Array.isArray(found) || !found.every((x) => typeof x === 'string' && x)) throw new Refused(`\`${key}\` must be a list of names: ["...", "..."]`);
+  return found;
+}
+/** The paths under a key, without a slash at the end, each fit to be used. */
+function paths(group: Record<string, unknown>, key: string): string[] {
+  const found = listed(group, key).map((p) => (p.endsWith('/') ? p.slice(0, -1) : p));
+  for (const path of found) {
+    const fault = unfit(path);
+    if (fault) throw new Refused(`names \`${printable(path)}\` under \`${key}\`, and that ${fault}`);
+  }
+  return found;
+}
+
+/** Why a path of a kit cannot be used, on whatever system; empty when it can. */
+export function unfit(path: string): string {
+  const parts = path.split('/');
+  if (path.startsWith('/') || parts.includes('..') || /^[A-Za-z]:/.test(path)) return 'leads out of the kit';
+  if (NOT_IN_NAMES.test(path) || HIDDEN.test(path)) return 'has a sign in it that not every system allows in a name; folders are parted by /';
+  if (parts.some((p) => !p || p.startsWith('.') || /[. ]$/.test(p) || DEVICES.test(p))) return 'has a part that is no name for a file or folder everywhere';
+  return '';
+}
+
+/** What a kit says of itself, on one line and without signs that steer a window. */
+const oneLine = (said: unknown): string => printable(words(said === undefined || said === null ? '' : String(said)).join(' '));
+export const printable = (said: string): string => [...said].map((c) => (HIDDEN.test(c) ? '?' : c)).join('');

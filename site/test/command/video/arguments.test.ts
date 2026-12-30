@@ -12,7 +12,7 @@ import { Refused } from '../../../../core/refused.ts';
 import { greyArgs, howMany, levelsArgs, levelsOf, sheetArgs, sheetsArgs, stepsArgs, wholeArgs } from '../../../../command/video/sheet.ts';
 import { cutsArgs, scenes, stripArgs, stripName } from '../../../../command/video/strips.ts';
 import { figures, fixed, signed } from '../../../../core/formats/numbers.ts';
-import { slashed, tidy, under } from '../../../../command/video/written.ts';
+import { slashed, tidy, under } from '../../../../core/formats/paths.ts';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const answers = (status: number, stderr = ''): Run => () => ({ status, stdout: bytes(''), stderr: bytes(stderr) });
