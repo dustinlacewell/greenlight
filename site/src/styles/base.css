@@ -40,6 +40,8 @@ code { font: var(--t2) Consolas, ui-monospace, monospace; background: var(--rais
 .thumb.empty { background: transparent; border: 1px dashed var(--line); }
 
 .md { overflow-wrap: anywhere; }
+a.out { color: inherit; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; overflow-wrap: anywhere; }
+a.out:hover { text-decoration-color: currentColor; }
 .md p { margin: 0 0 6px; }
 .md .item { position: relative; padding-left: 20px; }
 .md .item::before { content: attr(data-mark); position: absolute; left: 0; color: var(--faint); }

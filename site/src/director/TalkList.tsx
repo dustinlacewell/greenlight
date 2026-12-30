@@ -9,6 +9,7 @@ import { OpenLink } from '../things/OpenLink.tsx';
 import { fileThing } from '../things/thing.ts';
 import { base, day, hour, length } from '../ui/format.ts';
 import { Link } from '../ui/Link.tsx';
+import { Linked } from '../ui/Linked.tsx';
 import { Markdown } from '../ui/Markdown.tsx';
 import { Spinner } from '../ui/Spinner.tsx';
 import type { Outgoing } from './outbox.ts';
@@ -48,7 +49,7 @@ function Words({ row, onReply, onOpen }: { row: Extract<Row, { is: 'words' }> } 
         const above = !i && quote;
         return (p.text || above) && (
           <div key={i} className="bubble-line">
-            <div className="bubble">{above && <Quoted quote={above} onOpen={onOpen} />}{p.text && (mine ? <p className="typed">{p.text}</p> : <Markdown own text={p.text} />)}</div>
+            <div className="bubble">{above && <Quoted quote={above} onOpen={onOpen} />}{p.text && (mine ? <p className="typed"><Linked text={p.text} /></p> : <Markdown own text={p.text} />)}</div>
             {p.text && <ReplyButton to={one.id} onReply={onReply} />}
           </div>
         );
@@ -80,7 +81,7 @@ function Sending({ one, onAgain, onDrop }: { one: Outgoing; onAgain: () => void;
       {one.on && <span className="point"><PointWords on={one.on} /></span>}
       <div className="bubble">
         {quote && <Quoted quote={quote} />}
-        {words && <p className="typed">{words}</p>}
+        {words && <p className="typed"><Linked text={words} /></p>}
         {!!one.pictures?.length && <p className="typed">{one.pictures.length === 1 ? '1 picture' : `${one.pictures.length} pictures`}</p>}
       </div>
       {one.wrong

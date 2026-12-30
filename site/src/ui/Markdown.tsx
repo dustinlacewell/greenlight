@@ -3,13 +3,14 @@
  * A single line break in a page is a space: its writer broke the line for the width of an editor. In the patron's
  * own words (`own`) a line break is meant, and stays.
  */
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Linked } from './Linked.tsx';
 
 function inline(text: string): ReactNode {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}>{part.slice(2, -2)}</b>
-      : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i}>{part.slice(1, -1)}</code>
-        : <Fragment key={i}>{part}</Fragment>);
+    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}><Linked text={part.slice(2, -2)} /></b>
+      : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i}><Linked text={part.slice(1, -1)} /></code>
+        : <Linked key={i} text={part} />);
 }
 /** What stands over a column, for a phone, where each cell stands alone. */
 const head = (cell = '') => cell.replace(/[*`]/g, '') || undefined;
