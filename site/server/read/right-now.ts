@@ -10,7 +10,7 @@ import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { CardJob, Maker, Pic, RightNow } from '../../shared/right-now.ts';
 import type { BoardRow } from '../../shared/types.ts';
-import { bestFirst, jobKey, sureness, type Note } from '../model/card-pictures.ts';
+import { jobKey, lastFirst, sureness, type Note } from '../model/card-pictures.ts';
 import { answers, countIn, deptOf, howMany, nameOf, readyAt, said, talksFor, tokens, workWords } from '../model/right-now-words.ts';
 import type { Ticket } from '../model/line-order.ts';
 import type { TalkRow } from '../model/studio-talks.ts';
@@ -24,7 +24,7 @@ import { rows } from './studio-record.ts';
 const HOUR = 3_600_000;
 
 /** cache/now/<id>.json: what a program says of itself (the queue's page). It counts while the program lives. */
-interface Said { pid?: number; film?: string; shot?: string; done?: number; of?: number; picture?: string }
+interface Said { pid?: number; /** who and what, as in the line: for a program that draws beside the one that holds the turn */ job?: string; film?: string; shot?: string; done?: number; of?: number; picture?: string }
 function lines(root: string): Said[] {
   try {
     return readdirSync(join(root, pages.jobs)).filter((n) => n.endsWith('.json')).flatMap((n) => {
@@ -148,7 +148,8 @@ async function job(root: string, t: Ticket, all: string[], look: Eye, thing: Fin
   const mine = (work && crew.find((c) => c.work && (within(work, c.work) || within(c.work, work)))) || (called.length === 1 ? called[0] : undefined);
   const frames = folder ? look.images(folder).filter((f) => /\d{3,}\.\w+$/.test(f.name)) : [];
   const count = own?.of ? { done: own.done ?? 0, of: own.of } : folder && work ? progress(root, folder, work, all, look, t.came) : undefined;
-  const told = bestFirst(notes).find((n) => there(root, n.path))?.path ?? (own?.picture && there(root, own.picture) ? own.picture : undefined);
+  // While it draws, what it made last is what one wants to see, not the best of all it made.
+  const told = own?.picture && there(root, own.picture) ? own.picture : lastFirst(notes).find((n) => there(root, n.path))?.path;
   const picture: Pic | undefined = told ? { path: told, mtime: mtime(root, told) } : folder ? await look.newest([folder]) : undefined;
   return {
     key: t.key, name: own?.film ?? mine?.maker.what ?? said(t.what.replace(/\.(mp4|png)$/, '') || t.who),
@@ -170,7 +171,7 @@ export async function rightNow(root: string, now = Date.now()): Promise<RightNow
   const own = lines(root);
   const queue = cardLine(root, now);
   const notes = await cardNotes(root);
-  const jobs = await Promise.all(queue.map(async (t) => ({ t, j: await job(root, t, all, look, thing, crew, own.find((o) => o.pid === t.pid), notes.get(jobKey(t.who, t.what)) ?? [], now) })));
+  const jobs = await Promise.all(queue.map(async (t) => ({ t, j: await job(root, t, all, look, thing, crew, own.find((o) => o.pid === t.pid || o.job === jobKey(t.who, t.what)), notes.get(jobKey(t.who, t.what)) ?? [], now) })));
   const holder = jobs.find((x) => x.t.since);
   // A film that goes to the back of the line for its next pictures stands there once.
   const waits = jobs.filter((x, i) => x !== holder && !jobs.some((y, k) => (y === holder || k < i) && y !== x && y.j.name === x.j.name && y.j.picture?.path === x.j.picture?.path));

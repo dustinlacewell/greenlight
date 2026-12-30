@@ -23,6 +23,8 @@ const FILM = /\.(mp4|mov|webm)$/i;
 const rank = (path: string) => (path.startsWith(`${DIR.output}/`) ? 2 : 0) + (FILM.test(path) ? 1 : 0);
 export const bestFirst = <T extends { path: string; ts: number }>(notes: T[]): T[] => [...notes].sort((a, b) => rank(b.path) - rank(a.path) || b.ts - a.ts);
 
+export const lastFirst = <T extends { ts: number }>(notes: T[]): T[] => [...notes].sort((a, b) => b.ts - a.ts);
+
 const own = (text: string) => tokens(text).flatMap((w) => [w, w.replace(/\d+/g, '')]).filter((w) => w.length > 1 && !/^\d+$/.test(w));
 const named = (text: string) => tokens(text).filter((w) => !/^\d+$/.test(w));
 export const workFolder = (path: string): string | undefined => /^cache\/_([^/]+)\//.exec(path)?.[1];

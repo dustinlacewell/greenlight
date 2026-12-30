@@ -62,6 +62,21 @@ test('a program tells of itself in cache/now', async () => {
   expect((await rightNow(root, NOW)).card.holder).toMatchObject({ name: 'The fall', done: 12, of: 90, picture: { path: 'studio/areas/harbour/a/1.png' } });
 });
 
+test('while it draws, the picture is the one it finished last, not an earlier film', async () => {
+  const today = Date.now();   // notes older than two days are left out
+  const note = (path: string, ts: number) => { put(path, PNG, ts); return JSON.stringify({ ts: ts / 1000, who: 'market', what: 'the stroll', path }); };
+  put('cache/gpu_queue/made.jsonl', `${[note('studio/output/market/stroll.mp4', today - 3 * MIN), note('cache/_stroll/0002.png', today - MIN), note('cache/_stroll/0001.png', today - 2 * MIN)].join('\n')}\n`);
+  draws('the stroll');
+  expect((await rightNow(root, today)).card.holder?.picture?.path).toBe('cache/_stroll/0002.png');
+});
+
+test('a program that draws beside the one that holds the turn names its job', async () => {
+  put('cache/_kit/last.png', PNG);
+  draws('the corner');
+  put('cache/now/corner.json', JSON.stringify({ pid: DEAD, job: 'market the corner', done: 3, of: 9, picture: 'cache/_kit/last.png' }));
+  expect((await rightNow(root, NOW)).card.holder).toMatchObject({ done: 3, of: 9, picture: { path: 'cache/_kit/last.png' } });
+});
+
 test('who draws and who waits come from the line of greenlight, in the order of their turns', async () => {
   put('cache/gpu_long.lock', '', NOW - MIN);
   draws('stroll fog');
