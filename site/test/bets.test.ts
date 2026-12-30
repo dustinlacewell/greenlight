@@ -2,7 +2,7 @@
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { withProduction } from '../server/http/page.ts';
 import { choosing, outcomeOf, readBets, showings, type Bets } from '../server/model/bets.ts';
-import type { OptionLine } from '../server/model/choice.ts';
+import type { OptionLine } from '../server/model/bets.ts';
 import { production, readSettings } from '../server/production.ts';
 import { answerAt } from '../server/read/doors.ts';
 import type { Note } from '../server/read/notes.ts';
@@ -16,7 +16,7 @@ afterEach(() => { production.extras = {}; });
 
 const at = (hour: string) => stamp(`2027-03-01 ${hour}`);
 const line = (n: number, hour: string, file = `${n}.mp4`): OptionLine =>
-  ({ n, shot: 's', words: `N${n}`, file, ts: at(hour), when: `2027-03-01 ${hour}`, note: '' });
+  ({ n, shot: 's', words: `N${n}`, file, ts: at(hour), at: `2027-03-01 ${hour}`, mark: '', note: '' });
 const note = (hour: string, words: string): Note => ({ id: 's', words, when: '', ts: at(hour), done: false });
 const verdict = (hour: string, file: string, grade: Verdict['grade'], words = ''): Verdict =>
   ({ kind: 'harbour', title: '', file, words, grade, about: '', ts: at(hour), when: '' });

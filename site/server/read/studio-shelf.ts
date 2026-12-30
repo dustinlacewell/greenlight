@@ -1,6 +1,6 @@
 /** What we own: every part that can be used again, and which scenes call on it. */
 import { DIR, inAreas } from '../../shared/folders.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { timeline } from './studio-facts.ts';
 import { files, list, mtime, read } from './studio-disk.ts';
 import { front, heading } from './studio-parse.ts';

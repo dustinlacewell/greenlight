@@ -1,5 +1,5 @@
 /** The table "What we can do now" of a journal, and the two sides of its argument. Pure. */
-import type { Grade } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
 import { chapter } from './journal.ts';
 import { upper } from './words.ts';
 

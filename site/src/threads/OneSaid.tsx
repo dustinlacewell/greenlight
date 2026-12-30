@@ -1,6 +1,6 @@
 /** One comment, or the words of a post: who, when, the words, what came with them, and "Reply". */
 import { useState, type ReactNode } from 'react';
-import { PATRON } from '../../shared/feed.ts';
+import { PATRON } from '../../../core/formats/feed.ts';
 import type { Said } from '../../shared/threads.ts';
 import { MarkedFrame } from '../markup/Marked.tsx';
 import { SentPictures } from '../pictures/SentPictures.tsx';

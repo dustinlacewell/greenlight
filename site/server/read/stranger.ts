@@ -10,12 +10,12 @@ import { idIn } from './door-id.ts';
 import { readFirstSight, type FirstSight } from './first-sight.ts';
 import { filmTree } from './film-tree.ts';
 import { expand } from '../media/files.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { list, mtime, read } from './studio-disk.ts';
 import type { StudioAnswer } from './studio.ts';
 import { flat } from '../../../core/formats/text.ts';
 import { frontMatter } from '../../../core/formats/pages.ts';
-import { readTimeline, type RawShot } from './timeline.ts';
+import { readTimeline, type RawShot } from '../../../core/formats/timeline.ts';
 
 export const MOODS = ['surprised', 'bored', 'lost'] as const;
 export type Mood = (typeof MOODS)[number];

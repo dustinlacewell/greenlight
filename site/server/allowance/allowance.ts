@@ -1,5 +1,5 @@
 /** The allowance as the site knows it: asked for when a page wants it, at most every few minutes, and once for all pages. */
-import type { Allowance } from '../../shared/allowance.ts';
+import type { Allowance } from '../../../core/rules/pace.ts';
 
 const FRESH = 5 * 60_000;
 /** A number that could not be asked for anew is shown for so long. */

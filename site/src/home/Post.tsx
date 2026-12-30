@@ -3,7 +3,7 @@
  * much was said; the newest comments with their answers; at its end the field to answer.
  */
 import { useState, type ReactNode } from 'react';
-import { PATRON } from '../../shared/feed.ts';
+import { PATRON } from '../../../core/formats/feed.ts';
 import type { Thread } from '../../shared/threads.ts';
 import { threadAt } from '../bell/lead.ts';
 import { Icon } from '../deck/icons.tsx';

@@ -1,15 +1,17 @@
 /** The film's tree with every picture and page hung on it. */
 import { greenOf } from './greens.ts';
 import { DIR } from '../../shared/folders.ts';
-import { marked, pickedSeveral, refused } from '../../shared/choice-words.ts';
-import type { Choice, Grade, Media, Page, Scene, Section, Shot } from '../../shared/types.ts';
+import { marked, pickedSeveral, refused } from '../../../core/formats/answers.ts';
+import type { Choice, Media, Page, Scene, Section, Shot } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
 import { expand, type Found } from '../media/files.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import type { LengthOf } from '../media/lengths.ts';
-import type { RawScene, RawShot } from '../read/timeline.ts';
+import type { RawScene, RawShot } from '../../../core/formats/timeline.ts';
 import { frontMatter } from '../../../core/formats/pages.ts';
 import { best } from './best.ts';
-import { offered } from './choice.ts';
+import { stamp } from '../../../core/formats/times.ts';
+import type { Offered } from '../../../core/rules/choices.ts';
 import type { Reader } from '../read/reader.ts';
 import type { Sources } from './sources.ts';
 
@@ -51,18 +53,16 @@ function pages(root: string, r: Reader, places: string[]): Page[] {
   return [...found.values()].map((f) => page(r, f.path, f.mtime)).sort((a, b) => rank(a) - rank(b) || b.mtime - a.mtime).slice(0, 20);
 }
 
-/** The offered options, each with its picture or film as it is on the disk now. A file that is gone is left out. */
-export function choices(r: Reader, src: Sources): Choice[] {
+/** The offered options, each with its picture or film as it is on the disk now. */
+export function choices(r: Reader, src: Sources, offers: readonly Offered[]): Choice[] {
   const mark = marks(src);
-  const said = (shot: string, since: number) => src.notes.filter((n) => n.id === shot && n.ts >= since).map((n) => n.words);
-  return offered(src.timeline, src.sent).map(({ shot, ts, options }) => ({
-    thing: shot, ts, refused: refused(said(shot, ts)), several: pickedSeveral(said(shot, ts)),
-    marked: marked(said(shot, ts)),
-    options: options.flatMap(({ n, file, note }) => {
-      const size = r.size(file);
-      return size === undefined ? [] : mark({ path: file, size, mtime: r.mtime(file) }).map((media) => ({ n, note, media }));
-    }),
-  })).filter((c) => c.options.length > 1);
+  return offers.map(({ shot, at, options }) => {
+    const said = src.seen.notes.filter((n) => n.about === shot && n.at >= at).map((n) => n.spoken);
+    return {
+      thing: shot, ts: stamp(at), refused: refused(said), several: pickedSeveral(said), marked: marked(said),
+      options: options.flatMap(({ n, file, note }) => mark({ path: file, size: r.size(file)!, mtime: r.mtime(file) }).map((media) => ({ n, note, media }))),
+    };
+  });
 }
 
 export function film(root: string, r: Reader, src: Sources, lengthOf: LengthOf, used: ReadonlySet<string> = new Set()): Section[] {

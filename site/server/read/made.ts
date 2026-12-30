@@ -14,7 +14,7 @@ import { versions } from './made-versions.ts';
 import { front, heading } from './studio-parse.ts';
 import { rows } from './studio-record.ts';
 import type { StudioAnswer } from './studio.ts';
-import { readTimeline } from './timeline.ts';
+import { readTimeline } from '../../../core/formats/timeline.ts';
 
 interface Shot { id: string; name: string; scene: string; where: string[]; claimed: string[] }
 

@@ -1,5 +1,5 @@
 /** The pace in words. Pure. */
-import type { Pace } from '../../shared/allowance.ts';
+import type { Pace } from '../../../core/rules/pace.ts';
 
 /** "24 %" and "behind"; "On" and "pace" */
 export const paceWords = ({ by }: Pick<Pace, 'by'>): { much: string; which: string } =>

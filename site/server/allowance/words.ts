@@ -1,6 +1,6 @@
 /** The allowance in words for the director. Pure. */
-import { FIVE_HOURS, forecastOf, paceOf, WEEK, type Used } from '../../shared/allowance.ts';
-import type { KeptAllowance } from './file.ts';
+import { FIVE_HOURS, forecastOf, paceOf, WEEK, type Used } from '../../../core/rules/pace.ts';
+import type { Heard } from '../../../core/formats/allowance.ts';
 
 const MINUTE = 60_000;
 const two = (n: number) => String(n).padStart(2, '0');
@@ -23,12 +23,8 @@ function full(five: Used, at: number): string {
 }
 
 /** One line with both numbers, for the words of the hour. */
-export const tokensLine = ({ at, week, five }: KeptAllowance): string =>
+export const tokensLine = ({ at, week, five }: Heard): string =>
   `[The site: the tokens of the plan. The week: ${standing(week, at, WEEK)}.${five ? ` The five hours that run now: ${standing(five, at, FIVE_HOURS)}${full(five, at)}.` : ''}]`;
-
-const MUCH = 80;
-/** They are nearly used up, and will be before they are reset. */
-export const runsOut = ({ at, five }: KeptAllowance): boolean => !!five && five.used >= MUCH && !!forecastOf(five, at)?.before;
 
 export const runsOutWords = (five: Used, at: number, quiet: string): string =>
   `[The site: ${Math.round(five.used)} % of the tokens of these five hours is used${full(five, at)}. They are reset at ${timeOf(five.resets, at)}: begin no new maker until then. This is not from the patron. If there is nothing they need to hear, write only ${quiet}, which is not shown.]`;

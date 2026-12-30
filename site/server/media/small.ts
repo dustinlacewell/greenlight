@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { cacheRoot } from './cache-root.ts';
-import { kindOf } from './kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 
 /** The sizes that are made: a list, the desk's small ones, a phone's whole width, a large one. */
 const WIDTHS = [160, 360, 780, 1280];

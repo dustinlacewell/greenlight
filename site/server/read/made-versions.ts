@@ -1,7 +1,7 @@
 /** The versions of a shot that the patron saw, each with their mark and words. What is there where nothing else is. */
 import { DIR } from '../../shared/folders.ts';
 import { expand } from '../media/files.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { spread } from '../model/made-sheet.ts';
 import { hourOf } from '../model/made-talks.ts';
 import { clip } from '../model/made-words.ts';

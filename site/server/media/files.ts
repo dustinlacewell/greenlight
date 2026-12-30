@@ -1,6 +1,6 @@
 import { readdirSync, statSync, type Dirent } from 'node:fs';
 import { join } from 'node:path';
-import { kindOf } from './kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 
 export interface Found { path: string; mtime: number; size: number }
 const SKIP = /^(\.|__pycache__$|tmp$|node_modules$|frames?$)/;

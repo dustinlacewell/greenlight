@@ -1,5 +1,5 @@
 /** What /api/studio/made/<shot> gives: how one shot was made. Every line is a quote. Paths are from the film's folder. */
-import type { Grade } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
 
 /** A piece of a picture, in the picture's own dots: one still cut out of a sheet. */
 export interface MadeCell { x: number; y: number; w: number; h: number; of: { w: number; h: number } }

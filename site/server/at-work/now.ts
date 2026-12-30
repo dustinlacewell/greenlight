@@ -1,7 +1,8 @@
 /** The panel as it stands: what the director's program tells of its makers and commands, put together with what lies on the disk. */
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import type { AtWorkNow, Output, Planned } from '../../shared/at-work.ts';
+import type { AtWorkNow, Output } from '../../shared/at-work.ts';
+import type { Planned } from '../../../core/rules/plans.ts';
 import type { Standing } from '../../shared/director.ts';
 import { pages } from '../../shared/folders.ts';
 import { hourPage, lastHour } from '../director/inbox/hour.ts';

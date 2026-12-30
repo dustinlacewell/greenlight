@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { allowance } from '../server/allowance/allowance.ts';
 import { allowanceIn } from '../server/allowance/ask.ts';
-import { FIVE_HOURS, forecastOf, paceOf } from '../shared/allowance.ts';
+import { FIVE_HOURS, forecastOf, paceOf } from '../../core/rules/pace.ts';
 import { paceTitle, paceWords } from '../src/allowance/words.ts';
 
 const DAY = 24 * 3600_000;

@@ -4,9 +4,9 @@
  */
 import { pages } from '../../shared/folders.ts';
 import { join } from 'node:path';
-import { ON_FILES } from '../../shared/on-files.ts';
-import { allPictures, pictureMarks, picturesIn } from '../../shared/pictures.ts';
-import { joinSaid, readMarks, splitSaid, writeMarks, type Again } from '../../shared/said.ts';
+import { allPictures } from '../../shared/pictures.ts';
+import { ON_FILES, pictureMarks, picturesIn, readMarks, writeMarks } from '../../../core/formats/marks.ts';
+import { joinSaid, splitSaid, type Again } from '../../shared/said.ts';
 import { TYPED } from '../read/verdicts.ts';
 import { readNotes } from '../read/notes.ts';
 import { flat } from '../../../core/formats/text.ts';

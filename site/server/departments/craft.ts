@@ -2,7 +2,7 @@
 import { DIR, long, short } from '../../shared/folders.ts';
 import { placesIn } from '../read/history.ts';
 import { list, mtime, read } from '../read/studio-disk.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { deptOf } from './house.ts';
 import { craftWords } from './craft-words.ts';
 import { keeper } from './keep.ts';

@@ -1,5 +1,5 @@
 /** How what is used stands to an even pace. Pure; whoever shows the five hours or the week asks here, for the colour and for the words. */
-import type { Pace } from '../../shared/allowance.ts';
+import type { Pace } from '../../../core/rules/pace.ts';
 
 export type Standing = 'on' | 'under' | 'over';
 /** So many points off the even pace, either way, are still on it. */

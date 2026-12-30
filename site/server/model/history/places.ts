@@ -2,7 +2,7 @@
 import { DIR, inAnyArea, inAreas, short } from '../../../shared/folders.ts';
 import type { HistoryPlace } from '../../../shared/history.ts';
 import type { RawEffort } from '../../read/efforts.ts';
-import type { RawScene } from '../../read/timeline.ts';
+import type { RawScene } from '../../../../core/formats/timeline.ts';
 import { plainName } from '../studio-words.ts';
 
 interface Claim { id: string; depth: number; holds: (path: string) => boolean }

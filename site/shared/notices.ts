@@ -2,7 +2,7 @@
  * What the bell tells the patron: events in, rows out. It rings for an answer to them, for a comment in a thread they
  * spoke in, for their name, for a message of the director's, and for a film that newly waits in Judge; never for what makers say among themselves. Pure.
  */
-import { PATRON } from './feed.ts';
+import { PATRON } from '../../core/formats/feed.ts';
 import { grouped } from './grouped.ts';
 import { ANSWER, answered, DIRECTOR, saidIn, type Said, type Thread } from './threads.ts';
 import type { Waiting } from './types.ts';

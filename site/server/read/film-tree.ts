@@ -5,12 +5,12 @@
 import { DIR, pages } from '../../shared/folders.ts';
 import { dailiesOf } from './dailies.ts';
 import { list, read } from './studio-disk.ts';
-import { areaOrder, readWay, type Piece } from './the-way.ts';
+import { areaOrder, readWay, type Piece } from '../../../core/formats/way.ts';
 import { plainName } from '../model/studio-words.ts';
-import { readTimeline, type RawScene, type RawShot, type Timeline } from './timeline.ts';
+import { readTimeline, type RawScene, type RawShot, type Timeline } from '../../../core/formats/timeline.ts';
 
 const shotOf = (area: string, p: Piece): RawShot => ({
-  id: `${area}/${p.piece}`, name: p.name || plainName(p.piece), seconds: p.seconds, state: p.state, line: p.line,
+  id: `${area}/${p.piece}`, name: p.name || plainName(p.piece), seconds: p.seconds, state: p.state, line: p.happens,
   where: [`${DIR.areas}/${area}/${p.piece}`, `${DIR.output}/${area}/${p.piece}`],
 });
 
@@ -21,7 +21,7 @@ function sceneOf(root: string, area: string, sentence: string, bad: string[]): R
   const known = new Set(way.items.map((p) => p.piece));
   // A folder that the way through does not name yet still holds work.
   const more = list(root, `${DIR.areas}/${area}`).folders.filter((f) => !known.has(f) && isPiece(root, area, f))
-    .map((piece): Piece => ({ piece, name: '', seconds: 0, state: 'planned', line: '' }));
+    .map((piece): Piece => ({ piece, name: '', seconds: 0, state: 'planned', happens: '' }));
   const shots = [...way.items, ...more].map((p) => shotOf(area, p));
   return {
     id: area, name: way.title || plainName(area), domain: area, knows: sentence, shelf: [], shots,

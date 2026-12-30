@@ -1,5 +1,6 @@
 /** The marks on a card of options: what each one wears, what a tap does, where to go next, what is sent. Pure. */
-import type { Choice, Grade } from '../../shared/types.ts';
+import type { Choice } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
 
 export type Options = Choice['options'];
 /** the marks tapped on this card, by the number of the option */

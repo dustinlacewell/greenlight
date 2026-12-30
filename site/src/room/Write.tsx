@@ -1,5 +1,6 @@
 /** The four marks and the box for one film, picture or sound. */
-import type { Grade, State } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
+import type { State } from '../../shared/types.ts';
 import type { Subject } from '../desk/judge/subject.ts';
 import type { Index } from '../film-index.ts';
 import type { Steering } from '../steering.ts';

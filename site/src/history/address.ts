@@ -1,6 +1,6 @@
 /** The addresses of the days: all of them, a day, its media, and what is opened of it. What is chosen and what is open stand in the address, so Back works and a link can be sent. Pure. */
 import { saidKey } from '../../shared/history.ts';
-import type { MediaKind } from '../../shared/types.ts';
+import type { MediaKind } from '../../../core/formats/kinds.ts';
 import type { Route } from '../route.ts';
 
 export const DAYS = '/days';

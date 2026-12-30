@@ -2,7 +2,7 @@
 import { DIR } from '../../shared/folders.ts';
 import type { StudioOwned, StudioPart, StudioPartDetail, StudioUse } from '../../shared/studio-types.ts';
 import { plainName, plainPlace } from '../model/studio-words.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { files, list, mtime, read } from './studio-disk.ts';
 import { front } from './studio-parse.ts';
 

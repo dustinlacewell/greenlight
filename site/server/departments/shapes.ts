@@ -1,5 +1,6 @@
 /** What the departments' doors send: shared by the server and by src/departments. */
-import type { Grade, StudioTalk } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
+import type { StudioTalk } from '../../shared/types.ts';
 
 export type PartId = 'who' | 'research' | 'handbook' | 'techniques' | 'masters' | 'thinking' | 'tools' | 'work' | 'talks';
 

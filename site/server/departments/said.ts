@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { inside } from '../base/inside.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { read, servable } from '../read/studio-disk.ts';
 import { mentions, places } from './links.ts';
 import type { Links, Said, Target } from './shapes.ts';

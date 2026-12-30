@@ -3,7 +3,7 @@
  * set in behind what it answers; at the foot the field, once "Reply" was pressed.
  */
 import { useLayoutEffect, useRef } from 'react';
-import { PATRON } from '../../shared/feed.ts';
+import { PATRON } from '../../../core/formats/feed.ts';
 import type { Thread } from '../../shared/threads.ts';
 import { AnyFile } from '../things/AnyFile.tsx';
 import { AnyPart } from '../things/AnyPart.tsx';

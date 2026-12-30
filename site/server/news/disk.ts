@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { parseFeed } from '../../shared/feed.ts';
 import { DIR, pages } from '../../shared/folders.ts';
 import type { BoardRow } from '../../shared/types.ts';
-import { keptAllowance, type KeptAllowance } from '../allowance/file.ts';
+import type { Heard } from '../../../core/formats/allowance.ts';
+import { keptAllowance } from '../allowance/file.ts';
 import { readBeginnings, type Began } from '../at-work/makers.ts';
 import { settingsOf } from '../director/settings.ts';
 import { readBoard } from '../read/board.ts';
@@ -15,7 +16,8 @@ import { feedPages } from '../read/feeds.ts';
 import { unix } from '../../../core/formats/text.ts';
 import { readPage } from '../../../core/store/page.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
-import { weekOf, type Week } from './pace.ts';
+import { weekOf } from './pace.ts';
+import type { Week } from '../../../core/rules/pace.ts';
 import type { Asleep } from './who.ts';
 import type { Posted } from './words.ts';
 
@@ -31,7 +33,7 @@ export interface NewsDisk {
   keep(job: string, handed: Handed): void;
   began(): Began[];
   board(): BoardRow[];
-  allowance(now: number): KeptAllowance | undefined;
+  allowance(now: number): Heard | undefined;
   week(): Week;
 }
 

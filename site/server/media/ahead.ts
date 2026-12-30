@@ -1,7 +1,8 @@
 /** Which small pictures are made before anybody asks: those of the last two days that the pages are about to show. */
 import { existsSync } from 'node:fs';
 import { inside } from '../base/inside.ts';
-import type { MediaKind, State } from '../../shared/types.ts';
+import type { MediaKind } from '../../../core/formats/kinds.ts';
+import type { State } from '../../shared/types.ts';
 import { placeOf, type Small } from './small.ts';
 
 interface File { path: string; kind: MediaKind; mtime: number }

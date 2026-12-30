@@ -1,5 +1,6 @@
 /** How a file is shown: from this machine, or, to a visitor from outside, a film only through YouTube. Pure. */
-import type { MediaKind, OnYoutube } from '../../shared/types.ts';
+import type { MediaKind } from '../../../core/formats/kinds.ts';
+import type { OnYoutube } from '../../shared/types.ts';
 
 export type Showing =
   | { how: 'file' }

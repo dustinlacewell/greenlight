@@ -1,5 +1,5 @@
 /** A mark is a sign and a word in the verdict's colour, the same everywhere. */
-import type { Grade } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
 import { GRADES } from '../deck/Grades.tsx';
 import { standingWords, type Standing } from '../desk/standing.ts';
 import { Icon } from '../deck/icons.tsx';

@@ -6,7 +6,7 @@ import { assemble } from '../server/model/assemble.ts';
 import { readAnswer, takeAnswer } from '../server/write/answer.ts';
 import { addNote } from '../server/write/notes.ts';
 import { giveVerdict } from '../server/write/verdict.ts';
-import { judgedLine, marked, noneLine, pickedLine, refused, tookBackLine } from '../shared/choice-words.ts';
+import { judgedLine, marked, noneLine, pickedLine, refused, tookBackLine } from '../../core/formats/answers.ts';
 import type { Media, Reply } from '../shared/types.ts';
 import { answerOf, nextBare, tapped, worn, type Options } from '../src/deck/marks.ts';
 import { outbox } from '../src/deck/outbox.ts';

@@ -1,6 +1,6 @@
 /** Which files of a folder are things to look at: pictures, films and sounds, without the numbered frames of a film. Pure. */
 import type { Shot } from '../../shared/effort.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 
 export interface Lying { folder: string; files: { name: string; mtime: number; size: number }[] }
 

@@ -1,6 +1,7 @@
 /** The cards on a shelf, as sets of two rows; a card is pressed, and it comes to the screen, a film at the second that was pressed. */
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
-import type { Grade, Media } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
+import type { Media } from '../../shared/types.ts';
 import { Icon } from '../deck/icons.tsx';
 import { GRADES } from '../deck/Grades.tsx';
 import { wornBy } from '../deck/worn.ts';

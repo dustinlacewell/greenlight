@@ -1,6 +1,6 @@
 /** What History is told: the days, one day in its order, its pictures, and what lies behind one row. Times are epoch milliseconds, a day is "2026-12-28". */
 import type { Shot } from './effort.ts';
-import type { Grade } from './types.ts';
+import type { Grade } from '../../core/formats/verdicts.ts';
 
 /** `room`: a stretch of talk of several departments; `order`: the director and a maker; `made`: pictures nobody told of. */
 export type What = 'room' | 'order' | 'said' | 'heart' | 'shown' | 'step' | 'made';

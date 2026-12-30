@@ -1,6 +1,6 @@
 /** What a department built and can use again: its parts of the stock, each with its proof, and its checks. */
 import { DIR } from '../../shared/folders.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { files, list, mtime, read } from '../read/studio-disk.ts';
 import { type Dept } from './house.ts';
 import type { Tool, ToolShelf } from './shapes.ts';

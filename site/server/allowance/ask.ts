@@ -4,7 +4,7 @@
  * whatever else comes back is read as "not known".
  */
 import type { SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
-import type { Allowance, Used } from '../../shared/allowance.ts';
+import type { Allowance, Used } from '../../../core/rules/pace.ts';
 import { directorsEnv } from '../director/env.ts';
 import { mailbox } from '../director/mailbox.ts';
 

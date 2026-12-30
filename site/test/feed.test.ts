@@ -2,7 +2,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { nextId, parseFeed } from '../shared/feed.ts';
+import { nextId } from '../../core/formats/feed.ts';
+import { parseFeed } from '../shared/feed.ts';
 import { DIR } from '../shared/folders.ts';
 import { readBell } from '../server/read/bell.ts';
 import { feedPages } from '../server/read/feeds.ts';

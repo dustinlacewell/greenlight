@@ -3,12 +3,12 @@
  * too many. By file time: a draft that was written over is gone.
  */
 import { expand } from '../media/files.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { production } from '../production.ts';
 import { dailiesOf } from './dailies.ts';
 import { size } from './made-disk.ts';
 import type { Sent } from './sent.ts';
-import type { RawScene, RawShot } from './timeline.ts';
+import type { RawScene, RawShot } from '../../../core/formats/timeline.ts';
 
 export interface PlayFile { path: string; mtime: number; film?: boolean }
 

@@ -1,6 +1,6 @@
 /** The answers one can give with a press, the four marks or others in their place; the keys from 1 on are theirs too. */
 import { useEffect, useRef } from 'react';
-import type { Grade } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
 import { GRADES, keepField } from '../deck/Grades.tsx';
 import { Icon, type IconName } from '../deck/icons.tsx';
 

@@ -1,8 +1,8 @@
-/** vision/questions.md: written by `greenlight ask`, the answer written beside it by the site. Pure. */
-import { ID } from '../../shared/folders.ts';
-import { frontMatter } from '../../../core/formats/pages.ts';
+/** vision/questions.md as the site shows it: written by `greenlight ask`, answered here. Pure. */
+import { readQuestions as entriesOf, type Question as Entry } from '../../../core/formats/questions.ts';
+import type { Read } from '../../../core/formats/text.ts';
 import { stamp } from '../../../core/formats/times.ts';
-import { type Read } from '../../../core/formats/text.ts';
+import { ID } from '../../shared/folders.ts';
 
 export interface Question {
   id: string;
@@ -17,44 +17,20 @@ export interface Question {
   answered?: { choice?: 1 | 2; ts: number };
 }
 
-const HEAD = /^## (\d{4}-\d\d-\d\d \d\d:\d\d) \| (q-[\w-]+)\s*$/;
-
-const answerOf = (line = '') => {
+const optionOf = (line: string) => {
   const [text, ...more] = line.split(' | ');
   return { text: text.trim(), ...(more.length ? { more: more.join(' | ').trim() } : {}) };
 };
+function answered(line = ''): Pick<Question, 'answered'> {
+  const said = /^([12]|in words)\b.*\((\d{4}-\d\d-\d\d \d\d:\d\d)\)$/.exec(line);
+  return said ? { answered: { ...(said[1] === 'in words' ? {} : { choice: Number(said[1]) as 1 | 2 }), ts: stamp(said[2]) } } : {};
+}
+const questionOf = (q: Entry): Question => ({
+  id: q.sign, ts: stamp(q.at), question: q.question, answers: [optionOf(q.first), optionOf(q.second)], ours: q.pick, about: ID.test(q.about) ? q.about : 'film',
+  picture: q.picture, ...answered(q.answer),
+});
 
 export function readQuestions(text: string): Read<Question> {
-  const out: Read<Question> = { items: [], bad: [] };
-  for (const block of frontMatter(text).body.split(/^(?=## )/m).filter((b) => b.startsWith('## '))) {
-    const [title = '', ...rest] = block.split('\n');
-    const head = HEAD.exec(title);
-    const fields: Record<string, string> = {};
-    for (const line of rest) {
-      const m = /^- \*\*([^:*]+):\*\* (.*)$/.exec(line);
-      if (m) fields[m[1]] = m[2].trim();
-    }
-    if (!head || !fields['question'] || !fields['first'] || !fields['second']) {
-      out.bad.push(`questions.md: a question is not in its shape: ${title.slice(0, 50)}`);
-      continue;
-    }
-    const said = /^([12]|in words)\b.*\((\d{4}-\d\d-\d\d \d\d:\d\d)\)$/.exec(fields['answer'] ?? '');
-    out.items.push({
-      id: head[2], ts: stamp(head[1]), question: fields['question'], answers: [answerOf(fields['first']), answerOf(fields['second'])],
-      ours: fields['our pick'] === '2' ? 2 : 1, about: ID.test(fields['about'] ?? '') ? fields['about'] : 'film',
-      picture: /^`([^`]+)`/.exec(fields['picture'] ?? '')?.[1],
-      ...(said ? { answered: { ...(said[1] === 'in words' ? {} : { choice: Number(said[1]) as 1 | 2 }), ts: stamp(said[2]) } } : {}),
-    });
-  }
-  return out;
-}
-
-/** `pictures`: the marks of those they sent with it. */
-/** The page with their answer written under the question `id`; an earlier answer of that question is replaced. */
-export function withAnswer(text: string, id: string, line: string, pictures = ''): string {
-  return text.split(/^(?=## )/m).map((block) => {
-    if (HEAD.exec(block.split('\n')[0])?.[2] !== id) return block;
-    const lines = block.replace(/\n+$/, '').split('\n').filter((l) => !/^- \*\*(?:answer|pictures):\*\*/.test(l));
-    return `${lines.join('\n')}\n- **answer:** ${line}${pictures && `\n- **pictures:**${pictures}`}\n\n`;
-  }).join('');
+  const { items, bad } = entriesOf(text);
+  return { items: items.map(questionOf), bad };
 }

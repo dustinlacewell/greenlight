@@ -4,7 +4,7 @@
  * it, which scroll. On a phone one of the two stands there, and "Back" leads from the thread to the list.
  */
 import { useEffect } from 'react';
-import { PATRON } from '../../shared/feed.ts';
+import { PATRON } from '../../../core/formats/feed.ts';
 import { saidIn, threadWith } from '../../shared/threads.ts';
 import type { ViewProps } from '../film/view.ts';
 import { Player } from '../shot/Player.tsx';

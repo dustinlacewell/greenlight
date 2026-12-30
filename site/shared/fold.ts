@@ -2,7 +2,8 @@
  * A card of options writes a wordless verdict for each mark and one note that names them all. In the talk they are one
  * entry: "1 liked, 3 loved: words". Pure.
  */
-import type { Entry, Grade } from './types.ts';
+import type { Entry } from './types.ts';
+import type { Grade } from '../../core/formats/verdicts.ts';
 import { oneWork } from './one-work.ts';
 
 const HEAD = /^(?:Judged [1-9]|About the [1-9]) options: /;

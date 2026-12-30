@@ -1,5 +1,6 @@
 /** How a shot or a scene stands, said one way: it waits for them, wears their mark, is being made, or has no film. Pure. */
-import type { Grade, Scene, Shot, State } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
+import type { Scene, Shot, State } from '../../shared/types.ts';
 import { standing, stillMade } from '../film/standing.ts';
 import { STANDING } from '../ui/words.ts';
 

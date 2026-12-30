@@ -3,13 +3,16 @@ import { pages as at } from '../../shared/folders.ts';
 import { readBoard } from '../read/board.ts';
 import { readNow } from '../read/now.ts';
 import { readGates } from '../read/gates.ts';
-import { parseHearts } from '../read/hearts.ts';
+import { parseHearts } from '../../../core/formats/hearts.ts';
 import { readLookBack } from '../read/lookback.ts';
 import { readNotes } from '../read/notes.ts';
 import { readQuestions } from '../read/questions.ts';
 import { readSent } from '../read/sent.ts';
 import type { Reader } from '../read/reader.ts';
-import type { Timeline } from '../read/timeline.ts';
+import { notes as notesOf } from '../../../core/formats/notes.ts';
+import { verdicts as verdictsOf } from '../../../core/formats/verdicts.ts';
+import type { Seen } from '../../../core/rules/waiting.ts';
+import { shotsOf, type Timeline } from '../../../core/formats/timeline.ts';
 import { readVerdictPage } from '../read/verdicts.ts';
 
 /** The marks of what they love. A broken page of hearts holds none; the hearts' own part of the page says that. */
@@ -20,7 +23,8 @@ function lovedMarks(text: string): ReadonlySet<string> {
 export function sources(r: Reader, timeline: Timeline, now: Date) {
   const sent = readSent(r.text(at.sent));
   const pages = r.list(at.verdicts).filter((f) => f.endsWith('.md') && f !== 'sent.md');
-  const verdicts = pages.map((f) => readVerdictPage(f.slice(0, -3), r.text(`${at.verdicts}/${f}`)));
+  const judged = pages.map((f) => ({ kind: f.slice(0, -3), text: r.text(`${at.verdicts}/${f}`) }));
+  const verdicts = judged.map((p) => readVerdictPage(p.kind, p.text));
   const gates = readGates(r.text(at.gates), now);
   const board = readBoard(r.text(at.board), now);
   // A broken line there is not told as unread: the page shows that part the old way.
@@ -32,9 +36,12 @@ export function sources(r: Reader, timeline: Timeline, now: Date) {
     return { path, name: f.slice(0, -3), mtime: r.mtime(path), ...readLookBack(r.text(path)) };
   });
   r.unread.push(...timeline.bad, ...sent.bad, ...verdicts.flatMap((v) => v.bad), ...gates.bad, ...board.bad, ...notes.bad, ...questions.bad);
+  const loved = lovedMarks(r.text(at.hearts));
   return {
     timeline, sent: sent.items, verdicts: verdicts.flatMap((v) => v.items), gates: gates.items,
-    board, now: inHand, notes: notes.items, questions: questions.items, lookbacks, loved: lovedMarks(r.text(at.hearts)),
+    board, now: inHand, notes: notes.items, questions: questions.items, lookbacks, loved,
+    // the same pages as the rule of what waits reads them
+    seen: { shots: shotsOf(timeline), sent: sent.items, verdicts: judged.flatMap((p) => verdictsOf(p.text)), loved, notes: notesOf(r.text(at.notes)) } satisfies Seen,
   };
 }
 export type Sources = ReturnType<typeof sources>;

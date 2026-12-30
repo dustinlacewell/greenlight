@@ -3,38 +3,11 @@
  * their words are gone on with; the rest stays as it was. Pure.
  */
 
-import { pictureMarks, takePictureMarks } from './pictures.ts';
-
 /** A word of theirs that can be opened again. `page`: "notes" or a verdict page; `key`: the thing or the film. */
 export interface Again { page: string; when: string; key: string; said: string; writing?: boolean }
 
-/** `marked`: the file of the frame they drew on (shared/marked.ts). `pictures`: those they sent with it. */
-export interface Marked { rest: string; marked?: string; pictures?: string[]; finished?: string; writing?: boolean; before?: string }
-
-/** "... {marked vision/marks/x/y.png} {picture vision/marks/x/z.jpg} {finished 22:07} {still writing} {answered before: ...}" at the end of a note. */
-export function readMarks(text: string): Marked {
-  const out: Marked = { rest: text };
-  const take = (form: RegExp): string | undefined => {
-    const m = form.exec(out.rest);
-    if (!m) return undefined;
-    out.rest = out.rest.slice(0, m.index);
-    return m[1] ?? '';
-  };
-  const before = take(/ \{answered before: (.*)\}$/);
-  const writing = take(/ \{still writing\}$/);
-  const finished = take(/ \{finished ([\d: -]+)\}$/);
-  const { rest, pictures } = takePictureMarks(out.rest);
-  out.rest = rest;
-  const marked = take(/ \{marked ([\w./-]+)\}$/);
-  const of = take(/ \{of ([\w./-]+)\}$/);
-  return { ...out, marked, pictures, before, writing: writing !== undefined || undefined, finished };
-}
-
-export const writeMarks = ({ rest, marked, pictures, finished, writing, before }: Marked): string =>
-  `${rest}${marked ? ` {marked ${marked}}` : ''}${pictureMarks(pictures)}${finished ? ` {finished ${finished}}` : ''}${writing ? ' {still writing}' : ''}${before ? ` {answered before: ${before}}` : ''}`;
-
 const GRADE = '(?:loved|liked|mixed|refused|not judged)';
-/** The beginnings the site writes itself (shared/choice-words.ts, the green light, a question). */
+/** The beginnings the site writes itself (core/formats/answers.ts, the green light, a question). */
 const HEADS = [
   /^Answered earlier on the phone(?:\. |: )/,
   /^Bring back: "[^"]*"(?:: |$)/,

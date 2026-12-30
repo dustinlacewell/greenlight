@@ -10,7 +10,7 @@ import { markedName } from '../../shared/marked.ts';
 import type { Again } from '../../shared/said.ts';
 import type { DrawnFrame } from '../../shared/types.ts';
 import { drawnFrame, drawnPicture } from '../media/frame.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { sounds } from '../media/sound.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
 import { clockText } from '../../../core/formats/times.ts';

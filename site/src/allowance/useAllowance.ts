@@ -1,6 +1,6 @@
 /** Asks the site again every few minutes, and when the page comes back into sight. One question for all who show it. */
 import { useSyncExternalStore } from 'react';
-import type { Allowance } from '../../shared/allowance.ts';
+import type { Allowance } from '../../../core/rules/pace.ts';
 
 const EVERY = 5 * 60_000;
 export interface Known { allowance?: Allowance; /** when it was told, in epoch milliseconds */ at: number }

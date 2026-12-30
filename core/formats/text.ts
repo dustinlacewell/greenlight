@@ -49,3 +49,14 @@ export function slug(text: string): string {
 
 /** What a page holds, and a sentence for each line that is not in its shape. */
 export interface Read<T> { items: T[]; bad: string[] }
+
+/** Written like a sentence begins: one large letter, all others small. */
+export const capital = (text: string): string => {
+  const [one = '', ...rest] = text;
+  return one.toUpperCase() + rest.join('').toLowerCase();
+};
+/** Text with its `{name}` filled in, each name once or more often. A name that is not given stays as it stands. */
+export const filled = (text: string, values: Record<string, string | number>): string =>
+  text.replace(/\{(\w+)\}/g, (whole, name: string) => (Object.hasOwn(values, name) ? String(values[name]) : whole));
+/** The number of the line in which this place stands; the first is 1. */
+export const lineAt = (text: string, at: number): number => text.slice(0, at).split('\n').length;

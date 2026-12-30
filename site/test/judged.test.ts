@@ -1,6 +1,7 @@
 /** What their verdicts do: what counts as made, and which is the better judged. */
 import { describe, expect, it } from 'vitest';
-import type { Grade, Media, Scene, Shot } from '../shared/types.ts';
+import type { Grade } from '../../core/formats/verdicts.ts';
+import type { Media, Scene, Shot } from '../shared/types.ts';
 import { standing, stillMade } from '../src/film/standing.ts';
 
 const film = (path: string, shownAt: number | undefined, grade?: Grade): Media => ({ path, kind: 'video', mtime: 1, size: 1, shownAt, grade });

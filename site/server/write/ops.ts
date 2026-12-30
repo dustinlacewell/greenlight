@@ -4,7 +4,7 @@ import type { OpResult, TimelineOp } from '../../shared/types.ts';
 import { Refused } from '../../../core/refused.ts';
 import { place as spotFor, type Spot } from '../../shared/place.ts';
 import { flat, slug } from '../../../core/formats/text.ts';
-import { STATES } from '../read/timeline.ts';
+import { STATES } from '../../../core/formats/timeline.ts';
 
 type Loose = Record<string, any>;
 

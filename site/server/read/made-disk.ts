@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, mkdirSync, openSync, readFileSync, readSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { inside } from '../base/inside.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { cut, CUT, type Grid } from '../model/made-sheet.ts';
 import type { MadePic } from '../model/made-types.ts';
 import { dailiesBeside, olderBeside } from './beside.ts';

@@ -2,7 +2,7 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Shot } from '../../shared/effort.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 
 export function shotAt(root: string, path: string): Shot | undefined {
   const kind = kindOf(path);

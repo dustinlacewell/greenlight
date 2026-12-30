@@ -1,4 +1,8 @@
-import type { Green, ShotState } from '../../shared/types.ts';
+/** timeline.json: the film as its owner sees it, in parts, scenes and shots (docs/formats/timeline.md). Pure. */
+import { unix } from './text.ts';
+
+export type ShotState = 'planned' | 'concept' | 'test' | 'shown' | 'loved' | 'done' | 'dropped';
+export type Green = 'yes' | 'later' | 'no';
 
 export interface RawShot {
   id: string; name: string; seconds: number; at?: number; moved?: { from: string; place: number; at?: number }; state: ShotState; line: string; where: string[]; green?: Green; pick?: string; pieces?: RawPiece[];
@@ -35,12 +39,12 @@ function shot(s: Loose, bad: string[]): RawShot[] {
   }];
 }
 
-/** timeline.json (docs/formats/timeline.md). A broken part is passed over with a mark; a broken file gives an empty film. */
+/** A broken part is passed over with a mark; a broken file gives an empty film. */
 export function readTimeline(text: string): Timeline {
   const bad: string[] = [];
   let j: Loose;
   try {
-    j = JSON.parse(text.replace(/^\uFEFF/, '')) as Loose;
+    j = JSON.parse(unix(text)) as Loose;
   } catch {
     return { title: 'The film', minutes: 0, sections: [], next: [], bad: ['timeline.json could not be read'] };
   }
@@ -54,3 +58,6 @@ export function readTimeline(text: string): Timeline {
   }));
   return { title: str(film.title, 'The film'), minutes: num(film.minutes), sections, next: strings(j.next), bad };
 }
+
+/** Every shot, in the order of the film. */
+export const shotsOf = (t: Pick<Timeline, 'sections'>): RawShot[] => t.sections.flatMap((s) => s.scenes).flatMap((c) => c.shots);

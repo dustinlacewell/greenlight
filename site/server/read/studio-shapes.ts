@@ -1,5 +1,5 @@
 /** What the studio's own pages are given. Types only: the page takes them from here. Times are epoch milliseconds. */
-import type { MediaKind } from '../../shared/types.ts';
+import type { MediaKind } from '../../../core/formats/kinds.ts';
 
 /** One try: files written close after each other, shown by one of them. */
 export interface TryMark { at: number; file: string; kind: MediaKind }

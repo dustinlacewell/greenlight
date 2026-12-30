@@ -1,7 +1,8 @@
 /** Make it, not yet, or no: on a planned shot or a concept. The crew never stops for it. */
 import { useState } from 'react';
-import { wordsLine } from '../../shared/choice-words.ts';
-import type { Green, Shot } from '../../shared/types.ts';
+import { wordsLine } from '../../../core/formats/answers.ts';
+import type { Green } from '../../../core/formats/timeline.ts';
+import type { Shot } from '../../shared/types.ts';
 import { decide } from '../decide.ts';
 import { PictureField } from '../pictures/PictureField.tsx';
 import { usePictures } from '../pictures/usePictures.ts';

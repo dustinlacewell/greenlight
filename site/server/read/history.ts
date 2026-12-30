@@ -27,7 +27,7 @@ import { shotAt } from './shot-at.ts';
 import { isFolder, list, read } from './studio-disk.ts';
 import { came, front, turns } from './studio-parse.ts';
 import { rows as talkRows } from './studio-record.ts';
-import { readTimeline } from './timeline.ts';
+import { readTimeline } from '../../../core/formats/timeline.ts';
 import { readVerdictPage } from './verdicts.ts';
 
 const KEEP = 2500;

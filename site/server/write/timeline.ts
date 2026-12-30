@@ -1,7 +1,8 @@
 import { pages } from '../../shared/folders.ts';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Green, OpResult, TimelineOp } from '../../shared/types.ts';
+import type { Green } from '../../../core/formats/timeline.ts';
+import type { OpResult, TimelineOp } from '../../shared/types.ts';
 import { changePage, type Format } from '../../../core/store/page.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readNotes } from '../read/notes.ts';

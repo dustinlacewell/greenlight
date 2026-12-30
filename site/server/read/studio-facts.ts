@@ -3,7 +3,7 @@ import { DIR, short } from '../../shared/folders.ts';
 import { filmTree } from './film-tree.ts';
 import { holds } from './made-shot.ts';
 import { list, read } from './studio-disk.ts';
-import type { Timeline } from './timeline.ts';
+import type { Timeline } from '../../../core/formats/timeline.ts';
 
 export const departmentIds = (root: string): string[] =>
   list(root, DIR.departments).folders.filter((f) => list(root, `${DIR.departments}/${f}`).files.includes('department.md'));

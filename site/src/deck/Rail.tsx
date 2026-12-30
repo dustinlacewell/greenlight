@@ -1,6 +1,6 @@
 /** Beside the film that fills the screen: the way back and, where there is something to judge, the four marks. Nothing lies over the film. */
 import type { ReactNode } from 'react';
-import type { Grade } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
 import { GRADES } from './Grades.tsx';
 import { Icon } from './icons.tsx';
 

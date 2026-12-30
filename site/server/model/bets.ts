@@ -3,17 +3,19 @@
  * after they have chosen: until then nothing that leaves here says which. What was shown and chosen comes from the sent
  * list, the notes and the verdicts, never from the page of bets. Pure.
  */
-import { decides, tookBackLine } from '../../shared/choice-words.ts';
+import { decides, tookBackLine } from '../../../core/formats/answers.ts';
 import { splitSaid } from '../../shared/said.ts';
 import type { Note } from '../read/notes.ts';
 import { pieces } from '../read/play-words.ts';
 import type { Sent } from '../read/sent.ts';
 import { stamp } from '../../../core/formats/times.ts';
 import { unix } from '../../../core/formats/text.ts';
-import type { Timeline } from '../read/timeline.ts';
+import { shotsOf, type Timeline } from '../../../core/formats/timeline.ts';
 import type { Verdict } from '../read/verdicts.ts';
-import { optionLines, type OptionLine } from './choice.ts';
+import { optionLines, type OptionLine as Option } from '../../../core/rules/choices.ts';
 
+/** An option as it was sent. */
+export type OptionLine = Option<Sent>;
 export interface Bet { shot: string; ts: number; bet: number }
 export type Outcome = 'hit' | 'half' | 'missed';
 export interface BetOption { n: number; name: string; file: string; v: number; chosen: boolean }
@@ -43,7 +45,7 @@ export interface Judged { notes: Note[]; verdicts: Verdict[] }
  */
 export interface Showing { lines: OptionLine[]; from: number; until: number }
 
-const day = (s: Sent) => s.when.slice(0, 10);
+const day = (s: Sent) => s.at.slice(0, 10);
 
 /** `lines`: the options of one shot, oldest first. */
 export function showings(lines: OptionLine[], judged: Judged): Showing[] {
@@ -126,7 +128,7 @@ interface Placed { bet: Bet; showing: Showing; judged: Judged }
 
 /** One bet for each showing: the last one written for it. */
 function placed(bets: Bet[], src: Sources): Placed[] {
-  const sent = optionLines(src.timeline, src.sent);
+  const sent = optionLines(shotsOf(src.timeline), src.sent);
   const out = new Map<string, Placed>();
   for (const bet of [...bets].sort((a, b) => a.ts - b.ts)) {
     const judged: Judged = { notes: src.notes.filter((n) => n.id === bet.shot), verdicts: src.verdicts };
@@ -142,7 +144,7 @@ function placed(bets: Bet[], src: Sources): Placed[] {
 export function betsOf(bets: Bet[], src: Sources): Bets {
   const open: OpenBet[] = [];
   const sealed: SealedBet[] = [];
-  const names = new Map(src.timeline.sections.flatMap((s) => s.scenes).flatMap((c) => c.shots).map((s) => [s.id, s.name]));
+  const names = new Map(shotsOf(src.timeline).map((s) => [s.id, s.name]));
   for (const { bet: { shot, bet }, showing, judged } of placed(bets, src)) {
     const options = optionsOf(showing);
     const ts = Math.max(...options.map((o) => o.ts));

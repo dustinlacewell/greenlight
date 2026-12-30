@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Media, Shot } from '../shared/types.ts';
 import type { Said, Thread } from '../shared/threads.ts';
-import { PATRON } from '../shared/feed.ts';
+import { PATRON } from '../../core/formats/feed.ts';
 
 vi.hoisted(() => { (globalThis as { window?: unknown }).window = { addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) }; });
 import { isShotPage } from '../src/desk/film/FilmPage.tsx';

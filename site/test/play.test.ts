@@ -87,7 +87,7 @@ describe('which drafts, and whose words', () => {
   });
   it('a note goes to the file it names, the option picked, or what was last shown before it', () => {
     const drafts = [{ path: '3.mp4', mtime: 1 }, { path: '1.mp4', mtime: 2 }, { path: 'x.png', mtime: 500_000 }];
-    const sent = [{ ts: 5, when: '', file: '1.mp4', note: 'Option 1: A.' }, { ts: 5, when: '', file: '3.mp4', note: 'Option 3: C.' }];
+    const sent = [{ ts: 5, at: '', mark: '', file: '1.mp4', note: 'Option 1: A.' }, { ts: 5, at: '', mark: '', file: '3.mp4', note: 'Option 3: C.' }];
     expect(draftOf({ words: 'Picked options 3 and 1 of 3: best', ts: 10 }, drafts, sent)).toBe('3.mp4');
     expect(draftOf({ words: 'None of the 3: no', ts: 10 }, drafts, sent)).toBe('1.mp4');
     expect(draftOf({ words: 'darker', ts: 600_000, file: 'x.png' }, drafts, sent)).toBe('x.png');
@@ -95,7 +95,7 @@ describe('which drafts, and whose words', () => {
   });
   it('of the films shown together, the one they chose comes last', () => {
     const drafts = ['3', '1', '2', 'x'].map((path, i) => ({ path, mtime: i }));
-    const sent = ['1', '2', '3'].map((file) => ({ ts: 5, when: '', file, note: '' }));
+    const sent = ['1', '2', '3'].map((file) => ({ ts: 5, at: '', mark: '', file, note: '' }));
     expect(chosenLast(drafts, (f) => f.path === '1', sent).map((d) => d.path)).toEqual(['3', '2', '1', 'x']);
   });
   it('what the site wrote in their name is not in their words', () => {

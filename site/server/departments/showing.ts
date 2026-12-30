@@ -9,7 +9,7 @@ import { namer, roomsIn } from '../read/history-rooms.ts';
 import { dailiesBeside } from '../read/beside.ts';
 import { looked } from '../read/looked.ts';
 import { files, list, mtime, read } from '../read/studio-disk.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { type Dept } from './house.ts';
 import { leavesOf } from './leaves.ts';
 import type { Bench, Pic, Skill } from './shapes.ts';

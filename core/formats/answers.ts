@@ -1,9 +1,8 @@
 /**
- * What an answer on options writes in the patron's name: a note that says what they did, with their words
- * after it. The note is never a grade: a grade on an option is a verdict of its own. The server reads the same lines to
- * know that a choice is answered. Pure.
+ * What an answer on options writes in the patron's name, and how it is read again (docs/formats/notes.md): a note that
+ * says what they did, with their words after it. The note is never a grade: a grade on an option is a verdict of its own. Pure.
  */
-import type { Grade } from './types.ts';
+import type { Grade } from './verdicts.ts';
 
 /**
  * Words with nothing picked are a full answer to any card, and are never read as a yes, a no, an option or a mark.
@@ -14,6 +13,10 @@ export const wordsLine = (words: string, question?: string): string => {
   // Only pictures can come without a word.
   return words.trim() ? `${head}in words, picked nothing: ${words.trim()}` : `${head}with a picture, picked nothing`;
 };
+/** A drawing and no mark answers the card, as words alone do. */
+export const drawnLine = (words: string, question?: string): string =>
+  withWhy(`Answered ${question ? `"${question}" ` : ''}with a drawing, picked nothing`, words);
+export const byDrawing = (line: string): boolean => /^Answered (?:".*" )?with a drawing, picked nothing(?:: |$)/.test(line);
 export const inWords = (line: string): boolean => /^Answered (?:".*" )?(?:in words, picked nothing: |with a picture, picked nothing$)/.test(line);
 
 const PICKED = /^Picked options? [1-9](?:,? (?:and )?[1-9])* of [1-9]\b/;
@@ -40,7 +43,7 @@ export const aboutLine = (of: number, why: string) => `About the ${of} options: 
 export const decides = (words: string): boolean => [PICKED, NONE, JUDGED, ABOUT].some((form) => form.test(words));
 
 /** The last line that stands among the notes on one shot since its options were shown, oldest first. */
-function standing(notes: string[]): string {
+export function standing(notes: string[]): string {
   const stands: string[] = [];
   for (const words of notes) {
     if (words.startsWith(TOOK)) stands.pop();
@@ -48,6 +51,11 @@ function standing(notes: string[]): string {
   }
   return stands.at(-1) ?? '';
 }
+
+/** The answers they took back, as they once stood. */
+export const takenBack = (notes: string[]): Set<string> => new Set(notes.flatMap((n) => (n.startsWith(TOOK) ? [n.slice(TOOK.length)] : [])));
+/** The standing line alone says that the choice is over. A single pick is told by the timeline, which names the picked file. */
+export const settles = (line: string): boolean => [SEVERAL, NONE, JUDGED, ABOUT].some((form) => form.test(line));
 
 const allRefused = (line: string) => JUDGED.test(line) && line.split(': ')[1].split(', ').every((o) => o.endsWith(' refused'));
 

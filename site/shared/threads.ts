@@ -3,11 +3,13 @@
  * the feeds and of the patron's own pages (notes, verdicts, what was shown to them). Nothing is kept twice: a thread is
  * put together each time it is asked for. Pure.
  */
-import { PATRON, type FeedEvent } from './feed.ts';
+import { PATRON } from '../../core/formats/feed.ts';
+import { type FeedEvent } from './feed.ts';
 import { saidSomething } from './marked.ts';
 import { answering, splitSaid } from './said.ts';
 import { grouped } from './grouped.ts';
-import type { Entry, Grade } from './types.ts';
+import type { Entry } from './types.ts';
+import type { Grade } from '../../core/formats/verdicts.ts';
 
 export const DIRECTOR = 'director';
 /** the end of the id of an answer to words from their own pages */

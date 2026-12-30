@@ -2,7 +2,8 @@
  * Marks given on this page that the film's words may not show yet: the mark is lit from the moment it is given, and
  * what was marked stands in "Judged today" at once. Gone as soon as the film's words say the same.
  */
-import type { Grade, Media } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
+import type { Media } from '../../shared/types.ts';
 
 export interface Judged { file: string; thing: string; ts: number; grade: Grade }
 

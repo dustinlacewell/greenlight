@@ -1,6 +1,7 @@
 /** One entry for the marks of a card and its words, and what a refused shot counts for. */
 import { describe, expect, it } from 'vitest';
-import type { Entry, Grade, Media, Scene, Shot } from '../shared/types.ts';
+import type { Entry, Media, Scene, Shot } from '../shared/types.ts';
+import type { Grade } from '../../core/formats/verdicts.ts';
 import { foldCards } from '../shared/fold.ts';
 import { filled } from '../src/film-index.ts';
 

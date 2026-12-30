@@ -1,5 +1,6 @@
 /** What the panel "At work" says, in its three parts. Pure. */
-import type { AtWorkNow, Maker, Planned, Runs } from '../../../shared/at-work.ts';
+import type { AtWorkNow, Maker, Runs } from '../../../shared/at-work.ts';
+import type { Planned } from '../../../../core/rules/plans.ts';
 import { lettersOf, nameFrom, signOf } from '../../departments/signs.ts';
 import type { IconName } from '../../deck/icons.tsx';
 import { hour } from '../../ui/format.ts';

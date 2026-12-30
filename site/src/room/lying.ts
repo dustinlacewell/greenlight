@@ -1,5 +1,6 @@
 /** Something that lies on a shelf, and how much of a subject the shelf shows. Pure. */
-import type { Grade, Media } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
+import type { Media } from '../../shared/types.ts';
 
 export interface Lying {
   /** where its file is not name enough */

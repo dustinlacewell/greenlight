@@ -6,10 +6,9 @@ import { threadId } from 'node:worker_threads';
 import type { HeartRequest } from '../../shared/types.ts';
 import { inside } from '../base/inside.ts';
 import { hashOf } from '../media/hash.ts';
-import { kindOf } from '../media/kinds.ts';
-import { given, parseHearts, taken, type HeartRow } from '../read/hearts.ts';
-import { unix } from '../../../core/formats/text.ts';
-import { changePage, type Format } from '../../../core/store/page.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
+import { given, HEARTS, taken, type HeartRow } from '../../../core/formats/hearts.ts';
+import { changePage } from '../../../core/store/page.ts';
 import { clockText } from '../../../core/formats/times.ts';
 import { Refused } from '../../../core/refused.ts';
 
@@ -18,11 +17,6 @@ const MOST = 60 * 1024 * 1024;
 
 /** What was taken back while the server runs: a second tap on a copy gives the same heart again, with its own file. */
 const back = new Map<string, HeartRow>();
-
-const HEARTS: Format<HeartRow[]> = {
-  parse: (text) => { try { return parseHearts(unix(text)); } catch { throw new Refused('the list of hearts is broken, so nothing was changed'); } },
-  print: (rows) => `${JSON.stringify(rows, null, 1)}\n`,
-};
 
 /** Only a path inside of the film, written in one way. */
 function named(file: unknown): string {

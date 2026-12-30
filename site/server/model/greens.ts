@@ -2,7 +2,7 @@
  * The green light of a piece. A production with a timeline keeps it there; else it stands in the patron's notes: the
  * newest one of these words on the piece, unless it was taken off again. Pure.
  */
-import type { Green } from '../../shared/types.ts';
+import type { Green } from '../../../core/formats/timeline.ts';
 import { GREEN_WORDS } from '../../shared/green.ts';
 import type { Note } from '../read/notes.ts';
 

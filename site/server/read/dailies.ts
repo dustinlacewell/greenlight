@@ -3,7 +3,7 @@
  * is tied to its piece by its name, "harbour-first-boat-3.mp4", or by a page of the piece that names it.
  */
 import { DIR, olderFolders } from '../../shared/folders.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { production } from '../production.ts';
 import { holds } from './made-shot.ts';
 import { list, read } from './studio-disk.ts';

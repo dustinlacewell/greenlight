@@ -1,12 +1,24 @@
 /** The planned events as plain data: what is due, and what each change makes of them (docs/formats/planned.md). Pure. */
-import { MOST_PLANS, MOST_PLAN_WORDS, MOST_TITLE, type LastRun, type Planned, type When } from '../../shared/at-work.ts';
-import { flat } from '../../../core/formats/text.ts';
-import { Refused } from '../../../core/refused.ts';
-import { nextAfter, readWhen, whenWords } from './when.ts';
+import { flat } from '../formats/text.ts';
+import { MOST_PLANS, MOST_PLAN_WORDS, MOST_TITLE, nextAfter, readWhen, whenWords, type LastRun, type Plan, type When } from '../formats/planned.ts';
+import { Refused } from '../refused.ts';
 
-/** As it lies on the disk. `from`: only times after it count; it is set anew by each run, each change of the time and each new start after a pause.
- *  `again`: written before the inbox, for a turn that broke off: it comes once more then, before any other time. */
-export interface Plan { id: string; title: string; words: string; when: When; from: number; paused?: boolean; last?: LastRun; again?: number }
+/** An event as it is shown. */
+export interface Planned {
+  id: string;
+  title: string;
+  /** what the director should do */
+  words: string;
+  when: When;
+  /** `when` in plain words: "every day at 09:00" */
+  whenWords: string;
+  /** the next time; missing: paused, or it is over */
+  next?: number;
+  paused: boolean;
+  last?: LastRun;
+  /** it stands in the settings of the production (director.hour): it is only shown, and cannot be changed here */
+  fixed?: boolean;
+}
 
 const MINUTE = 60_000;
 /** Later than this it is said that it comes late. */

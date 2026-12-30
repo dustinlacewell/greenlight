@@ -1,5 +1,5 @@
 /** What a bar of the five hours and of the week shows, and what its tip says: the numbers, an even pace, and the reset. Pure. */
-import { FIVE_HOURS, forecastOf, paceOf, type Used } from '../../shared/allowance.ts';
+import { FIVE_HOURS, forecastOf, paceOf, type Used } from '../../../core/rules/pace.ts';
 import { tipOf } from '../console/tip/tip.ts';
 import { hour } from '../ui/format.ts';
 import { standingOf, standingWords, type Standing } from './standing.ts';

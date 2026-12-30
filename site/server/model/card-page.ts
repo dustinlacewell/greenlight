@@ -1,7 +1,7 @@
 /** The graphics card: what it draws now, what waits, what came off it today. Only what is known is said. Pure. */
 import type { CameOut, CardPage, CardRow, Shot } from '../../shared/effort.ts';
 import type { CardJob, RightNow } from '../../shared/right-now.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { stamp } from '../../../core/formats/times.ts';
 import { unix } from '../../../core/formats/text.ts';
 import type { Joiner } from './effort-join.ts';

@@ -8,7 +8,7 @@ import { workOn, type WorkOn } from './made.ts';
 import { draftsOf, FEWEST, stillOf } from './play.ts';
 import { watchedOf } from './stranger.ts';
 import { read } from './studio-disk.ts';
-import { readTimeline, type RawShot } from './timeline.ts';
+import { readTimeline, type RawShot } from '../../../core/formats/timeline.ts';
 
 export interface MadeRow {
   shot: string;

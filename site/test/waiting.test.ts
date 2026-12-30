@@ -6,8 +6,8 @@ import { inShowingOrder } from '../src/deck/cards.ts';
 import type { Card } from '../src/deck/cards.ts';
 import { askedOf } from '../src/desk/judge/queue.ts';
 import { assemble } from '../server/model/assemble.ts';
-import { standingShowings } from '../server/model/day.ts';
-import type { Entry } from '../shared/types.ts';
+import type { Sent } from '../../core/formats/sent.ts';
+import { standing } from '../../core/rules/waiting.ts';
 import { fixture, PNG } from './fixture.ts';
 
 const DIR = 'studio/output/opening/quay-gate';
@@ -45,9 +45,8 @@ describe('what waits for their word', () => {
 });
 
 describe('films that belong to a whole part of the film, and to no shot of it', () => {
-  const DAY = Date.UTC(2026, 11, 28);
-  const shown = (hours: number, file: string) => ({ kind: 'shown', ts: DAY + hours * 3_600_000, file: `studio/output/garden/${file}`, links: ['garden'] }) as unknown as Entry;
-  const stand = (...entries: Entry[]) => standingShowings(entries, new Set(['quay-gate'])).map((e) => e.file!.split('/').at(-1));
+  const shown = (hours: number, file: string) => ({ at: `2026-12-28 ${String(hours).padStart(2, '0')}:00`, file: `studio/output/garden/${file}`, mark: '', note: '' });
+  const stand = (...sent: Sent[]) => standing([{ id: 'quay-gate', name: 'The quay gate', where: [] }], sent).map((s) => s.file.split('/').at(-1));
   it('push no other film out, however much later', () => {
     expect(stand(shown(9, 'board/heart-gull-1.mp4'), shown(13, 'bell/bell-gull-2.mp4'))).toEqual(['bell-gull-2.mp4', 'heart-gull-1.mp4']);
     expect(stand(shown(9, 'board/heart-gull-1.mp4'), shown(13, 'board/tree-gull-1.mp4'))).toEqual(['tree-gull-1.mp4', 'heart-gull-1.mp4']);

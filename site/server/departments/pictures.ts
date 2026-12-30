@@ -2,7 +2,7 @@
 import { DIR, long, outputOf } from '../../shared/folders.ts';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { files, mtime } from '../read/studio-disk.ts';
 import type { Dept } from './house.ts';
 import type { Pic } from './shapes.ts';

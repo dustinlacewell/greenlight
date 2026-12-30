@@ -1,7 +1,7 @@
 /** What the patron brought: one page each in the intake, in a folder for the piece, the area or the film, the picture beside it. */
 import { pages } from '../../shared/folders.ts';
 import type { Reference } from '../../shared/types.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { readReference } from '../read/reference.ts';
 import type { Reader } from '../read/reader.ts';
 

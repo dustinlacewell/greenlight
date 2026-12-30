@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { assemble } from '../server/model/assemble.ts';
 import { addNote } from '../server/write/notes.ts';
-import { noneLine, pickedLine, tookBackLine } from '../shared/choice-words.ts';
+import { noneLine, pickedLine, tookBackLine } from '../../core/formats/answers.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fixture, PNG } from './fixture.ts';

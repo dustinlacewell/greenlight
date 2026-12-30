@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { open, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Shot } from '../../shared/effort.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { jobKey, readNotes, type Note } from '../model/card-pictures.ts';
 import { eye, type Eye } from './right-now-disk.ts';
 

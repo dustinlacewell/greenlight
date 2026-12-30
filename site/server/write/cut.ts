@@ -6,12 +6,12 @@ import { join } from 'node:path';
 import { same, type Cut } from '../../shared/cut.ts';
 import { pages } from '../../shared/folders.ts';
 import { expand } from '../media/files.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { reader } from '../read/reader.ts';
 import { bare, cutText, isCut, parseCut, stampOf } from '../read/cut.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readSent } from '../read/sent.ts';
-import type { RawShot } from '../read/timeline.ts';
+import type { RawShot } from '../../../core/formats/timeline.ts';
 import { changePage, type Format } from '../../../core/store/page.ts';
 import { Refused } from '../../../core/refused.ts';
 

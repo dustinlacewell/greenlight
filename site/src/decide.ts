@@ -1,5 +1,5 @@
 /** A button pressed with what it changes and one note in their name. Ctrl+Z takes both back, and a note says so. */
-import { tookBackLine } from '../shared/choice-words.ts';
+import { tookBackLine } from '../../core/formats/answers.ts';
 import type { OpResult, TimelineOp } from '../shared/types.ts';
 import { post } from './api.ts';
 import type { Steering } from './steering.ts';

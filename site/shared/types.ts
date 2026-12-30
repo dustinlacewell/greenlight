@@ -3,12 +3,11 @@ import type { FeedEvent } from './feed.ts';
 import type { DirectorLine, ReadMarks } from './notices.ts';
 import type { Again } from './said.ts';
 import type { Line } from './strokes.ts';
+import type { MediaKind } from '../../core/formats/kinds.ts';
+import type { Green, ShotState } from '../../core/formats/timeline.ts';
+import type { Grade } from '../../core/formats/verdicts.ts';
 export type { Again };
 /** What the server gives and the page takes. Times are epoch milliseconds, paths are relative to the film's folder. */
-export type ShotState = 'planned' | 'concept' | 'test' | 'shown' | 'loved' | 'done' | 'dropped';
-export type Green = 'yes' | 'later' | 'no';
-export type Grade = 'loved' | 'liked' | 'mixed' | 'refused';
-export type MediaKind = 'image' | 'video' | 'audio';
 type TalkKind = 'patron' | 'director' | 'maker' | 'shown';
 
 export interface Media {

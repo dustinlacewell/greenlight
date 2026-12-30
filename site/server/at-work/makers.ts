@@ -7,7 +7,7 @@ import type { Maker } from '../../shared/at-work.ts';
 import type { AtWork } from '../../shared/director.ts';
 import type { Step, StepWhole } from '../../shared/steps.ts';
 import { stamp } from '../../../core/formats/times.ts';
-import { unix } from '../../../core/formats/text.ts';
+import { begun } from '../../../core/formats/begun.ts';
 import type { Brief } from './brief.ts';
 
 const MINUTE = 60_000;
@@ -15,8 +15,8 @@ const MINUTE = 60_000;
 /** One line of the list of who began. */
 export interface Began { at: number; job: string; departments: string[] }
 /** Newest last. */
-export const readBeginnings = (page: string): Began[] => [...unix(page).matchAll(/^- (\S+ \S+) \| (\S+) \| \S+ \| (.*)$/gm)]
-  .map((m) => ({ at: stamp(m[1]), job: m[2], departments: m[3].split(/\s+/).filter(Boolean) })).filter((b) => !Number.isNaN(b.at));
+export const readBeginnings = (page: string): Began[] => begun(page)
+  .map((b) => ({ at: stamp(b.at), job: b.job, departments: b.departments })).filter((b) => !Number.isNaN(b.at));
 
 /** Nothing where the brief names none, or more than one. */
 export function jobIn(brief: string): string | undefined {

@@ -8,7 +8,7 @@ import { context, serve } from '../server/http/app.ts';
 import type { Door } from '../server/http/guard.ts';
 import { hearts } from '../server/model/hearts.ts';
 import { reader } from '../server/read/reader.ts';
-import { given, parseHearts, taken, type HeartRow } from '../server/read/hearts.ts';
+import { given, parseHearts, taken, type HeartRow } from '../../core/formats/hearts.ts';
 import { setHeart } from '../server/write/heart.ts';
 import { giveVerdict } from '../server/write/verdict.ts';
 import { pages } from '../shared/folders.ts';

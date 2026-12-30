@@ -7,8 +7,8 @@ import { assemble } from '../server/model/assemble.ts';
 import { readBoard } from '../server/read/board.ts';
 import { readNotes } from '../server/read/notes.ts';
 import { readVerdictPage } from '../server/read/verdicts.ts';
-import { appendLine } from '../server/write/feed.ts';
-import { decides, inWords } from '../shared/choice-words.ts';
+import { appendLine } from '../../core/store/append.ts';
+import { decides, inWords } from '../../core/formats/answers.ts';
 import { parseFeed } from '../shared/feed.ts';
 
 const CASES = join(import.meta.dirname, '../../cases');

@@ -13,7 +13,7 @@
  * No for an answer is 400 { error: "a plain sentence" }. A switch is told with the talk's own news: hand each new
  * `standing` to `accountsWith`. What the accounts have left comes only with a new GET: ask again while one has `looking`.
  */
-import type { Allowance } from './allowance.ts';
+import type { Allowance } from '../../core/rules/pace.ts';
 import type { Standing } from './director.ts';
 
 /** The login that Claude Code finds by itself. It is always there, first, and cannot be taken off. */

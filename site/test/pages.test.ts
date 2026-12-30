@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { effortsOf } from '../server/model/board-efforts.ts';
 import { readFirstSight } from '../server/read/first-sight.ts';
 import { readTalk } from '../server/read/talk.ts';
-import { areaOrder, readWay } from '../server/read/the-way.ts';
+import { areaOrder, readWay } from '../../core/formats/way.ts';
 import type { BoardRow } from '../shared/types.ts';
 
 describe('the order of the film', () => {
@@ -12,7 +12,7 @@ describe('the order of the film', () => {
   it('the pieces, by the heads of the table; a row out of shape is told, and a state nobody knows is only planned', () => {
     const way = readWay('# Harbour\n\n| seconds | piece | state | name | what happens |\n|---|---|---|---|---|\n| 20 | quay | loved | The quay | Fog. |\n| x | all-boats | someday | All | Boats. |\n| 3 | ../x | loved | No | no |\n\n| other | table |\n|---|---|\n| a | b |\n', 'way.md');
     expect(way.title).toBe('Harbour');
-    expect(way.items).toEqual([{ piece: 'quay', name: 'The quay', seconds: 20, state: 'loved', line: 'Fog.' }, { piece: 'all-boats', name: 'All', seconds: 0, state: 'planned', line: 'Boats.' }]);
+    expect(way.items).toEqual([{ piece: 'quay', name: 'The quay', seconds: 20, state: 'loved', happens: 'Fog.' }, { piece: 'all-boats', name: 'All', seconds: 0, state: 'planned', happens: 'Boats.' }]);
     expect(way.bad).toHaveLength(1);
   });
 });

@@ -2,7 +2,7 @@
 import { production } from '../production.ts';
 import { statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { kindOf, MIME, ext } from '../media/kinds.ts';
+import { kindOf, MIME, ext } from '../../../core/formats/kinds.ts';
 import type { Pictures } from '../media/pictures.ts';
 import { MOMENTS, widthFor } from '../media/small.ts';
 import type { Frames } from '../media/frame.ts';
@@ -20,7 +20,7 @@ import { setHeart } from '../write/heart.ts';
 import { addNote, closeGreenNotes } from '../write/notes.ts';
 import { Refused } from '../../../core/refused.ts';
 import { addReference, takeBack } from '../write/reference.ts';
-import type { Allowance } from '../../shared/allowance.ts';
+import type { Allowance } from '../../../core/rules/pace.ts';
 import { scrubSheet } from '../../shared/scrub.ts';
 import type { Loudness } from '../media/loudness.ts';
 import type { Scrubs } from '../media/scrub.ts';

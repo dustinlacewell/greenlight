@@ -2,7 +2,8 @@
  * What a maker is handed of the board between its steps (docs/formats/news.md): from the posts and comments, what it has
  * heard, and who it is. Pure.
  */
-import { PATRON, type FeedEvent } from '../../shared/feed.ts';
+import { PATRON } from '../../../core/formats/feed.ts';
+import { type FeedEvent } from '../../shared/feed.ts';
 
 export interface Posted extends FeedEvent { /** AREA/PIECE */ place: string }
 export interface Me { name: string; departments: string[]; follows: string[] }

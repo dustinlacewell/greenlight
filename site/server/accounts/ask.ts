@@ -4,7 +4,7 @@
  */
 import type { SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
 import type { AccountState } from '../../shared/accounts.ts';
-import type { Allowance } from '../../shared/allowance.ts';
+import type { Allowance } from '../../../core/rules/pace.ts';
 import { allowanceIn } from '../allowance/ask.ts';
 import { directorsEnv } from '../director/env.ts';
 import { mailbox } from '../director/mailbox.ts';

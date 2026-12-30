@@ -1,6 +1,6 @@
 /** The answer to a shot that is only an idea so far: make it, not yet, or no. */
 import type { ReactNode } from 'react';
-import type { Green } from '../../../shared/types.ts';
+import type { Green } from '../../../../core/formats/timeline.ts';
 import type { Card } from '../../deck/cards.ts';
 import { useKept } from '../../deck/kept.ts';
 import { usePictures } from '../../pictures/usePictures.ts';

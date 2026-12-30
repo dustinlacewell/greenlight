@@ -1,6 +1,6 @@
 /** The mark pressed at the desk and not sent yet: it stays lit when they leave the page and come back. */
 import { useState } from 'react';
-import type { Grade } from '../../../shared/types.ts';
+import type { Grade } from '../../../../core/formats/verdicts.ts';
 import { keep, kept } from '../../deck/kept.ts';
 
 /** `over`: the mark the film wore when this one was pressed. */

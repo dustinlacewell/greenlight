@@ -1,8 +1,9 @@
 /** The planned events as a source of the inbox. What became of each run is written back beside its event, for the page. */
-import type { LastRun } from '../../../shared/at-work.ts';
-import { isPlan, takeDue, type Due, type Plan } from '../../planned/plans.ts';
+import type { LastRun } from '../../../../core/formats/planned.ts';
+import { isPlan, takeDue, type Due } from '../../../../core/rules/plans.ts';
+import { type Plan } from '../../../../core/formats/planned.ts';
 import { readPlans, rewritePlans } from '../../planned/store.ts';
-import { whenWords } from '../../planned/when.ts';
+import { whenWords } from '../../../../core/formats/planned.ts';
 import { clockText } from '../../../../core/formats/times.ts';
 import type { Box } from './box.ts';
 import { step, type Inbox, type Source } from './inbox.ts';

@@ -1,5 +1,5 @@
 /** The row of what waits for their word: what each asks. Pure. */
-import type { Grade } from '../../../shared/types.ts';
+import type { Grade } from '../../../../core/formats/verdicts.ts';
 import type { Card } from '../../deck/cards.ts';
 import { plain } from '../../ui/words.ts';
 

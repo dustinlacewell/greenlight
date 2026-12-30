@@ -2,7 +2,7 @@
 import { pages } from '../../shared/folders.ts';
 import type { Heart } from '../../shared/types.ts';
 import type { HashOf } from '../media/hash.ts';
-import { parseHearts } from '../read/hearts.ts';
+import { parseHearts } from '../../../core/formats/hearts.ts';
 import type { Reader } from '../read/reader.ts';
 
 export function hearts(r: Reader, hashOf: HashOf): Heart[] {

@@ -1,5 +1,5 @@
 /** What lies on Judge's shelf, as cards: the options of a choice, what waits, and what was judged. Pure. */
-import type { Grade } from '../../../shared/types.ts';
+import type { Grade } from '../../../../core/formats/verdicts.ts';
 import type { Card } from '../../deck/cards.ts';
 import type { Judged } from '../../deck/worn.ts';
 import type { Index } from '../../film-index.ts';

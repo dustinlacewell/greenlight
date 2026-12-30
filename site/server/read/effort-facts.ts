@@ -28,7 +28,7 @@ import { read } from './studio-disk.ts';
 import { came, front, turns } from './studio-parse.ts';
 import { rows } from './studio-record.ts';
 import { readTalk } from './talk.ts';
-import { readTimeline } from './timeline.ts';
+import { readTimeline } from '../../../core/formats/timeline.ts';
 
 const KEEP = 2500;
 const DAY = 24 * 3_600_000;

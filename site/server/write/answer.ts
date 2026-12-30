@@ -5,19 +5,23 @@
 import { ID, pages } from '../../shared/folders.ts';
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { aboutLine, decides, judgedLine, noneLine, pickedLine, wordsLine } from '../../shared/choice-words.ts';
-import { pictureMarks } from '../../shared/pictures.ts';
-import { drawnLine, markLine, onOptionLine } from '../../shared/drawn.ts';
+import { aboutLine, decides, judgedLine, noneLine, pickedLine, wordsLine } from '../../../core/formats/answers.ts';
+import { pictureMarks } from '../../../core/formats/marks.ts';
+import { drawnLine } from '../../../core/formats/answers.ts';
+import { markLine, onOptionLine } from '../../shared/drawn.ts';
 import type { Again } from '../../shared/said.ts';
 import { readLines } from '../../shared/strokes.ts';
-import type { Drawn, DrawnFrame, Grade, Reply } from '../../shared/types.ts';
+import type { Drawn, DrawnFrame, Reply } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
 import { GREEN_WORDS } from '../../shared/green.ts';
-import { kindOf } from '../media/kinds.ts';
-import { offeredThen } from '../model/choice.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
+import { offeredThen } from '../../../core/rules/choices.ts';
+import { shotsOf } from '../../../core/formats/timeline.ts';
+import { sent as sentOf } from '../../../core/formats/sent.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readNotes } from '../read/notes.ts';
-import { readQuestions, withAnswer } from '../read/questions.ts';
-import { readSent } from '../read/sent.ts';
+import { readQuestions } from '../read/questions.ts';
+import { withAnswer } from '../../../core/formats/questions.ts';
 import { flat, unix } from '../../../core/formats/text.ts';
 import { readVerdictPage } from '../read/verdicts.ts';
 import { finishWord } from './finish.ts';
@@ -142,7 +146,7 @@ const note = (root: string, a: Pick<Reply, 'pictures'>, thing: string, words: st
   addNote(root, { id: thing, words, file: about, named: !!about, second, pictures: a.pictures });
 /** The options of this shot's choice, as it stood when they tapped. */
 const optionsOf = (root: string, shot: string, at: number) =>
-  offeredThen(filmTree(root), readSent(text(root, pages.sent)).items, shot, at);
+  offeredThen(shotsOf(filmTree(root)), sentOf(text(root, pages.sent)), shot, clockText(new Date(at)));
 /** The note that answers a choice: it names the files of all its options, so that each reader knows them answered. */
 const answerNote = (root: string, a: Pick<Reply, 'pictures'>, shot: string, words: string, files: string[]) =>
   addNote(root, { id: shot, words, files, pictures: a.pictures }, new Date(), true);

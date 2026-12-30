@@ -3,7 +3,7 @@ import { execFile, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Ahead } from './ahead.ts';
-import { kindOf } from './kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { line, type Job, type Run } from './line.ts';
 import { rank } from './rank.ts';
 import { placeOf, waysTo, type Small } from './small.ts';

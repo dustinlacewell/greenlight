@@ -1,6 +1,7 @@
 /** The options of a choice in the owner's hands: which one is in front, what each wears, the words on all of them, sending it and taking it back. */
 import { useMemo, useState } from 'react';
-import type { Choice, Grade } from '../../../shared/types.ts';
+import type { Choice } from '../../../shared/types.ts';
+import type { Grade } from '../../../../core/formats/verdicts.ts';
 import { answered, box, newId, sendCard } from '../../deck/box.ts';
 import { useDraft } from '../../deck/drafts.ts';
 import { answerOf, nextBare, tapped, worn } from '../../deck/marks.ts';

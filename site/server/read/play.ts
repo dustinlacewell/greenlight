@@ -11,7 +11,7 @@ import { quotesIn, wordsOn, type PlaySaid } from './play-words.ts';
 import { readSent } from './sent.ts';
 import { list, read } from './studio-disk.ts';
 import type { StudioAnswer } from './studio.ts';
-import { readTimeline } from './timeline.ts';
+import { readTimeline } from '../../../core/formats/timeline.ts';
 
 /** `cell`: a sheet of stills is shown by one of them. */
 export interface PlayDraft extends PlayFile { cell?: MadeCell; said: PlaySaid[] }

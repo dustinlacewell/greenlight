@@ -35,7 +35,7 @@ export function talk(root: string, r: Reader, src: Sources): Entry[] {
   const t = src.timeline;
   const ids = new Set(t.sections.flatMap((s) => [s.id, ...s.scenes.flatMap((c) => [c.id, ...c.shots.map((x) => x.id)])]));
   const shown = src.sent.map((s, i): Entry => ({
-    id: `sent:${s.when}:${i}`, kind: 'shown', who: 'director', ts: s.ts, when: s.when, body: s.note, file: s.file,
+    id: `sent:${s.at}:${i}`, kind: 'shown', who: 'director', ts: s.ts, when: s.at, body: s.note, file: s.file,
     links: link(t, { file: s.file, text: s.note }),
   }));
   const verdicts = src.verdicts.map((v, i): Entry => ({
@@ -44,8 +44,8 @@ export function talk(root: string, r: Reader, src: Sources): Entry[] {
     ...(v.typed && v.file ? { again: { page: v.kind, when: v.when, key: v.file, said: v.words, writing: v.writing } } : {}),
   }));
   const gates = src.gates.map((g, i): Entry => ({
-    id: `gate:${g.when}:${g.task}:${g.name}:${i}`, kind: 'director', who: 'director', ts: g.ts, when: g.when,
-    title: `${g.task} gate, ${g.name}: ${g.shut ? 'shut' : 'open'}`, body: numbered(g.answers),
+    id: `gate:${g.at}:${g.gate}:${g.name}:${i}`, kind: 'director', who: 'director', ts: g.ts, when: g.at,
+    title: `${g.gate} gate, ${g.name}: ${g.isOpen ? 'open' : 'shut'}`, body: numbered(g.answers),
     links: link(t, { file: g.name.includes('/') ? g.name : undefined, source: g.name, text: g.answers.join(' ') }),
   }));
   const lookbacks = src.lookbacks.map((l): Entry => ({

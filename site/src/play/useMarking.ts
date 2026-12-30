@@ -1,6 +1,7 @@
 /** The four marks on the film in front, while it runs: written like any verdict, no words asked. */
 import { joinWords } from '../../shared/drawn.ts';
-import type { Grade, Reply, State } from '../../shared/types.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
+import type { Reply, State } from '../../shared/types.ts';
 import { answered, box, newId, UNDO_MS, useBox } from '../deck/box.ts';
 import { keep, kept } from '../deck/kept.ts';
 import { giveMark, takeMark, wornBy } from '../deck/worn.ts';

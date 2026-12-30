@@ -34,3 +34,9 @@ export const top = (about: string, state: string, basis: string, origin: string,
   `---\nwhat: ${about}\nstate: ${state}\nbasis: ${basis}\nfrom: ${origin}\n---\n# ${title}\n\n`;
 
 export const count = (text: string): number => words(text).length;
+
+/** The lines "- **name:** words" of one entry. The first of a name counts. */
+export function fieldsOf(lines: string[]): Record<string, string> {
+  const found = lines.flatMap((line) => { const m = /^- \*\*([^:*]+):\*\* ?([^\n]*)$/.exec(line); return m ? [[m[1], m[2].trim()] as const] : []; });
+  return Object.fromEntries(found.reverse());
+}

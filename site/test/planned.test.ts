@@ -1,13 +1,14 @@
 /** Planned events: when they are due, that each is handed out once, and what the page may change. */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { When } from '../shared/at-work.ts';
+import type { When } from '../../core/formats/planned.ts';
 import { keepAllowance } from '../server/allowance/file.ts';
 import { openBox } from '../server/director/inbox/box.ts';
 import { dueWords, planTurn } from '../server/director/inbox/plans.ts';
-import { paused, takeDue, type Plan } from '../server/planned/plans.ts';
+import { paused, takeDue } from '../../core/rules/plans.ts';
+import { type Plan } from '../../core/formats/planned.ts';
 import { changePlans, hasPlans, listPlans, plansFile } from '../server/planned/store.ts';
-import { nextAfter, readWhen, whenWords } from '../server/planned/when.ts';
+import { nextAfter, readWhen, whenWords } from '../../core/formats/planned.ts';
 import { fixture } from './fixture.ts';
 
 const HOUR = 3600_000;

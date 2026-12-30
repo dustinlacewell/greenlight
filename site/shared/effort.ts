@@ -1,5 +1,6 @@
 /** What Now and Cooking are told: an effort, a step of it, a talk about it, the card. Times are epoch milliseconds. */
-import type { Entry, MediaKind } from './types.ts';
+import type { Entry } from './types.ts';
+import type { MediaKind } from '../../core/formats/kinds.ts';
 
 /** `you`: their word is needed. The crew's page may say so too; what counts is a card in Judge (src/now/standing.ts); `next`: begins soon; `paused`: begun and left; `done`: finished. */
 export type EffortState = 'you' | 'working' | 'next' | 'paused' | 'done';

@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { appendLine } from '../server/write/feed.ts';
+import { appendLine } from '../../core/store/append.ts';
 
 const WRITERS = 8;
 const LINES = 200;

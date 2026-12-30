@@ -1,5 +1,5 @@
 """The lines the site writes for an answer on options, read again (docs/formats/notes.md; the site's twin is
-shared/choice-words.ts)."""
+core/formats/answers.ts)."""
 import re
 
 TOOK = 'Took back: '

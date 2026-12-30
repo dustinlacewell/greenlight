@@ -6,7 +6,7 @@ import { assemble } from '../server/model/assemble.ts';
 import { readQuestions } from '../server/read/questions.ts';
 import { addNote } from '../server/write/notes.ts';
 import { takeAnswer } from '../server/write/answer.ts';
-import { inWords, wordsLine } from '../shared/choice-words.ts';
+import { inWords, wordsLine } from '../../core/formats/answers.ts';
 import { splitSaid } from '../shared/said.ts';
 import { PNG, fixture } from './fixture.ts';
 

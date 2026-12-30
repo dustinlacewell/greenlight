@@ -1,5 +1,5 @@
 /** The hour check of the settings, shown among the planned events. It is kept by director/inbox/hour.ts. Pure. */
-import type { Planned } from '../../shared/at-work.ts';
+import type { Planned } from '../../../core/rules/plans.ts';
 
 const HOUR = 3600_000;
 export const hourEntry = (page: string, last: number | undefined, now: number): Planned => ({

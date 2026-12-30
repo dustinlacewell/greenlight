@@ -3,7 +3,7 @@ import { relative } from 'node:path';
 import type { Point } from '../../shared/director.ts';
 import { inside } from '../base/inside.ts';
 import type { Frames } from '../media/frame.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import type { Sounds } from '../media/sound.ts';
 
 export type MomentOf = (point: Point) => Promise<string | undefined>;

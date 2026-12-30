@@ -1,6 +1,6 @@
 /** The answer to a choice: a mark on the option in front, and words on all of them. */
 import type { ReactNode } from 'react';
-import type { Grade } from '../../../shared/types.ts';
+import type { Grade } from '../../../../core/formats/verdicts.ts';
 import { MARKS } from '../../room/Marks.tsx';
 import { Say } from '../../room/Say.tsx';
 import type { InHands } from './useChoice.ts';

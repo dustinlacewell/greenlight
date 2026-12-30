@@ -1,6 +1,6 @@
 /** How History says a day, a row and a number. Pure. */
 import { dayOf, startOf, type DayLine, type HistoryPlace, type HistoryRow } from '../../shared/history.ts';
-import type { MediaKind } from '../../shared/types.ts';
+import type { MediaKind } from '../../../core/formats/kinds.ts';
 import { hour } from '../ui/format.ts';
 
 const daysAgo = (day: string, now: number) => Math.round((startOf(dayOf(now)) - startOf(day)) / 86_400_000);

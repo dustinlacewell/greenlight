@@ -1,7 +1,8 @@
 /** What a maker is handed of the board, what its commands say of who it is, and the pace in words. */
 import { describe, expect, it } from 'vitest';
 import { parseFeed } from '../shared/feed.ts';
-import { paceState, paceWords, wanted, weekOf } from '../server/news/pace.ts';
+import { paceState, paceWords, weekOf } from '../server/news/pace.ts';
+import { wanted } from '../../core/rules/pace.ts';
 import { namedBy, putAway, runs } from '../server/news/who.ts';
 import { newsFor, type Me, type Posted } from '../server/news/words.ts';
 
@@ -79,12 +80,12 @@ describe('the pace as a maker hears it', () => {
   const week = weekOf('{"week":{"starts":"2027-03-01 12:00","ends":"2027-03-07 12:00","aim":96}}');
   const plan = (used: number, five?: number) => ({ at: AT, week: { used, resets: AT + 3 * 86400_000 }, ...(five ? { five: { used: five, resets: AT + 3 * 3600_000 } } : {}) });
   it('follows the line of the week, and the five hours go first', () => {
-    expect(wanted(week, plan(0).week.resets, AT)).toBe(48);
+    expect(wanted(week, AT, plan(0).week.resets)).toBe(48);
     expect([paceState(plan(30), week), paceState(plan(50), week), paceState(plan(60), week), paceState(plan(30, 85), week)]).toEqual(['under', 'on', 'over', 'five']);
     expect(paceWords('over', plan(60))).toContain('Begin nothing new');
     expect(paceWords('five', plan(30, 85))).toContain('sleep');
   });
   it('takes the week of the plan where the settings name none', () => {
-    expect(Math.round(wanted(weekOf(''), AT + 3.5 * 86400_000, AT))).toBe(48);
+    expect(Math.round(wanted(weekOf(''), AT, AT + 3.5 * 86400_000)!)).toBe(48);
   });
 });

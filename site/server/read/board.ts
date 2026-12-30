@@ -1,13 +1,11 @@
+import { readBoard as rowsOf, runs, type Job } from '../../../core/formats/board.ts';
+import { unix } from '../../../core/formats/text.ts';
 import { stamp } from '../../../core/formats/times.ts';
-import { unix, type Read } from '../../../core/formats/text.ts';
 import type { BoardRow } from '../../shared/types.ts';
 
 export interface Board { rows: BoardRow[]; inHand: string; dailies: string; after: string[]; bad: string[] }
-const CLOSED = ['taken', 'dropped', 'waits', 'parked'];
 
-const TIME = /^(?:\d{4}-)?\d\d-\d\d \d\d:\d\d$/;
-/** The head of the table and the line under it: told by all their cells, for `-` is also a place. */
-const heading = (c: string[]): boolean => c.every((x) => /^:?-+:?$/.test(x)) || (['scene', 'place'].includes(c[0]) && !TIME.test(c[3] ?? ''));
+const rowOf = (j: Job, now: Date): BoardRow => ({ scene: j.place, stage: j.stage, who: j.who, began: stamp(j.began, now), limit: j.minutes, due: j.handsOver, closed: !runs(j) });
 
 const plain = (s: string) => s.replace(/[*`]/g, '').trim();
 
@@ -18,25 +16,13 @@ function comingAfter(text: string): string[] {
   return [then, after && `${after[1]} ${after[2]}`].flatMap((s) => (s ? [plain(s)] : []));
 }
 
-/** departments/production/open/board.md: the table of the jobs in hand, and the line about the scene in hand. */
+/** departments/production/open/board.md: the jobs in hand, and the line about the scene in hand. */
 export function readBoard(text: string, now = new Date()): Board {
-  const rows: Read<BoardRow> = { items: [], bad: [] };
-  for (const line of unix(text).split('\n')) {
-    if (!line.startsWith('|')) continue;
-    const c = line.trim().replace(/^\||\|$/g, '').split('|').map((x) => x.trim());
-    if (heading(c)) continue;
-    if (c.length !== 6 || !TIME.test(c[3])) {
-      rows.bad.push(`board.md: a row is not in its shape: ${line.slice(0, 60)}`);
-      continue;
-    }
-    const [scene, stage, who, began, limit, due] = c;
-    rows.items.push({ scene, stage, who, began: stamp(began, now), limit: Number(/^\d*/.exec(limit)![0]), due, closed: CLOSED.includes(stage) });
-  }
+  const { items, bad } = rowsOf(text);
   return {
-    rows: rows.items,
+    rows: items.map((j) => rowOf(j, now)), bad,
     inHand: /scene in hand:\s*([^.*]+)/i.exec(text)?.[1].trim() ?? '',
     dailies: /dailies at (\d\d:\d\d)/i.exec(text)?.[1] ?? '',
     after: comingAfter(unix(text)),
-    bad: rows.bad,
   };
 }

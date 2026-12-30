@@ -1,4 +1,4 @@
-"""What kind of thing a file is, by its ending: the site's table in server/media/kinds.ts."""
+"""What kind of thing a file is, by its ending: the table of core/formats/kinds.ts."""
 ENDINGS = {
     'picture': ('png', 'jpg', 'jpeg', 'webp', 'gif'),
     'film': ('mp4', 'webm', 'mov'),

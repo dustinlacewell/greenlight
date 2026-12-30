@@ -1,5 +1,5 @@
 /** What the owner said before about the thing in front, with what answers it. Pure. */
-import { PATRON } from '../../../shared/feed.ts';
+import { PATRON } from '../../../../core/formats/feed.ts';
 import { saidIn, type Thread } from '../../../shared/threads.ts';
 
 /** Of the whole film only what is about it, or about this very file. */

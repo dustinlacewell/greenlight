@@ -1,7 +1,9 @@
 /** Once in each five hours, when the plan runs out before they are reset, the director is told: it plans the rest of them itself. */
 import { readFileSync } from 'node:fs';
-import { keptAllowance, type KeptAllowance } from '../../allowance/file.ts';
-import { runsOut, runsOutWords } from '../../allowance/words.ts';
+import { keptAllowance } from '../../allowance/file.ts';
+import type { Heard } from '../../../../core/formats/allowance.ts';
+import { runsOut } from '../../../../core/rules/pace.ts';
+import { runsOutWords } from '../../allowance/words.ts';
 import { ownFile } from '../../base/own-file.ts';
 import { DIR } from '../../../shared/folders.ts';
 import type { Box } from './box.ts';
@@ -13,12 +15,12 @@ import { QUIET } from '../../base/quiet.ts';
 const SAME = 3600_000;
 
 /** `told`: the resets of the five hours it was told of. Pure. */
-export const isDue = (now: KeptAllowance, told: number[]): boolean => runsOut(now) && !told.some((t) => Math.abs(now.five!.resets - t) < SAME);
+export const isDue = (now: Heard, told: number[]): boolean => runsOut(now) && !told.some((t) => Math.abs(now.five!.resets - t) < SAME);
 
 const resetOf = (id: string): number[] => (id.startsWith('five:') ? [Number(id.slice(5))] : []);
 export const toldResets = (inbox: Inbox): number[] => [...Object.keys(inbox.done), ...inbox.items.map((i) => i.id), ...inbox.failed.map((f) => f.id)].flatMap(resetOf);
 
-export const fiveWakes: Source<{ known: KeptAllowance | undefined; told: number[] }> = ({ known, told }, now) =>
+export const fiveWakes: Source<{ known: Heard | undefined; told: number[] }> = ({ known, told }, now) =>
   (known?.five && isDue(known, told) ? [{ id: `five:${known.five.resets}`, from: 'five', words: runsOutWords(known.five, known.at, QUIET), at: now }] : []);
 
 /** Five hours that are over long ago can't run out again. */

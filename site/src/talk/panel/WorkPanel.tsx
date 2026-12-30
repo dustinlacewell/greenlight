@@ -4,7 +4,8 @@
  * pressed opens in its place and says what goes on there right now. All of it scrolls inside.
  */
 import { useState, type ReactNode } from 'react';
-import type { AtWorkNow, Maker, Planned, Runs } from '../../../shared/at-work.ts';
+import type { AtWorkNow, Maker, Runs } from '../../../shared/at-work.ts';
+import type { Planned } from '../../../../core/rules/plans.ts';
 import { Act } from '../../console/Act.tsx';
 import { tipOf } from '../../console/tip/tip.ts';
 import { Signal } from '../../console/Badge.tsx';

@@ -2,11 +2,12 @@
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIR } from '../../shared/folders.ts';
-import { pictureMarks } from '../../shared/pictures.ts';
+import { pictureMarks } from '../../../core/formats/marks.ts';
 import type { VerdictRequest } from '../../shared/types.ts';
-import { kindOf } from '../media/kinds.ts';
+import { kindOf } from '../../../core/formats/kinds.ts';
 import { flat } from '../../../core/formats/text.ts';
 import { changePage, TEXT } from '../../../core/store/page.ts';
+import { entryText, isGrade, putOnTop } from '../../../core/formats/verdicts.ts';
 import { setHeart } from './heart.ts';
 import { clockText } from '../../../core/formats/times.ts';
 import { Refused } from '../../../core/refused.ts';
@@ -26,7 +27,7 @@ from: written by the site as they are given
 `;
 
 function check(v: VerdictRequest): void {
-  if (!['loved', 'liked', 'mixed', 'refused'].includes(v.grade)) throw new Refused('loved, liked, mixed or refused');
+  if (!isGrade(v.grade)) throw new Refused('loved, liked, mixed or refused');
   if (!/^[\w-]+$/.test(v.kind) || v.kind === 'sent') throw new Refused('no such kind of place');
   if (!kindOf(v.file) || v.file.includes('..') || v.file.includes('`') || /^([/\\]|[a-z]:)/i.test(v.file)) throw new Refused('that is not a picture or a film of this film');
 }
@@ -34,21 +35,7 @@ function check(v: VerdictRequest): void {
 /** One entry. `pictures`: their paths. Pure. */
 export function verdictEntry(v: VerdictRequest, when: string, pictures: string[] = []): string {
   check(v);
-  const words = flat(v.words).replace(/"/g, "'");
-  return [
-    `## ${flat(v.title) || v.file.slice(v.file.lastIndexOf('/') + 1)}`,
-    `- **the work:** \`${v.file}\``,
-    `- **words:** "${words}" (${when}; ${BY})`,
-    ...(pictures.length ? [`- **pictures:**${pictureMarks(pictures)}`] : []),
-    `- **verdict:** ${v.grade}`,
-    `- **about:** ${flat(v.about)}`,
-  ].join('\n');
-}
-
-/** The page with the entry on top of the others. Pure. */
-export function withEntry(page: string, entry: string): string {
-  const at = page.search(/^## /m);
-  return at < 0 ? `${page.trimEnd()}\n\n${entry}\n` : `${page.slice(0, at)}${entry}\n\n${page.slice(at)}`;
+  return entryText({ title: flat(v.title) || v.file.slice(v.file.lastIndexOf('/') + 1), file: v.file, words: flat(v.words), at: when, where: BY, grade: v.grade, about: [flat(v.about)], pictures: pictureMarks(pictures).trim() });
 }
 
 export async function giveVerdict(root: string, request: VerdictRequest, at = new Date()): Promise<void> {
@@ -57,7 +44,7 @@ export async function giveVerdict(root: string, request: VerdictRequest, at = ne
   const when = clockText(at);
   const entry = verdictEntry(request, when, layPictures(root, request.thing ?? 'film', when, request.pictures));
   const path = join(root, DIR.verdicts, `${request.kind}.md`);
-  await changePage(path, TEXT, (page) => withEntry(page || head(request.kind), entry));
+  await changePage(path, TEXT, (page) => putOnTop(page || head(request.kind), entry));
   // The verdict stands, whatever becomes of the heart.
   if (request.grade === 'loved') await setHeart(root, { file: request.file, on: true }).catch((e) => console.error('no heart was set:', (e as Error).message));
 }

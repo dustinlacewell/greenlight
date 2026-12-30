@@ -1,6 +1,7 @@
 /** What a shot opens on, and is known by on every tile: the newest version they were shown that they did not refuse. */
 import { describe, expect, it } from 'vitest';
-import type { Choice, Grade, Media, Scene, Shot } from '../shared/types.ts';
+import type { Choice, Media, Scene, Shot } from '../shared/types.ts';
+import type { Grade } from '../../core/formats/verdicts.ts';
 import { frontOf, opensOn, sceneFront } from '../src/film/front.ts';
 
 const of = (path: string, shownAt?: number, grade?: Grade): Media =>

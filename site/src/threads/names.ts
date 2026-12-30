@@ -1,5 +1,5 @@
 /** Who speaks, as the patron reads it. Pure. */
-import { PATRON } from '../../shared/feed.ts';
+import { PATRON } from '../../../core/formats/feed.ts';
 import { DIRECTOR, type Thread } from '../../shared/threads.ts';
 
 /** "smoke-meets-walls" is "Smoke meets walls". */

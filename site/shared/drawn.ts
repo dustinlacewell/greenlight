@@ -2,7 +2,8 @@
  * A drawing on a picture that went out with a mark, or as the answer to a card: the lines the site writes for it, and
  * the mark and its drawing as one entry of the talk. Pure.
  */
-import type { Entry, Grade } from './types.ts';
+import type { Entry } from './types.ts';
+import type { Grade } from '../../core/formats/verdicts.ts';
 
 const withWords = (head: string, words: string) => (words.trim() ? `${head}: ${words.trim()}` : head);
 
@@ -12,10 +13,6 @@ export function joinWords(a: string, b: string): string {
   return one && two ? `${one}${/[.!?…,;:]$/.test(one) ? '' : '.'} ${two}` : one || two;
 }
 
-/** A drawing and no mark answers the card, as words alone do. `question`: the question it answers. */
-export const drawnLine = (words: string, question?: string): string =>
-  withWords(`Answered ${question ? `"${question}" ` : ''}with a drawing, picked nothing`, words);
-export const byDrawing = (line: string): boolean => /^Answered (?:".*" )?with a drawing, picked nothing(?:: |$)/.test(line);
 export const onOptionLine = (n: number, words: string): string => withWords(`Drawn on option ${n}`, words);
 export const markLine = (grade: Grade, words: string): string => withWords(grade, words);
 
