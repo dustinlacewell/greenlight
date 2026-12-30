@@ -1,16 +1,15 @@
-/** One change to the film's shape, on the JSON of timeline.json. Pure; returns the change that undoes it. */
+/** One change to the film's shape, on the JSON of timeline.json. Pure; returns the change that undoes it. What changes the elements is in core/rules/elements.ts. */
 import { DIR } from '../../shared/folders.ts';
 import type { OpResult, TimelineOp } from '../../shared/types.ts';
 import { Refused } from '../../../core/refused.ts';
 import { place as spotFor, type Spot } from '../../shared/place.ts';
-import { flat, slug } from '../../../core/formats/text.ts';
+import { slug } from '../../../core/formats/text.ts';
+import { addElement, dropElement, elementsIn, freeId, kept as words, restoreElement, setElement, setUses, takenIds } from '../../../core/rules/elements.ts';
 import { GREENS, STATES } from '../../../core/formats/timeline.ts';
 
 type Loose = Record<string, any>;
 
 const scenes = (j: Loose): Loose[] => (j.sections as Loose[]).flatMap((s) => s.scenes as Loose[]);
-const ids = (c: Loose) => [c.id, ...(c.shots as Loose[]).map((x) => x.id)];
-const takenIds = (j: Loose) => new Set(['film', ...(j.sections as Loose[]).flatMap((s) => [s.id, ...(s.scenes as Loose[]).flatMap(ids)])]);
 
 function scene(j: Loose, id: string): Loose {
   const found = scenes(j).find((c) => c.id === id);
@@ -27,11 +26,6 @@ function place(j: Loose, id: string): { scene: Loose; index: number; shot: Loose
 function seconds(value: number): number {
   if (!Number.isFinite(value) || value < 0 || value > 3600) throw new Refused('a length is 0 to 3600 seconds');
   return Math.round(value);
-}
-function words(value: string, max: number, what: string): string {
-  const t = flat(String(value ?? ''));
-  if (t.length > max) throw new Refused(`${what} is longer than ${max} signs`);
-  return t;
 }
 function put(shot: Loose, key: string, value: unknown) {
   if (value === null || value === undefined) delete shot[key];
@@ -53,10 +47,7 @@ export function applyOp(j: Loose, op: TimelineOp): OpResult {
     const into = scene(j, op.scene);
     const name = words(op.name, 80, 'the name');
     if (!name) throw new Refused('a shot needs a name');
-    const taken = takenIds(j);
-    const base = slug(name) || 'shot';
-    let id = base;
-    for (let k = 0; taken.has(id); k++) id = `${base}-${'bcdefghijklmnopqrstuvwxyz'[k % 25]}${k >= 25 ? 'x' : ''}`;
+    const id = freeId(slug(name) || 'shot', takenIds(j));
     const domain = into.domain || into.id;
     into.shots.push({
       id, name, seconds: seconds(op.seconds), state: 'planned', line: words(op.line, 400, 'the line'),
@@ -126,10 +117,21 @@ export function applyOp(j: Loose, op: TimelineOp): OpResult {
     put(shot, 'green', op.value);
     return { id: op.id, inverse: { op: 'green', id: op.id, value: before } };
   }
+  if (op.op === 'addElement') {
+    const id = addElement(j, op.name, op.line, DIR);
+    return { id, inverse: { op: 'dropElement', id } };
+  }
+  if (op.op === 'setElement') return { id: op.id, inverse: { op: 'setElement', id: op.id, ...setElement(j, op.id, op) } };
+  if (op.op === 'uses') return { id: op.id, inverse: { op: 'uses', id: op.id, elements: setUses(j, op.id, op.elements) } };
+  if (op.op === 'dropElement') return { id: op.id, inverse: { op: 'restoreElement', ...dropElement(j, op.id) } };
+  if (op.op === 'restoreElement') {
+    const id = restoreElement(j, op);
+    return { id, inverse: { op: 'dropElement', id } };
+  }
   if (op.op === 'pick') {
-    const { shot } = place(j, op.id);
-    const before = shot.pick ?? null;
-    put(shot, 'pick', op.path);
+    const thing: Loose = elementsIn(j).find((e) => e.id === op.id) ?? place(j, op.id).shot;
+    const before = (thing.pick as string | undefined) ?? null;
+    put(thing, 'pick', op.path);
     return { id: op.id, inverse: { op: 'pick', id: op.id, path: before } };
   }
   if (op.op === 'next') {

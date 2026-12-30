@@ -7,6 +7,7 @@ import { addComment } from '../server/write/feed.ts';
 import { setCut } from '../server/write/cut.ts';
 import { setHeart } from '../server/write/heart.ts';
 import { addNote } from '../server/write/notes.ts';
+import { changeTimeline } from '../server/write/timeline.ts';
 import { pages } from '../shared/folders.ts';
 import { join as whole, split } from '../shared/split.ts';
 import { fixture, PNG } from './fixture.ts';
@@ -78,9 +79,7 @@ describe('an element', () => {
   it('keeps versions, hearts, comments and links under another name', async () => {
     await setHeart(f.root, { file: FILM, on: true });
     const [was, said, state] = [fog(), about().map((e) => e.id), assemble(f.root)];
-    const next = list();
-    Object.assign(next.elements[0], { name: 'Sea mist', was: ['Harbour fog'] });
-    f.put(pages.timeline, JSON.stringify(next, null, 1));
+    await changeTimeline(f.root, { op: 'setElement', id: 'harbour-fog', name: 'Sea mist' });
     const after = assemble(f.root);
     expect(fog()).toEqual({ ...was, name: 'Sea mist', was: ['Harbour fog'] });
     expect(about().map((e) => e.id)).toEqual(said);

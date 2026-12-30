@@ -209,6 +209,8 @@ export type TimelineOp =
   /** what a shot or an element is made with */
   | { op: 'uses'; id: string; elements: string[] }
   | { op: 'dropElement'; id: string }
+  /** the undo of dropElement: the entry, its place in the list, and the `uses` it stood in, as they were */
+  | { op: 'restoreElement'; element: Record<string, unknown>; index: number; uses: { id: string; elements: string[] }[] }
   | { op: 'move'; id: string; scene: string; index: number; at?: number }
   /** a shot to another second of its scene, inside the free time */
   | { op: 'place'; id: string; at: number }

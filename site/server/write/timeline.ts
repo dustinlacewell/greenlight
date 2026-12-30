@@ -24,6 +24,9 @@ export function lightOn(root: string, id: string): Green | undefined {
 
 /** The order and the lengths stand in the crew's own pages then. A green light is a word of the patron: it goes to their notes. */
 async function withoutTimeline(root: string, op: TimelineOp): Promise<OpResult> {
+  if (['addElement', 'setElement', 'uses', 'dropElement', 'restoreElement'].includes(op.op)) {
+    throw new Refused('this production keeps no timeline.json, so its list of elements cannot be changed here');
+  }
   if (op.op !== 'green') throw new Refused('the crew keeps the order and the lengths in the pages of each scene: write them a note');
   if (op.value !== null && !(op.value in GREEN_WORDS)) throw new Refused('green is yes, later or no');
   if (op.value !== null) await addNote(root, { id: op.id, words: GREEN_WORDS[op.value] });
