@@ -1,31 +1,26 @@
-/** Who is at work, as a sign with their number. Pressed, the panel of all that goes on. */
-import type { AtWork, Standing } from '../../../shared/director.ts';
+/** Who is at work, as a sign with their number. Pressed, the panel of all that goes on: a side of the talk where there is room, else a slab at the key. */
+import type { AtWork } from '../../../shared/director.ts';
 import { Act } from '../../console/Act.tsx';
 import { Count } from '../../console/Count.tsx';
 import { tipOf } from '../../console/tip/tip.ts';
 import { useSlab } from '../../console/useSlab.ts';
-import { useNames } from '../../departments/useNames.ts';
 import { live, nowWords, workWords } from '../../director/rows.ts';
-import { agentWindow } from '../agents/address.ts';
-import { useAtWork } from './useAtWork.ts';
-import { WorkPanel } from './WorkPanel.tsx';
+import type { WorkSide } from './useWorkSide.ts';
+import { Work, type WorkProps } from './Work.tsx';
 
 const NOBODY: AtWork[] = [];
-interface Props { standing?: Standing; now: number; onStop: (id: string) => void }
-export function WorkKey({ standing, now, onStop }: Props) {
+export function WorkKey({ side, ...work }: WorkProps & { side: WorkSide }) {
   const { open, shut, ofKey: { dark: _, on, ...ofKey }, ofSlab } = useSlab(440, 500);
+  const { standing } = work;
   const atWork = standing?.atWork ?? NOBODY;
-  const at = useAtWork(open, atWork.map((t) => t.id).join(' '));
-  const names = useNames(open);
-  const doing = standing ? live(nowWords(standing)) : '';
+  const words = atWork.length ? workWords(atWork) : 'Nothing running';
+  const does = side.fits ? { on: side.open, onClick: side.turn } : ofKey;
   return (
     <>
-      <Act {...ofKey} className="dt-work-key" aria-label={atWork.length ? workWords(atWork) : 'Nothing running'} title={tipOf(atWork.length ? workWords(atWork) : 'Nothing running', doing || undefined)}>
+      <Act {...does} className="dt-work-key" aria-label={words} title={tipOf(words, (standing && live(nowWords(standing))) || undefined)}>
         <Count sign="crew" count={atWork.length} works={atWork.length > 0} />
       </Act>
-      <div {...ofSlab} aria-label="At work" className="slab dt-work-slab">
-        {open && <WorkPanel doing={doing} works={standing?.state === 'working'} since={standing?.since} at={at} names={names} now={now} onStop={onStop} onAgent={(id) => { shut(); agentWindow.open(id); }} />}
-      </div>
+      {!side.fits && <div {...ofSlab} aria-label="At work" className="slab dt-work-slab">{open && <Work {...work} onAway={shut} />}</div>}
     </>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * The talk with the director of this film. Its regions, from the top: the talk; over its foot the strip of what comes
- * and goes; under it the dock, in which nothing ever moves.
+ * and goes; under it the dock, in which nothing ever moves; on a wide desk, at the right, who and what is at work.
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Quote } from '../../shared/reply.ts';
@@ -10,11 +10,14 @@ import type { Route } from '../route.ts';
 import { go } from '../route.ts';
 import { DIRECTOR, pointIn } from '../director/address.ts';
 import { useLineTold, useStanding } from '../toast/use.ts';
+import { SideEdge } from '../ui/side/SideEdge.tsx';
 import { useNow } from '../ui/useNow.ts';
 import { AgentsWindow } from './agents/AgentsWindow.tsx';
 import { Dock } from './dock/Dock.tsx';
 import { PairKey } from './dock/PairKey.tsx';
 import { useModels } from './dock/useModels.ts';
+import { WORK, useWorkSide } from './panel/useWorkSide.ts';
+import { Work } from './panel/Work.tsx';
 import { WorkKey } from './panel/WorkKey.tsx';
 import { Room } from './room/Room.tsx';
 import { Strip } from './Strip.tsx';
@@ -53,11 +56,13 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
   const trouble = standing && !refused ? troubleShown(standing) : undefined;
   const quietly = (job: Promise<void>) => void job.catch(() => { /* the toast says that the site is away */ });
   const working = standing?.state === 'working';
+  const side = useWorkSide();
+  const work = { standing, now, onStop: (id: string) => quietly(deeds.stopOne(id)) };
   useLineTold('talk', lost);
   useStanding('director', trouble && { words: trouble.words, kind: 'wrong', act: working ? undefined : { name: 'Retry', do: () => quietly(deeds.again()) } });
   if (refused) return <NotHere why={`${refused[0].toUpperCase()}${refused.slice(1)}.`} />;
   return (
-    <main className="dt-director-page">
+    <main className={`dt-director-page${side.open ? ' has-side' : ''}`}>
       <TalkList named={named} onNamed={() => go(DIRECTOR, true)} said={said} steps={steps} earlier={earlier} standing={standing} lost={lost} sending={sending} onOlder={deeds.older} onReply={reply} onAgain={(one) => void deeds.send(one)} onDrop={(one) => outbox.drop(one.id)} onAway={onAway} />
       <div className="dt-foot">
       <Strip onPlace={setPlace}>
@@ -66,10 +71,12 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
       <Dock away={foot.away} onNewest={foot.go} stops={working && !lost} stopping={stopping} onStop={() => { setStopping(true); quietly(deeds.stop()); }}
         pair={<PairKey of={models} told={standing?.size} disabled={lost} onChoose={choose} />}
         gauges={<Room size={standing?.size} now={now} working={working} lost={lost} onWindow={deeds.compactAt} onCompact={deeds.compact} />}
-        work={<WorkKey standing={standing} now={now} onStop={(id) => quietly(deeds.stopOne(id))} />}
+        work={<WorkKey {...work} side={side} />}
         writing={<WritingBox from={from} quote={quote} strip={place} onUnquote={() => reply()} onSend={(one) => { outbox.add(one); void deeds.send(one); }} />} />
       </div>
-      <AgentsWindow onStop={(id) => quietly(deeds.stopOne(id))} />
+      {side.open && <aside className="dt-work-side" aria-label="At work" data-help="Everything at work"><Work {...work} /></aside>}
+      {side.open && <SideEdge side={WORK} />}
+      <AgentsWindow onStop={work.onStop} />
     </main>
   );
 }

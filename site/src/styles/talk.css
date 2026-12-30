@@ -9,6 +9,12 @@
   .dt-director-page:not(.not-here) { height: calc(100% - 6px); margin: 6px 6px 0; border-radius: var(--r-body); background: var(--tray); box-shadow: var(--sunk); }
   .dt-director-page > .dt-talk-region { margin: 0; border-radius: var(--r-body) var(--r-body) 0 0; background: none; box-shadow: none; }
 }
+/* Who is at work, as a side: a panel that lies on the tray. The talk stays in the middle of the page as far as the room allows it. */
+.dt-director-page.has-side { position: relative; grid-template-columns: clamp(0px, 100% - 944px - var(--side-wide), var(--side-wide)) minmax(0, 1fr) var(--side-wide); }
+.has-side > :is(.dt-talk-region, .dt-foot) { grid-column: 2; }
+.dt-work-side { grid-area: 1 / 3 / 3 / 4; box-sizing: border-box; display: grid; min-width: 0; min-height: 0; padding: 12px 12px 12px 0; font-size: var(--t2); }
+.dt-work-side > .dt-work { overflow: hidden; border-radius: var(--r-body); background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
+.has-side > .side-edge { display: block; }
 /* Words go out softly at both edges, they are never cut through. */
 .dt-talk-scroll { height: 100%; mask-image: linear-gradient(transparent, var(--well) 20px calc(100% - 14px), transparent); overflow-y: auto; scrollbar-gutter: stable both-edges; overscroll-behavior: contain; }
 .dt-talk-scroll:focus-visible { outline-offset: -2px; border-radius: 5px; }
