@@ -8,10 +8,12 @@ const MOST_MB = 60;
 
 export const FULL = `${MOST_PICTURES} pictures go with one remark. Send these first, or take one off.`;
 
+const isHeic = (file: { type: string; name?: string }) => /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name ?? '');
+export const isPicture = (file: { type: string; name?: string }): boolean => isHeic(file) || (file.type.startsWith('image/') && file.type !== 'image/svg+xml');
+
 export function refusalOf(file: { type: string; name?: string; size: number }): string | undefined {
-  const heic = /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name ?? '');
-  if (heic) return undefined; // some browsers can read it: the reading decides
-  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') return 'Only a picture: JPEG, PNG or WebP.';
+  if (isHeic(file)) return undefined; // some browsers can read it: the reading decides
+  if (!isPicture(file)) return 'Only a picture: JPEG, PNG or WebP.';
   if (file.size > MOST_MB * 1_000_000) return `The picture is over ${MOST_MB} MB. Take a screenshot of it, then put in the screenshot.`;
 }
 export const unreadable = (file: { type: string; name?: string }): string =>
@@ -26,6 +28,12 @@ export function smaller(width: number, height: number, most = LONGEST): { width:
 
 /** How many of `more` still fit. */
 export const roomFor = (held: number, more: number): number => Math.max(0, Math.min(more, MOST_PICTURES - held));
+
+/** The names of files that are no pictures, as they are written into the words at `at`: the page is never told where on the disk they lie. */
+export function namesAt(words: string, at: number, names: string[]): string {
+  const before = at > 0 && !/\s/.test(words[at - 1]) ? ' ' : '';
+  return before + names.map((n) => `\`${n}\` `).join('');
+}
 
 interface Clip { text: string; files: { type: string; name?: string }[] }
 /**

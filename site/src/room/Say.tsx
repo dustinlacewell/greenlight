@@ -6,6 +6,7 @@ import { Icon } from '../deck/icons.tsx';
 import { useDrawing } from '../markup/useDrawing.ts';
 import { PictureButton } from '../pictures/PictureButton.tsx';
 import { PictureRow } from '../pictures/PictureRow.tsx';
+import { usePutIn } from '../pictures/usePutIn.ts';
 import type { Pictures } from '../pictures/usePictures.ts';
 import { clock } from '../screen/clock.ts';
 import { Marks, type Answer } from './Marks.tsx';
@@ -44,11 +45,11 @@ interface Props {
 export function Say({ answers, label, picked, onPick, words, onWords, hint = 'Say something about it', pics, ready, onSend, timed, draws, phone, children }: Props) {
   const stage = useStage();
   const field = useRef<HTMLTextAreaElement>(null);
+  const putIn = usePutIn(pics);
   return (
     <form className="sp-write" onSubmit={(e) => { e.preventDefault(); onSend(); }} data-help="Say what this one is: a mark, words, or both. Then press Send.">
       <Marks answers={answers} label={label} picked={picked} onPick={onPick} />
-      <div className="sp-box" onPaste={pics.onPaste} onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); }}
-        onDrop={(e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); void pics.add([...e.dataTransfer.files]); }}>
+      <div className="sp-box" {...putIn}>
         <textarea ref={field} data-kept rows={2} value={words} placeholder={hint} aria-label={hint} onFocus={() => { if (timed) stage.hold(); }} onChange={(e) => onWords(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); onSend(); } }} />
         <PictureRow pics={pics} />

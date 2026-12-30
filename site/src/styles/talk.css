@@ -35,6 +35,7 @@
 .dt-steps .is-wrong { color: var(--legend-red); }
 .dt-steps-now, .dt-step > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .dt-steps-line > .spinner { margin-right: -4px; }
+.is-live > .dt-steps-now { flex: 1; }
 .dt-steps time { color: var(--faint); font-variant-numeric: tabular-nums; }
 .dt-steps-open { flex: none; width: 5px; height: 5px; margin: -3px 3px 0 -2px; border: solid; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
 [aria-expanded=true] > .dt-steps-open { margin-top: 3px; rotate: 225deg; }

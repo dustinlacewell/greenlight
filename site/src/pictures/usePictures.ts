@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { newId } from '../deck/new-id.ts';
 import { dropFrom, givePictures, listen, picturesOf, takePictures } from './lists.ts';
-import { FULL, refusalOf, roomFor, takenFrom } from './rules.ts';
+import { FULL, refusalOf, roomFor } from './rules.ts';
 import { shrink } from './shrink.ts';
 import { dropPictures, putPicture } from './store.ts';
 
@@ -25,11 +25,7 @@ export interface Pictures {
   give: (ids?: string[]) => void;
   /** These went with the words. */
   sent: (ids: string[]) => void;
-  /** stands on the part of the page that holds the field and its buttons */
-  onPaste: (e: Pasted) => void;
 }
-/** An event of React or of the window. */
-type Pasted = { clipboardData: DataTransfer | null; preventDefault: () => void };
 
 export function usePictures(name: string): Pictures {
   const ids = useSyncExternalStore(listen, () => picturesOf(name));
@@ -58,11 +54,5 @@ export function usePictures(name: string): Pictures {
     take: () => { setWrong(''); return takePictures(name); },
     give: (back) => givePictures(name, back),
     sent: (gone) => { dropFrom(name, gone); setWrong(''); },
-    onPaste(e) {
-      const files = [...(e.clipboardData?.files ?? [])];
-      if (takenFrom({ text: e.clipboardData?.getData('text/plain') ?? '', files }) === 'words') return;
-      e.preventDefault();
-      void add(files);
-    },
   };
 }
