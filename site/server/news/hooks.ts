@@ -5,6 +5,13 @@ import { MOST, type Crew } from './crew.ts';
 /** In seconds: longer than any maker is held, or the program would give the hook up first. */
 const TIMEOUT = MOST / 1000 + 120;
 
+/**
+ * Claude Code ends a maker in the background that made no progress for ten minutes, and a held one makes none. So the program
+ * is told to wait longer than any maker is held. A number that was set by hand stays.
+ */
+export const patientEnv = (env: Record<string, string | undefined>): Record<string, string | undefined> =>
+  ({ ...env, CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS: env['CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS'] ?? String(MOST + 10 * 60_000) });
+
 export function hooksOf(crew: Crew): NonNullable<Options['hooks']> {
   /** News must never break a step. */
   const quietly = (act: HookCallback): HookCallback => async (...given) => {

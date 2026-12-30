@@ -6,9 +6,9 @@ import type { News, Standing } from '../shared/director.ts';
 import { director } from '../server/director/director.ts';
 import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
 import type { Heard, Order, Runner } from '../server/director/runner.ts';
-import { crewOf, type Crew, type CrewParts } from '../server/news/crew.ts';
+import { crewOf, MOST, type Crew, type CrewParts } from '../server/news/crew.ts';
 import { newsDisk, stampOf } from '../server/news/disk.ts';
-import { hooksOf } from '../server/news/hooks.ts';
+import { hooksOf, patientEnv } from '../server/news/hooks.ts';
 import { fixture } from './fixture.ts';
 
 const NOW = Date.parse('2027-03-02T14:00:00');
@@ -156,6 +156,11 @@ describe('the hooks', () => {
     ends: async ({ background }) => (background ? 'wake up' : undefined),
   };
   const run = (event: 'PostToolBatch' | 'SubagentStop', input: object) => hooksOf(fake)[event]![0].hooks[0]({ hook_event_name: event, ...input } as never, undefined, { signal: new AbortController().signal });
+
+  it('let the program wait longer for a held maker than it is held, unless it was set by hand', () => {
+    expect(+patientEnv({}).CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS!).toBeGreaterThan(MOST);
+    expect(patientEnv({ CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS: '5' }).CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS).toBe('5');
+  });
 
   it('leave the director alone, hand a maker its news, and wake one with it', async () => {
     expect(await run('PostToolBatch', { tool_calls: [] })).toEqual({});

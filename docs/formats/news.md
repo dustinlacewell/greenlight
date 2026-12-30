@@ -19,6 +19,8 @@ A maker that [said it sleeps](feed.md) and ends its turn in the background is he
 
 It is let go of, and is then finished, after 55 minutes, when its job or its shot is taken, dropped or parked on [the board](board.md), when the director stops it, when the account is changed, and when the director's program ends. A held maker is not work in hand.
 
+Claude Code ends a background agent that shows no progress for ten minutes. The director's program raises that limit (`CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS`) past the time a maker is held, so a maker that truly hangs is noticed later too.
+
 ## The file
 
 `CACHE/greenlight/news/WHO.json`, written whole by the director's program only:
