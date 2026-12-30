@@ -24,7 +24,7 @@ import type { Allowance } from '../../shared/allowance.ts';
 import { scrubSheet } from '../../shared/scrub.ts';
 import type { Loudness } from '../media/loudness.ts';
 import type { Scrubs } from '../media/scrub.ts';
-import type { showInFolder } from '../media/folder.ts';
+import type { showInFolder } from '../computer/folder.ts';
 import { changeTimeline } from '../write/timeline.ts';
 import { giveVerdict } from '../write/verdict.ts';
 import { answered, type Answers } from './answers.ts';

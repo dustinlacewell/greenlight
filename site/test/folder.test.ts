@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { context, serve } from '../server/http/app.ts';
 import { fromHere, type Door } from '../server/http/guard.ts';
-import { folderCommand } from '../server/media/folder.ts';
+import { folderCommand } from '../server/computer/folder.ts';
 import { browserName } from '../src/things/browser-name.ts';
 import { fixture } from './fixture.ts';
 

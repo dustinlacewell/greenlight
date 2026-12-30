@@ -10,7 +10,7 @@ import { frames } from '../media/frame.ts';
 import { loudness } from '../media/loudness.ts';
 import { scrubs } from '../media/scrub.ts';
 import { sounds } from '../media/sound.ts';
-import { showInFolder } from '../media/folder.ts';
+import { showInFolder } from '../computer/folder.ts';
 import { readInUse } from '../accounts/file.ts';
 import { allowance } from '../allowance/allowance.ts';
 import { askClaude } from '../allowance/ask.ts';
