@@ -41,8 +41,9 @@ export function useColumns(sideways: boolean): { shelf: RefObject<HTMLElement | 
   useEffect(() => {
     if (sideways) return;
     const measure = () => {
-      const { paddingLeft, paddingRight } = getComputedStyle(shelf.current!);
-      const wide = shelf.current!.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      if (!shelf.current) return;
+      const { paddingLeft, paddingRight } = getComputedStyle(shelf.current);
+      const wide = shelf.current.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
       setColumns(Math.max(1, Math.floor((wide + GAP) / (NARROWEST + GAP))));
     };
     measure();

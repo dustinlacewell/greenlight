@@ -23,9 +23,9 @@ export function NewElement({ index, steering, onDone }: { index: Index; steering
     );
   };
   return (
-    <div className="el-new">
+    <div className="el-over"><div className="el-new">
       <ShotForm title="New element" start={{ name: '', line: '' }} action="Add" under={close} onCancel={onDone}
         onSave={async (words) => { if (!added) setAdded(await steering.apply({ op: 'addElement', ...words }, 'Added.')); }} />
-    </div>
+    </div></div>
   );
 }

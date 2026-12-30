@@ -30,6 +30,9 @@
 .opened-head > span { flex: none; font-size: var(--t2); color: var(--dim); }
 .opened-acts { flex: none; display: flex; gap: var(--s2); margin-left: auto; }
 .opened-acts > * { display: inline-flex; align-items: center; gap: var(--s2); min-height: 40px; }
+/* Flat round the picture: only Send stands up. */
+.opened-acts > :is(button, .button):not(.opened-answer), .opened .mk-bar button { background: none; border-color: transparent; }
+.opened-acts > :is(button, .button):not(.opened-answer):hover, .opened .mk-bar button:hover:not(:disabled) { background: var(--high); }
 .opened-body { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(280px, 26vw, 380px); min-height: 0; }
 
 /* What is read rather than watched: one column. */
@@ -66,7 +69,7 @@
 .opened-stage.fills .picture-room:not(.real) .picture-whole img { width: min(100cqw, 100cqh / var(--tall)); height: auto; }
 .picture-whole .made-pic { position: absolute; inset: 0; width: 100%; height: 100%; }
 .picture-room.plain img { cursor: default; }
-.picture-size { position: absolute; top: var(--s2); right: var(--s2); background: var(--shade); }
+.picture-size { position: absolute; top: var(--s2); right: var(--s2); background: var(--shade); border-color: transparent; }
 
 /* On to the next one: an arrow at each side of what is opened, as in every photo library. */
 .opened .turn-on, .desk .opened .turn-on, .opened button.turn-on:hover { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 48px; height: 48px; min-height: 0; padding: 0; translate: 0 -50%; border: 0; border-radius: 50%; background: var(--shade-deep); color: var(--text); }

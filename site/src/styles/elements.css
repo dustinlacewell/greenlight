@@ -1,7 +1,9 @@
 /* The grid of the elements and the form of a new one; the head and the cards are those of every place with parts (column.css). `el-` is this page's own. */
 @layer pages {
 .el-set small { display: block; padding: 1px 3px 0; font-size: var(--t2); line-height: 1.3; color: var(--dim); }
-.el-new { max-width: 520px; margin: 0 0 var(--s5) auto; padding: var(--s4); border-radius: 12px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
+/* The form lies over the grid, which stays where it is. */
+.el-over { position: relative; }
+.el-new { position: absolute; z-index: 3; top: 0; right: 0; width: min(520px, 100%); padding: var(--s4); border-radius: 12px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
 .el-new .shot-form h3 { display: none; }
 .el-new .shot-form label { grid-template-columns: 72px minmax(0, 1fr); font-size: 14px; }
 .el-new .shot-form :is(input, textarea) { width: 100%; min-width: 0; background: var(--hole); border: 0; box-shadow: var(--sunk); font-size: 14px; }

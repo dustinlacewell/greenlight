@@ -49,7 +49,7 @@ An element is one thing one can look at or listen to by itself, and say whether 
 - `name`: may change at any time, and nothing has to follow. It says plainly what the thing is.
 - `was`: may be missing. The names it had before, newest first; the search finds it by them.
 - `line`: one sentence that says what it is.
-- `where`, `pick`: as for a shot. The films, pictures and sounds there that were shown to the owner are its versions; the rest are tests.
+- `where`, `pick`: as for a shot. The films, pictures and sounds there that the owner was shown or has judged, and the `pick`, are its versions; the rest are tests.
 - A new element gets one folder, `elements/ID` in the output folder. It has no room and no way through.
 
 Without this file the site makes the list from the folders of the areas (`areas-and-pieces.md`), and the list can't be changed on the page. The owner's film can.

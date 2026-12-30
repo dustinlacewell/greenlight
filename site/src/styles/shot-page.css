@@ -81,8 +81,8 @@
 
 /* nothing was made of it yet */
 .sp-unfilmed { align-content: center; justify-items: center; gap: 16px; }
-.cutroom.cutroom .sp-unfilmed button { height: 42px; padding: 0 18px; border-radius: 12px; font-weight: 600; color: var(--text); background: var(--grain), var(--raised); box-shadow: var(--stands); }
-.cutroom.cutroom .sp-unfilmed button:hover { background: var(--grain), var(--high); }
+.cutroom.cutroom .sp-unfilmed button { height: 42px; padding: 0 18px; border-radius: 12px; font-weight: 600; color: var(--text); background: var(--touch); }
+.cutroom.cutroom .sp-unfilmed button:hover { background: var(--high); }
 .sp.is-still .sp-left { grid-template-rows: auto auto minmax(0, 1fr); }
 .sp.is-bare .sp-left { grid-template-rows: auto minmax(0, 1fr); }
 
