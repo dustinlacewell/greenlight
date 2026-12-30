@@ -1,6 +1,6 @@
 """Lay a finished thing before the patron, once every check has let it through.
 
-    greenlight sent FILE "what it is, where it stands in the film, what is still rough"
+    greenlight sent FILE "what it is, where it stands in the film"
     greenlight sent                       what waits for the patron's word
 
 A choice between two or three: send them one after the other with notes that begin with `Option 1: Name.`, `Option 2: Name.`"""
@@ -30,12 +30,12 @@ def run(production, args):
     change_page(production.sent, TEXT, lambda text: on_top(text or TITLE, line))
     for words in _masters.say_it_too(production, path):
         print('Say this too:', words)
-    print(f'{name} lies before {production.patron}. Say so in one short message: what it is, and what is still rough.')
+    print(f'{name} lies before {production.patron}. Say so in one short message: what it is and what one sees. A fault you know of is mended first, not told.')
 
 
 def refuse(production, path, name, note):
     if len(note.split()) < 5:
-        raise Refusal('Say in plain words what it is, where it stands in the film, and what is still rough.')
+        raise Refusal('Say in plain words what it is and where it stands in the film.')
     before = [s for s in verdicts.sent(read(production.sent)) if s.file == name]
     if before and before[0].mark != mark(path):
         raise Refusal(f'{name} was shown on {before[0].at} and is another file now. What was shown is never written over: give the new one a new name.')

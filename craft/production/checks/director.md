@@ -48,7 +48,7 @@ Before anything goes to the patron. Stops: plans sold as pieces, films nobody he
 1. Did you watch it whole, as it goes out? Which second is the worst?
 2. What did the strangers say happens in it, and where were they lost?
 3. What did Judgement say before anybody told them what it is?
-4. What is still rough, and does the message say so?
+4. What is the best work of its kind that you laid beside it, and where does yours fall short? What falls short is mended before it goes, not told in the message.
 5. Can the message be read in ten seconds, in the patron's own names for things, and does it say where the piece stands in the film?
 6. What did we learn from making it, in one sentence?
 

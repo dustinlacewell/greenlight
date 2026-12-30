@@ -15,7 +15,7 @@ Their attention is the scarcest thing in the production. Never spend it on a fau
 **The message,** readable in ten seconds:
 - What it is, in the patron's own names for things.
 - Where it stands: what comes before it and after it.
-- What is still rough, first and plainly.
+- No list of faults. What you know to be weak you mend first; the patron is not the filter. Only a rough test of something they asked about goes out rough, and is called one.
 - One question at most, with what you would do yourself.
 
 Do not tell them how hard it was. Do not say "look at this" before `greenlight sent` has let it through. A new version gets a new name beside the old one.
