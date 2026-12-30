@@ -20,7 +20,7 @@ it('every file of commands/ is in the list and has its help page', async () => {
   const { call } = studio();
   for (const name of ported) {
     const page = await call('help', name);
-    expect(page.out).toContain(`greenlight ${name} `);
+    expect(page.out).toMatch(new RegExp(`greenlight ${name}[ \\n]`)); // one that takes nothing ends its line there
     expect(page.out).toContain(SENTENCES.get(name));
     expect(await call(name, '--help')).toEqual(page);
   }
