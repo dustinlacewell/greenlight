@@ -31,7 +31,7 @@ export function assemble(root: string, now = new Date(), lengthOf: LengthOf = ()
   const offers = choicesNow(src.seen, (file) => r.size(file) !== undefined);
   const seconds = sections.flatMap((s) => s.scenes).reduce((n, c) => n + c.seconds, 0);
   return {
-    title: src.timeline.title || production.name, editable: !!src.timeline.editable, seconds, sections, entries, cut: order, board: src.board.rows,
+    title: src.timeline.title || production.name, editable: !!src.timeline.editable, seconds, sections, elements: [], entries, cut: order, board: src.board.rows,
     choices: choices(r, src, offers), asks: asks(r, src), waiting: waiting(src, sections, offers), next: src.timeline.next,
     underWay: [...new Set(effortsIn(root).filter((e) => e.state === 'working').flatMap((e) => e.shots))],
     inHand: src.board.inHand, dailies: src.board.dailies, after: src.board.after, now: src.now,

@@ -34,8 +34,9 @@
 
 ## The order of work
 
-1. The page of an element, its versions, the tab, the search, the way back, and renaming. The masters of a production that are elements move in; `masters/` goes in the same series, and its "must be there" lines live on the element.
+1. The page of an element, its versions, the tab, the search, the way back, and renaming. They live in `timeline.json` beside the scenes ([the format](../formats/timeline.md)).
 2. A version records what it was made with. A shot then says when it uses an older version of an element than the current one.
+3. `masters/` goes: its "must be there" lines live on the element. This waits until the command has left Python, so that it is written once.
 
 ## What each test proves
 

@@ -49,8 +49,24 @@ export interface Shot {
   pages: Page[];
   /** what was made on the way to it and is no version of it, as the crew names it */
   pieces?: Piece[];
+  /** the ids of the elements it is made with */
+  uses?: string[];
 }
 export interface Piece { name: string; media: Media[] }
+/** A thing that is made better by itself, and that shots and other elements use. */
+export interface Element {
+  id: string;
+  name: string;
+  /** the names it had before, newest first */
+  was?: string[];
+  line: string;
+  pick?: string;
+  media: Media[];
+  best?: Media;
+  pages: Page[];
+  /** the ids of the elements it is made with */
+  uses?: string[];
+}
 export interface Scene {
   id: string;
   name: string;
@@ -150,6 +166,7 @@ export interface State {
   editable: boolean;
   seconds: number;
   sections: Section[];
+  elements: Element[];
   /** the film as its owner puts it together: its own sections, with whole shots in them */
   cut: SavedCut;
   entries: Entry[];
@@ -186,6 +203,12 @@ export interface State {
 export type TimelineOp =
   | { op: 'add'; scene: string; name: string; seconds: number; line: string }
   | { op: 'set'; id: string; name?: string; seconds?: number; line?: string; state?: ShotState }
+  | { op: 'addElement'; name: string; line: string }
+  /** a new name keeps the old one in `was` */
+  | { op: 'setElement'; id: string; name?: string; line?: string; was?: string[] }
+  /** what a shot or an element is made with */
+  | { op: 'uses'; id: string; elements: string[] }
+  | { op: 'dropElement'; id: string }
   | { op: 'move'; id: string; scene: string; index: number; at?: number }
   /** a shot to another second of its scene, inside the free time */
   | { op: 'place'; id: string; at: number }
