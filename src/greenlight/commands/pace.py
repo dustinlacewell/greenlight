@@ -1,9 +1,10 @@
-"""Is the week's token budget used evenly?
+"""Is the token budget used evenly, the week's and that of the five hours that run?
 
-    greenlight pace 41        41 per cent is used; writes a row and says what follows
-    greenlight pace           where the line stands now
+    greenlight pace           asks what the site last heard of the plan, writes a row and says what follows
+    greenlight pace 41        41 per cent of the week is used: for when the site doesn't know it
 
-Needs week.starts and week.ends in greenlight.json."""
+The line is that of week.starts and week.ends in greenlight.json; without them, of the week the plan itself counts."""
+from greenlight.commands._allowance import allowance
 from greenlight.core import pace
 from greenlight.core.pages import top
 from greenlight.disk import Refusal, append_line, read, rewrite
@@ -16,29 +17,48 @@ def arguments(parser):
     parser.add_argument('used', nargs='?', type=float, metavar='PER_CENT')
 
 
-def wanted(production):
-    week = production.settings['week']
+def wanted(production, known=None):
+    """Where the week should stand now. The settings of a week that is over give way to what the site heard."""
+    week, now = production.settings['week'], production.clock()
     starts, ends = (production.when(week[k]) if week[k] else None for k in ('starts', 'ends'))
-    return pace.line(starts, ends, week['aim'], production.clock(), week['from']) if starts and ends else None
+    if starts and ends and not (known and now >= ends):
+        return pace.line(starts, ends, week['aim'], now, week['from'])
+    return pace.line(known.week.resets - pace.WEEK, known.week.resets, week['aim'], now) if known else None
 
 
 def run(production, args):
-    line = wanted(production)
+    known = allowance(production)
+    line = wanted(production, known)
     if line is None:
         raise Refusal('No week is set. Write week.starts and week.ends into greenlight.json: "2027-03-01 09:00"')
-    if args.used is None:
+    if args.used is None and not known:
         print(f'{line:.0f} per cent should be used by now.')
         return
-    follows = pace.follows(args.used, line)
+    if args.used is None:
+        print(*lines(production, known, line), sep='\n')
+    used = known.week.used if args.used is None else args.used
+    follows = pace.follows(used, line)
     if not production.pace.exists():
         rewrite(production.pace, lambda text: text or TITLE)
-    append_line(production.pace, f'| {production.now()} | {args.used:.0f} % | {line:.0f} % | {follows} |\n')
-    print(f'{args.used:.0f} per cent used, the line stands at {line:.0f}: {follows}')
+    append_line(production.pace, f'| {production.now()} | {used:.0f} % | {line:.0f} % | {follows} |\n')
+    print(f'{used:.0f} per cent used, the line stands at {line:.0f}: {follows}')
+
+
+def lines(production, known, line):
+    """The week and the five hours, as the site heard them"""
+    yield pace.said('The week', *known.week, known.at, pace.WEEK, line)
+    if known.five:
+        yield pace.said('These five hours', *known.five, known.at, pace.FIVE)
 
 
 def standing(production):
-    """One line for the clock, when a week is set"""
-    line = wanted(production)
+    """For the clock: what the site heard, else one line when a week is set"""
+    known = allowance(production)
+    line = wanted(production, known)
+    if known:
+        yield from lines(production, known, line)
+        yield f'{pace.follows(known.week.used, line)}. To write it down: greenlight pace'
+        return
     if line is None:
         return
     rows = [r for r in read(production.pace).split('\n') if r.startswith('| 2')]

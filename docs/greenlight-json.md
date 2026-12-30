@@ -49,7 +49,7 @@ It stands at the top of a production. `greenlight` looks for it from the current
 
 - `patron`: what the crew calls the person who owns the vision.
 - `strangers`: how many fresh readers a film needs before it may be shown.
-- `week`: the running week of a token budget, and how many per cent of it may be used by its end. `from`: per cent already used at the start. Empty: no pace is kept.
+- `week`: the running week of a token budget, and how many per cent of it may be used by its end. `from`: per cent already used at the start. Empty: the pace is that of the week the plan itself counts, where the site knows it; else none is kept.
 - `paths`: folders, from the top of the production. Only the ones that differ need to be written.
 - `not_pieces`: names of folders inside an area that are no pieces, like `code` or `sketches`. `greenlight place` then asks for no row for them.
 - `paths.in_this_film`: one page for each department, `DEPARTMENT.md`: how it makes this film, and what need not hold for another. Empty: `departments/` in the folder of the vision.
