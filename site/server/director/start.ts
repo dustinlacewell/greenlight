@@ -1,7 +1,7 @@
 /** How the site finds and starts the director's program: the pieces of far.ts that touch this computer. */
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { closeSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { loadedBy } from '../base/imports.ts';
 import type { Way } from './far.ts';
@@ -15,15 +15,18 @@ import { settingsOf } from './settings.ts';
 const SITE = join(import.meta.dirname, '..', '..');
 /** From the folder of the site. */
 const HOST = 'server/director/host.ts';
+/** What makes the program too, although it is not imported: the packages it runs with, and the page that tells the director how to direct. */
+const BESIDE = ['pnpm-lock.yaml', '../src/greenlight/template/director-agent.md'];
 const MOST_LOG = 1_000_000;
 
 /**
  * Another number for other code of the director's own program, or for other settings of the production: then the program
- * that runs is one of yesterday. Only what the host loads counts, so a change to a page or a thumbnail leaves it running.
+ * that runs is one of yesterday. Only what the host loads and what stands beside it counts, so a change to a page or a thumbnail leaves it running.
  */
 export function versionOf(settings: string, site = SITE): string {
   const hash = createHash('sha256').update(settings);
-  for (const file of loadedBy(site, HOST)) hash.update(file).update(readFileSync(join(site, file)));
+  const beside = BESIDE.filter((file) => existsSync(join(site, file)));
+  for (const file of [...loadedBy(site, HOST), ...beside]) hash.update(file).update(readFileSync(join(site, file)));
   return hash.digest('hex').slice(0, 16);
 }
 
