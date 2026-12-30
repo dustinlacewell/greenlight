@@ -1,4 +1,5 @@
 /** The talk with the director, as it is written down (docs/formats/directors-talk.md) and as the page is told of it. */
+import type { Step } from './steps.ts';
 
 /** What a message points at. `thing`: a shot, a scene, a piece or "film". */
 export interface Point { thing?: string; file?: string; second?: number }
@@ -39,7 +40,7 @@ export interface Standing {
 }
 
 /** What the page hears. The first of a line holds all of it; `token` goes with everything the page sends. */
-export interface News { token?: string; standing?: Standing; said?: Said[]; /** all that was said before is thrown away */ whole?: boolean; /** there is more before it */ earlier?: boolean }
+export interface News { token?: string; standing?: Standing; said?: Said[]; /** all that was said before is thrown away */ whole?: boolean; /** there is more before it */ earlier?: boolean; /** new ones, and changed ones by the id they had; with older messages, the steps that belong to them */ steps?: Step[] }
 
 export const MOST_WORDS = 20_000;
 export const TOKEN_HEADER = 'x-greenlight-token';

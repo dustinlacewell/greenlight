@@ -1,0 +1,70 @@
+/** What the director does between two messages, as the page is told of it: small steps, one box for all that follow the same message. Pure. */
+
+export type StepKind = 'command' | 'read' | 'write' | 'look' | 'maker' | 'web' | 'other';
+export interface Step {
+  id: string;
+  /** the last line of the talk when it began: steps with the same `after` are one box. Missing: nothing had been said yet */
+  after?: string;
+  /** "2027-03-02 14:05" */
+  at: string;
+  /** in epoch milliseconds */
+  began: number;
+  /** in milliseconds; missing while it runs */
+  took?: number;
+  kind: StepKind;
+  /** one plain line: "Reads studio/vision/the-work.md" */
+  words: string;
+  wrong?: boolean;
+  /** the director did not wait for its end: it goes on in the background, and `took` is only how long it was waited for */
+  beside?: boolean;
+}
+/** One step with all that is kept of it: fetched when it is opened. */
+export interface StepWhole extends Step {
+  /** the command, or the change to the file, or the maker's order; whole up to MOST_ASKED signs */
+  asked?: string;
+  /** what came back; of a long one the beginning and the end, with a line between them that says how much is left out */
+  said?: string;
+}
+export const MOST_ASKED = 20_000;
+export const MOST_SAID = 8_000;
+
+/** The new ones at the end, and a changed one in the place of the one with its id. */
+export function joined<T extends Step>(known: T[], news: T[]): T[] {
+  const all = new Map(known.map((s) => [s.id, s]));
+  for (const step of news) all.set(step.id, step);
+  return [...all.values()];
+}
+
+/** The boxes, by the message they stand under. */
+export function boxes<T extends Step>(steps: T[]): Map<string | undefined, T[]> {
+  const all = new Map<string | undefined, T[]>();
+  for (const step of steps) all.set(step.after, [...(all.get(step.after) ?? []), step]);
+  return all;
+}
+
+const NAMES: Record<StepKind, [one: string, more: string]> = {
+  command: ['command', 'commands'], read: ['file read', 'files read'], write: ['file written', 'files written'], look: ['search', 'searches'],
+  maker: ['maker', 'makers'], web: ['web page', 'web pages'], other: ['other', 'others'],
+};
+const counted = (n: number, [one, more]: [string, string]) => `${n} ${n === 1 ? one : more}`;
+
+/** "8 s", "3 min", "1 h 5 min" */
+export function lasted(ms: number): string {
+  const seconds = Math.max(1, Math.round(ms / 1000));
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
+}
+
+/** "14 steps in 3 min: 9 commands, 4 files read, 1 maker"; "9 commands in 3 min" where all are of one kind. `now`: up to where one that still runs is counted. */
+export function summed(steps: Step[], now?: number): string {
+  if (!steps.length) return '';
+  const from = Math.min(...steps.map((s) => s.began));
+  const to = Math.max(...steps.map((s) => s.began + (s.took ?? Math.max(0, (now ?? s.began) - s.began))));
+  const kinds = (Object.keys(NAMES) as StepKind[]).map((kind) => ({ kind, n: steps.filter((s) => s.kind === kind).length })).filter(({ n }) => n).sort((a, b) => b.n - a.n);
+  const each = kinds.map(({ kind, n }) => counted(n, NAMES[kind]));
+  const time = ` in ${lasted(to - from)}`;
+  if (kinds.length === 1) return `${kinds[0].kind === 'other' ? counted(steps.length, ['step', 'steps']) : each[0]}${time}`;
+  return `${counted(steps.length, ['step', 'steps'])}${time}: ${each.join(', ')}`;
+}
