@@ -23,7 +23,7 @@ export function TalksPage({ query, stamp }: { query: URLSearchParams; stamp: unk
   const { data, failed } = useStudio<StudioTalks>(`/api/studio/talks?q=${encodeURIComponent(q)}`, stamp);
   const count = !data ? undefined : q ? `${data.talks.length} of ${data.all}` : data.all;
   return (
-    <div data-help="Every talk between the director and a maker. Type to search.">
+    <div data-help="Talks with the crew">
       <PartHead name="All talks" count={count || undefined}>
         <input type="search" value={typed} placeholder="Search the talks" aria-label="Search the talks" data-hold={typed ? '' : undefined} onChange={(e) => setTyped(e.target.value)} />
       </PartHead>

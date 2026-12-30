@@ -102,7 +102,7 @@ export function Line() {
   const scrolled = () => { cancelAnimationFrame(due.current); due.current = requestAnimationFrame(() => { if (line.current) paint(editor, line.current); }); };
   const reached = editor.selected ?? boxAt(layout, editor.time)?.laid.clip.id ?? layout.clips[0]?.laid.clip.id;
   return (
-    <section className="ed-line" aria-label="The film" ref={line} data-help={editor.fixed ? 'The film: its scenes, and the shots in them. Press a shot to go there, twice to open its page.' : 'The film: its scenes, and the shots in them. Drag a shot to move it, pull its edge to trim it, press it twice to open its page.'}>
+    <section className="ed-line" aria-label="The film" ref={line} data-help={editor.fixed ? 'The film. Double-click a shot to open it.' : 'The film. Drag to move, pull an edge to trim, double-click to open.'}>
       <div className="ed-roll" ref={roll} onScroll={scrolled}>
         <div className={`ed-lane${editor.gliding ? ' glide' : ''}`} style={{ width: editor.laneWidth }}>
           <canvas className="ed-ruler" />

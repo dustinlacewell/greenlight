@@ -53,7 +53,7 @@ export function Picture({ thing: { media, title } }: { thing: Lying & { media: M
     </>
   );
   return (
-    <section className="ed-view" aria-label="The picture" data-help="What you picked below, as large as it goes. Press it to play and to stop.">
+    <section className="ed-view" aria-label="The picture" data-help="Click to play">
       <Glass on={on} className={`${stage.drawing ? 'is-drawn' : ''}${how.how === 'file' ? '' : ' is-away'}`}>
         {media.kind === 'audio' ? <audio className="sp-sound" controls src={fileUrl(media.path, media.mtime)} /> : how.how !== 'file' ? <AwayFilm key={media.path} media={media} screen={how} onPlayback={stage.take} onChange={stage.changed} />
           : film ? <Film /> : <Still key={media.path} media={media} />}

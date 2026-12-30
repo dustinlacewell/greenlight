@@ -127,7 +127,7 @@ export function TalkList({ named, onNamed, said, steps, earlier, standing, lost,
   // What is opened large steps on to the next picture of the talk.
   useRow(useMemo(() => rows.flatMap((r) => (r.is === 'words' ? [...(r.one.pictures ?? []), ...shownIn(r.parts)] : [])), [rows]));
   return (
-    <div className="dt-talk-region" data-help="All that you and the director said to each other. It stays, also when the site is started again.">
+    <div className="dt-talk-region" data-help="Your talk with the director">
       <div className="dt-talk-scroll" ref={box} tabIndex={0} aria-label="The talk">
         <div className="dt-talk-column" ref={inner} role="log">
           {earlier && <Act filled className="dt-talk-older" onClick={() => void holding(onOlder)}>Load earlier messages</Act>}

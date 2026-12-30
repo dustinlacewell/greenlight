@@ -34,7 +34,7 @@ export function Questions({ asked, onAnswer }: { asked: Asked[]; onAnswer: (id: 
     try { await onAnswer(id, yes, always); } catch (e) { setWrong((e as Error).message); setReady(true); }
   };
   return (
-    <section className="dt-asked" aria-label="The director asks" data-help="The director may not do this before you say yes. Press the line under the question to see all of what will be done.">
+    <section className="dt-asked" aria-label="The director asks" data-help="Needs your yes">
       <h2>{words}{asked.length > 1 && <small>1 of {asked.length}</small>}</h2>
       {detail && <Exactly key={id} detail={detail} />}
       {wrong && <p className="dt-asked-wrong" role="alert">{wrong}</p>}

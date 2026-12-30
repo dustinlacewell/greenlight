@@ -18,13 +18,13 @@ const BESIDE = ['made', 'play', 'stranger'];
 export const isShotPage = ({ view, query }: At): boolean => view === 'shot' && !BESIDE.some((k) => query.has(k));
 
 const SideBySide = ({ shot, ...props }: ViewProps & { shot: Shot }) => (
-  <Panel main icon="film" name="Side by side" help="Versions side by side. Choose one."><Compare {...props} shot={shot} /></Panel>
+  <Panel main icon="film" name="Side by side" help="Choose a version"><Compare {...props} shot={shot} /></Panel>
 );
 
 function OfAShot(props: ViewProps) {
   const { film, index, route } = props;
   const shot = index.shot(route.id);
-  if (!shot) return <Panel main icon="film" name="The film" help="Nothing is at this address."><NotThere /></Panel>;
+  if (!shot) return <Panel main icon="film" name="The film" help="Nothing here"><NotThere /></Panel>;
   if (route.view === 'compare') return <SideBySide {...props} shot={shot} />;
   if (route.query.has('play')) return <PlayMade key={shot.id} shot={shot} film={film} />;
   if (route.query.has('stranger')) return <StrangerPage key={shot.id} shot={shot} asked={route.query.get('stranger')} />;

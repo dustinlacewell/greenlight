@@ -51,7 +51,7 @@ export function StrangerPage({ shot, asked }: { shot: Shot; asked: string | null
   const called = (f: StrangerFilm) => nameOfFile(f.path, index).replace(/^Option \d+: /, '');
   const other = films.length > 1 ? films[(at + 1) % films.length] : undefined;
   return (
-    <section className="play-made stranger" data-help="A film of this shot, and what somebody thought who knew nothing about it. Click a thought to go there.">
+    <section className="play-made stranger" data-help="What a fresh viewer thought">
       {film ? <OneFilm key={film.path} film={film} back={back} /> : <p className="pm-none">{failed ? 'No stranger has watched this yet.' : 'Opening…'}</p>}
       <div className="pm-name st-name">
         <h1>{shot.name}</h1>

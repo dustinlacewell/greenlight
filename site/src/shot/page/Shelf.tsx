@@ -10,7 +10,7 @@ export function Shelf({ shelf: { versions, work }, chosen, sideways, onOpen, chi
   const set = { chosen, columns, onOpen };
   useInSight(shelf, chosen, sideways);
   return (
-    <section className="sp-shelf" ref={shelf} aria-label="Versions and working material" data-help="Every version of this shot, and what was made on the way to it. Press one to see it large.">
+    <section className="sp-shelf" ref={shelf} aria-label="Versions and working material" data-help="Versions and tests">
       {versions.length > 0 && <><h2>Versions</h2><CardSet things={versions} name="Versions" {...set} /></>}
       {work.length > 0 && <h2>Working material</h2>}
       {work.map(({ name, things }) => <div className="sp-subject" key={name}><h3>{name}</h3><CardSet things={things} name={name} {...set} /></div>)}

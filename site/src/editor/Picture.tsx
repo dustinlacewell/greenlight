@@ -30,7 +30,7 @@ export function Picture() {
   useLayoutEffect(() => editor.screen.use(canvas.current!), [editor]);
   const words = insteadOf(editor);
   return (
-    <section className="ed-view" aria-label="The picture" data-help="The film at the place where you are. Move over the line or over a shot, and it shows that. Press it to play and to stop.">
+    <section className="ed-view" aria-label="The picture" data-help="Click to play">
       <Glass on={<OnIt />}>
         <canvas ref={canvas} width={1440} height={603} data-lamp onClick={() => editor.play()} />
         {words && <p className="ed-blank">{words}</p>}

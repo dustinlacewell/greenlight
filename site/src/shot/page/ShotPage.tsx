@@ -97,7 +97,7 @@ export function ShotPage({ film, index, route, shot, steering }: Props) {
           {thing?.media.kind === 'video' && <Strip said={spoken} onReach={(one) => { stage.seek(one.second, false); setOnly(false); setReached((was) => ({ thread: one.thread, n: (was?.n ?? 0) + 1 })); }} />}
           <Shelf shelf={shelf} chosen={file} sideways={phone} onOpen={press}><Behind film={film} index={index} shot={shot} steering={steering} /></Shelf>
         </div>
-        <aside className="sp-talk" aria-label="Talk" data-help="What was said about this shot, newest first. Press a small picture to see that clip at that second.">
+        <aside className="sp-talk" aria-label="Talk" data-help="Said about this shot">
           <Head film={film} index={index} shot={shot} scene={scene} shelf={shelf} file={file} steering={steering} />
           {thing && stage.media && !production.readonly && <Write film={film} index={index} box={`shot:${shot.id}`} subject={{ ...subjectOfFile(thing.media.path, index), media: thing.media, thing: shot.id }} steering={steering} phone={phone} onSent={top} stay />}
           {thing && <label className="sp-only"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} />Only this one</label>}

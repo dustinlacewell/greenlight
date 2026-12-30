@@ -44,7 +44,7 @@ export function Feed({ from, lines, room, onDay }: Props) {
   useEffect(() => { if (days > all.length && all.length) setDays(all.length); }, [days, all.length]);
   if (!all.length) return <p className="hm-first">Nothing has happened yet. What the crew makes, and what you say, will stand here.</p>;
   return (
-    <div className="hm-feed" data-help="What the crew made and what was said, the newest first.">
+    <div className="hm-feed" data-help="What the crew made and said">
       {from && <p className="hm-from">You read from an earlier day. <Link to={HOME}>Back to the newest</Link></p>}
       {all.slice(0, days).map((day, i) => (
         <DayOfFeed key={day} day={day} threads={byDays.get(day)} posted={posted} line={lines.find((l) => l.day === day)} many={many.current[day]}

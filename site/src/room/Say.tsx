@@ -47,7 +47,7 @@ export function Say({ answers, label, picked, onPick, words, onWords, hint = 'Sa
   const field = useRef<HTMLTextAreaElement>(null);
   const putIn = usePutIn(pics);
   return (
-    <form className="sp-write" onSubmit={(e) => { e.preventDefault(); onSend(); }} data-help="Say what this one is: a mark, words, or both. Then press Send.">
+    <form className="sp-write" onSubmit={(e) => { e.preventDefault(); onSend(); }} data-help="A mark, words, or both">
       <Marks answers={answers} label={label} picked={picked} onPick={onPick} />
       <div className="sp-box" {...putIn}>
         <textarea ref={field} data-kept rows={2} value={words} placeholder={hint} aria-label={hint} onFocus={() => { if (timed) stage.hold(); }} onChange={(e) => onWords(e.target.value)}

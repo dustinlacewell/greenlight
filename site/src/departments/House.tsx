@@ -31,7 +31,7 @@ export function House({ on, ...props }: PartProps & { on?: CrewShelf }) {
   const Part = on && OPEN[on];
   return (
     <Parts name="Departments" rows={rows} on={on ?? (words ? undefined : 'all')} below={on === 'known' && !!at.rest} search={<SearchField words={words} label="Search all they know" />}
-      help="The departments, and what they keep together. Press a name to open it beside this.">
+      help="Departments and what they share">
       {Part ? <Part key={on} {...props} /> : <div className="dp"><AllRooms name={ALL.name} /></div>}
     </Parts>
   );

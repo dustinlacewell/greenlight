@@ -17,7 +17,7 @@ function Below({ work, pick, onOpen }: { work: MadeWork; pick: string; onOpen: O
   if (!strand) return null;
   return (
     <Panel className="made-low" icon="made" name={strand.name} count={strand.sub} actions={<Strip strand={strand} onOpen={onOpen} />}
-      help="One line of work: its drafts by the clock, what was said against it, and what came of that.">
+      help="One line of work, over time">
       <Step strand={strand} onOpen={onOpen} />
     </Panel>
   );
@@ -47,7 +47,7 @@ export function MadeDesk({ shot, film }: { shot: Shot; film: State }) {
   return (
     <div className={`made${work || versions ? '' : ' is-bare'}`}>
       <Panel main icon="made" className="made-path" name={work?.title ?? shot.name} count={<ShotTabs id={shot.id} made />}
-        help="How this shot was made, left to right by the clock. Click a picture or a few words to see where they come from."
+        help="How this shot was made, over time"
         actions={data && data.works.length > 1 ? (
           <span className="made-works">
             {data.works.map((w) => <button key={w.id} aria-pressed={w === work} className={w === work ? 'on' : ''} onClick={() => setWork(w.id)}>{w.title}</button>)}

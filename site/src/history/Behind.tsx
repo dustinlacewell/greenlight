@@ -80,7 +80,7 @@ export function Behind({ day, at }: { day: string; at: At & { row: string } }) {
   useEffect(() => { if (at.message === undefined) room.current?.scrollTo({ top: 0 }); }, [at.row, at.message]);
   const close = historyAt({ ...at, row: undefined, message: undefined });
   return (
-    <aside className="hy-behind" aria-label="What lies behind it" data-help="What lies behind the row you pressed.">
+    <aside className="hy-behind" aria-label="What lies behind it" data-help="Behind this row">
       <header>
         <Link to={close} className="hy-close" aria-label="Close" title="Close (Esc)"><Icon name="no" size={20} /></Link>
         <h2>{none ? 'Not found' : name}</h2>

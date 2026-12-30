@@ -63,7 +63,7 @@ export function VersionPair({ versions, at, onOpen }: Omit<Props, 'onPick'>) {
   return (
     <Panel className="made-low" icon="made" name={hours(after ? `${before.hour} to ${after.hour}` : before.hour)}
       actions={<Strip strand={{ id: 'versions', name: 'Versions', strip }} onOpen={onOpen} />}
-      help="Two versions, one after the other, and what you said of the first.">
+      help="Two versions, and your words between them">
       <div className="made-step">
         <Version of={before} onOpen={onOpen} />
         <div className="made-against">

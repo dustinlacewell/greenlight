@@ -53,7 +53,7 @@ export function WritingBox({ from, quote, onUnquote, strip, onSend }: Props) {
     </>
   );
   return (
-    <div className="dt-well" {...usePutIn(pics, true)} data-help="Message the director. Put a picture in by pasting or dropping it. Point at a shot, or at one second of a film.">
+    <div className="dt-well" {...usePutIn(pics, true)} data-help="Paste or drop pictures and films">
       {strip && createPortal(goesWith, strip)}
       <div className="dt-put">
         <Act sign="shotOn" signSize={18} title="Point at a shot or a film" onClick={() => setChoosing(true)} />

@@ -10,6 +10,8 @@
   --press: #9fcefb;
   /* it is alive now */
   --alive: #62e88a;
+  /* the name of the site, and nothing else */
+  --brand: #1ed760;
   /* their four verdicts, from warm and bright to dim */
   --v-loved: #ffadc4; --v-liked: #e08e48; --v-mixed: #9a88e0; --v-refused: #b5837c;
   /* left aside: the refused colour, struck thin */

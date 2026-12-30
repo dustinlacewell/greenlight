@@ -15,13 +15,9 @@ import { LovedPage } from '../heart/LovedPage.tsx';
 import { HomePage } from '../home/HomePage.tsx';
 import { WorkPage } from '../now/WorkPage.tsx';
 import { Rail } from './Rail.tsx';
-import { production } from '../production.ts';
-import { keysTold } from '../editor/keys.ts';
-import { shotKeysTold } from '../shot/page/keys.ts';
 import { FilmPage, isShotPage } from './film/FilmPage.tsx';
 import { Help } from './Help.tsx';
 import { JudgePage } from './judge/JudgePage.tsx';
-import { judgeKeysTold } from './judge/keys.ts';
 import { placeOf, type Place } from './places.ts';
 
 interface Props { film: State; index: Index; route: Route; seen: Seenness; steering: Steering }
@@ -46,14 +42,13 @@ export function Desk({ film, index, route, seen, steering }: Props) {
   const Page = BEHIND[route.view] ?? PAGES[place];
   const atShot = isShotPage(route) && !!index.shot(route.id);
   const atFilm = place === 'film' && ['film', 'scene'].includes(route.view);
-  const keys = atFilm ? keysTold : atShot ? shotKeysTold : place === 'judge' ? judgeKeysTold : undefined;
   return (
     <div className={`desk${route.view === 'home' ? ' at-home' : atFilm ? ' at-film' : atShot || place === 'judge' ? ' at-shot' : ''}`}>
       <Rail film={film} place={route.view === 'notifications' ? undefined : place} onHelp={() => setHelp(true)} />
       <main className="desk-page">
         <Page film={film} index={index} route={route} seen={seen} steering={steering} />
       </main>
-      {help && <Help onClose={closeHelp} keys={keys?.(production.readonly)} />}
+      {help && <Help onClose={closeHelp} />}
     </div>
   );
 }

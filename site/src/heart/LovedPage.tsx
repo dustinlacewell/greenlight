@@ -24,7 +24,7 @@ export function LovedPage({ route }: { route: Pick<Route, 'query'> }) {
   const { pieces, places, on } = shelved(all, index, route.query.get('scene') ?? undefined);
   useRow(pieces.flatMap((p) => p.shown ?? []));
   return (
-    <Room at={address()}><div data-help="Everything you gave a heart, newest first. The menu shows only one scene.">
+    <Room at={address()}><div data-help="Everything you loved">
       <PartHead name="Loved" count={pieces.length || undefined}>
         <SceneMenu places={places} on={on} onPick={(id) => go(id ? `${HEARTS}?scene=${encodeURIComponent(id)}` : HEARTS, true)} />
       </PartHead>

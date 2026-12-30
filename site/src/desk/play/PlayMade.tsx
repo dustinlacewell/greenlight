@@ -62,7 +62,7 @@ export function PlayMade({ shot, film }: { shot: Shot; film: State }) {
   const [held, setHeld] = useState<Play>();
   if (data && !held) setHeld(data);
   return (
-    <section className="play-made" data-help="The drafts of this shot from the first to the last, with your words where you said them. Click one to see it.">
+    <section className="play-made" data-help="Drafts, first to last, with your words">
       {held ? <Playing play={held} /> : <p className="pm-none">{failed ? 'There are too few drafts to play.' : 'Laying out the drafts…'}</p>}
       <nav className="pm-tabs shot-tabs">
         <Link to={`/shot/${encodeURIComponent(shot.id)}`}><Icon name="film" size={14} />Film</Link>

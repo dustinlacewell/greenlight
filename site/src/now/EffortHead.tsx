@@ -14,7 +14,7 @@ export function EffortHead({ row, named }: { row: EffortRow; named: boolean }) {
   const judge = useToCard(row.waits[0]);
   const until = row.state === 'done' || row.state === 'you' ? undefined : untilWords(row.until, now);
   return (
-    <header className="effort-head" data-help="What this is, how it stands, and who works on it.">
+    <header className="effort-head" data-help="Status and crew">
       {named && <h1>{row.name}</h1>}
       <p className={`effort-state is-${row.state}`}><b>{row.state === 'working' && <AliveDot />}{STATE[row.state]}</b>{until && <span>{until}</span>}</p>
       {row.now && <Cut className="effort-now">{hours(row.now)}</Cut>}

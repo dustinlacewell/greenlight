@@ -82,7 +82,7 @@ export function Strip({ said, onReach }: { said: Spoken[]; onReach: (one: Spoken
     setPulls(false);
   };
   return (
-    <section className="sp-strip" aria-label="The clip" data-help="The clip from its start to its end. Move over it to look, press to go there. A face is something that was said of that second.">
+    <section className="sp-strip" aria-label="The clip" data-help="Hover to look, click to jump. Faces are comments.">
       <div className={`sp-run${pulls ? ' pulls' : ''}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { if (!held.current) stage.skim(); }}>
         <Painted /><Now />
       </div>

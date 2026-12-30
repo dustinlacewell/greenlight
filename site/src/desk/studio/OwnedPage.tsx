@@ -25,7 +25,7 @@ export function OwnedPage({ query, stamp }: { query: URLSearchParams; stamp: unk
   const { groups, places, on, count } = ownedIn(data, query.get('scene') ?? undefined);
   const part = query.get('part') ?? undefined;
   return (
-    <div data-help="The parts that can be used again, and which of them the film uses. A press opens one.">
+    <div data-help="Reusable parts">
       <PartHead name="What we own" count={count || undefined}><SceneMenu places={places} on={on} onPick={(id) => go(ownedAt(part, id), true)} /></PartHead>
       {!count && <p className="part-none">{data ? 'No part is on the shelf yet.' : failed ?? 'Opening…'}</p>}
       {groups.map((g) => (

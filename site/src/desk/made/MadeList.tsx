@@ -43,7 +43,7 @@ export function MadeList({ film, index }: { film: State; index: Index }) {
   const { data, failed } = useStudio<MadeRow[]>('/api/made-list', film);
   const rows = (data ?? []).flatMap((row) => { const shot = index.shot(row.shot); return shot ? [{ row, shot }] : []; });
   return (
-    <div data-help="Every shot that has something behind it. Open how it was made, watch its drafts one after the other, or read what somebody thought who knew nothing about it.">
+    <div data-help="Shots with a history">
       <PartHead name="How it was made" count={rows.length || undefined} />
       {rows.length ? <ul className="ed-set">{rows.map(({ row, shot }) => <One film={film} key={shot.id} row={row} shot={shot} scene={index.sceneOf(shot.id)?.name} />)}</ul>
         : <p className="part-none">{data ? 'No shot has anything behind it yet.' : failed ?? 'Opening…'}</p>}

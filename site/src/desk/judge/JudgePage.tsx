@@ -107,7 +107,7 @@ export function JudgePage({ film, index, route, steering }: Props) {
           <Shelf sideways={phone} options={tiles && { things: tiles, chosen: media?.path, onOpen: toOption }} waiting={{ things: waiting, chosen: card?.key, onOpen: toCard }}
             judged={{ things: old, chosen: file, onOpen: toJudged }} />
         </div>
-        <aside className="sp-talk" aria-label="Your answer" data-help="What is asked, your answer, and what you said before.">
+        <aside className="sp-talk" aria-label="Your answer" data-help="Your verdict">
           <Head film={film} shown={shown} ask={ask} bet={offer && { shot: offer.thing, ts: offer.ts }} steering={steering} />
           {production.readonly ? card?.type === 'question' && <BothAnswers card={card} /> : one ? <Write key={one.file} film={film} index={index} box={`verdict:${one.file}`} subject={one} steering={steering} phone={phone} onSent={onSent} />
             : card?.type === 'idea' ? <IdeaAnswer key={card.key} card={card} {...answer} /> : card?.type === 'question' ? <QuestionAnswer key={card.key} card={card} {...answer} />

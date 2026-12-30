@@ -1,7 +1,7 @@
 /**
- * The side menu, flat: the place they are at is lighter. Its regions, from the top: the name of the site;
- * the places, each with what waits there; at the foot what is unread, the week and the five hours of the plan (the page of the director shows them itself), the bell
- * and "?".
+ * The menu along the top of the desk, flat: the place they are at is lighter. Its regions, from the left: the name of the site;
+ * the places, each with what waits there; at the right end what is unread, the week and the five hours of the plan (the page of
+ * the director shows them itself), "?", the bell and the settings.
  */
 import type { State } from '../../shared/types.ts';
 import { PaceLamps } from '../allowance/PaceLamps.tsx';
@@ -37,7 +37,7 @@ export function Rail({ film, place, onHelp }: Props) {
       <footer>
         {film.unread.length > 0 && <p title={film.unread.join('\n')}>{unreadWords(film.unread)}</p>}
         {place !== 'director' && <PaceLamps />}
-        <div className="rail-acts"><GearKey /><Bell keys /><Act title="What is where (?)" aria-label="What is where" onClick={onHelp}>?</Act></div>
+        <div className="rail-acts"><Act sign="help" title="Help (?)" aria-label="Help" onClick={onHelp} /><Bell keys /><GearKey /></div>
       </footer>
     </header>
   );

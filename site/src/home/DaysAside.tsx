@@ -19,7 +19,7 @@ export function DaysAside({ days, on, onDay }: { days: DayLine[]; on?: string; o
   // Where one reads is no step to go back to.
   const press = (day?: string) => { if (!onDay(day)) go(homeFrom(day), true); };
   return (
-    <nav className="hm-days" aria-label="The days" data-help="Every day of the production. Press one to read from there.">
+    <nav className="hm-days" aria-label="The days" data-help="Jump to a day">
       <h2>Days</h2>
       <ol>
         <Row name="Now" on={!on} onPress={press} />

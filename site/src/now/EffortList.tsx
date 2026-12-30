@@ -35,7 +35,7 @@ function Rows({ group, chosen }: { group: Group; chosen?: string }) {
 }
 
 export const EffortList = ({ efforts, chosen }: { efforts: EffortRow[]; chosen?: string }) => (
-  <nav className="effort-list" aria-label="All efforts" data-help="Everything we work on, also what is paused or finished. Press one to open it.">
+  <nav className="effort-list" aria-label="All efforts" data-help="All work, paused and finished too">
     {efforts.length === 0 && <p className="nothing-yet">Nothing is being worked on, and nothing is planned.</p>}
     {groupsOf(efforts).map((g) => <Rows key={g.state} group={g} chosen={chosen} />)}
   </nav>

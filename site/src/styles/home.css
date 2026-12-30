@@ -4,7 +4,7 @@
   height: 100%; padding: 0 var(--s5); overflow-x: hidden; overflow-y: auto; }
 .home h2, .home h3, .home p { margin: 0; }
 .hm-main { grid-area: main; min-width: 0; padding-bottom: var(--s6); }
-.hm-aside { grid-area: aside; position: sticky; top: 0; align-self: start; display: grid; gap: 20px; max-height: 100dvh; padding: 18px 2px var(--s5); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.hm-aside { grid-area: aside; position: sticky; top: 0; align-self: start; display: grid; gap: 20px; max-height: calc(100dvh - 46px); padding: 18px 2px var(--s5); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 
 /* Who is at work. */
 .hm-aside h2, .hm-work h2 { display: flex; align-items: center; padding: 0 var(--s2) var(--s2); font-size: var(--t2); font-weight: 600; color: var(--dim); }

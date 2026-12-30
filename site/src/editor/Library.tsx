@@ -40,7 +40,7 @@ export function Library() {
   const found = useMemo(() => shelves(find(tiles, wanted, new Set(names.split('\n')))), [tiles, wanted, names]);
   const want = (next: Partial<typeof wanted>) => { editor.wanted = { ...wanted, ...next }; editor.tell('film'); };
   return (
-    <section className="ed-lib" data-help={editor.fixed ? 'Every shot there is, as it stands today. Press one to see it, twice to open its page.' : 'Every shot there is, as it stands today. Press one to see it, twice to open its page, or drag it onto the line to put it into the film.'}>
+    <section className="ed-lib" data-help={editor.fixed ? 'Every shot' : 'Every shot. Drag one into the film.'}>
       <header>
         <h2 className="panel-name">Shots</h2>
         <input type="search" placeholder="Find a shot" aria-label="Find a shot" value={wanted.words} onChange={(e) => want({ words: e.target.value })} />

@@ -16,13 +16,13 @@ function Lists({ card, efforts }: { card: CardPage; efforts: EffortRow[] }) {
   const now = useNow(10_000);
   return (
     <>
-      <section data-help="What the graphics card draws at this moment.">
+      <section data-help="Rendering now">
         <h2>Drawing now</h2>
         {card.now ? <Drawing row={card.now} name={nameOf(efforts, card.now.effort)} now={now} />
           : card.outside ? <p className="card-free">Another program holds the card. It didn’t get in line, so we don’t know what it draws.</p>
             : <p className="card-free">The card is free.{card.freeSince && <span> It has been since {hour(card.freeSince)}.</span>}</p>}
       </section>
-      <section data-help="What waits for the card, in the order it will be drawn.">
+      <section data-help="Next in line">
         <h2>Waiting{card.waits.length > 0 && <i>{card.waits.length}</i>}</h2>
         {card.waits.length ? <ol className="card-rows">{card.waits.map((r, i) => <WaitRow key={r.key} row={r} place={i + 1} name={nameOf(efforts, r.effort)} now={now} />)}</ol>
           : <p className="nothing-yet">Nothing waits for the card.</p>}

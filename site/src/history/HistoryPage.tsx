@@ -36,7 +36,7 @@ function useEscape(at: At, phone: boolean) {
   });
 }
 
-const HELP = 'One day. First its shots, each as its story; Hour by hour has all that happened in its order, and Media every picture, film and sound.';
+const HELP = 'One day: shots, hours or media';
 
 function DayPart({ day, at }: { day: string; at: At }) {
   const tab = tabOf(at);
@@ -76,7 +76,7 @@ export function HistoryPage({ route }: { route: Route }) {
   return (
     <main className={`history${at.row ? ' has-open' : ''}`}>
       {(!phone || !day) && (
-        <nav className="hy-list" aria-label="The days" data-help="The days of the production, the newest on top.">
+        <nav className="hy-list" aria-label="The days" data-help="Days">
           <h1>Days</h1>
           {got ? got.days.length ? <DaysList days={got.days} on={phone ? undefined : day} to={phone ? homeFrom : undefined} /> : <p className="hy-none">Nothing has happened yet.</p> : <Waits lost={lost} />}
         </nav>

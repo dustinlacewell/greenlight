@@ -12,7 +12,7 @@ export function Came({ came, nameOf }: { came: CameOut[]; nameOf: (effort?: stri
   const { shown, without } = byPicture(came);
   const rows = (list: CameOut[]) => <ul className="card-rows">{list.map((r) => <CameRow key={r.key} row={r} name={nameOf(r.effort)} />)}</ul>;
   return (
-    <section data-help="What the card finished today, newest first.">
+    <section data-help="Finished today">
       <h2>Came out today{shown.length > 0 && <i>{shown.length}</i>}</h2>
       {shown.length ? rows(all ? shown : shown.slice(0, FIRST)) : <p className="nothing-yet">{without.length ? 'No picture has come out yet today.' : 'Nothing has come out yet today.'}</p>}
       {!all && shown.length > FIRST && <button type="button" className="card-all" onClick={() => setAll(true)}>Show all {shown.length}</button>}

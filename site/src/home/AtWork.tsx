@@ -44,7 +44,7 @@ export function AtWork({ efforts, few, tight }: { efforts: EffortRow[]; few: num
   const rest = folded.map((g) => <Fold key={g.state} name={foldName(g)}><Rows rows={g.rows} /></Fold>);
   const names = [...(cut < working.length ? [more] : []), ...folded.map(foldName)];
   return (
-    <section className="hm-work" data-help="Who works on what now. Press a row to open it.">
+    <section className="hm-work" data-help="At work now">
       {you.length > 0 && <><h2>Needs your word</h2><Rows rows={you} /></>}
       <h2>{working.length > 0 && <AliveDot />}At work now</h2>
       {working.length > 0 ? <Rows rows={working.slice(0, cut)} />

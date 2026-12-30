@@ -39,6 +39,6 @@ export function RoomSide({ room, at, words }: { room: Room; at: At; words: strin
   const rows = partRows(room).map((r) => (r.id === 'research' && at.part === 'research' && !words ? { ...r, under: <Fields fields={room.fields} on={field} dept={room.id} /> } : r));
   return (
     <Column name={room.name} by={Go} rows={rows} on={words || field ? undefined : at.part} up={<Go to={DEPARTMENTS} className="col-up">‹ Departments</Go>}
-      search={<SearchField dept={room.id} words={words} label="Search all of this" />} foot={<SayOn thing={room.id} />} help="Everything this department keeps. Press a part to open it beside this." />
+      search={<SearchField dept={room.id} words={words} label="Search all of this" />} foot={<SayOn thing={room.id} />} help="What this department keeps" />
   );
 }

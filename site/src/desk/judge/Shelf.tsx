@@ -15,7 +15,7 @@ export function Shelf({ options, waiting, judged, sideways }: Props) {
   useInSight(shelf, options?.chosen ?? waiting.chosen ?? judged.chosen, sideways);
   const count = waiting.things.length;
   return (
-    <section className="sp-shelf" ref={shelf} aria-label="What waits and what was judged" data-help="What waits for your word, and what you judged. Press one to see it large.">
+    <section className="sp-shelf" ref={shelf} aria-label="What waits and what was judged" data-help="Waiting and judged">
       {options && <Part name="options" title="Options"><CardSet name="Options" {...options} columns={columns} whole /></Part>}
       {count > 0 && <Part name="waiting" title={<>Waits for you <span>{count}</span></>}><CardSet name="Waits for you" {...waiting} columns={columns} /></Part>}
       {judged.things.length > 0 && <Part name="judged" title="Judged"><CardSet name="Judged" {...judged} columns={columns} /></Part>}

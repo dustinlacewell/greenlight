@@ -27,7 +27,7 @@ import '../styles/threads.css';
 
 function ThreadPlace({ said, film, index }: { said: string } & Pick<ViewProps, 'film' | 'index'>) {
   const thread = threadWith(threadsIn(film), said);
-  if (!thread) return <Panel name="A thread" icon="words" main className="bl-thread" help="One thread."><p className="nothing-yet">This comment is not there any more.</p></Panel>;
+  if (!thread) return <Panel name="A thread" icon="words" main className="bl-thread" help="One thread"><p className="nothing-yet">This comment is not there any more.</p></Panel>;
   const { file } = thread;
   const place = thread.links[0] ?? 'film';
   const landed = saidIn(thread).find((s) => s.id === said)!;
@@ -37,7 +37,7 @@ function ThreadPlace({ said, film, index }: { said: string } & Pick<ViewProps, '
   const name = who === PATRON ? 'Your words' : showing || !nameless(called) ? called : `A post by ${nameOfWho(who)}`;
   const jump = (path: string, at?: number) => { if (at === undefined || !seekOn(path, at)) open(fileThing(path, { at })); };
   return (
-    <Panel name={name} icon="words" main className="bl-thread" help="One thread: its film, and all that was said."
+    <Panel name={name} icon="words" main className="bl-thread" help="One thread"
       actions={<AnyPart id={place} as="line" />}>
       <div className="bl-open">
         {file && <div className="bl-film"><Player key={`${file}:${second}`} media={mediaOf(file, index)} notes={[]} start={second} still /></div>}
@@ -53,7 +53,7 @@ export function NoticesPage({ film, index, route }: Pick<ViewProps, 'film' | 'in
   const { id } = route;
   useEffect(() => { document.querySelector('.bl-row.on')?.scrollIntoView({ block: 'nearest' }); }, [id]);
   const list = (
-    <Panel name="Notifications" icon="bell" main={!id} className="bl-all-of-it" help="Replies to you, comments where you spoke, your name, and new films that wait for you." actions={<ReadAll rows={rows} read={read} />}>
+    <Panel name="Notifications" icon="bell" main={!id} className="bl-all-of-it" help="Replies, mentions, new films" actions={<ReadAll rows={rows} read={read} />}>
       <NoticeList rows={rows} on={id} />
     </Panel>
   );
