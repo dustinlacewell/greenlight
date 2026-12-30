@@ -6,13 +6,13 @@ import type { Ticket } from '../model/line-order.ts';
 
 const DIRECTOR = { whose: 'director', whoseWords: 'the director' };
 
-/** Its words are the maker's or the director's own for it, or the command itself. */
-export function commandNow(one: AtWork, step: StepWhole | undefined, makers: Maker[], output: boolean): Runs {
+/** Its words are the maker's or the director's own for it, or the command itself. `output`: since when its output is there. */
+export function commandNow(one: AtWork, step: StepWhole | undefined, makers: Maker[], output?: number): Runs {
   const maker = one.by && makers.find((m) => m.id === one.by);
-  const since = step?.began ?? one.since;
+  const since = step?.began ?? output ?? one.since;
   return {
     id: one.id, kind: 'command', what: one.what, state: 'works', ...(since ? { since } : {}),
-    ...(maker ? { whose: maker.id, whoseWords: maker.what } : step ? DIRECTOR : { whose: '', whoseWords: 'a maker' }), output, stops: true,
+    ...(maker ? { whose: maker.id, whoseWords: maker.what } : step ? DIRECTOR : { whose: '', whoseWords: 'a maker' }), output: output !== undefined, stops: true,
   };
 }
 /** The first who draws has its turn, the others wait. */

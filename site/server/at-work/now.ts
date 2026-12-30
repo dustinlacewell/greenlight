@@ -1,5 +1,5 @@
 /** The panel as it stands: what the director's program tells of its makers and commands, put together with what lies on the disk. */
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { AtWorkNow, Output, Planned } from '../../shared/at-work.ts';
 import type { Standing } from '../../shared/director.ts';
@@ -16,6 +16,8 @@ import { endOf, outputFile } from './output.ts';
 import { cardNow, commandNow } from './running.ts';
 
 const textOf = (path: string): string => { try { return readFileSync(path, 'utf8'); } catch { return ''; } };
+
+const since = (path?: string): number | undefined => { const at = path && statSync(path, { throwIfNoEntry: false })?.birthtimeMs; return at ? Math.round(at) : undefined; };
 
 /** Why nobody hands the events out now, where somebody should. */
 function plansRest(root: string, planned: Planned[]): string | undefined {
@@ -40,7 +42,7 @@ export function atWorkIn(root: string, steps: StepsRead) {
       return {
         makers,
         running: [
-          ...atWork.filter((t) => !t.maker).map((t) => commandNow(t, by.get(t.id), makers, !!outputOf(t.id))),
+          ...atWork.filter((t) => !t.maker).map((t) => commandNow(t, by.get(t.id), makers, since(outputOf(t.id)))),
           ...cardLine(root, now).map((t) => cardNow(t, makers)),
         ],
         planned, ...(rests ? { plansRest: rests } : {}),
