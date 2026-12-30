@@ -82,7 +82,7 @@ export function Talk({ messages, message, at, order, between = [], dated, look =
     <ol className="hy-talk">
       {interleave(messages, between).map((item) => {
         const of = item.ts && dated ? dayOf(item.ts) : last;
-        const head = of !== last ? <li className="tk-day">{day(item.ts!)}</li> : null;
+        const head = of !== last ? <li key={`day ${of}`} className="tk-day">{day(item.ts!)}</li> : null;
         last = of;
         if ('node' in item) return [head, <li key={item.key} className="tk-yours">{item.node}</li>];
         const { m, i } = item;
