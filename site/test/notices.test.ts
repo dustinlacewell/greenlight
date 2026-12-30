@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { firstMarks, marked, noticesOf, unreadIn, type DirectorLine, type Told } from '../shared/notices.ts';
 import type { Said, Thread } from '../shared/threads.ts';
 import type { Waiting } from '../shared/types.ts';
+import { unreadMessages } from '../src/bell/lead.ts';
 import { directorLines } from '../server/read/director.ts';
 
 const said = (id: string, who: string, ts: number, words = id, more: Partial<Said> = {}): Said => ({ id, who, ts, words, ...more });
@@ -58,6 +59,12 @@ describe('what is read', () => {
     expect(many.since).toBe(100);
     expect(many.read['x:answer']).toBe(1);
   });
+});
+
+it('each unseen message of the director counts for the menu, a row of two as two', () => {
+  const director: DirectorLine[] = [{ id: 'd-1', ts: 1, words: 'One', turn: 0 }, { id: 'd-2', ts: 2, words: 'Two', turn: 1 }, { id: 'd-3', ts: 3, words: 'Three', turn: 1 }, { id: 'd-4', ts: 4, words: 'Shall I?', turn: 1, asks: true }];
+  expect(unreadMessages(told({ director, marks: { since: 1, read: {} } }))).toBe(3);
+  expect(unreadMessages(told({ director, marks: { since: 1, read: { 'd-2': 2, 'd-3': 3, 'd-4': 4 } } }))).toBe(0);
 });
 
 it('the talk with the director is read, and what is broken or of another kind is passed over', () => {

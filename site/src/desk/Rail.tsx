@@ -31,7 +31,7 @@ export function Rail({ film, place, lost, onHelp }: Props) {
       <nav className="place-links roll" aria-label="The places">
         {PLACES.map((p, i) => (
           <PlaceLink key={p.id} to={p.to} title={`${p.title}\nShift+${i + 1}`} aria-label={p.name} at={p.id === place} sign={p.icon} name={p.short ?? p.name}
-            waits={p.counts && !!counts[p.id] && <Badge count={counts[p.id]!} title="wait for you" />} onClick={p.id === 'home' ? toTop : undefined} />
+            waits={p.counts && !!counts[p.id] && <Badge count={counts[p.id]!} title={p.counts} />} onClick={p.id === 'home' ? toTop : undefined} />
         ))}
       </nav>
       <footer>

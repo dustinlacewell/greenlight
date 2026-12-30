@@ -21,14 +21,14 @@ export interface PlaceRow {
   icon: IconName;
   /** what one does there */
   title: string;
-  /** a number beside its name says how much there waits for them */
-  counts?: boolean;
+  /** a number beside its name says how much there waits for them; these words say what it counts */
+  counts?: string;
 }
 
 export const PLACES: PlaceRow[] = [
   { id: 'home', to: HOME, name: 'Home', icon: 'home', title: 'What is being worked on now, and what happened, newest first' },
-  { id: 'director', to: DIRECTOR, name: 'Director', icon: 'words', title: 'Talk with the director of this film' },
-  { id: 'judge', to: '/judge', name: 'Judge', icon: 'eye', title: 'Look at one film and say what it is', counts: true },
+  { id: 'director', to: DIRECTOR, name: 'Director', icon: 'words', title: 'Talk with the director of this film', counts: 'unread' },
+  { id: 'judge', to: '/judge', name: 'Judge', icon: 'eye', title: 'Look at one film and say what it is', counts: 'wait for you' },
   { id: 'departments', to: DEPARTMENTS, name: 'Departments', short: 'Crew', icon: 'crew', title: 'Who does which part of the work, what they know and own, and how the shots were made' },
   { id: 'film', to: '/film', name: 'Film', icon: 'film', title: 'Put the film together: its scenes, and the shots in them' },
   { id: 'loved', to: HEARTS, name: 'Loved', icon: 'heart', title: 'Everything you gave a heart, newest first' },

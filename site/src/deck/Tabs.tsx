@@ -8,7 +8,7 @@ import '../styles/rail.css';
 /** `counts`: absent while the film has not come yet. */
 export const TabBar = ({ on, counts = {} }: { on?: Place; counts?: Counts }) => (
   <nav className="foot-tabs" aria-label="The places">
-    {PLACES.map((p) => <PlaceLink key={p.id} to={p.to} at={on === p.id} aria-label={p.name} sign={p.icon} name={p.short ?? p.name} waits={p.counts && !!counts[p.id] && <Badge count={counts[p.id]!} title="wait for you" />} />)}
+    {PLACES.map((p) => <PlaceLink key={p.id} to={p.to} at={on === p.id} aria-label={p.name} sign={p.icon} name={p.short ?? p.name} waits={p.counts && !!counts[p.id] && <Badge count={counts[p.id]!} title={p.counts} />} />)}
   </nav>
 );
 export const Tabs = ({ on }: { on?: Place }) => <TabBar on={on} counts={useCounts()} />;

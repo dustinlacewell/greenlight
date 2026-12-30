@@ -13,3 +13,7 @@ export function leadOf({ said = '', file, second, links }: Pick<Notice, 'said' |
   const asked = new URLSearchParams({ ...(file ? { v: file } : {}), ...(second === undefined ? {} : { t: String(second) }), said });
   return `/shot/${encodeURIComponent(shot)}?${asked}`;
 }
+
+/** How many messages of the director's they have not seen: each one counts, also where the bell folds several into a row. */
+export const unreadMessages = (rows: Notice[]): number =>
+  rows.filter((n) => n.unread && isDirectors(n)).reduce((sum, n) => sum + n.count, 0);
