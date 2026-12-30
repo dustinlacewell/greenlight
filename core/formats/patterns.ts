@@ -45,7 +45,7 @@ export function glob(form: string): RegExp {
   for (let k = 0; k < form.length; k++) {
     const end = form[k] === '[' ? form.indexOf(']', k + (form[k + 1] === '!' ? 3 : 2)) : -1;
     if (end > 0) {
-      const held = form.slice(k + 1, end).replace(/[\\[\]&^]/g, '\\$&');
+      const held = form.slice(k + 1, end).replace(/[\\[\]^]/g, '\\$&');
       out += held.startsWith('!') ? `[^${held.slice(1)}]` : `[${held}]`;
       k = end;
     } else out += form[k] === '*' ? '[^]*' : form[k] === '?' ? '[^]' : form[k].replace(/[.+^${}()|[\]\\/]/, '\\$&');

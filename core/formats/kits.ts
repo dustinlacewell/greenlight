@@ -1,7 +1,7 @@
 /** A kit: parts for film making that somebody hands to another production (docs/formats/kits.md). Pure. */
 import { Refused } from '../refused.ts';
-import { isGroup } from './json.ts';
-import { unix, words } from './text.ts';
+import { isGroup, jsonOf, jsonText } from './json.ts';
+import { byName, unix, words } from './text.ts';
 
 /** `stock`: files and folders of the kit. `departments`: a department and a page of the kit for it. `leave`: what of them stays behind. */
 export interface Kit { name: string; what: string; version: string; stock: string[]; departments: { department: string; page: string }[]; leave: string[]; next: string }
@@ -23,7 +23,7 @@ export function readKit(text: string): Kit {
   try { given = JSON.parse(unix(text)); } catch (e) { throw new Refused(`is not valid JSON: ${(e as Error).message}`); }
   if (!isGroup(given)) throw new Refused('must hold one group: {"name": ..., "stock": [...]}');
   const { name } = given;
-  const departments = given.departments || {};
+  const departments = orNone(given.departments) ?? {};
   if (typeof name !== 'string' || !NAME.test(name) || unfit(name)) throw new Refused('needs a `name` of small letters, digits and dashes. Every later version keeps it.');
   if (!isGroup(departments)) throw new Refused('`departments` must be a group: {"camera": ["guides/camera.md"]}');
   const kit: Kit = {
@@ -40,8 +40,11 @@ export function readKit(text: string): Kit {
   return kit;
 }
 
+/** A kit may write an empty list, group or text where it has nothing to say. */
+const orNone = (v: unknown): unknown => (!v || (typeof v === 'object' && !Object.keys(v).length) ? undefined : v);
+
 function listed(group: Record<string, unknown>, key: string): string[] {
-  const found = group[key] || [];
+  const found = orNone(group[key]) ?? [];
   if (!Array.isArray(found) || !found.every((x) => typeof x === 'string' && x)) throw new Refused(`\`${key}\` must be a list of names: ["...", "..."]`);
   return found;
 }
@@ -54,6 +57,19 @@ function paths(group: Record<string, unknown>, key: string): string[] {
   }
   return found;
 }
+
+/** kits/NAME.json in the stock: what a kit laid down here, each file by its place and with the mark it had. */
+export interface Laid { version: string; files: Record<string, string> }
+/** Nothing where it cannot be read; the empty text is a kit that never came. */
+export function readLaid(text: string): Laid | undefined {
+  const found = text ? jsonOf(text) : {};
+  if (!isGroup(found)) return undefined;
+  const files = orNone(found.files) ?? {};
+  const fits = isGroup(files) && Object.keys(files).every((place) => !unfit(place) && HOMES.some((home) => place.startsWith(home)));
+  return fits ? { version: oneLine(found.version), files: files as Record<string, string> } : undefined;
+}
+export const laidText = ({ name, version, at, files }: Laid & { name: string; at: string }): string =>
+  `${jsonText({ name, version, at, files: Object.fromEntries(Object.entries(files).sort(([a], [b]) => byName(a, b))) }, { indent: 1 })}\n`;
 
 /** Why a path of a kit cannot be used, on whatever system; empty when it can. */
 export function unfit(path: string): string {

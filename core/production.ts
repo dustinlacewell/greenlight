@@ -61,7 +61,7 @@ export const craftFolder = (env: Env = process.env): string => env['GREENLIGHT_C
 // ---- paths
 
 /** The path as this system knows it, also of a file that is not there yet. */
-function real(path: string): string {
+export function real(path: string): string {
   const full = resolve(path);
   try { return realpathSync.native(full); } catch { return dirname(full) === full ? full : join(real(dirname(full)), basename(full)); }
 }
