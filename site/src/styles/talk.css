@@ -16,11 +16,14 @@
 .dt-work-side > .dt-work { overflow: hidden; border-radius: var(--r-body); background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
 .has-side > .side-edge { display: block; }
 /* Words go out softly at both edges, they are never cut through. */
-.dt-talk-scroll { height: 100%; mask-image: linear-gradient(transparent, var(--well) 20px calc(100% - 14px), transparent); overflow-y: auto; scrollbar-gutter: stable both-edges; overscroll-behavior: contain; }
+.dt-talk-scroll { height: 100%; mask-image: linear-gradient(transparent, var(--well) 20px calc(100% - 14px), transparent); overflow: hidden auto; scrollbar-gutter: stable both-edges; overscroll-behavior: contain; }
 .dt-talk-scroll:focus-visible { outline-offset: -2px; border-radius: 5px; }
 .dt-talk-column { width: min(100%, 900px); margin: 0 auto; padding-inline: var(--s4); }
 /* A short talk stands at the foot, beside the box. */
 .dt-talk-column { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-block: 20px 16px; }
+/* While a side is pulled only what is in sight is laid out anew. The rest keeps the height it had. */
+.dt-talk-column > * { contain-intrinsic-size: auto 60px; }
+.side-pulls .dt-talk-column > * { content-visibility: auto; }
 .act.dt-talk-older { align-self: center; }
 .dt-talk-day { margin: 18px 0 var(--s2); font-size: 12px; font-weight: 600; color: var(--dim); text-align: center; }
 .dt-talk-day:first-child { margin-top: 0; }
