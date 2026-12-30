@@ -20,6 +20,7 @@ import { api, type Ctx } from './api.ts';
 import { CACHE } from './cache.ts';
 import { farDirector } from '../director/far.ts';
 import { wayTo } from '../director/start.ts';
+import { bridge, isBridge } from './bridge.ts';
 import { directorDoor, isDirectors } from './director.ts';
 import { earlyLinks } from './early.ts';
 import { admit, fromHere, type Door } from './guard.ts';
@@ -70,8 +71,10 @@ export async function sendBuilt(req: IncomingMessage, res: ServerResponse, page:
 }
 
 export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {
-  if (!(await letIn(req, res, door))) return true;
   const url = new URL(req.url ?? '/', 'http://site');
+  // It has a narrower way in than the site: this machine alone, and no browser.
+  if (isBridge(url.pathname)) { await bridge(req, res, url, ctx.root, door); return true; }
+  if (!(await letIn(req, res, door))) return true;
   const home = fromHere(req.headers, door.port, req.socket.remoteAddress);
   if (isDirectors(url.pathname)) {
     await ctx.director.handle(req, res, url, { home, password: !!door.password, login: !home && !!door.outside });

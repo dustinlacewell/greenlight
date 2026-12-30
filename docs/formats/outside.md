@@ -19,7 +19,7 @@ In `cache/greenlight/director/`, of one computer; none of them is part of the pr
 | file | who writes it | what stands there |
 |---|---|---|
 | `account.json` | site | the account in use; `outside: {name, journal?}` with one from outside |
-| `outside/mail.jsonl` | site | a line for each thing that waits: `{"n": 17, "at": …, "words": "…", "stop": true}`; `stop`: you pressed Stop |
+| `outside/mail.jsonl` | site | a line for each thing that waits: `{"n": 17, "at": …, "words": "…", "stop": true, "by": "patron", "on": {…}, "pictures": […]}`; `stop`: you pressed Stop; `by`: missing where the site speaks; `on`, `pictures`: what your words point at and bring, also told in `words` |
 | `outside/said.jsonl` | command | a line for each message: `{"id": "o-…", "at": …, "words": "…", "last": true}`; `last`: the turn is over |
 | `outside/sign.json` | command | `{"at", "out", "got", "idle", "quiet"?, "sent"?}`: when it was last heard from, the last number handed out, the last it named, whether it has nothing in hand, since when it asked and got nothing, whether it was told to end |
 | `outside/word.json` | command | `{"word", "until"}` |
@@ -28,7 +28,7 @@ In `cache/greenlight/director/`, of one computer; none of them is part of the pr
 | `outside/read.json` | site | `{"at", "makers"}`: how many bytes of `said.jsonl` are read, and how many work for it |
 
 - **For readers:** a line that is not whole is left out, a broken page counts as none.
-- **The folder is emptied** when the talk moves to one from outside: mail for another is not for it.
+- **The folder is emptied** when the talk moves to one from outside: mail for another is not for it. The numbers go on and never fall.
 
 ## What holds
 
@@ -39,6 +39,21 @@ In `cache/greenlight/director/`, of one computer; none of them is part of the pr
 - **Away:** told to end, or not heard from for ten minutes. The page says so, and since when; your words wait in the mailbox.
 - **Pictures** stand in a message by their path, as in [the talk](directors-talk.md). A message that names one that is not there is refused.
 - **Stop** cannot reach into it. It is a line in the mailbox, and the next answer of `next` or `say` says it.
+
+## A bridge
+
+A program on this computer can carry words for such a director and look for new ones without a turn of it. The site answers it at `/api/outside`:
+
+| call | answer |
+|---|---|
+| `GET /latest` | `{"latest": 13}`: the number of the newest thing for the director; its own messages have none |
+| `GET /notes?after=12&limit=50` | `{"notes": [{"id", "at", "by", "text", "about"?, "file"?, "second"?, "attachments"?}], "more": false}`, the oldest first, 200 at most; paths are whole |
+| `POST /messages` with `{"text", "files", "reply_to"}` | `{"id"}`: the same deed as `greenlight talk say` |
+
+- **The numbers** are those of `--got`. Reading changes nothing. `reply_to` says that everything up to that number was read, and ends the turn if nothing newer waits. A message without it leaves the turn as it is.
+- **Files** that the text does not name are added below it. A picture, a film or a sound from outside of the production is copied into the marks folder; any other file from there is refused, and so is one that does not exist.
+- **While Claude Code directs**, the first two answer and a message is refused.
+- **No login**, so nobody passes but a program on this computer: refused are a line from another machine, another `Host` than 127.0.0.1 or localhost with the site's port, any header of a proxy, any `Origin`, any browser, a message that is not `application/json`, and every call where the site has a password. A refusal is `{"error": "one sentence"}` with 400 or 403.
 
 ## The change
 

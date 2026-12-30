@@ -1,4 +1,5 @@
 /** What runs the director, seen from this side: words go in, news come out. claude.ts is Claude Code, outside.ts an agent somewhere else; tests have their own. */
+import type { From } from '../../../core/formats/outside.ts';
 import type { AtWork, Size } from '../../shared/director.ts';
 import type { Pair } from '../../shared/models.ts';
 import type { Crew } from '../news/crew.ts';
@@ -57,7 +58,8 @@ export type Heard =
   | { is: 'ended'; text: string };
 
 export interface Session {
-  send(words: string): void;
+  /** `from`: whose words these are; only one from outside is told it apart */
+  send(words: string, from?: From): void;
   /** breaks off what it does now; its makers go on */
   stop(): Promise<void>;
   stopOne(id: string): Promise<void>;

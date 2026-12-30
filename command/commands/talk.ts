@@ -1,15 +1,12 @@
-import { randomBytes } from 'node:crypto';
-import { jsonText } from '../../core/formats/json.ts';
-import type { Mail, Spoken } from '../../core/formats/outside.ts';
+import type { Mail } from '../../core/formats/outside.ts';
 import { strip } from '../../core/formats/text.ts';
 import { at } from '../../core/production.ts';
 import { Refused } from '../../core/refused.ts';
-import { QUIET, signed, standing, waiting } from '../../core/rules/outside.ts';
-import { appendLine } from '../../core/store/append.ts';
+import { QUIET, shownIn, signed, standing, waiting } from '../../core/rules/outside.ts';
 import { isFile } from '../../core/store/files.ts';
 import { flag, inWays, maybe, number, option, whole, type Given } from '../args.ts';
 import { command, type Desk } from '../command.ts';
-import { changeSign, chosen, mailOf, makersOf, MOST, pathOf, sayPart, signOf, wordOf } from '../outside.ts';
+import { chosen, mailboxOf, makersOf, MOST, sayPart, wordOf } from '../outside.ts';
 import { stopwatch } from '../stopwatch.ts';
 
 const about = `    greenlight talk start                          all you have to know, in parts; the last one gives you a word
@@ -59,11 +56,11 @@ async function handOver(desk: Desk, why: string): Promise<number> {
 /** What it has not named as received, now or as soon as something comes. */
 async function next(desk: Desk, { word, got, wait = WAIT }: Call<'next'>): Promise<number> {
   const clock = stopwatch(desk, Math.min(wait, LONGEST), LOOK_EVERY);
-  await changeSign(desk, (sign) => signed(sign, { now: +desk.now(), got }));
+  await mailboxOf(desk).change((sign) => signed(sign, { now: +desk.now(), got }));
   for (;;) {
-    const mail = waiting(mailOf(desk), signOf(desk));
+    const mail = waiting(mailboxOf(desk).mail(), mailboxOf(desk).sign());
     if (mail.length) return hand(desk, mail, word!);
-    if (clock.passed() === 0) await changeSign(desk, (sign) => signed(sign, { now: +desk.now(), idle: true }));
+    if (clock.passed() === 0) await mailboxOf(desk).change((sign) => signed(sign, { now: +desk.now(), idle: true }));
     if (clock.isOver()) return nothing(desk, word!);
     await clock.rest();
     chosen(desk);
@@ -74,7 +71,7 @@ async function hand(desk: Desk, mail: Mail[], word: string): Promise<number> {
   let room = MOST - 1000;
   const now = mail.filter((one, k) => (room -= one.words.length + 20) >= 0 || !k);
   const last = now.at(-1)!.n;
-  await changeSign(desk, (sign) => signed(sign, { now: +desk.now(), out: last }));
+  await mailboxOf(desk).change((sign) => signed(sign, { now: +desk.now(), out: last }));
   desk.say(now.map((one) => `[${one.n}]\n${one.words}`).join('\n\n'));
   desk.say(`\n[Name it with your next call, or it comes again: --got ${last}.${mail.length > now.length ? ' More waits.' : ''} Then: greenlight talk say --word ${word} --got ${last} "...", or greenlight talk next --word ${word} --got ${last}]`);
   return 0;
@@ -82,7 +79,7 @@ async function hand(desk: Desk, mail: Mail[], word: string): Promise<number> {
 async function nothing(desk: Desk, word: string): Promise<number> {
   const now = +desk.now();
   let ends = false;
-  await changeSign(desk, (sign) => {
+  await mailboxOf(desk).change((sign) => {
     ends = sign.quiet !== undefined && now - sign.quiet >= QUIET && !makersOf(desk);
     return { ...signed(sign, { now, idle: true }), ...(ends ? { sent: true as const } : {}) };
   });
@@ -92,17 +89,14 @@ async function nothing(desk: Desk, word: string): Promise<number> {
   return 0;
 }
 
-const PICTURE = /!\[[^\]\n]*\]\(([^)\s]+)\)/g;
 async function say(desk: Desk, { words: typed, word, got, last }: Call<'say'>): Promise<number> {
   const words = strip(typed ?? await desk.input());
   if (!words) throw new Refused('There are no words. Nothing was said.');
-  const missing = [...words.matchAll(PICTURE)].map((m) => m[1].replace(/#.*$/, '')).filter((path) => !/^\w+:\/\//.test(path) && !isFile(at(desk.production, path)));
+  const missing = shownIn(words).filter((path) => !isFile(at(desk.production, path)));
   if (missing.length) throw new Refused(`Nothing was said, for these are not there: ${missing.join(', ')}. Name each by its path from the top of the production.`);
   const now = +desk.now();
-  // First the words, then the sign that the turn is over: whoever reads the sign finds the words.
-  appendLine(pathOf(desk, 'said'), jsonText({ id: `o-${randomBytes(6).toString('hex')}`, at: now, words, ...(last ? { last: true } : {}) } satisfies Spoken));
-  const sign = await changeSign(desk, ({ quiet: _, ...sign }) => signed(sign, { now, got, idle: !!last }));
-  const mail = waiting(mailOf(desk), sign);
+  const { sign } = await mailboxOf(desk).say({ at: now, words, ...(last ? { last: true } : {}) }, ({ quiet: _, ...sign }) => signed(sign, { now, got, idle: !!last }));
+  const mail = waiting(mailboxOf(desk).mail(), sign);
   const stop = mail.find((one) => one.stop);
   desk.say(['Said.', stop ? `\n[${stop.n}]\n${stop.words}\n` : '', mail.length ? `Something waits for you: greenlight talk next --word ${word}` : ''].filter(Boolean).join(' '));
   return 0;

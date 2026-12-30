@@ -1,4 +1,5 @@
 /** The words as they are handed to the director: what was typed, and beside it what a person at the page can see. Pure. */
+import type { From } from '../../../core/formats/outside.ts';
 import type { Said } from '../../shared/director.ts';
 import { lineOf, pointWords } from './talk.ts';
 
@@ -11,6 +12,13 @@ export function handed({ words, on, pictures }: Said, moment?: string, atIt = fa
     pictures?.length && `[They sent ${pictures.length === 1 ? 'a picture' : 'pictures'}. Look at ${pictures.length === 1 ? 'it' : 'them'} first: ${pictures.map((p) => `\`${p}\``).join(', ')}]`,
     atIt && '[The site: they wrote this while you work. Answer it now, in a sentence or two, before your next step. Then go on with your work.]',
   ].filter(Boolean).join('\n\n');
+}
+
+/** Whose words a hand-over holds; of several of theirs, what the newest points at. Nothing: the site's own. */
+export function whose(theirs: Said[]): From {
+  const pictures = theirs.flatMap((s) => s.pictures ?? []);
+  const on = theirs.findLast((s) => s.on)?.on;
+  return theirs.length ? { by: 'patron', ...(on ? { on } : {}), ...(pictures.length ? { pictures } : {}) } : {};
 }
 
 const MOST = 60;

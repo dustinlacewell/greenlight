@@ -13,7 +13,7 @@ import { homedir } from 'node:os';
 import type { Pair } from '../../shared/models.ts';
 import type { Outside } from '../../../core/formats/outside.ts';
 import { clockText } from '../../../core/formats/times.ts';
-import { afterCut, backWords, firstWords, handed } from './hand.ts';
+import { afterCut, backWords, firstWords, handed, whose } from './hand.ts';
 import { emptyMailbox } from './outside.ts';
 import { asking, doing, openSigns, SHORTENS, writing } from './in-words.ts';
 import { openBox, type Box } from './inbox/box.ts';
@@ -414,7 +414,7 @@ export function director({ root, runner, outside: outsider, talk, kept, model, n
     const { lent } = kept.read();
     keep({ busy: true, makers: inWork().filter((t) => t.maker).map((t) => t.what), lent: far() ? { lives: folderOf({ id: '' }), ...lent, given: theirsNow.at(-1)?.id ?? lent?.given ?? '' } : undefined });
     if (atIt) for (const id of mail?.ids ?? []) unheard.add(id);
-    here.send(words);
+    here.send(words, whose(theirsNow));
     if (atIt && one) reaching.sent();
   }
   // One after another: words that come while the session is being started wait for it.

@@ -280,7 +280,8 @@ describe('the change', () => {
     await h.choose('Grace');
     expect((await h.call('talk', 'next', '--word', w)).code).toBe(1);
     const out = (await h.call('talk', 'next', '--word', await h.word())).out;
-    expect(out).toMatch(/^\[1\]\n\[The site: you are new here/);
+    // Its numbers go on behind those of the one before.
+    expect(out).toMatch(/^\[3\]\n\[The site: you are new here/);
   });
 });
 

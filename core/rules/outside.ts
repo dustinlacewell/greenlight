@@ -19,6 +19,16 @@ export function standing(known: Word | undefined, word: string | undefined, now:
 /** What it has not named as received, the oldest first. */
 export const waiting = (mail: readonly Mail[], { got }: Sign): Mail[] => mail.filter((one) => one.n > got);
 
+/** The number of the newest thing that was ever for it. */
+export const latest = (mail: readonly Mail[], { out, got }: Sign): number => Math.max(out, got, mail.at(-1)?.n ?? 0);
+
+/** Its sign after an answer to number `to`, which it read without a call of `next`: it has all up to there, and its turn is over if nothing newer waits. */
+export const answered = (sign: Sign, to: number, now: number): Sign => signed(signed(sign, { now, out: to }), { now, got: to, idle: true });
+
+const PICTURE = /!\[[^\]\n]*\]\(\s*([^)\n]+?)\s*\)/g;
+/** The files a message shows, as it writes them: `![words](path#t=12)`. Addresses in the net are none. */
+export const shownIn = (words: string): string[] => [...words.matchAll(PICTURE)].map((m) => m[1].replace(/#[^#]*$/, '')).filter((path) => !/^\w+:\/\//.test(path));
+
 /** Its sign after a call. `got`: the number it names; `out`: what this call hands it; `idle`: its turn is over with it, if nothing is left that it did not name; left out, it stays as it was. */
 export function signed(sign: Sign, { now, got = 0, out = 0, idle }: { now: number; got?: number; out?: number; idle?: boolean }): Sign {
   const next = { at: now, out: Math.max(sign.out, out), got: Math.max(sign.got, Math.min(got, sign.out)) };

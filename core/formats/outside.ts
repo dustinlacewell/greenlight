@@ -33,7 +33,9 @@ export function outsideIn(account: string): Outside | undefined {
 }
 
 /** `n` counts on for ever. `stop`: the person pressed Stop; it is said with the next answer of any call. */
-export interface Mail { n: number; at: number; words: string; stop?: true }
+export interface Mail extends From { n: number; at: number; words: string; stop?: true }
+/** Whose words they are, what these point at, and the pictures that came with them, by their paths. All of it stands in the words, too. */
+export interface From { by?: 'patron'; on?: { thing?: string; file?: string; second?: number }; pictures?: string[] }
 /** `last`: its turn is over with it. */
 export interface Spoken { id: string; at: number; words: string; last?: true }
 /** All times in epoch milliseconds. */
@@ -59,8 +61,8 @@ const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.is
 const lines = <T>(text: string, one: (v: Record<string, unknown>) => T | undefined): T[] =>
   text.split('\n').flatMap((line) => { const v = line.trim() ? jsonOf(line) : undefined; const read = isGroup(v) ? one(v) : undefined; return read === undefined ? [] : [read]; });
 
-export const mailIn = (text: string): Mail[] => lines(text, ({ n, at, words, stop }) =>
-  (isNumber(n) && typeof words === 'string' ? { n, at: isNumber(at) ? at : 0, words, ...(stop === true ? { stop } : {}) } : undefined));
+export const mailIn = (text: string): Mail[] => lines(text, ({ n, at, words, stop, by, on, pictures }) =>
+  (isNumber(n) && typeof words === 'string' ? { n, at: isNumber(at) ? at : 0, words, ...(stop === true ? { stop } : {}), ...(by === 'patron' ? { by } : {}), ...(isGroup(on) ? { on: on as From['on'] } : {}), ...(Array.isArray(pictures) ? { pictures: pictures.map(String) } : {}) } : undefined));
 export const spokenIn = (text: string): Spoken[] => lines(text, ({ id, at, words, last }) =>
   (typeof words === 'string' ? { id: String(id), at: isNumber(at) ? at : 0, words, ...(last === true ? { last } : {}) } : undefined));
 

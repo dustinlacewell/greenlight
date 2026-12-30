@@ -6,8 +6,9 @@
 import { closeSync, fstatSync, openSync, readFileSync, readSync, rmSync, statSync } from 'node:fs';
 import { appendLine } from '../../../core/store/append.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
-import { mailIn, OUTSIDE, readIn, signIn, spokenIn, type Mail, type ReadSoFar } from '../../../core/formats/outside.ts';
-import { isAway } from '../../../core/rules/outside.ts';
+import { mailIn, OUTSIDE, readIn, signIn, spokenIn, type From, type Mail, type ReadSoFar, type Sign } from '../../../core/formats/outside.ts';
+import { mailboxIn } from '../../../core/outside.ts';
+import { isAway, latest } from '../../../core/rules/outside.ts';
 import { ownFile } from '../base/own-file.ts';
 import { DIR } from '../../shared/folders.ts';
 import type { Runner } from './runner.ts';
@@ -35,16 +36,20 @@ export function linesAfter(path: string, from: number): { text: string; at: numb
   } finally { closeSync(file); }
 }
 
-/** Another one takes over there: what lies in the mailbox was not for it, and its word is not that of the one before. */
-export const emptyMailbox = (root: string): void => rmSync(ownFile(root, DIR.cache, 'outside'), { recursive: true, force: true });
+/** Another one takes over there: what lies in the mailbox was not for it, and its word is not that of the one before. Only the numbers go on: whoever looks for a higher one finds it. */
+export function emptyMailbox(root: string): void {
+  const last = mailboxIn(ownFile(root, DIR.cache, '')).latest();
+  rmSync(ownFile(root, DIR.cache, 'outside'), { recursive: true, force: true });
+  if (last) writeWhole(ownFile(root, DIR.cache, OUTSIDE.sign), `${JSON.stringify({ at: 0, out: last, got: last, idle: true } satisfies Sign)}\n`);
+}
 
 export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; now?: () => number } = {}): Runner => async ({ folder, instructions, anew }, hear) => {
   const path = (name: keyof typeof OUTSIDE) => ownFile(folder, DIR.cache, OUTSIDE[name]);
   const since = now();
   const sign = () => signIn(text(path('sign')));
   const mail = mailIn(text(path('mail')));
-  let last = Math.max(sign().out, ...mail.slice(-1).map((one) => one.n));
-  if (mail.length > MOST_MAIL) writeWhole(path('mail'), mail.filter((one) => one.n > sign().got).map((one) => `${JSON.stringify(one)}\n`).join(''));
+  let last = latest(mail, sign());
+  if (mail.length > MOST_MAIL) writeWhole(path('mail'), mail.filter((one) => one.n > sign().got || one.n === last).map((one) => `${JSON.stringify(one)}\n`).join(''));
 
   let page = '';
   function lay(words: string): void {
@@ -59,7 +64,7 @@ export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; 
   read.makers = 0;
   const remember = () => writeWhole(path('read'), `${JSON.stringify(read)}\n`);
   remember();
-  function put(words: string, more: Pick<Mail, 'stop'> = {}): void {
+  function put(words: string, more: Pick<Mail, 'stop'> & From = {}): void {
     appendLine(path('mail'), JSON.stringify({ n: ++last, at: now(), words, ...more } satisfies Mail));
   }
 
@@ -94,7 +99,7 @@ export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; 
   hear(open ? { is: 'works' } : { is: 'rests' });
 
   return {
-    send(words) { put(words); open = true; seen = -1; hear({ is: 'works' }); },
+    send(words, from) { put(words, from); open = true; seen = -1; hear({ is: 'works' }); },
     /** Nobody knows when it hears of it: its next call says it. */
     async stop() { put(STOPS, { stop: true }); open = true; seen = -1; },
     async stopOne(id) { put(`[The site: the patron wants this maker stopped: ${id}. Stop it, and see what it left.]`); open = true; seen = -1; },

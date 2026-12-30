@@ -3,14 +3,15 @@
  * are laid down with the first of them, so that a page that is changed meanwhile moves nothing from one part to another.
  */
 import { randomInt } from 'node:crypto';
+import { join } from 'node:path';
 import { isGroup, jsonOf, jsonText } from '../core/formats/json.ts';
-import { mailIn, NO_SIGN, OUTSIDE, outsideIn, readIn, signIn, wordIn, type Mail, type Outside, type Sign, type Word } from '../core/formats/outside.ts';
+import { OUTSIDE, outsideIn, readIn, wordIn, type Outside, type Word } from '../core/formats/outside.ts';
 import { clockText } from '../core/formats/times.ts';
+import { mailboxIn, type Mailbox } from '../core/outside.ts';
 import { at } from '../core/production.ts';
 import { Refused } from '../core/refused.ts';
 import { cut, HOLDS, signed } from '../core/rules/outside.ts';
 import { read } from '../core/store/files.ts';
-import { held } from '../core/store/lock.ts';
 import { writeWhole } from '../core/store/whole.ts';
 import type { Desk } from './command.ts';
 
@@ -18,7 +19,9 @@ import type { Desk } from './command.ts';
 export const MOST = 28_000;
 const AROUND = 700;
 
-export const pathOf = ({ production: p }: Desk, name: keyof typeof OUTSIDE): string => at(p, p.pages.own, 'director', OUTSIDE[name]);
+const folderOf = ({ production: p }: Desk): string => at(p, p.pages.own, 'director');
+export const mailboxOf = (desk: Desk): Mailbox => mailboxIn(folderOf(desk));
+const pathOf = (desk: Desk, name: keyof typeof OUTSIDE): string => join(folderOf(desk), OUTSIDE[name]);
 const pageOf = (desk: Desk, name: keyof typeof OUTSIDE): string => read(pathOf(desk, name));
 const put = (desk: Desk, name: keyof typeof OUTSIDE, what: unknown): void => writeWhole(pathOf(desk, name), `${jsonText(what)}\n`);
 
@@ -30,18 +33,9 @@ export function chosen(desk: Desk): Outside {
 }
 const capital = (words: string): string => words[0].toUpperCase() + words.slice(1);
 
-export const signOf = (desk: Desk): Sign => signIn(pageOf(desk, 'sign'));
 export const wordOf = (desk: Desk): Word | undefined => wordIn(pageOf(desk, 'word'));
-export const mailOf = (desk: Desk): Mail[] => mailIn(pageOf(desk, 'mail'));
 /** How many work for it, as far as the site can see. */
 export const makersOf = (desk: Desk): number => readIn(pageOf(desk, 'read')).makers;
-
-/** One call after another: `job` is given the sign as it stands, and gives the new one. */
-export const changeSign = (desk: Desk, job: (sign: Sign) => Sign): Promise<Sign> => held(pathOf(desk, 'sign'), () => {
-  const sign = job(signOf(desk) ?? NO_SIGN);
-  put(desk, 'sign', sign);
-  return sign;
-});
 
 // ---- the handover
 
@@ -65,7 +59,7 @@ export async function sayPart(desk: Desk, number: number): Promise<void> {
   const { name } = chosen(desk);
   const { parts } = number === 1 ? lay(desk) : laidDown(desk);
   if (number < 1 || number > parts.length) throw new Refused(`The handover has ${parts.length} ${parts.length === 1 ? 'part' : 'parts'}: greenlight talk start 1`);
-  await changeSign(desk, (sign) => signed(sign, { now: +desk.now() }));
+  await mailboxOf(desk).change((sign) => signed(sign, { now: +desk.now() }));
   desk.say(`[The handover of "${desk.production.settings.name}" for ${name}: part ${number} of ${parts.length}.]\n`);
   desk.say(parts[number - 1].trimEnd());
   if (number < parts.length) return desk.say(`\n[It goes on. Read the next part now: greenlight talk start ${number + 1}]`);
