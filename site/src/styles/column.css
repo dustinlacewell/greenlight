@@ -1,4 +1,5 @@
 /* A place with parts (ui/Column.tsx): 248 px of names, and beside them the part that is open, lying on the table. A phone's rules stand at the end. */
+@layer pages {
 .col-room { position: relative; container-type: inline-size; display: grid; grid-template: minmax(0, 1fr) / 248px minmax(0, 1fr); gap: var(--s5); height: 100%; min-height: 0; --beside: clamp(360px, 44cqw, 760px); }
 .col-room.alone { grid-template-columns: minmax(0, 1fr); }
 .col-side { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: var(--s4) var(--s2) var(--s3); border-radius: 14px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
@@ -110,3 +111,4 @@
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) { .col-main .ed-set { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (hover: none) { .loved .on-card > .heart-over > .heart.heart.heart.heart.heart[aria-pressed=true] { opacity: 0; } }
+}

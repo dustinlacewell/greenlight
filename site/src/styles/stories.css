@@ -1,4 +1,5 @@
 /* A day as stories (src/history/stories): the stage at the left, the talk around it at the right, under them the steps as in a playlist. */
+@layer pages {
 .hy-room.sy-room { container-type: inline-size; padding-top: var(--s5); }
 .sy { display: grid; grid-template: "head" auto "asked" auto "view" auto "steps" auto "foot" auto / minmax(0, 1fr); gap: var(--s3); max-width: 1160px; margin: 0 auto; padding-bottom: var(--s5); }
 .sy + .sy { padding-top: var(--s6); border-top: 1px solid var(--line); }
@@ -78,4 +79,5 @@
   .sy-step { grid-template-columns: 112px minmax(0, 1fr); min-height: 72px; }
   .sy-foot { grid-auto-flow: row; gap: 0; }
   .sy-foot a, .sy-all, .sy-back { display: flex; align-items: center; min-height: 44px; font-size: var(--t3); }
+}
 }

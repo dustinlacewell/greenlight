@@ -1,5 +1,6 @@
 /* "A stranger's thoughts" stands on the frame of "Play how it was made" (play-made.css): the picture, the words on it, the
    tabs. Its own: the player without its controls, and the strip with its two rows of thoughts. */
+@layer pages {
 .stranger.play-made { grid-template-rows: minmax(0, 1fr) auto; --gut: 88px; }
 .st-show { grid-row: 1; grid-column: 1; position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; border-radius: 8px; overflow: hidden; background: var(--well); }
 .st-show > * { grid-area: 1 / 1; }
@@ -115,3 +116,4 @@
 .pm-phone .stranger.play-made:has(.st-told) { display: flex; flex-direction: column; overflow: hidden auto; }
 .pm-phone .stranger:has(.st-told) .st-show { flex: none; height: 46vh; }
 .pm-phone .st-told { overflow: visible; padding-top: 20px; }
+}

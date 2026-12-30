@@ -1,4 +1,5 @@
 /* A film and what moves it: the picture, and under it the bar. */
+@layer console {
 .film-stage { position: relative; min-width: 0; }
 .film-stage video { cursor: pointer; scroll-margin-bottom: 52px; }
 .film-deck { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto auto; align-items: center; gap: 10px; padding: 5px 2px 3px; color: var(--legend); }
@@ -43,4 +44,5 @@
   .film-face { height: 52px; }
   .film-stage:not([data-runs]) .on-film::before { opacity: 1; }
   .film-stage:not([data-runs]) .over-film .act.act.act.act:not(.is-on) { opacity: .9; }
+}
 }

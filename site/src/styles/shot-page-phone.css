@@ -1,4 +1,5 @@
 /* The page of a shot on a phone: one column, in this order: the picture, which stays in sight, how it runs, the strip, the marks and the box, the shelf, what was said. */
+@layer pages {
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .sp { container-type: inline-size; display: flex; flex-direction: column; gap: 0; height: 100%; padding: 0; overflow: hidden auto; scrollbar-width: none; }
   .sp::-webkit-scrollbar { display: none; }
@@ -49,4 +50,5 @@
   .sp-changes :is(input, textarea, select) { min-height: 44px; font-size: 16px; }
   .cutroom.cutroom .sp-changes button { min-height: 44px; }
   .cutroom.cutroom .sp-unfilmed button { height: 44px; }
+}
 }

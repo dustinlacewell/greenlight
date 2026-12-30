@@ -1,4 +1,5 @@
 /* The film: one channel cut into the table. */
+@layer pages {
 .ed-line { min-width: 0; border-radius: 14px; background: var(--hole); box-shadow: var(--sunk); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .ed-line.over { box-shadow: var(--sunk), 0 0 0 2px var(--veil); }
 .ed-roll { overflow: auto hidden; scrollbar-width: none; overscroll-behavior: contain; }
@@ -46,3 +47,4 @@
 .ed-map i { position: absolute; top: -1px; bottom: -1px; border-radius: 6px; box-shadow: 0 0 0 1.5px var(--lens); background: var(--touch); }
 /* where nothing can be changed nothing looks as if it could */
 .is-fixed :is(.ed-clip, .ed-scene, .ed-card) { cursor: pointer; }
+}

@@ -1,5 +1,6 @@
 /* History: three regions beside each other, each with its own scroll. The days 264 px; what lies behind a row 520 px, and the day takes the rest. */
 @import './lines.css';
+@layer pages {
 .history { display: grid; grid-template: minmax(0, 1fr) / 264px minmax(0, 1fr); gap: var(--s2); height: 100%; min-height: 0; }
 .history.has-open { grid-template-columns: 264px minmax(0, 1fr) 520px; }
 .history > * { min-width: 0; min-height: 0; background: var(--main); border-radius: 8px; overflow: hidden; }
@@ -158,4 +159,5 @@
 /* A phone on its side has little height: the head takes two lines there. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .hy-head, .hy-head:has(.three) { grid-template: "back name choices" 44px "tabs tabs times" 44px / 44px minmax(0, 1fr) minmax(0, 1fr); gap: var(--s1) var(--s2); }
+}
 }

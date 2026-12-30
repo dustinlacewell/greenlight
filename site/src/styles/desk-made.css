@@ -1,5 +1,6 @@
 /* "Made how": the way there above, what is picked below. Real columns: their words, the tries, the words on the lines,
    what was made, the end. No gold here: nothing on this page needs them. Every rule is under .desk. */
+@layer pages {
 .desk .shot-tabs { display: inline-flex; gap: 2px; margin-left: var(--s3); vertical-align: middle; }
 .desk .shot-tabs a { display: flex; align-items: center; gap: 6px; padding: 2px var(--s3); border-radius: 6px; font-size: var(--t2); color: var(--dim); }
 .desk .shot-tabs a:hover { background: var(--raised); color: var(--text); }
@@ -117,3 +118,4 @@
   font-size: var(--t2); color: var(--faint); }
 .desk .made-against blockquote { margin: 0; overflow-y: auto; font-size: clamp(14px, 1.18vw, 17px); line-height: 1.4; }
 .desk .made-none { margin: 0; color: var(--dim); }
+}

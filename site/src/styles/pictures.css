@@ -1,5 +1,6 @@
 /* The pictures that go with their words: the quiet button at the end of the field, and the row above it. It is set after
    the sheets of the fields, because it stands around each of them. */
+@layer pages {
 .pic-field { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
 .pic-line { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .pic-field.pic-field :is(textarea, input:not([type=file])) { width: 100%; min-width: 0; margin: 0; padding-right: 48px; }
@@ -41,3 +42,4 @@
 .mk.is-desk .mk-say { align-self: center; padding: var(--s2) 0; }
 .mk.is-tall .mk-say { margin: 0 var(--s3); }
 .mk.is-wide .mk-say { margin-left: var(--s2); }
+}

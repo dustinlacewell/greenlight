@@ -1,4 +1,5 @@
 /* The head of a page on a phone. On a phone, however it is held. */
+@layer pages {
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .app { grid-template-rows: auto minmax(0, 1fr) calc(54px + env(safe-area-inset-bottom)); }
 }
@@ -14,4 +15,5 @@
     border-radius: 24px; background: var(--main); border: 1px solid var(--edge); font-weight: 600; white-space: pre; }
   .phone-head.deeper-page .ref-button { padding: 0; }
   .phone-head em { font-style: normal; font-weight: 400; color: var(--press); font-size: var(--t5); line-height: 20px; }
+}
 }

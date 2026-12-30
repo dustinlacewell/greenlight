@@ -1,5 +1,6 @@
 /* Threads: a post, the comments beneath it, and the field of an answer. One column; every comment has the same two
    columns: the face, and what was said. An answer to a comment is set in by the width of the face. */
+@layer pages {
 .th-list { display: grid; align-content: start; }
 .th { min-width: 0; padding: var(--s4) var(--s3); border-bottom: 1px solid var(--line); }
 .th-where { margin: 0 0 var(--s2); font-size: var(--t2); color: var(--dim); }
@@ -63,4 +64,5 @@
   .th-box textarea { font-size: 16px; }
   .th-box-foot .th-pin { min-height: 44px; font-size: var(--t2); border-radius: 22px; }
   .th-to button { width: 44px; height: 44px; }
+}
 }

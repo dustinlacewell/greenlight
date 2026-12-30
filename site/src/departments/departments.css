@@ -1,5 +1,6 @@
 /* The departments (src/departments): their cards, and what stands on the parts of one. The column, the heads and the cards are
    those of every place with parts (styles/column.css). A phone's rules stand at the end. */
+@layer pages {
 .dp { min-width: 0; color: var(--text); }
 :where(.dp) ul { list-style: none; margin: 0; padding: 0; }
 .dp :is(h1, h2, h3) small { margin-left: var(--s2); font-weight: 400; font-size: var(--t2); color: var(--faint); }
@@ -110,4 +111,5 @@ a.dp-line:hover { background: var(--touch); }
   .dp-contents { columns: 1; }
   .dp-contents a { padding: 12px 0; font-size: var(--t3); }
   .dp-found li > a { grid-template-columns: minmax(0, 1fr); padding: var(--s3) 0; margin: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+}
 }

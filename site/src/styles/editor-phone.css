@@ -1,4 +1,5 @@
 /* The Film page on a phone: the picture from edge to edge, the bar, and the line under a playhead that stands still. */
+@layer pages {
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .app.ed-phone { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); background: var(--bg); }
   .ed-phone > main { min-height: 0; }
@@ -24,4 +25,5 @@
   .ed-lib header { display: none; }
   .ed-shelf { padding-top: 10px; }
   .ed-set { grid-template-columns: repeat(5, 1fr); }
+}
 }

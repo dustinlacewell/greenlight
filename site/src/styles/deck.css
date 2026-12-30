@@ -1,4 +1,5 @@
 /* A phone before the film's words are here: the shapes of what will come (deck/Loading.tsx). */
+@layer pages {
 .deck-app { position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) calc(54px + env(safe-area-inset-bottom));
   grid-template-columns: minmax(0, 1fr); background: var(--bg); font-size: 15px; line-height: 1.4; overflow: hidden;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
@@ -24,4 +25,5 @@
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .deck-app { grid-template-rows: minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom); }
   .deck-app .foot-tabs.foot-tabs { display: none; }
+}
 }

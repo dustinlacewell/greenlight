@@ -1,4 +1,5 @@
 /* A line of time, in an effort: who and when, the sentence, its pictures, and a word on it. */
+@layer pages {
 .lines { list-style: none; margin: 0; padding: 0; }
 .line-row { padding: var(--s4) 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .line-row > header { display: flex; align-items: baseline; gap: var(--s3); min-width: 0; font-size: var(--t2); color: var(--dim); }
@@ -36,4 +37,5 @@
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .line-row .say-on > button { min-height: 44px; }
   .line-more { min-height: 44px; }
+}
 }

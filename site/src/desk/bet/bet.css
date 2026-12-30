@@ -1,4 +1,5 @@
 /* "Do they know your eye?": rows of films at the desk, blocks on the phone; and the one line where a choice is made. */
+@layer pages {
 .bet-legend { display: flex; gap: var(--s5); margin: 0; font-size: var(--t3); color: var(--dim); }
 .bet-legend span { display: flex; align-items: center; gap: var(--s2); }
 .bet-tick, .bet-ring { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
@@ -56,3 +57,4 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .bet-still .thumb { transition: none; } }
+}

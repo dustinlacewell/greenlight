@@ -1,5 +1,6 @@
 /* What the page of the film and the page of a shot have in common: the picture with what lies on it, the bar under it, the cards of clips, and the menu.
    `cutroom` stands on the root of both; twice, so that a button of theirs begins with nothing (base.css, desk.css). */
+@layer pages {
 .cutroom.cutroom button { border: 0; border-radius: 0; background: none; padding: 0; text-align: left; }
 
 .ed-view { min-height: 0; min-width: 0; container-type: size; display: grid; place-items: center; padding: 12px 0 0; }
@@ -73,4 +74,5 @@
   .cutroom.cutroom .ed-bar button:not(.ed-key, .ed-add) { width: 40px; height: 44px; }
   .cutroom.cutroom .ed-over button { background: var(--shade); }
   .cutroom.cutroom .ed-menu button { padding: 12px 11px; font-size: 15px; }
+}
 }

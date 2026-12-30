@@ -1,0 +1,3 @@
+/* Which styles give way to which, weakest first: the plain elements, the parts many pages share, the console's parts, the
+   pages. Every other file puts its rules into one of them. This file is loaded before all others (main.tsx). */
+@layer base, parts, console, pages;

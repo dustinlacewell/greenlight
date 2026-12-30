@@ -2,6 +2,7 @@
 @property --table-glow { syntax: "<color>"; inherits: true; initial-value: #6d7488; }
 /* The one table of colours: what each says, one meaning each, one value for phone and desk (colour.md; the measures are
    there too). No other rule names a raw colour: test/colour.test.ts reads them all. */
+@layer base {
 :root {
   /* it needs them: a count, the edge of what waits, the one button that answers it */
   --needs: #fcbf22;
@@ -75,3 +76,4 @@
 .spinner { flex: none; display: inline-block; width: 15px; height: 15px; border: 2px solid var(--line); border-top-color: var(--text); border-radius: 50%; animation: turn .9s linear infinite; }
 @keyframes turn { to { rotate: 1turn; } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: breathe 3.6s ease-in-out infinite; } }
+}

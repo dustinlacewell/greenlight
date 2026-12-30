@@ -1,4 +1,5 @@
 /* A frame or a picture they draw on (design.md, "A frame they draw on"), the button at a player or a picture that opens it, and the frame as it stands in a talk. */
+@layer pages {
 .opened-over:has(> .opened.is-frame) { padding: 0; }
 .opened.is-frame { border: 0; border-radius: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); background: var(--panel); }
 
@@ -117,4 +118,5 @@
   .opened-stage:has(> .mk-bar), .opened-stage:has(> .mk-bar):has(.away), .opened.is-picture .opened-stage:has(> .mk-bar) { height: auto; }
   .opened-stage > .away-stage .away { width: min(100cqw, calc((100cqh - var(--bar)) * 16 / 9)); }
   .opened-stage > .away-stage .away-bar { display: none; }
+}
 }

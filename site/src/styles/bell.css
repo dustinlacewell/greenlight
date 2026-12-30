@@ -1,4 +1,5 @@
 /* The bell: its sign with a count, the panel that hangs from it, the rows, and the page of all. */
+@layer pages {
 .bell-box { position: relative; flex: none; }
 .bell { position: relative; flex: none; display: grid; place-items: center; width: 34px; min-width: 0; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--dim); }
 .bell:is(:hover, [aria-expanded='true']) { background: var(--high); color: var(--text); }
@@ -60,4 +61,5 @@ button.bl-row.on { background: var(--high); }
   .bl-film .stage:is(.video, .image) { height: auto; }
   .bl-film .stage :is(video, img) { max-height: 32vh; }
   .bl-talk { padding: 0 var(--s2) var(--s4); }
+}
 }

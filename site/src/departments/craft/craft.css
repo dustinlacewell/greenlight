@@ -1,4 +1,5 @@
 /* A technique (src/departments/craft): the picture at the left, what it is at the right, short pieces below. */
+@layer pages {
 .cr { display: grid; grid-template-columns: minmax(0, 17fr) minmax(0, 10fr); gap: var(--s5); }
 .dp .cr section { margin: 0; }
 .cr > section, .cr.bare > .cr-says { grid-column: 1 / -1; }
@@ -40,3 +41,4 @@
   .cr-whole > button { width: 100%; min-height: 44px; }
   .cr-used a { display: flex; align-items: center; min-height: 44px; }
   }
+}

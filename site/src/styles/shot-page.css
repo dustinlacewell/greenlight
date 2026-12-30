@@ -1,5 +1,6 @@
 /* The page of a shot: at the left the picture, how it runs, its strip and the shelf; at the right the talk (shot-talk.css). The picture, the bar and the cards
    are those of the Film page (glass.css). `sp-` is this page's own. A phone: shot-page-phone.css. */
+@layer pages {
 .desk.at-shot > .desk-page { padding: 0; }
 .sp { --say: 384px; --gap: 18px; container-type: size; height: 100%; }
 .sp { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--say); gap: var(--gap); padding-right: 12px; }
@@ -71,3 +72,4 @@
 
 @media (max-width: 1180px) { .sp { --say: 320px; --gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .sp, .sp * { transition: none !important; } }
+}

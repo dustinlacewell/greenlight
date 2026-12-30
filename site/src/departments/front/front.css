@@ -1,4 +1,5 @@
 /* The front of a department (src/departments/front): pictures first, few words. */
+@layer pages {
 .dp .fr > section { margin-top: var(--s6); }
 .fr h2 { margin-bottom: var(--s3); }
 .fr-top { display: grid; grid-template: "best best" auto "name now" auto "after now" auto / minmax(0, 17fr) minmax(0, 10fr); gap: var(--s2) var(--s6); }
@@ -64,4 +65,5 @@ a.fr-card:hover b, a.fr-card:hover > span:not(.thumb) { text-decoration: underli
   .fr-asks { font-size: var(--t4); }
   .fr-all { width: 100%; min-height: 44px; }
   .fr-more, .fr-rung a { display: flex; align-items: center; min-height: 44px; }
+}
 }

@@ -1,4 +1,5 @@
 /* Judge is the room of a shot's page (shot-page.css, shot-talk.css, shot-page-phone.css). `jd-` is what only Judge has: the words on the screen, what is asked, and the parts of its shelf. */
+@layer pages {
 .sp.is-judge.is-still .sp-left { grid-template-rows: auto minmax(0, 1fr); }
 /* no strip and no playback row: the picture has their room */
 .sp.is-judge.is-still .ed-view { height: min((100cqw - var(--say) - var(--gap) - 12px) / 2.39 + 14px, 100cqh - 236px); }
@@ -45,4 +46,5 @@
   .is-judge .sp-feed { order: 10; }
   .is-judge > .sp-write { order: 2; }
   .sp.is-judge.is-empty { padding: 0; }
+}
 }

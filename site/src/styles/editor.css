@@ -1,5 +1,6 @@
 /* The Film page. The stage is as tall as its picture needs, and stays; the page of shots goes up beneath it, and the first part of the way only makes the
    picture smaller (editor/climb.ts). What it has in common with the page of a shot (the picture, the bar, the cards, the menu): glass.css. The line: editor-line.css. The shots: editor-shots.css. On a desk they stand at the right: editor-desk.css. A phone: editor-phone.css. */
+@layer pages {
 .desk.at-film > .desk-page { padding: 0; }
 .ed { --most: calc((100cqw - 18px) / 2.39 + 236px); --full: min(100cqh - 176px, var(--most)); --least: min(clamp(380px, 56cqh, 520px), var(--most)); --lift: 0px; --foot: 14px;
   position: relative; height: 100%; overflow: hidden auto; container-type: size; }
@@ -15,3 +16,4 @@
 .ed-carrying, .ed-carrying * { cursor: grabbing !important; }
 .ed-pulling, .ed-pulling * { cursor: ew-resize !important; }
 @media (prefers-reduced-motion: reduce) { .ed, .ed * { transition: none !important; } }
+}

@@ -1,4 +1,5 @@
 /* A film that fills the phone: the film, and the rail beside it. */
+@layer pages {
 .screen .film-box { display: contents; }
 .screen.full { position: fixed !important; inset: 0; z-index: 60; display: flex; width: auto !important; max-width: none !important; margin: 0 !important;
   background: var(--well); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
@@ -17,3 +18,4 @@
 .screen .rail .mark svg { color: var(--v); }
 .screen .rail .mark.on { border: 2px solid var(--v); background: var(--high); color: var(--v); }
 .screen .rail .shut { flex: none; height: 52px; background: none; border-color: transparent; color: var(--dim); }
+}

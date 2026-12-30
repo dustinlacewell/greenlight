@@ -1,4 +1,5 @@
 /* Measures and the plain elements. Every colour has its name and its meaning in colour.css. */
+@layer base {
 :root {
   --gap: 16px;
   /* The whole set of type sizes and spaces. New rules take one of these (design.md, "The measures"). */
@@ -27,15 +28,22 @@ a { color: inherit; text-decoration: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
 /* A button stands up: its upper edge takes the light, its lower edge is dark. One without a border lies flat. */
 button, .button { background: var(--raised); border: 1px solid; border-color: var(--lip) var(--line) var(--well); border-radius: 10px; padding: 6px 12px; cursor: pointer; }
-button:hover:not(:disabled), .button:hover { background: var(--high); }
-button:disabled { opacity: .4; cursor: default; }
-/* chosen is pressed in */
-button.on { color: var(--text); background: var(--hole); border-color: var(--well) var(--line) var(--lip); }
 input, textarea, select { background: var(--hole); border: 1px solid; border-color: var(--well) var(--line) var(--lip); border-radius: 10px; padding: 7px 10px; }
 textarea { resize: vertical; }
-:is(input, textarea, select):focus { border-color: var(--press); }
-:focus-visible { outline: 2px solid var(--press); outline-offset: 1px; }
 code { font: var(--t2) Consolas, ui-monospace, monospace; background: var(--raised); padding: 0 3px; border-radius: 3px; overflow-wrap: anywhere; }
+}
+
+/* What a thing keeps wherever it stands holds against a page's resting style, so it weighs as a page's own rule: the states
+   of a button and a field, and the classes many pages share. A page that wants another says so with more weight. A control
+   of the console and a dot say their states themselves. */
+@layer pages {
+button:where(:not(.act, .key, .dot)):hover:not(:disabled), .button:hover { background: var(--high); }
+button:where(:not(.act, .key, .dot)):disabled { opacity: .4; cursor: default; }
+/* chosen is pressed in */
+button:where(:not(.act, .key, .dot)).on { color: var(--text); background: var(--hole); border-color: var(--well) var(--line) var(--lip); }
+:is(input, textarea, select):where(:not(.slot *)):focus { border-color: var(--press); }
+:where(:not(.act, .key, .dot, .fader, .slab, .slot input, .slot textarea)):focus-visible { outline: 2px solid var(--press); outline-offset: 1px; }
+
 .nothing-yet { color: var(--faint); padding: 4px 0; }
 .waiting-room { display: grid; place-items: center; height: 100%; color: var(--dim); }
 
@@ -65,4 +73,5 @@ a.out:hover { text-decoration-color: currentColor; }
   .md td { padding: 2px 0; border: 0; }
   .md td:empty { display: none; }
   .md td::before { content: attr(data-head); display: block; font-size: var(--t2); color: var(--faint); }
+}
 }

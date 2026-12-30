@@ -1,4 +1,5 @@
 /* The pages of a place, tabs at its top, one look in every place. Every name is in sight. */
+@layer pages {
 .place-tabs { display: flex; gap: var(--s1); height: 36px; }
 .place-tabs a { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; padding: 0 var(--s4); border-radius: 8px;
   font-size: var(--t3); color: var(--dim); background: var(--panel); }
@@ -24,4 +25,5 @@
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .place-tabs { grid-template-columns: repeat(var(--pages), minmax(0, 1fr)); }
+}
 }

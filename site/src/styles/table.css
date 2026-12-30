@@ -1,4 +1,5 @@
 /* The table under every page (ui/table): its grain, and the light of the picture that is looked at. */
+@layer parts {
 .table { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--grain), var(--bg); pointer-events: none; }
 .spill { position: absolute; left: 0; top: 0; filter: blur(58px); mix-blend-mode: screen; }
 .spill canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s; }
@@ -6,3 +7,4 @@
 /* the grain lies over the light too */
 .table::after { content: ''; position: absolute; inset: 0; background: var(--grain); mix-blend-mode: multiply; }
 @media (prefers-reduced-motion: reduce) { .spill canvas { transition: none; } }
+}

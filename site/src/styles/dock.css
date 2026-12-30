@@ -1,13 +1,13 @@
 /* The dock under the talk (talk/dock/Dock.tsx): one housing (corner 14), 5 px in it the well (9), 3 px in that Send (6). All its places are fixed: no width here follows from what stands in it. */
+@layer pages {
 .dt-dock { box-sizing: border-box; width: min(100%, 912px); margin: 0 auto; padding: 8px 6px 12px; --write: 90px; }
 .dt-housing { display: grid; grid-template-rows: 34px var(--write); gap: 3px; padding: 4px 5px 5px; }
 .dt-dock-row { display: grid; grid-template-columns: [pair] 152px [gauges] minmax(0, 1fr) [newest] 32px [work] 46px [stop] 32px; align-items: center; padding: 0 2px; }
 .dt-dock-row > .dt-pair-key { grid-column: pair; } .dt-dock-row > .dt-newest { grid-column: newest; } .dt-dock-row > .dt-work-key { grid-column: work; } .dt-dock-row > .dt-stop { grid-column: stop; }
-.dt-dock-row > .act.act.act.act { width: 100%; }
-.act.dt-pair-key.has-words.has-words.has-words { justify-content: flex-start; width: 100%; gap: 6px; }
+.dt-dock-row > .act.act.act.act:where(:not(.has-words, .is-filled)) { width: 100%; }
+.act.dt-pair-key.has-words.has-words.has-words { justify-content: flex-start; gap: 6px; }
 .dt-pair-key b { font-weight: 600; color: var(--dim); } .dt-pair-key small { font-size: 13px; font-weight: 400; color: var(--faint); } .dt-pair-key:is(:hover, [aria-expanded=true]):not(:disabled) :is(b, small) { color: var(--text); }
 .dt-pair-key svg { margin-left: 1px; }
-.dt-work-key.dt-work-key { gap: 5px; }
 .count { position: relative; width: 12px; font-size: 13px; font-style: normal; font-weight: 500; text-align: left; font-variant-numeric: tabular-nums; }
 .count.works::before { content: ''; position: absolute; left: -9px; top: -4px; width: 5px; height: 5px; border-radius: 50%; background: var(--dim); }
 /* Read, not pressed: a word and a thin line under the middle of it. */
@@ -95,3 +95,4 @@
   .dt-work-line { grid-template-columns: minmax(0, 1fr) 40px; height: 54px; } .dt-work li.is-open .dt-work-line { min-height: 54px; }
 }
 @media (min-width: 800px) and (max-height: 820px) { .dt-dock { --write: 76px; } }
+}

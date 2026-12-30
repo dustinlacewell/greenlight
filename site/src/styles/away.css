@@ -1,4 +1,5 @@
 /* Films from outside: YouTube's player in every place a film plays, or the still and the way to YouTube. */
+@layer pages {
 .still .not-yet { position: relative; margin: 0; padding: 10px 18px; background: var(--shade-deep); border: 1px solid var(--edge); border-radius: 8px;
   color: var(--text); font-weight: 600; }
 .youtube { aspect-ratio: 16 / 9; width: 100%; max-height: 52vh; min-height: 200px; }
@@ -32,4 +33,5 @@
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .pm-phone .st-show.away .pm-words { min-height: 0; padding: 4px 16px; }
+}
 }

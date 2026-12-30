@@ -1,4 +1,5 @@
 /* Home. The page scrolls as a whole; at the desk the column at the right stays in sight. The feed is at most 860 px wide. */
+@layer pages {
 .home { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 860px) 312px; grid-template-areas: "main aside"; justify-content: center; align-content: start; column-gap: var(--s6);
   height: 100%; padding: 0 var(--s5); overflow-x: hidden; overflow-y: auto; }
 .home h2, .home h3, .home p { margin: 0; }
@@ -99,4 +100,5 @@ video.hm-video.hm-video { width: calc(100% + var(--s4) * 2); height: auto; max-h
   .home button.hm-field { min-height: 44px; border-radius: 22px; font-size: var(--t3); }
   .hm-all { min-height: 48px; margin: 0 var(--s3) var(--s4); font-size: var(--t3); }
   .hm-from, .hm-first, .hm-lost { padding-inline: var(--s3); }
+}
 }

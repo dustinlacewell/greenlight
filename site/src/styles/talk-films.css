@@ -1,4 +1,5 @@
 /* Pictures and films in the middle of a talk. The pages style their buttons with long selectors: .mosaic-screen is named twice. */
+@layer pages {
 .dt-mosaic { display: grid; gap: 5px; min-width: 0; width: 100%; }
 .dt-mosaic.is-empty { display: none; }
 .dt-mosaic-row { display: grid; gap: 6px; align-items: start; }
@@ -13,3 +14,4 @@
 .dt-mosaic-sound { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; width: min(560px, 100%); }
 .dt-mosaic-sound p { grid-column: 1 / -1; }
 .dt-mosaic-sound p, .dt-mosaic p.dt-mosaic-missing { margin: 0; font-size: var(--t2); color: var(--dim); }
+}

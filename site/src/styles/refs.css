@@ -1,4 +1,5 @@
 /* What the patron brought: the rows. */
+@layer pages {
 .ref-list { list-style: none; margin: 0 0 10px; padding: 0; }
 .ref-list li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .ref-list p { margin: 0 0 2px; overflow-wrap: anywhere; }
@@ -14,3 +15,4 @@
 .ref-list li.dropped { grid-template-columns: minmax(0, 1fr) auto; color: var(--faint); font-size: var(--t2); }
 .ref-list li.dropped p { margin: 0; }
 .ref-list li.dropped button { min-height: 40px; }
+}

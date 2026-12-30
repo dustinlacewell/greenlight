@@ -1,4 +1,5 @@
 /* The whole window. The page never scrolls as a whole; how a phone divides it: phone-head.css. */
+@layer pages {
 .app { display: grid; height: 100dvh; }
 
 .columns { display: grid; min-height: 0; }
@@ -12,3 +13,4 @@
   background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .keys dt { font-variant-numeric: tabular-nums; text-align: right; color: var(--dim); }
 .keys dd { margin: 0; }
+}

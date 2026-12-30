@@ -1,5 +1,6 @@
 /* The settings window: a slab over the desk with fixed regions: one body with a soft corner, and
    what lies in it follows that corner. On a phone it is the whole screen. */
+@layer pages {
 .settings { width: min(760px, calc(100vw - 48px)); height: min(520px, calc(100dvh - 48px)); padding: 0; border: 0; border-radius: var(--r-body); background: var(--grain), var(--slab); box-shadow: var(--lay); color: var(--text); overflow: hidden; }
 .settings:focus { outline: 0; }
 .settings::backdrop { background: var(--shade); }
@@ -89,4 +90,5 @@
   .settings-side { border-right: 1px solid var(--line); border-bottom: 0; overflow: hidden auto; }
   .settings-side ul { grid-auto-flow: row; justify-content: stretch; }
   .settings-page { grid-template-rows: 46px minmax(0, 1fr) 44px; }
+}
 }

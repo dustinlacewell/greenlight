@@ -1,5 +1,6 @@
 /* Their last word, and the sheet that goes on with it. The same at the desk and on a phone. */
 /* cut to its end by the words themselves (deck/last.ts) */
+@layer pages {
 
 .goon { position: fixed; inset: 0; z-index: 60; background: var(--shade); display: flex; justify-content: center; align-items: flex-start;
   padding: env(safe-area-inset-top) 0 0; }
@@ -21,3 +22,4 @@
 .came b em { font-style: normal; color: var(--text); margin-left: var(--s2); }
 .came span { display: block; font-size: var(--t3); overflow-wrap: anywhere; }
 .came.unseen { border-left-color: var(--text); }
+}

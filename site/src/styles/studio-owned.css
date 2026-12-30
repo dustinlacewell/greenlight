@@ -1,5 +1,7 @@
 /* What we own (desk/studio/OwnedPage.tsx). A plot on white paper is held back; a sound is its wave. */
+@layer pages {
 .own-part i > img.paper { filter: brightness(.62); }
 .swave { display: block; width: 100%; height: 100%; fill: var(--paper); background: var(--panel); }
 .studio-proof { margin-bottom: var(--s4); }
 .studio-used { margin: 0; padding-left: var(--s4); }
+}

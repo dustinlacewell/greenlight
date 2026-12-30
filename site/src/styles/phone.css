@@ -1,4 +1,5 @@
 /* A phone, upright or on its side: one region at a time, the places at the foot (rail.css), everything for a thumb. */
+@layer pages {
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   :root { font-size: var(--t3); }
   .columns, .columns.one { display: block; overflow-y: auto; min-height: 0; }
@@ -34,4 +35,5 @@
   .talk > * { flex: none; }
 
   .hour h3 { top: -1px; }
+}
 }

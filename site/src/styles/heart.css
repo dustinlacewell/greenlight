@@ -1,5 +1,6 @@
 /* The heart (hearts.md). The finger's field is 44 px; what is seen is a dark round of 32 px, which reads on white and on black.
    The pages style their buttons with long selectors: the repeated class stands above all of them. */
+@layer pages {
 .heart.heart.heart.heart.heart { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-height: none; aspect-ratio: auto; margin: 0; padding: 0;
   overflow: visible; border: 0; border-radius: 8px; outline-offset: -2px; background: none; color: var(--text); box-shadow: none; opacity: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .heart.heart.heart.heart.heart:not(:focus-visible) { outline: 0; }
@@ -50,3 +51,4 @@
 .heart-over > .folder-round.folder-round.folder-round.folder-round.folder-round { position: absolute; right: 44px; bottom: 0; pointer-events: auto; }
 .rail > .folder-round { align-self: center; justify-self: center; }
 @container (max-width: 179.9px) { .heart-over > .folder-round.folder-round.folder-round.folder-round.folder-round { display: none; } }
+}
