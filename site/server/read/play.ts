@@ -2,6 +2,7 @@
 import { idIn } from './door-id.ts';
 import { DIR, pages } from '../../shared/folders.ts';
 import { filmTree } from './film-tree.ts';
+import { versionedOf } from '../../../core/formats/timeline.ts';
 import type { MadeCell } from '../model/made-types.ts';
 import { stills } from './made-disk.ts';
 import { verdicts } from './made-shot.ts';
@@ -29,8 +30,9 @@ export const quoted = (root: string): Set<string> =>
   quotesIn(list(root, DIR.verdicts).files.filter((f) => f.endsWith('.md') && f !== 'sent.md').map((f) => read(root, `${DIR.verdicts}/${f}`) ?? '').join('\n'));
 
 export function draftsOf(root: string, id: string): Play | undefined {
-  const scenes = filmTree(root).sections.flatMap((s) => s.scenes);
-  const shot = scenes.flatMap((c) => c.shots).find((s) => s.id === id);
+  const tree = filmTree(root);
+  const scenes = tree.sections.flatMap((s) => s.scenes);
+  const shot = versionedOf(tree).find((s) => s.id === id);
   if (!shot) return;
   const line = lineOf(root, scenes, shot);
   const sent = readSent(read(root, `${DIR.verdicts}/sent.md`) ?? '').items;

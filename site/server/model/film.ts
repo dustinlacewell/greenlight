@@ -2,7 +2,7 @@
 import { greenOf } from './greens.ts';
 import { DIR } from '../../shared/folders.ts';
 import { marked, pickedSeveral, refused } from '../../../core/formats/answers.ts';
-import type { Choice, Media, Page, Scene, Section, Shot } from '../../shared/types.ts';
+import type { Choice, Element, Media, Page, Scene, Section, Shot } from '../../shared/types.ts';
 import type { Grade } from '../../../core/formats/verdicts.ts';
 import { expand, type Found } from '../media/files.ts';
 import { kindOf } from '../../../core/formats/kinds.ts';
@@ -65,18 +65,33 @@ export function choices(r: Reader, src: Sources, offers: readonly Offered[]): Ch
   });
 }
 
-export function film(root: string, r: Reader, src: Sources, lengthOf: LengthOf, used: ReadonlySet<string> = new Set()): Section[] {
+/** How films, pictures and sounds are found and told, the same for a shot and an element. */
+function finder(root: string, r: Reader, src: Sources, lengthOf: LengthOf, used: ReadonlySet<string>) {
   const mark = marks(src);
   const timed = (m: Media): Media => (m.kind === 'video' ? { ...m, seconds: lengthOf(m) } : m);
+  /** What lies at these places: the versions and tests, the one face, the pages. */
+  const at = ({ where, pick }: { where: string[]; pick?: string }) => {
+    const all = media(root, where, mark, 160, used);
+    if (pick && !all.some((m) => m.path === pick)) all.unshift(...expand(root, pick, (n) => !!kindOf(n)).flatMap(mark));
+    const films = all.map(timed);
+    return { media: films, best: best(films, pick), pages: pages(root, r, where) };
+  };
+  return { mark, timed, at };
+}
+
+export function elements(root: string, r: Reader, src: Sources, lengthOf: LengthOf, used: ReadonlySet<string> = new Set()): Element[] {
+  const { at } = finder(root, r, src, lengthOf, used);
+  return src.timeline.elements.map(({ where, ...rest }) => ({ ...rest, ...at({ where, pick: rest.pick }) }));
+}
+
+export function film(root: string, r: Reader, src: Sources, lengthOf: LengthOf, used: ReadonlySet<string> = new Set()): Section[] {
+  const { mark, timed, at } = finder(root, r, src, lengthOf, used);
   const domains = new Set<string>();
   const shot = (s: RawShot): Shot => {
-    const all = media(root, s.where, mark, 160, used);
-    if (s.pick && !all.some((m) => m.path === s.pick)) all.unshift(...expand(root, s.pick, (n) => !!kindOf(n)).flatMap(mark));
     const { where, pieces, ...rest } = s;
     const inside = (pieces ?? []).map((p) => ({ name: p.name, media: media(root, p.where, mark, OF_A_PIECE, used).map(timed) })).filter((p) => p.media.length);
-    const films = all.map(timed);
     const green = src.timeline.editable ? rest.green : greenOf(src.notes, s.id);
-    return { ...rest, ...(green ? { green } : {}), media: films, best: best(films, s.pick), pages: pages(root, r, where), ...(inside.length ? { pieces: inside } : {}) };
+    return { ...rest, ...(green ? { green } : {}), ...at(s), ...(inside.length ? { pieces: inside } : {}) };
   };
   const scene = (s: RawScene): Scene => {
     const shots = s.shots.map(shot);

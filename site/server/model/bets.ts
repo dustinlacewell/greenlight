@@ -10,9 +10,10 @@ import { pieces } from '../read/play-words.ts';
 import type { Sent } from '../read/sent.ts';
 import { stamp } from '../../../core/formats/times.ts';
 import { unix } from '../../../core/formats/text.ts';
-import { shotsOf, type Timeline } from '../../../core/formats/timeline.ts';
+import { versionedOf, type Timeline } from '../../../core/formats/timeline.ts';
 import type { Verdict } from '../read/verdicts.ts';
 import { optionLines, type OptionLine as Option } from '../../../core/rules/choices.ts';
+import { seenAsShots } from '../../../core/rules/shots.ts';
 
 /** An option as it was sent. */
 export type OptionLine = Option<Sent>;
@@ -128,7 +129,7 @@ interface Placed { bet: Bet; showing: Showing; judged: Judged }
 
 /** One bet for each showing: the last one written for it. */
 function placed(bets: Bet[], src: Sources): Placed[] {
-  const sent = optionLines(shotsOf(src.timeline), src.sent);
+  const sent = optionLines(seenAsShots(src.timeline), src.sent);
   const out = new Map<string, Placed>();
   for (const bet of [...bets].sort((a, b) => a.ts - b.ts)) {
     const judged: Judged = { notes: src.notes.filter((n) => n.id === bet.shot), verdicts: src.verdicts };
@@ -144,7 +145,7 @@ function placed(bets: Bet[], src: Sources): Placed[] {
 export function betsOf(bets: Bet[], src: Sources): Bets {
   const open: OpenBet[] = [];
   const sealed: SealedBet[] = [];
-  const names = new Map(shotsOf(src.timeline).map((s) => [s.id, s.name]));
+  const names = new Map(versionedOf(src.timeline).map((s) => [s.id, s.name]));
   for (const { bet: { shot, bet }, showing, judged } of placed(bets, src)) {
     const options = optionsOf(showing);
     const ts = Math.max(...options.map((o) => o.ts));

@@ -7,9 +7,10 @@ import { link } from './link.ts';
 import type { Sources } from './sources.ts';
 
 /** A choice is one row. */
-const choiceRows = (sections: Section[], choices: readonly Choice[]): Waiting[] => choices.filter((c) => c.isOpen).flatMap((c) => {
-  const scene = sections.flatMap((s) => s.scenes).find((x) => x.shots.some((s) => s.id === c.shot));
-  return scene ? [{ type: 'choice', title: `${scene.name}: ${c.options.length} to choose from`, detail: 'Mark each one.', file: c.options[0].file, thing: c.shot, ts: stamp(c.at) }] : [];
+const choiceRows = ({ timeline }: Sources, sections: Section[], choices: readonly Choice[]): Waiting[] => choices.filter((c) => c.isOpen).flatMap((c) => {
+  // A choice of a shot is told by its scene, one of an element by its own name.
+  const of = sections.flatMap((s) => s.scenes).find((x) => x.shots.some((s) => s.id === c.shot)) ?? timeline.elements.find((e) => e.id === c.shot);
+  return of ? [{ type: 'choice', title: `${of.name}: ${c.options.length} to choose from`, detail: 'Mark each one.', file: c.options[0].file, thing: c.shot, ts: stamp(c.at) }] : [];
 });
 
 /** Every showing is its own row: it leaves when it is judged, when they answer it, or when a later one takes its place. */
@@ -26,4 +27,4 @@ function conceptRows({ seen }: Sources, sections: Section[]): Waiting[] {
 }
 
 export const waiting = (src: Sources, sections: Section[], choices: readonly Choice[]): Waiting[] =>
-  [...choiceRows(sections, choices), ...showingRows(src, choices), ...conceptRows(src, sections)];
+  [...choiceRows(src, sections, choices), ...showingRows(src, choices), ...conceptRows(src, sections)];

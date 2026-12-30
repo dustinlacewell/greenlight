@@ -16,7 +16,8 @@ import { GRADES, type Grade } from '../../../core/formats/verdicts.ts';
 import { GREEN_WORDS } from '../../shared/green.ts';
 import { kindOf } from '../../../core/formats/kinds.ts';
 import { offeredThen } from '../../../core/rules/choices.ts';
-import { GREENS, shotsOf } from '../../../core/formats/timeline.ts';
+import { GREENS } from '../../../core/formats/timeline.ts';
+import { seenAsShots } from '../../../core/rules/shots.ts';
 import { sent as sentOf } from '../../../core/formats/sent.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readNotes } from '../read/notes.ts';
@@ -146,7 +147,7 @@ const note = (root: string, a: Pick<Reply, 'pictures'>, thing: string, words: st
   addNote(root, { id: thing, words, file: about, named: !!about, second, pictures: a.pictures });
 /** The options of this shot's choice, as it stood when they tapped. */
 const optionsOf = (root: string, shot: string, at: number) =>
-  offeredThen(shotsOf(filmTree(root)), sentOf(text(root, pages.sent)), shot, clockText(new Date(at)));
+  offeredThen(seenAsShots(filmTree(root)), sentOf(text(root, pages.sent)), shot, clockText(new Date(at)));
 /** The note that answers a choice: it names the files of all its options, so that each reader knows them answered. */
 const answerNote = (root: string, a: Pick<Reply, 'pictures'>, shot: string, words: string, files: string[]) =>
   addNote(root, { id: shot, words, files, pictures: a.pictures }, new Date(), true);

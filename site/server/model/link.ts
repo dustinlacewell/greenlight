@@ -2,7 +2,7 @@
 import { inAnyArea } from '../../shared/folders.ts';
 import type { RawScene, Timeline } from '../../../core/formats/timeline.ts';
 import { escaped } from '../../../core/formats/text.ts';
-import { isAbout, under, type About as OfShot } from '../../../core/rules/shots.ts';
+import { asShot, isAbout, under, type About as OfShot } from '../../../core/rules/shots.ts';
 
 /** `kind`: the verdict page it stands on, a kind of place. */
 export interface About extends OfShot { kind?: string }
@@ -21,8 +21,8 @@ function sceneMatch(scene: RawScene, first: boolean, a: About): boolean {
 }
 
 /**
- * Shot ids where one matches; else the scene's id. Nothing: it is about the film as a whole. Shots stand first: the
- * words may name the scene a shot was moved out of.
+ * Shot ids where one matches, else the scene's id; and the ids of the elements it is about, by their places or ids.
+ * Nothing: it is about the film as a whole. Shots stand first: the words may name the scene a shot was moved out of.
  */
 export function link(timeline: Timeline, a: About): string[] {
   const found: string[] = [];
@@ -35,5 +35,6 @@ export function link(timeline: Timeline, a: About): string[] {
     if (shots.length) found.push(...shots);
     else if (sceneMatch(scene, first, a)) scenes.push(scene.id);
   }
-  return [...found, ...scenes];
+  const elements = timeline.elements.filter((e) => isAbout(asShot(e), a)).map((e) => e.id);
+  return [...found, ...elements, ...scenes];
 }

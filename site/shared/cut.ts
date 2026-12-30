@@ -16,7 +16,7 @@ export interface CutClip {
 export interface CutScene { id: string; name: string; clips: CutClip[] }
 export interface Cut {
   scenes: CutScene[];
-  /** the current version of a shot, where the owner chose one */
+  /** the current version of a shot or an element, where the owner chose one */
   stands: Record<string, string>;
 }
 /** `stamp`: of the file it was read from. A change is refused when the file has another by then. Empty: no file yet. */

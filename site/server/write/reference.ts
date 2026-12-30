@@ -10,6 +10,7 @@ import type { ReferenceRequest, TakeBackRequest } from '../../shared/types.ts';
 import { readReference, webAddress } from '../read/reference.ts';
 import { flat, slug } from '../../../core/formats/text.ts';
 import { filmTree } from '../read/film-tree.ts';
+import { versionedOf } from '../../../core/formats/timeline.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
 import { clockText } from '../../../core/formats/times.ts';
 import { Refused } from '../../../core/refused.ts';
@@ -39,12 +40,12 @@ function address(link: string): string {
   return found;
 }
 
-/** The name of the scene or shot, or nothing when there is no such thing. */
+/** The name of the scene, shot or element, or nothing when there is no such thing. */
 function nameOf(root: string, to: string): string | undefined {
   if (to === 'film') return 'The whole film';
   if (!ID.test(to)) return;
-  const scenes = filmTree(root).sections.flatMap((s) => s.scenes);
-  return [...scenes, ...scenes.flatMap((c) => c.shots)].find((x) => x.id === to)?.name;
+  const tree = filmTree(root);
+  return [...tree.sections.flatMap((s) => s.scenes), ...versionedOf(tree)].find((x) => x.id === to)?.name;
 }
 
 /** A name from the words that no file in the folder has, whatever its ending. */

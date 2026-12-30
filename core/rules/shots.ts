@@ -1,4 +1,5 @@
 /** The shots of a film, and which of them a file or a line of writing is about. Pure. */
+import { shotsOf, type Timeline } from '../formats/timeline.ts';
 import { escaped } from '../formats/text.ts';
 
 /** `where`: its places. `pieces`: the tries that lie inside it. A place is a folder, a file, or a name with `*` in it. `pick`: the file they chose. */
@@ -28,5 +29,10 @@ export function isAbout(shot: Shot, a: About): boolean {
   if ([a.file, a.source].some((p) => !!p && (p === shot.pick || places.some((w) => under(p, w))))) return true;
   return !!a.text && isNamed(shot, a.text);
 }
+/** An element as the rules of shots see it: by its places and its id, never by its name, which may change at any time. */
+export const asShot = ({ id, where, pick }: { id: string; where: string[]; pick?: string }): Shot => ({ id, name: '', where, pick });
+/** All that a file or a showing can be a version of: the shots, then the elements. */
+export const seenAsShots = (t: Pick<Timeline, 'sections' | 'elements'>): Shot[] => [...shotsOf(t), ...t.elements.map(asShot)];
+
 /** The first shot this is about. */
 export const firstShot = <S extends Shot>(shots: readonly S[], a: About): S | undefined => shots.find((s) => isAbout(s, a));

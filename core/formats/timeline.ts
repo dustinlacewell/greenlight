@@ -96,3 +96,5 @@ export function readTimeline(text: string): Timeline {
 
 /** Every shot, in the order of the film. */
 export const shotsOf = (t: Pick<Timeline, 'sections'>): RawShot[] => t.sections.flatMap((s) => s.scenes).flatMap((c) => c.shots);
+/** All that has versions: the shots, then the elements. */
+export const versionedOf = (t: Pick<Timeline, 'sections' | 'elements'>): (RawShot | RawElement)[] => [...shotsOf(t), ...t.elements];

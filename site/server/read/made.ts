@@ -14,17 +14,20 @@ import { versions } from './made-versions.ts';
 import { front, heading } from './studio-parse.ts';
 import { rows } from './studio-record.ts';
 import type { StudioAnswer } from './studio.ts';
-import { readTimeline } from '../../../core/formats/timeline.ts';
+import { readTimeline, versionedOf } from '../../../core/formats/timeline.ts';
 
 interface Shot { id: string; name: string; scene: string; where: string[]; claimed: string[] }
 
 function shotOf(root: string, id: string): Shot | undefined {
-  const scenes = filmTree(root).sections.flatMap((s) => s.scenes);
-  const claimed = scenes.flatMap((c) => c.shots.flatMap((s) => s.where));
+  const tree = filmTree(root);
+  const scenes = tree.sections.flatMap((s) => s.scenes);
+  const claimed = versionedOf(tree).flatMap((s) => s.where);
   for (const scene of scenes) {
     const shot = scene.shots.find((s) => s.id === id);
     if (shot) return { id, name: shot.name, scene: scene.id, where: shot.where, claimed };
   }
+  const element = tree.elements.find((e) => e.id === id);
+  if (element) return { id, name: element.name, scene: '', where: element.where, claimed };
 }
 
 async function work(root: string, shot: Shot, id: string, talks: TalkRow[]): Promise<MadeWork | undefined> {

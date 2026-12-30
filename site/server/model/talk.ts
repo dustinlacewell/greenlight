@@ -7,13 +7,14 @@ import { expand } from '../media/files.ts';
 import { olderBeside } from '../read/beside.ts';
 import { readTalk } from '../read/talk.ts';
 import { link } from './link.ts';
+import { versionedOf } from '../../../core/formats/timeline.ts';
 import type { Reader } from '../read/reader.ts';
 import type { Sources } from './sources.ts';
 
 const numbered = (a: string[]) => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
 
 function talkPages(root: string, r: Reader, src: Sources): Entry[] {
-  const places = src.timeline.sections.flatMap((s) => s.scenes).flatMap((c) => c.shots.flatMap((s) => s.where));
+  const places = versionedOf(src.timeline).flatMap((s) => s.where);
   const found = new Map([...places, DIR.areas, ...olderBeside()]
     .flatMap((p) => expand(root, p, (n) => /(^|\/)talk\.md$/.test(n))).map((f) => [f.path, f]));
   return [...found.values()].flatMap(({ path, mtime }) => {
@@ -33,7 +34,7 @@ function own(n: Note): { again?: Again } {
 
 export function talk(root: string, r: Reader, src: Sources): Entry[] {
   const t = src.timeline;
-  const ids = new Set(t.sections.flatMap((s) => [s.id, ...s.scenes.flatMap((c) => [c.id, ...c.shots.map((x) => x.id)])]));
+  const ids = new Set([...t.sections.flatMap((s) => [s.id, ...s.scenes.map((c) => c.id)]), ...versionedOf(t).map((x) => x.id)]);
   const shown = src.sent.map((s, i): Entry => ({
     id: `sent:${s.at}:${i}`, kind: 'shown', who: 'director', ts: s.ts, when: s.at, body: s.note, file: s.file,
     links: link(t, { file: s.file, text: s.note }),

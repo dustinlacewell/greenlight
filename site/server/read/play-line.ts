@@ -29,13 +29,13 @@ const gaveOver = (s: RawShot) => /\babove took over from it\b/i.test(s.line);
 const ENOUGH = 4;
 
 /** Every draft there is, oldest first. A shot with few of its own begins with those of the try it took over from. */
-export function lineOf(root: string, scenes: RawScene[], shot: RawShot): PlayFile[] {
+export function lineOf(root: string, scenes: RawScene[], shot: Pick<RawShot, 'id' | 'where'>): PlayFile[] {
   const folder = production.extras.dailies;
   const put = dailiesOf(root, scenes);
-  const own = (s: RawShot) => filesOf(root, [...s.where, ...(put.get(s.id) ?? [])]);
+  const own = (s: Pick<RawShot, 'id' | 'where'>) => filesOf(root, [...s.where, ...(put.get(s.id) ?? [])]);
   const mine = own(shot);
-  const beside = scenes.find((c) => c.shots.includes(shot))?.shots ?? [];
-  const before = mine.length && mine.length < ENOUGH ? beside.slice(beside.indexOf(shot) + 1).filter(gaveOver).flatMap(own) : [];
+  const beside = scenes.find((c) => c.shots.includes(shot as RawShot))?.shots ?? [];
+  const before = mine.length && mine.length < ENOUGH ? beside.slice(beside.indexOf(shot as RawShot) + 1).filter(gaveOver).flatMap(own) : [];
   const files = [...before, ...mine];
   const all = [...new Map(files.map((f) => [f.path, f])).values()].sort((a, b) => a.mtime - b.mtime || a.path.localeCompare(b.path));
   const shown = folder ? all.filter((f) => f.path.startsWith(`${folder}/`)) : [];

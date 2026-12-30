@@ -11,7 +11,7 @@ import { reader } from '../read/reader.ts';
 import { bare, cutText, isCut, parseCut, stampOf } from '../read/cut.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readSent } from '../read/sent.ts';
-import type { RawShot } from '../../../core/formats/timeline.ts';
+import { shotsOf, versionedOf, type RawShot } from '../../../core/formats/timeline.ts';
 import { changePage, type Format } from '../../../core/store/page.ts';
 import { Refused } from '../../../core/refused.ts';
 
@@ -25,14 +25,16 @@ const CUT: Format<{ text: string; cut?: Cut }> = {
   print: (page) => cutText(page.cut!),
 };
 
-/** Every film that lies in the places of a shot: its versions, its tests and its pieces. */
-const filmsIn = (root: string, shot: RawShot): Set<string> => new Set([...shot.where, ...(shot.pieces ?? []).flatMap((p) => p.where), ...(shot.pick ? [shot.pick] : [])]
+/** Every film that lies in the places of a shot or an element: its versions, its tests and its pieces. */
+const filmsIn = (root: string, shot: Pick<RawShot, 'where' | 'pieces' | 'pick'>): Set<string> => new Set([...shot.where, ...(shot.pieces ?? []).flatMap((p) => p.where), ...(shot.pick ? [shot.pick] : [])]
   .flatMap((place) => expand(root, place, (name) => kindOf(name) === 'video')).map((f) => f.path));
 
-/** What is new in it must be a shot of the film, and a version of its own. What was there before may be gone by now. */
+/** A new clip must be a shot of the film; a new current version, of a shot or an element and its own. What was there before may be gone by now. */
 function check(root: string, was: Cut | undefined, next: Cut): void {
-  const shots = new Map(filmTree(root).sections.flatMap((s) => s.scenes).flatMap((c) => c.shots.map((s) => [s.id, s])));
-  const belongs = (shot: string, file: string): boolean => shots.has(shot) && filmsIn(root, shots.get(shot)!).has(file);
+  const tree = filmTree(root);
+  const shots = new Set(shotsOf(tree).map((s) => s.id));
+  const made = new Map(versionedOf(tree).map((s) => [s.id, s]));
+  const belongs = (id: string, file: string): boolean => made.has(id) && filmsIn(root, made.get(id)!).has(file);
   const had = new Set(was?.scenes.flatMap((s) => s.clips.map((c) => c.shot)));
   for (const clip of next.scenes.flatMap((s) => s.clips).filter((c) => !had.has(c.shot))) {
     if (!shots.has(clip.shot)) throw new Refused('There is no such shot in the film.');
@@ -40,7 +42,7 @@ function check(root: string, was: Cut | undefined, next: Cut): void {
   const chosen = Object.entries(next.stands).filter(([shot, file]) => was?.stands[shot] !== file);
   if (!chosen.length) return;
   const shown = new Set(readSent(reader(root).text(pages.sent)).items.map((s) => s.file));
-  if (chosen.some(([shot, file]) => !shown.has(file) || !belongs(shot, file))) throw new Refused('Only a version that was shown can be the current one of its shot.');
+  if (chosen.some(([shot, file]) => !shown.has(file) || !belongs(shot, file))) throw new Refused('Only a version that was shown can be the current one of its shot or element.');
 }
 
 /** `stamp`: the one the window had read. Answers with the new one. */

@@ -13,12 +13,12 @@ const NEW = 48 * 3_600_000;
 /** Younger ones may still be written. */
 const SETTLED = 15_000;
 
-/** What stands large on a page or on the phone's card: options, what waits for a word, the best of a shot or scene. */
+/** What stands large on a page or on the phone's card: options, what waits for a word, the best of a shot, scene or element. */
 function large(film: State): Set<string | undefined> {
   const scenes = film.sections.flatMap((s) => s.scenes);
   return new Set([
     ...film.choices.flatMap((c) => c.options.map((o) => o.media.path)), ...film.waiting.map((w) => w.file), ...film.asks.map((a) => a.picture?.path),
-    ...scenes.map((c) => c.best?.path), ...scenes.flatMap((c) => c.shots.map((s) => s.best?.path)),
+    ...scenes.map((c) => c.best?.path), ...scenes.flatMap((c) => c.shots.map((s) => s.best?.path)), ...film.elements.map((e) => e.best?.path),
   ]);
 }
 
@@ -32,7 +32,7 @@ const WHOLE: Record<'image' | 'video', Small[]> = {
 export function wanted(film: State, files: readonly File[], now: number): Want[] {
   const scenes = film.sections.flatMap((s) => s.scenes);
   const all: File[] = [
-    ...film.choices.flatMap((c) => c.options.map((o) => o.media)), ...scenes.flatMap((c) => [...c.shelf, ...c.shots.flatMap((s) => s.media)]), ...files,
+    ...film.choices.flatMap((c) => c.options.map((o) => o.media)), ...scenes.flatMap((c) => [...c.shelf, ...c.shots.flatMap((s) => s.media)]), ...film.elements.flatMap((e) => e.media), ...files,
   ];
   const big = large(film);
   return [...new Map(all.map((f) => [f.path, f])).values()]

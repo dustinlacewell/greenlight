@@ -12,11 +12,14 @@ export interface Words {
 /** What the patron said and what was shown to them is short, and the first screen is made of it. */
 const LONG = new Set(['maker', 'director']);
 
-const withPages = (state: State, page: (p: Page) => Page): State['sections'] => {
+const withPages = (state: State, page: (p: Page) => Page): Pick<State, 'sections' | 'elements'> => {
   const scene = (c: Scene): Scene => ({
     ...c, brief: c.brief && page(c.brief), shots: c.shots.map((s) => ({ ...s, pages: s.pages.map(page) })),
   });
-  return state.sections.map((s) => ({ ...s, scenes: s.scenes.map(scene) }));
+  return {
+    sections: state.sections.map((s) => ({ ...s, scenes: s.scenes.map(scene) })),
+    elements: state.elements.map((e) => ({ ...e, pages: e.pages.map(page) })),
+  };
 };
 
 export function split(state: State): { first: State; words: Words } {
@@ -28,7 +31,7 @@ export function split(state: State): { first: State; words: Words } {
       words.entries[e.id] = e.body;
       return { ...e, body: '' };
     }),
-    sections: withPages(state, (p) => {
+    ...withPages(state, (p) => {
       words.pages[p.path] = p.text;
       return { ...p, text: '' };
     }),
@@ -42,6 +45,6 @@ export function join(first: State, words?: Words): State {
   return {
     ...first,
     entries: first.entries.map((e) => (e.id in words.entries ? { ...e, body: words.entries[e.id] } : e)),
-    sections: withPages(first, (p) => ({ ...p, text: words.pages[p.path] ?? p.text })),
+    ...withPages(first, (p) => ({ ...p, text: words.pages[p.path] ?? p.text })),
   };
 }

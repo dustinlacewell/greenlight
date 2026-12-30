@@ -12,7 +12,8 @@ import type { Reader } from '../read/reader.ts';
 import { notes as notesOf } from '../../../core/formats/notes.ts';
 import { verdicts as verdictsOf } from '../../../core/formats/verdicts.ts';
 import type { Seen } from '../../../core/rules/waiting.ts';
-import { shotsOf, type Timeline } from '../../../core/formats/timeline.ts';
+import type { Timeline } from '../../../core/formats/timeline.ts';
+import { seenAsShots } from '../../../core/rules/shots.ts';
 import { readVerdictPage } from '../read/verdicts.ts';
 
 /** The marks of what they love. A broken page of hearts holds none; the hearts' own part of the page says that. */
@@ -41,7 +42,7 @@ export function sources(r: Reader, timeline: Timeline, now: Date) {
     timeline, sent: sent.items, verdicts: verdicts.flatMap((v) => v.items), gates: gates.items,
     board, now: inHand, notes: notes.items, questions: questions.items, lookbacks, loved,
     // the same pages as the rule of what waits reads them
-    seen: { shots: shotsOf(timeline), sent: sent.items, verdicts: judged.flatMap((p) => verdictsOf(p.text)), loved, notes: notesOf(r.text(at.notes)) } satisfies Seen,
+    seen: { shots: seenAsShots(timeline), sent: sent.items, verdicts: judged.flatMap((p) => verdictsOf(p.text)), loved, notes: notesOf(r.text(at.notes)) } satisfies Seen,
   };
 }
 export type Sources = ReturnType<typeof sources>;

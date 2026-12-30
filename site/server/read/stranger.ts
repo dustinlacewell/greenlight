@@ -15,7 +15,7 @@ import { list, mtime, read } from './studio-disk.ts';
 import type { StudioAnswer } from './studio.ts';
 import { flat } from '../../../core/formats/text.ts';
 import { frontMatter } from '../../../core/formats/pages.ts';
-import { readTimeline, type RawShot } from '../../../core/formats/timeline.ts';
+import { readTimeline, versionedOf, type RawShot } from '../../../core/formats/timeline.ts';
 
 export const MOODS = ['surprised', 'bored', 'lost'] as const;
 export type Mood = (typeof MOODS)[number];
@@ -72,7 +72,7 @@ const NOTHING: Watched = { seen: [], meant: [], feelings: [] };
 /** The first signs of the hash of its bytes, as the sent list has them. */
 const markOf = (root: string, path: string): string => createHash('sha1').update(readFileSync(join(root, path))).digest('hex').slice(0, 12);
 
-export function watchedOf(root: string, shot: RawShot): Stranger {
+export function watchedOf(root: string, shot: Pick<RawShot, 'id' | 'name' | 'where'>): Stranger {
   const pages = shot.where.flatMap((w) => expand(root, w, isPage)).sort((a, b) => b.mtime - a.mtime);
   const films = new Map<string, StrangerFilm>();
   for (const page of pages) {
@@ -98,7 +98,7 @@ export function strangerAnswer(root: string, url: URL): StudioAnswer {
   const key = `${root}|${id}`;
   let have = held.get(key);
   if (!have || Date.now() - have.at >= KEPT_MS) {
-    const shot = filmTree(root).sections.flatMap((s) => s.scenes).flatMap((c) => c.shots).find((s) => s.id === id);
+    const shot = versionedOf(filmTree(root)).find((s) => s.id === id);
     if (held.size > 100) held.clear();
     held.set(key, (have = { at: Date.now(), value: shot && watchedOf(root, shot) }));
   }
