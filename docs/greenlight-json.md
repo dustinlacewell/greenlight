@@ -88,7 +88,7 @@ To open the site from outside your home, behind a login: [the site's own page](.
 
 ## Four names in the environment
 
-- `GREENLIGHT_PRODUCTION`: the folder of the production, wherever you stand.
+- `GREENLIGHT_PRODUCTION`: the folder of the production, wherever you stand. Standing inside another production, the command refuses, so that nothing lands in the wrong one.
 - `GREENLIGHT_CONFIG`: a settings file that lies outside the production, for one you may not or do not want to change. Without `GREENLIGHT_PRODUCTION` the folder of that file is the production.
 - `GREENLIGHT_ME`: the name of the maker who works in this shell. Every command then shows beneath its answer what the others said to them ([the feed](formats/feed.md)).
 - `GREENLIGHT_CRAFT`: another folder in place of the shared craft that came with the command.

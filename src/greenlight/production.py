@@ -62,13 +62,21 @@ def with_defaults(given, defaults=DEFAULTS):
 def find(start=None, environment=os.environ):
     """The production we stand in. GREENLIGHT_PRODUCTION names another; GREENLIGHT_CONFIG a settings file elsewhere."""
     config, named = environment.get('GREENLIGHT_CONFIG'), environment.get('GREENLIGHT_PRODUCTION')
+    around = above(Path(start or Path.cwd()).resolve())
     if named or config:
-        return Production(named or Path(config).resolve().parent, config)
-    here = Path(start or Path.cwd()).resolve()
-    for folder in (here, *here.parents):
-        if (folder / SETTINGS).is_file():
-            return Production(folder)
+        top = Path(named or Path(config).resolve().parent)
+        if around and around != top.resolve():
+            raise Refusal(f'You stand in the production {around}, but the environment names {top.resolve()}. Nothing was done. '
+                          'Take GREENLIGHT_PRODUCTION and GREENLIGHT_CONFIG out of the environment to work here, or go there first.')
+        return Production(top, config)
+    if around:
+        return Production(around)
     raise Refusal(f'No {SETTINGS} here or above. Begin a production: greenlight init FOLDER')
+
+
+def above(here):
+    """The production a folder lies in, if any."""
+    return next((folder for folder in (here, *here.parents) if (folder / SETTINGS).is_file()), None)
 
 
 def craft_folder(environment=os.environ):

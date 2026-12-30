@@ -1,9 +1,13 @@
 """The rules, on plain text and plain numbers."""
+import tempfile
 import unittest
 from datetime import datetime
+from pathlib import Path
 
 import studio  # noqa: F401  finds the package
+from greenlight import production
 from greenlight.core import gates, looking, lookbacks, notes, offer, order, pace, pages, record, sight, sweep, talk, times, verdicts, way
+from greenlight.disk import Refusal
 
 
 class Pages(unittest.TestCase):
@@ -23,6 +27,22 @@ class Pages(unittest.TestCase):
         self.assertEqual(times.when('01-01 10:00', now), datetime(2027, 1, 1, 10))
         self.assertEqual(times.when('01-02 09:30', now), datetime(2027, 1, 2, 9, 30), 'planned for the next half hour')
         self.assertIsNone(times.when('soon', now))
+
+
+class Standing(unittest.TestCase):
+    def test_the_environment_may_not_lead_out_of_the_production_we_stand_in(self):
+        with tempfile.TemporaryDirectory() as folder:
+            one, two, outside = (Path(folder).resolve() / name for name in ('one', 'two', 'outside'))
+            for top in (one, two):
+                (top / 'deep').mkdir(parents=True)
+                (top / 'greenlight.json').write_text('{"name": "x"}', encoding='utf-8')
+            outside.mkdir()
+            names_one = {'GREENLIGHT_PRODUCTION': str(one)}
+            self.assertEqual(production.find(one / 'deep', names_one).top, one)
+            self.assertEqual(production.find(outside, names_one).top, one)
+            self.assertEqual(production.find(two / 'deep', {}).top, two)
+            with self.assertRaises(Refusal):
+                production.find(two / 'deep', names_one)
 
 
 class Verdicts(unittest.TestCase):
