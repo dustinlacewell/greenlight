@@ -9,7 +9,7 @@ const held = (pages: Record<string, string>): Reader => ({
   list: (rel) => Object.keys(pages).filter((p) => p.startsWith(`${rel}/`)).map((p) => p.slice(rel.length + 1)).sort(),
   mtime: () => 7, size: (rel) => pages[rel]?.length, unread: [],
 });
-const tree = { title: 'Small', minutes: 0, sections: [], next: [], bad: ['the tree has a hole'], editable: false };
+const tree = { title: 'Small', minutes: 0, sections: [], elements: [], next: [], bad: ['the tree has a hole'], editable: false };
 
 describe('the pages of a production', () => {
   it('are all read from what is handed in, and what could not be read is told', () => {

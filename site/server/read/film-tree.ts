@@ -43,5 +43,5 @@ export function filmTree(root: string): Timeline {
   const sentences = areaOrder(work);
   const areas = areasInOrder(work, list(root, DIR.areas).folders);
   const scenes = withDailies(root, areas.map((a) => sceneOf(root, a, sentences.find((o) => o.area === a)?.sentence ?? '', bad)));
-  return { title: '', minutes: 0, sections: scenes.length ? [{ id: 'film', name: 'The film', scenes }] : [], next: [], bad, editable: false };
+  return { title: '', minutes: 0, sections: scenes.length ? [{ id: 'film', name: 'The film', scenes }] : [], elements: [], next: [], bad, editable: false };
 }
