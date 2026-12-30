@@ -17,6 +17,13 @@ export function readSent(page: string): Read<Sent> {
 export const sent = (page: string): Sent[] => readSent(page).items;
 export const sentLine = ({ at, file, mark, note }: Sent): string => `- ${at} | \`${file}\` | ${mark} | ${note}\n`;
 
+/** The page with this line on top of the list, below what stands above it. */
+export function withSent(page: string, line: string): string {
+  const at = page.indexOf('\n- ');
+  const [above, rest] = at < 0 ? [page, ''] : [page.slice(0, at), page.slice(at + 3)];
+  return `${above.replace(/\n+$/, '')}\n\n${line}${rest && `- ${rest}`}`;
+}
+
 /** AREA/PIECE, AREA or `film`: it follows from where the file lies. `output`: the folder of all pictures and films. */
 export function pieceOf(file: string, output: string): string {
   const inside = file.startsWith(`${output}/`) ? file.slice(output.length + 1).split('/') : [];
