@@ -97,9 +97,9 @@ describe('trouble', () => {
   });
   it('says when the plan is free again', () => {
     const now = new Date(2027, 2, 2, 14, 5);
-    expect(troubleOf('limit', { now, until: new Date(2027, 2, 2, 18, 0).getTime() }).words).toContain('free again at 18:00');
+    expect(troubleOf('limit', { now, until: new Date(2027, 2, 2, 18, 0).getTime() }).words).toContain('Resets at 18:00');
     expect(troubleOf('limit', { now, until: new Date(2027, 2, 4, 9, 0).getTime() }).words).toContain('on Thursday 4 March at 09:00');
-    expect(troubleOf('limit', { now }).words).toContain('Try again later');
+    expect(troubleOf('limit', { now }).words).toContain('Retry later');
   });
   it('does not call it an end while the director or a maker is at work', () => {
     const trouble = troubleOf('other');

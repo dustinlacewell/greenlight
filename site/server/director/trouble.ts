@@ -4,22 +4,22 @@ import type { Trouble, TroubleKind } from '../../shared/director.ts';
 const two = (n: number) => String(n).padStart(2, '0');
 /** `until`: when the plan is free again, in epoch milliseconds. */
 function again(until: number | undefined, now: Date): string {
-  if (!until || until <= now.getTime()) return 'Try again later.';
+  if (!until || until <= now.getTime()) return 'Retry later.';
   const d = new Date(until);
   const hour = `${two(d.getHours())}:${two(d.getMinutes())}`;
-  return `It is free again ${d.toDateString() === now.toDateString() ? 'at' : `on ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} at`} ${hour}.`;
+  return `Resets ${d.toDateString() === now.toDateString() ? 'at' : `on ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} at`} ${hour}.`;
 }
 
 const WORDS: Record<Exclude<TroubleKind, 'limit'>, string> = {
-  missing: 'The director needs Claude Code, and it is not installed here. Open a terminal in the folder "site" of Greenlight, type pnpm install, then start the site again.',
-  login: 'Claude Code is not logged in on this computer. Open a terminal, type claude, and log in there. Then press "Try again".',
-  network: 'The director cannot reach Claude. Is this computer on the internet? Your words are kept.',
-  busy: 'Claude is overloaded just now. Your words are kept. Try again in a few minutes.',
-  program: 'The program the director runs in does not start. What went wrong stands in the file host.log, in the folder greenlight/director of the cache of this film.',
-  other: 'The director stopped, and did not say why. Your words are kept.',
+  missing: 'Claude Code is not installed. Run pnpm install in the folder "site" of Greenlight, then restart the site.',
+  login: 'Claude Code is signed out. Run claude in a terminal and sign in, then press Retry.',
+  network: 'No connection to Claude. Your message is kept.',
+  busy: 'Claude is overloaded. Your message is kept. Retry in a few minutes.',
+  program: 'The director does not start. See greenlight/director/host.log in the cache folder.',
+  other: 'The director stopped without a reason. Your message is kept.',
 };
 export function troubleOf(kind: TroubleKind, { until, now = new Date() }: { until?: number; now?: Date } = {}): Trouble {
-  if (kind === 'limit') return { kind, words: `The limit of your Claude plan is reached. ${again(until, now)} Your words are kept.`, ...(until ? { until } : {}) };
+  if (kind === 'limit') return { kind, words: `Usage limit reached. ${again(until, now)} Your message is kept.`, ...(until ? { until } : {}) };
   return { kind, words: WORDS[kind] };
 }
 

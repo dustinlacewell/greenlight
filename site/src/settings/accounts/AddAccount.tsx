@@ -1,9 +1,7 @@
 /** Adding an account: its folder, at once a plain answer about that folder, and a name. It asks for no password and no key. */
 import { useEffect, useRef, useState } from 'react';
 import { MOST_NAME, type Checked } from '../../../shared/accounts.ts';
-import { Lens } from '../../console/Cap.tsx';
 import { Act } from '../../console/Act.tsx';
-import { IconAct } from '../IconAct.tsx';
 import { SettingsPage, type Back } from '../SettingsPage.tsx';
 import { Command } from './Command.tsx';
 import type { Known } from './useAccounts.ts';
@@ -47,18 +45,18 @@ export function AddAccount({ known: { check, deed }, back, onAdded }: Props) {
   return (
     <SettingsPage title="Add account" back={back} telling={wrong ? { words: wrong, wrong: true } : undefined}>
       <form className="account-form" onSubmit={(e) => { e.preventDefault(); if (ready) void add(); }}>
-        <div ref={first} className="account-field"><label htmlFor="account-folder">Its folder</label>
+        <div ref={first} className="account-field"><label htmlFor="account-folder">Folder</label>
           <div className={`settings-well settings-field${bad ? ' is-wrong' : ''}`}><input id="account-folder" value={folder} placeholder="~/.claude-second" autoComplete="off" autoCapitalize="off" spellCheck={false} aria-invalid={bad || undefined} aria-describedby="account-answer" onChange={(e) => { setAgain(0); setFolder(e.target.value); }} /></div></div>
-        <p id="account-answer" className={`account-answer${bad ? ' is-wrong' : ''}`} role="status">{asked && !wrong && (bad ? answer.words : <><Lens lit busy={checking} />{checking ? 'Looking' : answer?.words}</>)}</p>
+        <p id="account-answer" className={`account-answer${bad ? ' is-wrong' : ''}`} role="status">{asked && !wrong && (checking ? 'Checking…' : answer?.words)}</p>
         <div className="account-field"><label htmlFor="account-name">Name</label>
           <div className="settings-well settings-field"><input id="account-name" value={name} maxLength={MOST_NAME} autoComplete="off" onChange={(e) => setOwn(e.target.value)} /></div></div>
-        <Act type="submit" filled="strong" className="account-main" disabled={!ready} busy={adding}>Add</Act>
+        <Act type="submit" filled="strong" className="account-main" disabled={!ready} busy={adding}>Add account</Act>
       </form>
       {asked && checked?.command && (
         <section className="account-foot" aria-label="Sign in">
-          <p>To sign in, run this line in a terminal. You can do it later too.</p>
+          <p>Run this in a terminal to sign in:</p>
           <Command line={checked.command} />
-          <IconAct sign="again" name="Check again" words disabled={checking} onClick={() => setAgain((n) => n + 1)} />
+          <Act filled disabled={checking} onClick={() => setAgain((n) => n + 1)}>Check again</Act>
         </section>
       )}
     </SettingsPage>

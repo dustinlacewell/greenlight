@@ -1,7 +1,7 @@
 /**
  * The site with invented accounts, to look at the settings window in every state. It asks no Claude Code and opens no login.
  *   GREENLIGHT_PRODUCTION=<a copy of test/invented> GREENLIGHT_PORT=8799 node tools/settings/stand-in.ts <folder for its cache>
- * Then /director?keys&scene=six&settings=accounts; the scenes stand below. Each scene keeps what is done in it until the end.
+ * Then /director?scene=six&settings=accounts; the scenes stand below. Each scene keeps what is done in it until the end.
  */
 import react from '@vitejs/plugin-react';
 import type { IncomingMessage } from 'node:http';
@@ -93,4 +93,4 @@ const server = await createServer({
   server: { host: '127.0.0.1', port, strictPort: true, hmr: { port: port + 1 } },
 });
 await server.listen();
-console.log(`http://127.0.0.1:${port}/director?keys&scene=two&settings=accounts`);
+console.log(`http://127.0.0.1:${port}/director?scene=two&settings=accounts`);

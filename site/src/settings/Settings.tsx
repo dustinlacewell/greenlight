@@ -4,10 +4,10 @@
  * that scrolls and a strip for what happens now (SettingsPage).
  */
 import { useLayoutEffect, useRef } from 'react';
-import { roomChanged } from '../console/room/room.ts';
+import { Act } from '../console/Act.tsx';
+import { Icon } from '../deck/icons.tsx';
 import { closeSettings, showCategory, useSettings } from './address.ts';
 import { CATEGORIES, categoryOf } from './categories.ts';
-import { IconAct, Sign } from './IconAct.tsx';
 import './settings.css';
 
 export function Settings() {
@@ -23,7 +23,6 @@ function Window({ category }: { category: string }) {
     dialog.showModal();
     // The window has the focus and none of its keys: Enter pressed twice must not switch anything.
     dialog.focus({ preventScroll: true });
-    roomChanged();
     // Closed before it goes, it gives the focus back to where it was.
     return () => dialog.close();
   }, []);
@@ -33,11 +32,11 @@ function Window({ category }: { category: string }) {
       onPointerDown={(e) => { if (e.target === box.current) closeSettings(); }}
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); closeSettings(); } }}>
       <div className="settings-in">
-        <header className="settings-top"><h2>Settings</h2><IconAct sign="x" name="Close (Esc)" aria-label="Close" onClick={closeSettings} /></header>
+        <header className="settings-top"><h2>Settings</h2><Act sign="no" title="Close (Esc)" aria-label="Close" onClick={closeSettings} /></header>
         <nav className="settings-side" aria-label="Categories">
           <ul>
             {CATEGORIES.map((c) => (
-              <li key={c.id}><button type="button" aria-current={c.id === id ? 'page' : undefined} onClick={() => showCategory(c.id)}><Sign of={c.sign} size={16} />{c.name}</button></li>
+              <li key={c.id}><button type="button" aria-current={c.id === id ? 'page' : undefined} onClick={() => showCategory(c.id)}><Icon name={c.sign} size={16} />{c.name}</button></li>
             ))}
           </ul>
         </nav>

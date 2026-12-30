@@ -1,6 +1,6 @@
-/** The one line they run in a terminal of their own, and a key that takes it along. */
+/** The one line they run in a terminal of their own, and a button that copies it. */
 import { useEffect, useRef, useState } from 'react';
-import { IconAct } from '../IconAct.tsx';
+import { Act } from '../../console/Act.tsx';
 
 export function Command({ line }: { line: string }) {
   const [copied, setCopied] = useState(false);
@@ -16,8 +16,8 @@ export function Command({ line }: { line: string }) {
   };
   return (
     <div className="settings-well settings-field command">
-      <input ref={field} readOnly value={line} aria-label="The line to run" spellCheck={false} onFocus={(e) => e.currentTarget.select()} />
-      <IconAct sign={copied ? 'check' : 'copy'} name={copied ? 'Copied' : 'Copy'} onClick={() => void copy()} />
+      <input ref={field} readOnly value={line} aria-label="Command" spellCheck={false} onFocus={(e) => e.currentTarget.select()} />
+      <Act sign={copied ? 'check' : 'copy'} title={copied ? 'Copied' : 'Copy'} onClick={() => void copy()} />
     </div>
   );
 }

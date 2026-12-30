@@ -348,7 +348,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
         await mine.stop();
         await Promise.race([ends, new Promise((r) => { late = setTimeout(r, STOP_WAITS); })]);
       } finally { clearTimeout(late); turnEnds = undefined; }
-      write({ who: 'site', words: 'You stopped the director.' });
+      write({ who: 'site', words: 'Stopped.' });
       if (session !== mine || size.runs()) return;
       keep({ busy: false });
       stand({ state: 'resting' });

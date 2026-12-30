@@ -26,10 +26,10 @@ describe('the window in the address', () => {
 
 describe('what an account says', () => {
   it('a switch counts the makers down, then moves, and can be called off only before that', () => {
-    expect(stateOf(one, { ...going, makers: 3 })).toBe('Saving: 3 makers left');
-    expect(stateOf(one, { ...going, makers: 1 })).toBe('Saving: 1 maker left');
-    expect(stateOf(one, { ...going, asked: true, makers: 2 })).toBe('Waits for your answer');
-    expect(stateOf(one, { ...going, step: 'moving' })).toBe('Moving');
+    expect(stateOf(one, { ...going, makers: 3 })).toBe('Switching… 3 makers left');
+    expect(stateOf(one, { ...going, makers: 1 })).toBe('Switching… 1 maker left');
+    expect(stateOf(one, { ...going, asked: true, makers: 2 })).toBe('Waiting for your answer');
+    expect(stateOf(one, { ...going, step: 'moving' })).toBe('Switching…');
     expect(deedOf(one, going)).toBe('cancel');
     expect(deedOf(one, { ...going, step: 'moving' })).toBe('moving');
     expect(stateOf({ ...one, id: 'c' }, going)).toBe('Signed in');
@@ -49,7 +49,7 @@ describe('what an account says', () => {
     const [five, week] = readingsOf({ ...one, limits: { used: 95, resets: NOW + 48 * HOUR, five: { used: 40, resets: NOW - 1 } } }, NOW);
     expect([five.used, five.pace]).toEqual([0, undefined]);
     expect([week.used, week.pace]).toEqual([95, 'over']);
-    expect(week.tip).toMatch(/^Week\nOver pace: 95 % used, 71 % would be even\nResets\tFriday /);
+    expect(week.tip).toMatch(/\nResets in\t2 d 0 h, Friday /);
   });
 });
 

@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MOST_NAME, type Account } from '../../../shared/accounts.ts';
 import { Act } from '../../console/Act.tsx';
-import { IconAct } from '../IconAct.tsx';
 import { SettingsPage, type Back, type Telling } from '../SettingsPage.tsx';
 import { Command } from './Command.tsx';
 import type { Known } from './useAccounts.ts';
@@ -23,20 +22,20 @@ export function OneAccount({ account: a, known: { deed }, back, onGone }: Props)
     void job.then(done, (e: Error) => setTelling({ words: e.message, wrong: true })).finally(() => setBusy(false));
   };
   const save = () => tried(deed('account-rename', { id: a.id, name: name.trim() }), () => setTelling({ words: 'Saved.' }));
-  const takeOff = () => tried(deed('account-remove', { id: a.id }), () => onGone(`${a.name} is off the list. Its folder stays.`));
-  const why = a.fixed ? 'This is the usual account of this computer. It stays on the list.' : a.inUse ? 'It is in use. Switch to another one first.' : 'Its folder and its login stay as they are.';
+  const takeOff = () => tried(deed('account-remove', { id: a.id }), () => onGone(`${a.name} removed.`));
+  const why = a.fixed ? 'The standard account of this computer cannot be removed.' : a.inUse ? 'In use. Switch to another account first.' : 'Only from this list. The folder and its login stay.';
   return (
     <SettingsPage title={a.name} back={back} telling={telling}>
       <form className="account-form" onSubmit={(e) => { e.preventDefault(); if (changed && !busy) save(); }}>
         <div ref={first} className="account-field"><label htmlFor="account-name">Name</label>
           <div className="settings-well settings-field"><input id="account-name" value={name} maxLength={MOST_NAME} autoComplete="off" onChange={(e) => setName(e.target.value)} />
             <Act filled type="submit" disabled={!changed || busy}>Save</Act></div></div>
-        <div className="account-field"><span>Its folder</span><p className="account-folder">{a.folder}</p></div>
-        <div className="account-field"><span>Login</span><p role="status">{a.state === 'signed-out' ? 'Not signed in. Run this line in a terminal:' : stateOf(a)}</p></div>
+        <div className="account-field"><span>Folder</span><p className="account-folder">{a.folder}</p></div>
+        <div className="account-field"><span>Login</span><p role="status">{a.state === 'signed-out' ? 'Signed out. Run this in a terminal to sign in:' : stateOf(a)}</p></div>
         <div className="account-command">{a.state === 'signed-out' && a.command && <Command line={a.command} />}</div>
       </form>
       <div className="account-foot is-off">
-        <IconAct sign="trash" name="Take off the list" words className="is-danger" disabled={a.fixed || a.inUse || busy} onClick={takeOff} />
+        <Act filled danger disabled={a.fixed || a.inUse || busy} onClick={takeOff}>Remove</Act>
         <p>{why}</p>
       </div>
     </SettingsPage>

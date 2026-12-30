@@ -1,7 +1,7 @@
 /** The accounts of Claude Code: the list, and behind it the page of one account and the page that adds one. */
 import { useEffect, useRef, useState } from 'react';
 import type { Accounts, Waiting } from '../../../shared/accounts.ts';
-import { IconAct } from '../IconAct.tsx';
+import { Act } from '../../console/Act.tsx';
 import { SettingsPage, type Telling } from '../SettingsPage.tsx';
 import { AccountRow } from './AccountRow.tsx';
 import { AddAccount } from './AddAccount.tsx';
@@ -38,35 +38,35 @@ export function AccountsPage() {
   useEffect(() => {
     const was = waited.current;
     waited.current = list?.waiting?.to;
-    if (was && !list?.waiting && list?.accounts.some((a) => a.inUse && a.id === was)) setLast({ words: `The director now uses ${nameOf(list, was)}.` });
+    if (was && !list?.waiting && list?.accounts.some((a) => a.inUse && a.id === was)) setLast({ words: `Switched to ${nameOf(list, was)}.` });
   }, [list]);
 
   const failed = (e: Error) => setLast({ words: e.message, wrong: true });
   const use = async (id: string) => {
     setLast(undefined);
     setPressed(id);
-    await deed('account-use', { id }).then((next) => { if (!next.waiting && !next.failed) setLast({ words: `The director now uses ${nameOf(next, id)}.` }); }, failed);
+    await deed('account-use', { id }).then((next) => { if (!next.waiting && !next.failed) setLast({ words: `Switched to ${nameOf(next, id)}.` }); }, failed);
     setPressed(undefined);
   };
-  const stay = () => { deed('account-stay', {}).then(() => setLast({ words: 'Called off. Nothing has changed.' }), failed); };
+  const stay = () => { deed('account-stay', {}).then(() => setLast({ words: 'Cancelled.' }), failed); };
 
   const going: Waiting | undefined = list?.waiting ?? (pressed ? { to: pressed, step: 'saving', makers: 0, programs: 0 } : undefined);
   const telling: Telling | undefined = lost && list ? { words: lost, wrong: true }
     : going ? toTelling(goingWords(going))
-      : last ?? toTelling(list && failedWords(list), true) ?? toTelling(list?.accounts.length === 1 ? 'Add a second account with +. Then you can switch when this one is full.' : undefined);
+      : last ?? toTelling(list && failedWords(list), true) ?? toTelling(list?.accounts.length === 1 ? 'Add a second account to switch to when this one is full.' : undefined);
   const toList = () => go({ on: 'list' });
   const back = { words: 'Accounts', onBack: toList };
   const one = at.on === 'one' ? list?.accounts.find((a) => a.id === at.id) : undefined;
 
   return (
     <div className="settings-holds" ref={page} onKeyDown={(e) => { if (e.key === 'Escape' && at.on !== 'list') { e.preventDefault(); e.stopPropagation(); toList(); } }}>
-      {at.on === 'add' ? <AddAccount known={known} back={back} onAdded={(name) => { toList(); setLast({ words: `${name} is on the list.` }); }} />
+      {at.on === 'add' ? <AddAccount known={known} back={back} onAdded={(name) => { toList(); setLast({ words: `${name} added.` }); }} />
         : one ? <OneAccount key={one.id} account={one} known={known} back={back} onGone={(words) => { cameFrom.current = 'add'; toList(); setLast({ words }); }} />
           : (
-            <SettingsPage title="Accounts" telling={telling} side={<IconAct sign="plus" name="Add account" data-from="add" disabled={!list} onClick={() => go({ on: 'add' }, 'add')} />}>
+            <SettingsPage title="Accounts" telling={telling} side={<Act sign="plus" signSize={19} title="Add account" data-from="add" disabled={!list} onClick={() => go({ on: 'add' }, 'add')} />}>
               {list ? <ul className="accounts settings-well" aria-label="Accounts">{list.accounts.map((a) => (
                 <AccountRow key={a.id} account={a} going={going} onUse={() => void use(a.id)} onCancel={stay} onOpen={(from) => go({ on: 'one', id: a.id }, from)} />
-              ))}</ul> : <p className="accounts-none" role="status">{lost ?? 'Looking for your accounts'}</p>}
+              ))}</ul> : <p className="accounts-none" role="status">{lost ?? 'Loading…'}</p>}
             </SettingsPage>
           )}
     </div>

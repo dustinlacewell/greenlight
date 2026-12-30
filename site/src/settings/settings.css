@@ -1,6 +1,6 @@
 /* The settings window: a slab over the desk with fixed regions: one body with a soft corner, and
-   what lies in it follows that corner: 14, then 8, then 5. On a phone it is the whole screen. */
-.settings { width: min(760px, calc(100vw - 48px)); height: min(520px, calc(100dvh - 48px)); padding: 0; border: 0; border-radius: 14px; background: var(--grain), var(--slab); box-shadow: var(--lay); color: var(--text); overflow: hidden; }
+   what lies in it follows that corner. On a phone it is the whole screen. */
+.settings { width: min(760px, calc(100vw - 48px)); height: min(520px, calc(100dvh - 48px)); padding: 0; border: 0; border-radius: var(--r-body); background: var(--grain), var(--slab); box-shadow: var(--lay); color: var(--text); overflow: hidden; }
 .settings:focus { outline: 0; }
 .settings::backdrop { background: var(--shade); }
 .settings-in { display: grid; grid-template: 46px minmax(0, 1fr) / 168px minmax(0, 1fr); height: 100%; }
@@ -8,23 +8,18 @@
 .settings-top h2 { margin: 0; font-size: var(--t3); color: var(--text); }
 
 /* What is written or listed lies in a well of the body; a button that belongs to it lies inside too. */
-.settings-well { border-radius: 8px; background: var(--hole); box-shadow: var(--sunk); }
+.settings-well { border-radius: var(--r-in); background: var(--hole); box-shadow: var(--sunk); }
 .settings-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; height: 38px; padding-right: 5px; }
-.settings-field input { width: 100%; min-width: 0; height: 100%; padding: 0 12px; border: 0; border-radius: 8px; outline: 0; background: none; color: var(--text); font-size: var(--t2); }
+.settings-field input { width: 100%; min-width: 0; height: 100%; padding: 0 12px; border: 0; border-radius: var(--r-in); outline: 0; background: none; color: var(--text); font-size: var(--t2); }
 .settings-field:focus-within { box-shadow: var(--sunk), 0 0 0 1px var(--press); }
 .settings-field.is-wrong { box-shadow: var(--sunk), 0 0 0 1px var(--legend-red); }
 .settings-field ::placeholder { color: var(--faint); opacity: 1; }
-.icon-act { display: grid; grid-auto-flow: column; place-content: center; align-items: center; gap: 8px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 5px; background: none; color: var(--dim); font-size: var(--t2); font-weight: 600; }
-.icon-act.has-words { width: auto; padding: 0 9px; margin-left: -9px; white-space: nowrap; }
-.icon-act:hover:not(:disabled) { background: var(--touch); color: var(--bright); }
-.icon-act.is-danger { color: var(--legend-red) !important; }
-.icon-act:focus-visible { outline: 1.5px solid var(--press); outline-offset: -1px; }
 
 .settings-side { min-height: 0; padding: 10px 8px; border-right: 1px solid var(--line); overflow-y: auto; }
 .settings-side ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.settings-side button { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; align-items: center; width: 100%; height: 34px; padding: 0 10px 0 16px; border: 0; border-radius: 8px; background: none; color: var(--legend); font-size: var(--t2); font-weight: 600; text-align: left; }
+.settings-side button { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; align-items: center; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: var(--r-in); background: none; color: var(--dim); font-size: var(--t2); font-weight: 600; text-align: left; }
 .settings-side button:hover:not(:disabled) { background: var(--touch); }
-.settings-side button[aria-current]:not(:disabled) { color: var(--bright); background: linear-gradient(var(--lamp), var(--lamp)) 6px 50% / 3px 10px no-repeat, var(--high); }
+.settings-side button[aria-current]:not(:disabled) { color: var(--text); background: var(--high); }
 .settings-side button:focus-visible { outline: 1.5px solid var(--press); outline-offset: -1px; }
 
 /* A page: head, body, strip. Only the body scrolls. */
@@ -40,30 +35,31 @@
 
 /* The accounts: one list in one well, rows of one height, a hairline between two. */
 .accounts { margin: 0; padding: 0; list-style: none; }
-.account { display: grid; grid-template-columns: minmax(0, 1fr) 168px 82px 30px; gap: 0 14px; align-items: center; height: 62px; padding: 0 10px 0 14px; }
+.account { display: grid; grid-template-columns: minmax(0, 1fr) 156px 132px 30px; gap: 0 12px; align-items: center; height: 62px; padding: 0 10px 0 14px; }
 .account + .account { border-top: 1px solid var(--line); }
 .account-name { display: grid; gap: 1px; min-width: 0; }
 .account-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t3); font-weight: 600; line-height: 20px; }
 .account-name span { font-size: var(--t2); line-height: 18px; color: var(--dim); }
 .account:is(.is-signed-out, .is-gone) .account-name span { color: var(--needs); }
-.account-limits { display: grid; gap: 2px; }
-.account-limits p { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; align-items: center; height: 20px; margin: 0; font-size: var(--t1); color: var(--dim); cursor: default; }
-.account-use { outline: 0; }
-.account-use .act.act.act.act.is-filled { width: 100%; }
-.account-use p { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: 7px; margin: 0; font-size: var(--t2); font-weight: 600; color: var(--bright); }
-.account .account-open { margin-left: -8px; }
+.account-limits { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.account-limits p { display: grid; gap: 6px; margin: 0; padding: 4px 0; border-radius: var(--r-deep); outline: 0; font-size: var(--t1); line-height: 14px; text-align: center; color: var(--dim); cursor: default; }
+.account-limits p:focus-visible { box-shadow: 0 0 0 1.5px var(--press); }
+.account-limits b { font-weight: 500; }
+.account-use { display: grid; align-items: center; height: var(--key); outline: 0; }
+.account-use .act.act.act.act.is-filled.is-filled { width: 100%; padding: 0 4px; }
+.account-use p { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: 7px; margin: 0; font-size: var(--t2); font-weight: 600; color: var(--text); }
 .accounts-none { margin: 0; padding: 20px 4px; color: var(--dim); font-size: var(--t2); }
 
 .account-form { display: grid; gap: 14px; max-width: 470px; padding: 6px 4px 4px; }
 .account-field { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; align-items: center; font-size: var(--t2); color: var(--dim); }
 .account-field > p { margin: 0; color: var(--text); overflow-wrap: anywhere; user-select: text; }
 /* The answer, and the line to run, have their room before they come. */
-.account-answer { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: 9px; height: 18px; margin: -4px 0 0 90px; font-size: var(--t2); line-height: 18px; }
+.account-answer { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: 9px; height: 18px; margin: -4px 0 0 88px; font-size: var(--t2); line-height: 18px; }
 .account-answer.is-wrong { color: var(--legend-red); }
 .account-command { height: 38px; margin: -6px 0 0 88px; }
 .command { width: 100%; }
 .command.command input { font-family: Consolas, ui-monospace, monospace; }
-.act.account-main { justify-self: start; min-width: 84px; margin-left: 88px; }
+.account-form > .account-main.account-main.account-main.account-main { justify-self: start; margin-left: 88px; }
 .account-foot { display: grid; gap: 9px; justify-items: start; margin: 14px 4px 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .account-foot.is-off { grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding-top: 16px; }
 .account-foot p { margin: 0; font-size: var(--t2); line-height: 17px; color: var(--dim); }
@@ -76,18 +72,16 @@
   .settings-side ul { grid-auto-flow: column; justify-content: start; }
   .settings-side button { height: 40px; }
   .settings-field { height: 44px; } .settings-field.settings-field input { font-size: 16px; } .account-command { height: 44px; }
-  .icon-act { width: 40px; height: 40px; }
   .settings-page > header.has-back { grid-template-columns: 40px minmax(0, 1fr); padding-left: 5px; }
   .settings-page { grid-template-rows: 56px minmax(0, 1fr) 60px; }
-  .account { grid-template: 40px 38px / minmax(0, 1fr) 82px 40px; gap: 6px 10px; align-content: center; height: 104px; }
-  .account .account-open { margin: 0; grid-area: 1 / 3; }
-  .account-use { grid-area: 1 / 2; }
-  .account-limits { grid-area: 2 / 1 / 3 / 4; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .account-limits p { grid-template-columns: auto minmax(0, 1fr); height: 38px; }
+  .account { grid-template: 40px 40px / minmax(0, 1fr) 132px; gap: 6px 16px; align-content: center; height: 108px; }
+  .account .account-open { grid-area: 1 / 2; justify-self: end; }
+  .account-use { grid-area: 2 / 2; height: 40px; }
+  .account-limits { grid-area: 2 / 1; }
   .account-field { grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .account-answer { height: auto; min-height: 18px; margin: 0; }
   .account-command { margin: 0; }
-  .act.account-main { margin-left: 0; }
+  .account-form > .account-main.account-main.account-main.account-main { margin-left: 0; }
 }
 /* A phone on its side is low: the categories stand at the side again. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {

@@ -25,8 +25,8 @@ function plansRest(root: string, planned: Planned[]): string | undefined {
   if (!planned.some((p) => p.next !== undefined && !p.fixed)) return undefined;
   let host: Host | undefined;
   try { host = JSON.parse(textOf(hostFile(root))) as Host; } catch { /* it never ran */ }
-  if (!host || !alive(host.pid)) return 'The director\u2019s program does not run. The site starts it within a minute, and what was missed is handed over once.';
-  return host.plans ? undefined : 'The director\u2019s program is an older one that does not know planned events. It is exchanged when a newer site runs and nothing is in hand; what was missed is then handed over once.';
+  if (!host || !alive(host.pid)) return 'The director is not running. It starts within a minute; missed events run once.';
+  return host.plans ? undefined : 'The director is an older version without planned events. It updates when idle; missed events run once.';
 }
 
 export function atWorkIn(root: string, steps: StepsRead) {
@@ -54,7 +54,7 @@ export function atWorkIn(root: string, steps: StepsRead) {
     /** Only of what runs now: nothing else of the session's files is given out. */
     output({ atWork }: Standing, id: string): Output {
       const path = atWork.some((t) => t.id === id && !t.maker) ? outputOf(id) : undefined;
-      if (!path) throw new Refused('its output cannot be read: it is over, or it never wrote any');
+      if (!path) throw new Refused('its output cannot be read: it has ended, or it wrote none');
       return endOf(path);
     },
   };

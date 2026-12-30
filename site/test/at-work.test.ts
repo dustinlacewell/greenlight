@@ -70,9 +70,9 @@ describe('the panel', () => {
     expect(now([])).toMatchObject({ planned: [{ id: 'hour', fixed: true }] });
     expect(now([]).plansRest).toBeUndefined();
     changePlans(f.root, 'add', { title: 'x', words: 'y', when: { every: 'hour', minute: 5 } });
-    expect(now([]).plansRest).toContain('does not run');
+    expect(now([]).plansRest).toContain('not running');
     writeFileSync(hostFile(f.root), JSON.stringify({ pid: process.pid, folder: '', since: '' }));
-    expect(now([]).plansRest).toContain('older one');
+    expect(now([]).plansRest).toContain('older version');
     writeFileSync(hostFile(f.root), JSON.stringify({ pid: process.pid, folder: '', since: '', plans: true }));
     expect(now([]).plansRest).toBeUndefined();
   });

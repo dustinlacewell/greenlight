@@ -127,7 +127,7 @@ describe('the talk', () => {
     play.last.hear({ is: 'says', words: 'Half a' });
     play.last.hear({ is: 'rests' });
     await Promise.all(done);
-    expect([play.last.stopped, now().state, words().slice(-2)]).toEqual([1, 'resting', ['director: Half a', 'site: You stopped the director.']]);
+    expect([play.last.stopped, now().state, words().slice(-2)]).toEqual([1, 'resting', ['director: Half a', 'site: Stopped.']]);
     one.end();
   });
   it('never writes down a key he repeats', async () => {
