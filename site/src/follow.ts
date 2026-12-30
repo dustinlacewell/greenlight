@@ -5,6 +5,7 @@
 import { standsAlone } from '../shared/early.ts';
 import { join, type Words } from '../shared/split.ts';
 import type { State } from '../shared/types.ts';
+import { standingLine } from './ui/standingLine.ts';
 import { picturesStand } from './ui/picturesStand.ts';
 
 type Part<T> = T & { v: string };
@@ -50,15 +51,13 @@ export function follow(show: (film: State) => void, lost: (is: boolean) => void)
     busy = false;
   }
   function listen(): void {
-    if (!alive) return;
     events = new EventSource('/api/events');
     events.onopen = () => lost(false);
     events.onmessage = (e) => { if (e.data !== held) void load(); };
     events.onerror = () => lost(true);
   }
-  // A phone that wakes up may have a dead line without knowing it.
-  const wake = () => { if (!document.hidden) void load(); };
-  document.addEventListener('visibilitychange', wake);
-  void load().finally(listen);
-  return () => { alive = false; events?.close(); document.removeEventListener('visibilitychange', wake); };
+  let off: (() => void) | undefined;
+  // Hidden too: how much waits stands in the title of the tab. A new line begins with the version, so nothing that changed is missed.
+  void load().finally(() => { if (alive) off = standingLine(listen, () => events?.close(), true); });
+  return () => { alive = false; off?.(); };
 }

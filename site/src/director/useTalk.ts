@@ -5,6 +5,7 @@ import type { Models, Pair } from '../../shared/models.ts';
 import { joined as withNew, type Step } from '../../shared/steps.ts';
 import { bring, settle } from '../pictures/bring.ts';
 import { outbox, type Outgoing } from './outbox.ts';
+import { standingLine } from '../ui/standingLine.ts';
 import { joined, renewed } from './rows.ts';
 
 export interface Talk {
@@ -114,11 +115,8 @@ export function useTalk(): Talk {
       line.onmessage = (e) => hear(JSON.parse(e.data) as News);
       line.onerror = () => { setLost(true); if (line?.readyState === EventSource.CLOSED) void why(); };
     }
-    // A phone that wakes up may have a dead line without knowing it.
-    const wake = () => { if (!document.hidden) { clearTimeout(later); line?.close(); open(); } };
-    document.addEventListener('visibilitychange', wake);
-    open();
-    return () => { alive = false; clearTimeout(later); line?.close(); document.removeEventListener('visibilitychange', wake); };
+    const off = standingLine(open, () => { clearTimeout(later); line?.close(); });
+    return () => { alive = false; off(); };
   }, [deeds]);
   return { said, steps, earlier, standing, lost, refused, deeds };
 }
