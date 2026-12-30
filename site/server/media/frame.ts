@@ -10,7 +10,7 @@ import { frameOf, inFilm, type Rate } from '../../shared/frame.ts';
 import type { FilmInfo } from '../../shared/types.ts';
 import type { Line } from '../../shared/strokes.ts';
 import { burnt } from './burn.ts';
-import { cacheRoot } from './small.ts';
+import { cacheRoot } from './cache-root.ts';
 import { queue } from './queue.ts';
 import { rank } from './rank.ts';
 import { HALF } from './half.ts';

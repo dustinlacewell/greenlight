@@ -2,7 +2,7 @@
  * The disk, for "Made how": the pictures of a folder by the clock, and a sheet cut into its stills. It reads only under
  * the folders named here. A sheet is read once for each time it is written.
  */
-import { cacheRoot } from '../media/small.ts';
+import { cacheRoot } from '../media/cache-root.ts';
 import { DIR } from '../../shared/folders.ts';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';

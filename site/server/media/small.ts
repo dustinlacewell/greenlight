@@ -1,12 +1,9 @@
 /** What small pictures there are: their names in the site's cache, and what ffmpeg is told for each. */
-import { pages } from '../../shared/folders.ts';
 import { createHash } from 'node:crypto';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
+import { cacheRoot } from './cache-root.ts';
 import { kindOf } from './kinds.ts';
-
-/** Its own cache; a site that may write nothing in the production keeps it elsewhere. All of it may be deleted. */
-export const cacheRoot = (root: string): string => process.env.GREENLIGHT_CACHE || join(root, pages.small);
 
 /** The sizes that are made: a list, the desk's small ones, a phone's whole width, a large one. */
 const WIDTHS = [160, 360, 780, 1280];

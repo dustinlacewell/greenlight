@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { queue } from './queue.ts';
-import { cacheRoot } from './small.ts';
+import { cacheRoot } from './cache-root.ts';
 import { HALF } from './half.ts';
 
 /** `tag`: what is made of it, with its ending. `make` writes to the place it is given, and says whether it could. */

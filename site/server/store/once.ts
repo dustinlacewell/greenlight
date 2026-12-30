@@ -1,7 +1,7 @@
 /** What the site writes is written one at a time, and once: the same answer or try, sent again, finds itself in the ledger. */
 import { join } from 'node:path';
 import type { Again } from '../../shared/said.ts';
-import { cacheRoot } from '../media/small.ts';
+import { cacheRoot } from '../media/cache-root.ts';
 import { unix } from '../read/text.ts';
 import { changePage, readPage, type Format } from './page.ts';
 

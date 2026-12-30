@@ -9,7 +9,7 @@ import { context, serve } from '../server/http/app.ts';
 import type { Door } from '../server/http/guard.ts';
 import { loudnessOf, meter } from '../server/media/loudness.ts';
 import { queue } from '../server/media/queue.ts';
-import { cacheRoot } from '../server/media/small.ts';
+import { cacheRoot } from '../server/media/cache-root.ts';
 import { scrubCell, scrubSheet } from '../shared/scrub.ts';
 import { fixture } from './fixture.ts';
 

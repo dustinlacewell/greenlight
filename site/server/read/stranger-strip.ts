@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { cacheRoot } from '../media/small.ts';
+import { cacheRoot } from '../media/cache-root.ts';
 import { queue } from '../media/queue.ts';
 import { rank } from '../media/rank.ts';
 import { HALF } from '../media/half.ts';
