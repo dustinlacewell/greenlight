@@ -31,11 +31,13 @@ export interface Production {
   hour: string;
   /** what the patron does on the other pages wakes the director at once */
   hears: boolean;
+  /** folders of an area that are no pieces */
+  notPieces: readonly string[];
   /** what only some productions have */
   extras: Extras;
 }
 
-export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', reads: [], asks: true, hour: '', hears: false, extras: {} };
+export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', reads: [], asks: true, hour: '', hears: false, notPieces: [], extras: {} };
 
 type Env = Record<string, string | undefined>;
 
@@ -76,7 +78,7 @@ function portOf(text: string, env: Env): number {
 export function readSettings(text: string, root: string, env: Env = {}): { production: Production; folders: Partial<Folders> } {
   const read = readFile(text);
   if ('refused' in read) throw new SettingsRefused(read.refused, portOf(text, env));
-  const { name = basename(root), patron = 'the patron', paths = {}, site = {}, director = {} } = read.settings;
+  const { name = basename(root), patron = 'the patron', paths = {}, site = {}, director = {}, not_pieces = [] } = read.settings;
   return {
     production: {
       root,
@@ -89,6 +91,7 @@ export function readSettings(text: string, root: string, env: Env = {}): { produ
       asks: director.asks ?? true,
       hour: director.hour ?? '',
       hears: director.hears ?? false,
+      notPieces: not_pieces,
       extras: readExtras(site),
     },
     folders: paths,

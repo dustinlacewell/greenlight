@@ -18,7 +18,8 @@ export function withLine(page: string, key: string, value: string): string {
 /** What we meant stays; the strangers of another film go. */
 export const begunAnew = (page: string): string => `${above(page).replace(/^- (film|verdict|nobody saw|goes all the same): [^\n]*\n?/gm, '').replace(/\n+$/, '')}\n`;
 
-export const strangers = (page: string): string[] => page.split(/^## /m).slice(1).filter((b) => b.startsWith('Stranger ')).map((b) => strip(b.slice(b.indexOf('\n') + 1)));
+export const isStranger = (heading: string): boolean => heading.startsWith('Stranger ');
+export const strangers = (page: string): string[] => page.split(/^## /m).slice(1).filter(isStranger).map((b) => strip(b.slice(b.indexOf('\n') + 1)));
 export const withAnswer = (page: string, title: string, said: string): string => `${page.replace(/\n+$/, '')}\n\n## ${title}\n${strip(said).replace(/^#+ */gm, '')}\n`;
 export const filmMark = (page: string): string => words(lineOf(page, 'film')).at(-1) ?? '';
 

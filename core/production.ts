@@ -11,6 +11,7 @@ import { readSettings, withDefaults, type Whole } from './formats/settings.ts';
 import { byName, byPath } from './formats/text.ts';
 import { when } from './formats/times.ts';
 import { Refused } from './refused.ts';
+import { isPlace, mayBePiece } from './rules/film.ts';
 import { filesBelow, isFile, isFolder, matching, namesIn, read } from './store/files.ts';
 
 export const SETTINGS = 'greenlight.json';
@@ -112,12 +113,11 @@ export function handsOn(p: Production, full: string): boolean {
 
 // ---- areas and pieces
 
-/** A folder whose name begins with a dot or a line is nobody's place. */
-const places = (folder: string): string[] => namesIn(folder).filter((name) => !/^[._]/.test(name) && isFolder(join(folder, name))).sort(byName);
+const places = (folder: string): string[] => namesIn(folder).filter((name) => isPlace(name) && isFolder(join(folder, name))).sort(byName);
 export const areaNames = (p: Production): string[] => places(at(p, p.paths.areas));
-/** The folders of an area that are pieces: not its room, and none that greenlight.json names in `not_pieces`. */
+/** The folders of an area that may be pieces (core/rules/film.ts). */
 export const pieceNames = (p: Production, area: string): string[] =>
-  places(at(p, p.paths.areas, area)).filter((name) => name !== 'room' && !p.settings.not_pieces.includes(name));
+  places(at(p, p.paths.areas, area)).filter((name) => mayBePiece(name, p.settings.not_pieces));
 
 /** AREA, AREA/PIECE, a folder below a piece, or `-`; checked. */
 export function placeNamed(p: Production, typed: string): string {
@@ -136,21 +136,29 @@ export function somewhere(p: Production, typed: string): string {
 }
 
 /** The pages of an area or a piece. */
-export const wayOf = (p: Production, area: string): string => `${p.paths.areas}/${area}/the-way-through.md`;
+export const wayOf = (p: Pick<Production, 'paths'>, area: string): string => `${p.paths.areas}/${area}/the-way-through.md`;
 export const wonOf = (p: Production, area: string): string => `${p.paths.areas}/${area}/won.md`;
 export const ideaOf = (p: Production, piece: string): string => `${p.paths.areas}/${piece}/idea.md`;
 export const talkOf = (p: Production, place: string): string => `${p.paths.areas}/${place}/room/talk.md`;
-export const feedOf = (p: Production, place: string): string => `${p.paths.areas}/${place}/room/feed.jsonl`;
+export const feedOf = (p: Pick<Production, 'paths'>, place: string): string => `${p.paths.areas}/${place}/room/feed.jsonl`;
 /** How far one maker has read there. */
 export const heardOf = (p: Production, place: string, who: string): string => `${p.paths.areas}/${place}/room/.heard-${who}`;
 export const toldOf = (p: Production, who: string): string => `${p.pages.own}/feed/${who}.json`;
-export const verdictsOf = (p: Production, area: string): string => `${p.paths.verdicts}/${area}.md`;
+export const verdictsOf = (p: Pick<Production, 'paths'>, area: string): string => `${p.paths.verdicts}/${area}.md`;
 export const lookBackOf = (p: Production, job: string): string => `${p.pages.lookbacks}/${job}.md`;
-export const journalOf = (p: Production, department: string): string => `${p.paths.departments}/${department}/journal.md`;
+export const journalOf = (p: Pick<Production, 'paths'>, department: string): string => `${p.paths.departments}/${department}/journal.md`;
 
 /** Every feed there is, down to a folder below a folder of a piece. */
-export const feeds = (p: Production): { place: string; page: string }[] => ['*', '*/*', '*/*/*', '*/*/*/*']
-  .flatMap((deep) => matching(at(p, p.paths.areas), `${deep}/room/feed.jsonl`)).sort(byPath).map((found) => found.slice(0, -'/room/feed.jsonl'.length)).map((place) => ({ place, page: feedOf(p, place) }));
+export function feeds(p: Pick<Production, 'root' | 'paths'>): { place: string; page: string }[] {
+  // Places down to four of them, and below each its room.
+  const enter = (path: string): boolean => {
+    const parts = path.split('/'), name = parts.at(-1)!;
+    if (parts.at(-2) === 'room') return false;
+    return name === 'room' ? parts.length > 1 : isPlace(name) && parts.length <= 4;
+  };
+  return filesBelow(join(p.root, p.paths.areas), enter).filter((file) => file.endsWith('/room/feed.jsonl'))
+    .map((file) => file.slice(0, -'/room/feed.jsonl'.length)).map((place) => ({ place, page: feedOf(p, place) }));
+}
 /** Every page of verdicts, by the name of its area. */
 export const verdictPages = (p: Production): { name: string; page: string }[] =>
   matching(at(p, p.paths.verdicts), '*.md').filter((file) => file !== 'sent.md').map((file) => ({ name: file.slice(0, -3), page: `${p.paths.verdicts}/${file}` }));
