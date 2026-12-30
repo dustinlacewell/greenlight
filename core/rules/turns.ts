@@ -56,12 +56,12 @@ export type Event = { at: number } & (
   | { is: 'begins'; turn?: Turn; seats: Seat[]; rooms: Room[]; log: LogRow[]; limits: Limits; grace: number; shut?: string; outside?: string }
   | { is: 'comes'; door: number; program: Program; sender?: Program }
   | { is: 'closes'; door: number }
-  /** `inside`: the turn in which this program was started. */
+  /** `inside`: the turn in which this program was started, or the ticket of another that began inside it. */
   | { is: 'asks'; door: number; wish: Wish; inside?: string }
   /** A command wants a job started. `warm`: it takes its turns itself, and needs a seat. `begun`: it has been started already. */
   | { is: 'sends'; door: number; wish: Wish; warm: boolean; begun: boolean }
-  /** The keeper names the job that it has started. */
-  | { is: 'names'; door: number; ticket: string; program: Program }
+  /** The keeper names the job that it has started. `stays`: its job is over, and has left this one running. */
+  | { is: 'names'; door: number; ticket: string; program: Program; stays?: boolean }
   | { is: 'late'; ticket: string }
   | { is: 'taken'; ticket: string; lock?: string }
   | { is: 'refused'; ticket: string; why: string }
@@ -149,7 +149,7 @@ class Line {
       case 'closes': return this.#close(e.door);
       case 'asks': return this.#ask(e.door, e.wish, e.inside);
       case 'sends': return this.#send(e.door, e.wish, e.warm, e.begun);
-      case 'names': return this.#nameJob(e.door, e.ticket, e.program);
+      case 'names': return this.#nameJob(e.door, e.ticket, e.program, !!e.stays);
       case 'late': return this.#late(e.ticket);
       case 'taken': return this.#taken(e.ticket, e.lock);
       case 'refused': return this.#refused(e.ticket, e.why);
@@ -215,7 +215,8 @@ class Line {
     }
     if (d.over) return this.#tell(door, { turn: 'over' });
     const known = t?.within.some((w) => w.ticket === wish.ticket && same(w.program, d.program)); // the line stays shut for it, so it must not wait in that line
-    if (t && (known || (inside && t.is === 'going' && t.ticket === inside))) {
+    const began = !!inside && ((t?.is === 'going' && t.ticket === inside) || !!t?.within.some((w) => w.ticket === inside));
+    if (t && (known || began)) {
       t.within = [...t.within.filter((w) => w.ticket !== wish.ticket), { ticket: wish.ticket, who: wish.who, what: wish.what, program: d.program, door }];
       this.effects.push({ do: 'keep', turn: t });
       return this.#tell(door, { turn: 'yours', inside: true, since: t.since });
@@ -318,9 +319,13 @@ class Line {
     s.seatless.push({ ...this.#named(wish).named, door, job: true, short: isShort(wish) });
   }
 
-  #nameJob(door: number, ticket: string, program: Program): void {
-    const { s } = this, t = s.turn, seat = s.seats.find((x) => x.ticket === ticket);
-    if (t?.ticket === ticket && !has(t.programs, program)) { t.programs.push(program); this.effects.push({ do: 'keep', turn: t }); }
+  #nameJob(door: number, ticket: string, program: Program, stays: boolean): void {
+    const { s } = this, t = s.turn, seat = s.seats.find((x) => x.ticket === ticket), inside = t?.within.find((w) => w.ticket === ticket);
+    if (t && (inside || (stays && t.ticket === ticket))) {
+      const { who, what } = inside ?? t, name = stays ? `${ticket}+${program.process}` : ticket;
+      t.within.push({ ticket: name, who, what, program });
+      this.effects.push({ do: 'keep', turn: t });
+    } else if (t?.ticket === ticket && !has(t.programs, program)) { t.programs.push(program); this.effects.push({ do: 'keep', turn: t }); }
     if (seat && !has(seat.programs, program)) this.#seated({ ...seat, programs: [...seat.programs, program] });
     this.#tell(door, { noted: true });
   }
