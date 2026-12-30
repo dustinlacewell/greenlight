@@ -32,7 +32,7 @@ describe('a program that takes its own turns', () => {
     expect(names.slice(names.indexOf('short'), names.indexOf('short') + 2)).toEqual(['short', 'short']);
     expect(names.at(-1)).toBe('long');
     expect(line.rows.map((r) => [r.who, r.end])).toEqual([['long', 'done'], ['short', 'done'], ['long', 'done']]);
-  }, 60_000);
+  }, 120_000);
 
   it('a warm one takes the card at its first launch, and is off it soon after its last when somebody waits', async () => {
     begin();

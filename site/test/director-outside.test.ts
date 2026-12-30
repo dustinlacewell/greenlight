@@ -39,7 +39,8 @@ function own() {
   return { runner, starts };
 }
 
-function house(at = { now: Date.now() }) {
+/** `patience`: so long, in true ms, a change waits for the one who leaves. */
+function house(at = { now: Date.now() }, patience = 40) {
   const film = studio({ now: () => new Date(at.now), pause: async (s) => { at.now += s * 1000; await new Promise(setImmediate); } });
   const play = own();
   const noted = join(film.root, 'its-log.jsonl');
@@ -51,7 +52,7 @@ function house(at = { now: Date.now() }) {
     const one = director({
       root: film.root, box, runner: play.runner, outside: outsideRunner({ look: 5, now: () => at.now }), talk: talkIn(film.root), kept: keptIn(film.root), model: '', file: talkFile(),
       instructions: (outside?: Outside) => (outside ? `You are ${outside.name}.\n\n---\n\nDirect well.` : 'You direct.'),
-      moves: { ask: async () => ({ state: 'signed-in' }), carry: async (session, _, to) => { carried.push(`${session} ${to}`); }, calm: 0, look: 5, patience: 40 },
+      moves: { ask: async () => ({ state: 'signed-in' }), carry: async (session, _, to) => { carried.push(`${session} ${to}`); }, calm: 0, look: 5, patience },
     });
     ENDS.push(one.end);
     standing = one.listen((news) => { if (news.standing) standing = news.standing; }).standing;
@@ -496,7 +497,7 @@ describe('the change', () => {
     expect(h.carried).toEqual(['s-1 /second']);
   });
   it('does not wait for one that is away, nor for one that does not end', async () => {
-    const h = house();
+    const h = house(undefined, 1500);
     await h.choose();
     const w = await h.word();
     await h.call('talk', 'next', '--word', w);

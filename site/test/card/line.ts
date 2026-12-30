@@ -17,7 +17,8 @@ const clean = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process
 for (const name of Object.keys(process.env)) if (name.startsWith('GREENLIGHT_')) delete process.env[name]; // a real production must not be found from here
 export const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-export async function until<T>(look: () => T | Promise<T>, what = 'it', ms = 20_000): Promise<NonNullable<T>> {
+/** A release runs all tests at once, and then a first program can take half a minute to begin. */
+export async function until<T>(look: () => T | Promise<T>, what = 'it', ms = 45_000): Promise<NonNullable<T>> {
   for (const end = Date.now() + ms; ; await pause(25)) {
     const found = await look();
     if (found) return found as NonNullable<T>;
