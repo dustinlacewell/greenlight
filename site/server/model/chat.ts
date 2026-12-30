@@ -4,7 +4,7 @@
  */
 import { DIR } from '../../shared/folders.ts';
 import type { TalkTurn } from '../../shared/effort.ts';
-import type { StudioTurn } from './studio-types.ts';
+import type { StudioTurn } from '../../shared/studio-types.ts';
 
 /** A path from the top of a disk. */
 const ROOT = /`?(?<![\w/])(?:[A-Z]:[\\/]|\/(?:home|Users|mnt)\/)([\w.*{}\\/-]*)`?/g;

@@ -6,10 +6,5 @@
  "one file knows the agent program: server/allowance/ask.ts -> @anthropic-ai/claude-agent-sdk",
  "one file knows the agent program: server/director/ask-models.ts -> @anthropic-ai/claude-agent-sdk",
  "one file knows the agent program: server/director/for-good.ts -> @anthropic-ai/claude-agent-sdk",
- "one file knows the agent program: server/news/hooks.ts -> @anthropic-ai/claude-agent-sdk",
- "shared stands alone: shared/types.ts -> server/model/studio-types.ts",
- "the server does not know the pages: server/model/greens.ts -> src/ui/green.ts",
- "the server does not know the pages: server/write/answer.ts -> src/ui/green.ts",
- "the server does not know the pages: server/write/notes.ts -> src/ui/green.ts",
- "the server does not know the pages: server/write/timeline.ts -> src/ui/green.ts"
+ "one file knows the agent program: server/news/hooks.ts -> @anthropic-ai/claude-agent-sdk"
 ]

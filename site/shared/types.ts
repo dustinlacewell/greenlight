@@ -214,4 +214,4 @@ export interface ReferenceRequest { to: string; line: string; data?: string; lin
 export interface TakeBackRequest { page: string; dropped: boolean }
 export interface OpResult { inverse: TimelineOp; id: string }
 /** What /api/studio gives. */
-export type * from '../server/model/studio-types.ts';
+export type * from './studio-types.ts';

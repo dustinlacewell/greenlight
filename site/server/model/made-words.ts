@@ -1,6 +1,6 @@
 /** The crew's pages, read for "Made how": sentences, sections, tables and reviews. Pure. */
 import { DIR } from '../../shared/folders.ts';
-import type { StudioTurn } from './studio-types.ts';
+import type { StudioTurn } from '../../shared/studio-types.ts';
 
 /** Marks off, file names off: what is left can be read by somebody who never saw the disk. */
 export const plain = (s: string): string => s

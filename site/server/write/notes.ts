@@ -6,7 +6,7 @@ import { splitSaid, writeMarks, type Again } from '../../shared/said.ts';
 import { readNotes, type Note } from '../read/notes.ts';
 import { onFiles, namedFiles } from '../../shared/on-files.ts';
 import type { NoteRequest } from '../../shared/types.ts';
-import { GREEN_WORDS } from '../../src/ui/green.ts';
+import { GREEN_WORDS } from '../../shared/green.ts';
 import { clockText } from '../base/clock.ts';
 import { flat, unix } from '../read/text.ts';
 import { changePage, TEXT } from '../store/page.ts';

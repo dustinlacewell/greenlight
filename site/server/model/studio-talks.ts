@@ -1,6 +1,6 @@
 /** What can be said of a talk from the record's index alone: whose work it was, its rivals, its critics. Pure. */
 import { DIR } from '../../shared/folders.ts';
-import type { StudioPlace, StudioTalk } from './studio-types.ts';
+import type { StudioPlace, StudioTalk } from '../../shared/studio-types.ts';
 import { plainName } from './studio-words.ts';
 
 export interface TalkRow { page: string; title: string; model: string; start: string; last: string; turns: number; works: string[] }

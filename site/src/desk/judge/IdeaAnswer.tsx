@@ -7,7 +7,7 @@ import { usePictures } from '../../pictures/usePictures.ts';
 import type { Answer } from '../../room/Marks.tsx';
 import { Say } from '../../room/Say.tsx';
 import type { Steering } from '../../steering.ts';
-import { GREEN_WORDS } from '../../ui/green.ts';
+import { GREEN_WORDS } from '../../../shared/green.ts';
 import { sendAnswer } from './sending.ts';
 
 const LIGHTS: Answer[] = [{ key: 'yes', label: GREEN_WORDS.yes, icon: 'check', title: 'The crew makes it' }, { key: 'later', label: GREEN_WORDS.later, icon: 'today', title: 'Keep it for later' },

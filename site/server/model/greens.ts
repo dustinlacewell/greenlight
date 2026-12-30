@@ -3,7 +3,7 @@
  * newest one of these words on the piece, unless it was taken off again. Pure.
  */
 import type { Green } from '../../shared/types.ts';
-import { GREEN_WORDS } from '../../src/ui/green.ts';
+import { GREEN_WORDS } from '../../shared/green.ts';
 import type { Note } from '../read/notes.ts';
 
 export const TAKEN_OFF = 'the green light was taken off or changed';

@@ -1,7 +1,7 @@
 /** The record of talks: its index, and the facts that follow from it. */
 import { DIR, long, pages, workName } from '../../shared/folders.ts';
 import { talkFacts, type TalkRow } from '../model/studio-talks.ts';
-import type { StudioTalk } from '../model/studio-types.ts';
+import type { StudioTalk } from '../../shared/studio-types.ts';
 import { isFolder, list, read } from './studio-disk.ts';
 import { came, front, snippet, turns } from './studio-parse.ts';
 

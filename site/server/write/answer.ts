@@ -11,7 +11,7 @@ import { drawnLine, markLine, onOptionLine } from '../../shared/drawn.ts';
 import type { Again } from '../../shared/said.ts';
 import { readLines } from '../../shared/strokes.ts';
 import type { Drawn, DrawnFrame, Grade, Reply } from '../../shared/types.ts';
-import { GREEN_WORDS } from '../../src/ui/green.ts';
+import { GREEN_WORDS } from '../../shared/green.ts';
 import { kindOf } from '../media/kinds.ts';
 import { offeredThen } from '../model/choice.ts';
 import { filmTree } from '../read/film-tree.ts';

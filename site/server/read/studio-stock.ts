@@ -1,6 +1,6 @@
 /** What can be used again: every part of the stock, its card, its picture, and where the areas use it. */
 import { DIR } from '../../shared/folders.ts';
-import type { StudioOwned, StudioPart, StudioPartDetail, StudioUse } from '../model/studio-types.ts';
+import type { StudioOwned, StudioPart, StudioPartDetail, StudioUse } from '../../shared/studio-types.ts';
 import { plainName, plainPlace } from '../model/studio-words.ts';
 import { kindOf } from '../media/kinds.ts';
 import { files, list, mtime, read } from './studio-disk.ts';

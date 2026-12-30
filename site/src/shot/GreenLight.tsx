@@ -6,7 +6,7 @@ import { decide } from '../decide.ts';
 import { PictureField } from '../pictures/PictureField.tsx';
 import { usePictures } from '../pictures/usePictures.ts';
 import type { Steering } from '../steering.ts';
-import { GREEN_WORDS } from '../ui/green.ts';
+import { GREEN_WORDS } from '../../shared/green.ts';
 
 const WORDS = Object.entries(GREEN_WORDS) as [Green, string][];
 

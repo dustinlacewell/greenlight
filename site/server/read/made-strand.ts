@@ -5,7 +5,7 @@ import { spread } from '../model/made-sheet.ts';
 import { hourOf, moment } from '../model/made-talks.ts';
 import type { MadeFrame, MadePic, MadeSaid, MadeStep, MadeStrand, MadeTalkAt } from '../model/made-types.ts';
 import type { TalkRow } from '../model/studio-talks.ts';
-import type { StudioTurn } from '../model/studio-types.ts';
+import type { StudioTurn } from '../../shared/studio-types.ts';
 import { read } from './studio-disk.ts';
 import { front, turns } from './studio-parse.ts';
 import { size, stillIfKnown, stills } from './made-disk.ts';

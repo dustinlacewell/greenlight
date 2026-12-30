@@ -1,5 +1,5 @@
 /** The crew's pages, from text to data: front matter, a charter, a work list, a recorded talk. Pure. */
-import type { StudioTurn } from '../model/studio-types.ts';
+import type { StudioTurn } from '../../shared/studio-types.ts';
 
 export interface Front { what?: string; body: string }
 /** The body comes with plain line ends: many pages here are written on Windows. */

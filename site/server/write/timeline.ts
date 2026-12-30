@@ -7,7 +7,7 @@ import { filmTree } from '../read/film-tree.ts';
 import { readNotes } from '../read/notes.ts';
 import { read } from '../read/studio-disk.ts';
 import { greenOf } from '../model/greens.ts';
-import { GREEN_WORDS } from '../../src/ui/green.ts';
+import { GREEN_WORDS } from '../../shared/green.ts';
 import { addNote } from './notes.ts';
 import { Refused } from '../base/refused.ts';
 import { applyOp } from './ops.ts';
