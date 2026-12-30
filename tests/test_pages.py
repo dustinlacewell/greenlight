@@ -6,6 +6,8 @@ import studio
 from greenlight.cli import NAMES
 from greenlight.core import pages
 
+# The command written in TypeScript has all of these and some that the Python never got.
+EVERY = {*NAMES, 'help', *re.findall(r"^    '?([a-z-]+)'?: ", (studio.TOP / 'command/list.ts').read_text(encoding='utf-8'), re.M)}
 LINK = re.compile(r'\]\((?!https?:|#)([^)#\s]+)')
 
 
@@ -42,7 +44,7 @@ class Repository(unittest.TestCase):
                 continue
             for name in re.findall(r'`greenlight ([a-z-]+)', text(page)):
                 with self.subTest(page=page.name):
-                    self.assertIn(name, [*NAMES, 'help'])
+                    self.assertIn(name, EVERY)
 
 
 class Help(studio.Studio):
