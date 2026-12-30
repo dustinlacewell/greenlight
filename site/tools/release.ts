@@ -51,10 +51,15 @@ async function copyOf(commit: string, copy: string): Promise<void> {
   await must('its packages', run(join(copy, 'site'), 'pnpm install --frozen-lockfile --prefer-offline', bare()));
 }
 const dealt = <T>(all: T[], hands: number): T[][] => Array.from({ length: hands }, (_, i) => all.filter((_, n) => n % hands === i)).filter((hand) => hand.length);
+/** Every part is heard to its end: none is left running in the copy when another fails, and one run names all that is wrong. */
+export async function heardOut(parts: Promise<unknown>[]): Promise<void> {
+  const wrong = (await Promise.allSettled(parts)).flatMap((part) => part.status === 'rejected' ? [(part.reason as Error).message] : []);
+  if (wrong.length) throw new Error(wrong.join('\n\n'));
+}
 async function tested(copy: string): Promise<void> {
   const [site, tests] = [join(copy, 'site'), join(copy, 'tests')];
   const python = process.platform === 'win32' ? 'python' : 'python3';
-  await Promise.all([
+  await heardOut([
     must('the types', run(site, 'npx tsc --noEmit -p .', bare())),
     ...dealt(readdirSync(tests).filter((name) => /^test_\w+\.py$/.test(name)), GROUPS).map((files, i) =>
       must(`the tests of the command, part ${i + 1} of ${GROUPS}`, run(tests, `${python} -m unittest ${files.map((name) => name.slice(0, -3)).join(' ')}`, { ...bare(), PYTHONPATH: [join(copy, 'src'), tests].join(delimiter) }))),
