@@ -21,14 +21,14 @@ it('a post stands in the feed and in the talk, and its maker is told of a commen
   expect(JSON.parse(read(MARKS('keel'))).opened).toEqual(['bell-1', 'keel-1']);
 });
 
-it('what waits is shown beside the answer of any command, to who is named in the shell', async () => {
+it('what waits is shown beside the answer of any command, once, to who is named in the shell', async () => {
   const { call, put } = studio({ env: { GREENLIGHT_ME: 'keel' } });
   put(FEED, '');
   await call('feed', 'post', PLACE, 'keel', 'test', '-', 'The keel now sinks into mud.');
-  await call('feed', 'comment', 'bell', 'keel-1', 'heavier, please');
+  const answered = await call('feed', 'comment', 'bell', 'keel-1', 'heavier, please');
+  expect(answered.out).toBe('bell-1, under keel-1');
+  expect(answered.err).toBe('\n--- keel, this waits for you. Open one: greenlight feed open keel ID\nbell commented on your test "The keel now sinks into mud."  [keel-1]');
   expect((await call('clock')).err).toBe('');
-  await call('feed', 'comment', 'tide', 'keel-1', 'wetter, please');
-  expect((await call('room', PLACE, 'shown')).err).toBe('');
 });
 
 it('who comes to a piece is not told what their department was called for elsewhere before', async () => {
