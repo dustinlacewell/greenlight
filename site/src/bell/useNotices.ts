@@ -1,10 +1,10 @@
 /** The rows of the bell, and what has been read. What is read here is read at once, and told to the server in one go. */
 import { useLayoutEffect, useSyncExternalStore } from 'react';
-import { noticesOf, unreadIn, type Notice, type ReadMarks, type ReadRequest } from '../../shared/notices.ts';
+import { noticesOf, unreadIn, unseen, type DirectorLine, type Notice, type ReadMarks, type ReadRequest } from '../../shared/notices.ts';
 import type { State } from '../../shared/types.ts';
 import { post } from '../api.ts';
 import { production } from '../production.ts';
-import { DIRECTORS_PAGE, isDirectors } from './lead.ts';
+import { DIRECTORS_PAGE } from './lead.ts';
 import { threadsIn } from '../threads/useThreads.ts';
 import { subscribe as subscribeRoute } from '../route.ts';
 import { useHere } from '../things/here.tsx';
@@ -33,13 +33,14 @@ export function read(rows: Read): void {
   for (const f of listeners) f();
 }
 
-interface Told { rows: Notice[]; count: number; unread: Set<string> }
+/** `messages`: those of the director's they have not seen. They count in the menu and are no rows of the bell. */
+interface Told { rows: Notice[]; count: number; unread: Set<string>; messages: DirectorLine[] }
 let last: { film: State; here: object; told: Told } | undefined;
 function toldBy(film: State): Told {
   if (last?.film === film && last.here === here) return last.told;
   const marks: ReadMarks = { since: film.bell.since, read: { ...film.bell.read, ...here } };
-  const rows = noticesOf({ threads: threadsIn(film), waiting: film.waiting, director: film.director, name: production.patron, marks });
-  const told = { rows, count: unreadIn(rows), unread: new Set(rows.filter((n) => n.unread).flatMap((n) => n.tells.map((t) => t.key))) };
+  const rows = noticesOf({ threads: threadsIn(film), waiting: film.waiting, name: production.patron, marks });
+  const told = { rows, count: unreadIn(rows), unread: new Set(rows.filter((n) => n.unread).flatMap((n) => n.tells.map((t) => t.key))), messages: unseen(film.director, marks) };
   last = { film, here, told };
   return told;
 }
@@ -50,15 +51,15 @@ export function useNotices(): Told & { read: typeof read } {
   return { ...toldBy(film), read };
 }
 
-/** On the director's own page nothing rings for what stands before their eyes: it is read as it comes. */
+/** On the director's own page nothing counts as unseen that stands before their eyes: it is read as it comes. */
 export function useDirectorRead(): void {
-  const { rows } = useNotices();
+  const { messages } = useNotices();
   const there = useSyncExternalStore(subscribeRoute, () => location.pathname === DIRECTORS_PAGE);
   useLayoutEffect(() => {
     if (!there) return;
-    const look = () => { if (document.visibilityState === 'visible') read(rows.filter((n) => n.unread && isDirectors(n)).flatMap((n) => n.tells)); };
+    const look = () => { if (document.visibilityState === 'visible') read(messages.map(({ id, ts }) => ({ key: id, ts }))); };
     look();
     document.addEventListener('visibilitychange', look);
     return () => document.removeEventListener('visibilitychange', look);
-  }, [there, rows]);
+  }, [there, messages]);
 }

@@ -1,20 +1,21 @@
 /**
  * What the bell tells the patron: events in, rows out. It rings for an answer to them, for a comment in a thread they
- * spoke in, for their name, for a message of the director's, and for a film that newly waits in Judge; never for what makers say among themselves. Pure.
+ * spoke in, for their name, and for a film that newly waits in Judge; never for what makers say among themselves.
+ * What the director writes on their own page is counted there, in the menu, and does not ring. Pure.
  */
 import { PATRON } from '../../core/formats/feed.ts';
 import { grouped } from './grouped.ts';
-import { ANSWER, answered, DIRECTOR, saidIn, type Said, type Thread } from './threads.ts';
+import { ANSWER, answered, saidIn, type Said, type Thread } from './threads.ts';
 import type { Waiting } from './types.ts';
 
 /** `since`: all from before is read. `read`: the name of what was read since, and when that happened. */
 export interface ReadMarks { since: number; read: Record<string, number> }
 export interface ReadRequest { read: { key: string; ts: number }[] }
 
-/** One message of the director's on their page. `turn`: how often the patron had written before it. `asks`: it wants a yes or a no. */
-export interface DirectorLine { id: string; ts: number; words: string; turn: number; asks?: boolean }
+/** One message of the director's on their page. */
+export interface DirectorLine { id: string; ts: number }
 
-export type Ring = 'answer' | 'name' | 'comment' | 'waits' | 'message' | 'asks';
+export type Ring = 'answer' | 'name' | 'comment' | 'waits';
 export interface Notice {
   /** the newest of what it tells */
   key: string;
@@ -56,7 +57,7 @@ export function ringOf(said: Said, thread: Thread, name: string, spoke: boolean)
 }
 
 /** `name`: what the settings call the patron. */
-export interface Told { threads: Thread[]; waiting: Waiting[]; director: DirectorLine[]; name: string; marks: ReadMarks }
+export interface Told { threads: Thread[]; waiting: Waiting[]; name: string; marks: ReadMarks }
 
 type One = Omit<Notice, 'unread' | 'count' | 'tells'>;
 
@@ -74,26 +75,26 @@ function ofThread(t: Thread, name: string): One[] {
 const ofWaiting = (w: Waiting): One[] => (w.type === 'concept' || !w.ts ? [] : [{
   key: `waits:${w.type}:${w.type === 'choice' ? w.thing : w.file}:${w.ts}`, ring: 'waits', ts: w.ts, who: [], words: w.detail, links: w.thing ? [w.thing] : [], file: w.file }]);
 
-/** What stands between two words of the patron's is one row, and it leads to the first of it. */
-const ofDirector = (m: DirectorLine): One => ({ key: m.id, ring: m.asks ? 'asks' : 'message', ts: m.ts, who: [DIRECTOR], words: m.words, links: [], thread: `director:${m.turn}`, said: m.id });
-
 /** Several of one kind on one thing are one row; what is read never folds with what is not. */
 function folded(rows: (One & { unread: boolean })[]): Notice[] {
   const place = (n: One & { unread: boolean }) => `${n.ring}|${n.unread}|${n.thread ?? n.links.join()}`;
   return [...grouped(rows, place).values()].map((same) => {
     const newest = same.reduce((a, b) => (b.ts >= a.ts ? b : a));
     const who = [newest, ...same].flatMap((n) => n.who);
-    return { ...newest, ...(newest.ring === 'message' ? { said: same[0].said } : {}), who: [...new Set(who)], count: same.length, tells: same.map(({ key, ts }) => ({ key, ts })) };
+    return { ...newest, who: [...new Set(who)], count: same.length, tells: same.map(({ key, ts }) => ({ key, ts })) };
   });
 }
 
-export function noticesOf({ threads, waiting, director, name, marks }: Told): Notice[] {
-  const all = [...threads.flatMap((t) => ofThread(t, name)), ...waiting.flatMap(ofWaiting), ...director.map(ofDirector)];
+export function noticesOf({ threads, waiting, name, marks }: Told): Notice[] {
+  const all = [...threads.flatMap((t) => ofThread(t, name)), ...waiting.flatMap(ofWaiting)];
   return folded(all.map((n) => ({ ...n, unread: isUnread(n, marks) }))).sort((a, b) => b.ts - a.ts);
 }
 
 /** An answer whose hour nobody knows cannot be older than what was read: only its own mark says that it was. */
-const isUnread = ({ key, ts, timeless }: One, { since, read }: ReadMarks): boolean => !(key in read) && (!!timeless || ts > since);
+const isUnread = ({ key, ts, timeless }: Pick<One, 'key' | 'ts' | 'timeless'>, { since, read }: ReadMarks): boolean => !(key in read) && (!!timeless || ts > since);
+
+/** The messages of the director's they have not seen: each one counts in the menu. */
+export const unseen = (lines: DirectorLine[], marks: ReadMarks): DirectorLine[] => lines.filter(({ id, ts }) => isUnread({ key: id, ts }, marks));
 
 export const unreadIn = (rows: Notice[]): number => rows.filter((n) => n.unread).length;
 

@@ -39,6 +39,3 @@ export function takenOut(line: string): { words: string; shown: Shown[] } {
   });
   return { words: shown.length ? words.replace(/[ \t]{2,}/g, ' ').trim() : words, shown };
 }
-
-/** For a line that holds only words, such as a notice: a picture is there by what stands beneath it. */
-export const inWords = (words: string): string => words.replace(EMBED, (_, caption: string) => caption.trim() || 'a picture').replace(/\n{3,}/g, '\n\n');

@@ -52,6 +52,6 @@ A maker is asleep while `since` is less than an hour ago, it has posted or comme
 
 ## What the patron has read
 
-The bell on the site tells the patron of an answer to words of theirs, of a comment in a thread they spoke in, of their name, of a film that newly waits for them, and of a message on the director's page ([directors-talk.md](directors-talk.md)). It never tells of what makers say among themselves.
+The bell on the site tells the patron of an answer to words of theirs, of a comment in a thread they spoke in, of their name and of a film that newly waits for them. A message on the director's page ([directors-talk.md](directors-talk.md)) counts beside that page in the menu instead, by the same marks. The bell never tells of what makers say among themselves.
 
 `CACHE/greenlight/feed/patron.json` holds what they have read, for the desk and the phone alike: `since`, a time in milliseconds before which all is read, and `read`, the names of what was read after it. The site writes it whole, under its lock. If it is lost, the bell begins anew and all that is there counts as read.

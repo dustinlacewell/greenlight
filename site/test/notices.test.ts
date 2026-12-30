@@ -1,14 +1,13 @@
 /** Events in, notifications out: when the bell rings for the patron, what folds into one row, and what is read. */
 import { describe, expect, it } from 'vitest';
-import { firstMarks, marked, noticesOf, unreadIn, type DirectorLine, type Told } from '../shared/notices.ts';
+import { firstMarks, marked, noticesOf, unreadIn, unseen, type Told } from '../shared/notices.ts';
 import type { Said, Thread } from '../shared/threads.ts';
 import type { Waiting } from '../shared/types.ts';
-import { unreadMessages } from '../src/bell/lead.ts';
 import { directorLines } from '../server/read/director.ts';
 
 const said = (id: string, who: string, ts: number, words = id, more: Partial<Said> = {}): Said => ({ id, who, ts, words, ...more });
 const thread = (first: Said, ...rest: Said[]): Thread => ({ id: first.id, links: ['harbour/quay'], file: 'wave.mp4', first, rest });
-const told = (more: Partial<Told>) => noticesOf({ threads: [], waiting: [], director: [], name: 'the owner', marks: { since: 0, read: {} }, ...more });
+const told = (more: Partial<Told>) => noticesOf({ threads: [], waiting: [], name: 'the owner', marks: { since: 0, read: {} }, ...more });
 const rings = (...threads: Thread[]) => told({ threads }).map((n) => [n.said, n.ring]);
 
 describe('it rings for', () => {
@@ -40,10 +39,6 @@ describe('several of one kind on one thing', () => {
     expect(rows.map((n) => [n.said, n.unread])).toEqual([['b-1', true], ['a-1', false]]);
     expect(unreadIn(rows)).toBe(1);
   });
-  it('of the director stand in one row until the patron writes, and lead to the first', () => {
-    const director: DirectorLine[] = [{ id: 'd-1', ts: 1, words: 'One', turn: 0 }, { id: 'd-2', ts: 2, words: 'Two', turn: 0 }, { id: 'd-4', ts: 4, words: 'Three', turn: 1 }, { id: 'd-5', ts: 5, words: 'Shall I?', turn: 1, asks: true }];
-    expect(told({ director }).map((n) => [n.ring, n.said, n.count, n.words])).toEqual([['asks', 'd-5', 1, 'Shall I?'], ['message', 'd-4', 1, 'Three'], ['message', 'd-1', 2, 'Two']]);
-  });
 });
 
 describe('what is read', () => {
@@ -61,14 +56,14 @@ describe('what is read', () => {
   });
 });
 
-it('each unseen message of the director counts for the menu, a row of two as two', () => {
-  const director: DirectorLine[] = [{ id: 'd-1', ts: 1, words: 'One', turn: 0 }, { id: 'd-2', ts: 2, words: 'Two', turn: 1 }, { id: 'd-3', ts: 3, words: 'Three', turn: 1 }, { id: 'd-4', ts: 4, words: 'Shall I?', turn: 1, asks: true }];
-  expect(unreadMessages(told({ director, marks: { since: 1, read: {} } }))).toBe(3);
-  expect(unreadMessages(told({ director, marks: { since: 1, read: { 'd-2': 2, 'd-3': 3, 'd-4': 4 } } }))).toBe(0);
+it('each message of the director counts for the menu until it was seen', () => {
+  const lines = [1, 2, 3].map((ts) => ({ id: `d-${ts}`, ts }));
+  expect(unseen(lines, { since: 1, read: {} }).map((m) => m.id)).toEqual(['d-2', 'd-3']);
+  expect(unseen(lines, { since: 1, read: { 'd-2': 2, 'd-3': 3 } })).toEqual([]);
 });
 
 it('the talk with the director is read, and what is broken or of another kind is passed over', () => {
   const page = [{ id: 'd-1', at: '2027-03-02 14:05', who: 'director', words: 'Hello' }, { id: 'p-1', at: '2027-03-02 14:06', who: 'patron', words: 'Yes' }, { at: 'x' }, { id: 'd-2', at: '2027-03-02 14:07', who: 'director', kind: 'question', words: 'Go?' }].map((m) => JSON.stringify(m)).join('\n');
-  expect(directorLines(`${page}\nbroken`).map((m) => [m.id, m.turn, m.asks])).toEqual([['d-1', 0, undefined], ['d-2', 1, true]]);
+  expect(directorLines(`${page}\nbroken`).map((m) => m.id)).toEqual(['d-1', 'd-2']);
   expect(directorLines('')).toEqual([]);
 });

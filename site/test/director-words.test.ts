@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Said } from '../shared/director.ts';
-import { inWords } from '../shared/embeds.ts';
 import { askAddress, pointIn } from '../src/director/address.ts';
 import { namedIn, partsOf, shownIn } from '../src/director/parts.ts';
 import { answersWords, busy, joined, live, nowWords, rowsOf, troubleShown, workWords } from '../src/director/rows.ts';
@@ -226,6 +225,5 @@ describe('what a message shows', () => {
     expect(of('![a cat](https://x.y/cat.png)')).toEqual(['a cat `https://x.y/cat.png`']);
     expect(of('![](../b/c.png)')).toEqual(['`../b/c.png`']);
   });
-  it('is told in words where only words stand', () => expect(inWords('Here:\n\n![The gull](a/b.png)\n![](a/c.png)')).toBe('Here:\n\nThe gull\na picture'));
   it('says what it writes while a step is not known yet', () => expect([undefined, 'Bash', 'Write', 'Agent', 'Read'].map(writing)).toEqual(['Writing', 'Writing a command', 'Writing a file', 'Starting an agent', 'Thinking']));
 });

@@ -9,7 +9,7 @@ import { ago } from '../ui/ago.ts';
 import { Thumb } from '../ui/Thumb.tsx';
 import { plain } from '../ui/words.ts';
 import { go } from '../route.ts';
-import { DIRECTORS_PAGE, isDirectors, leadOf } from './lead.ts';
+import { leadOf } from './lead.ts';
 import { read } from './useNotices.ts';
 import { deed, names } from './words.ts';
 
@@ -21,11 +21,9 @@ export function NoticeRow({ of: n, on, onGo }: { of: Notice; on?: boolean; onGo?
   const thing = n.links[0];
   const file = n.file && nameOfFile(n.file, index);
   const what = thing && (n.ring !== 'waits' || !file || nameless(file)) ? index.nameOf(thing) : !file ? 'the film' : nameless(file) ? file.replace('A', 'a') : file;
-  const ofDirector = isDirectors(n);
   const press = () => {
     read(n.tells);
     onGo?.();
-    if (ofDirector) return go(`${DIRECTORS_PAGE}#${n.said}`);
     if (n.ring === 'waits') return judge ? judge() : go('/judge');
     go(leadOf(n, index));
   };
@@ -37,7 +35,7 @@ export function NoticeRow({ of: n, on, onGo }: { of: Notice; on?: boolean; onGo?
           {n.who[0] && <Face who={n.who[0]} />}
         </span>
         <span className="bl-words">
-          <span>{n.who.length > 0 && <><b>{names(n.who)}</b> </>}{deed(n)}{!ofDirector && <> <b>{what}</b></>}</span>
+          <span>{n.who.length > 0 && <><b>{names(n.who)}</b> </>}{deed(n)} <b>{what}</b></span>
           {n.words && <span className="bl-said">{plain(n.words)}</span>}
         </span>
         <span className="bl-when">{n.timeless ? '' : ago(n.ts)}{n.unread && <i aria-label="not read" />}</span>

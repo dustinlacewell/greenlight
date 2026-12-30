@@ -51,7 +51,7 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
   const reply = useCallback((next?: Quote) => { keep(QUOTE, next); setQuote(next); }, []);
   // Taken into the writing box once: the address does not point at it again after it was sent.
   useEffect(() => { if (from) go(DIRECTOR, true); }, []);
-  // A message named in the address, from a notice perhaps.
+  // A message named in the address.
   const named = location.hash.slice(1);
   const trouble = standing && !refused ? troubleShown(standing) : undefined;
   const quietly = (job: Promise<void>) => void job.catch(() => { /* the toast says that the site is away */ });

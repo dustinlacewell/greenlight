@@ -12,8 +12,6 @@ export function names(who: string[]): string {
 export function deed({ ring, own, count }: Pick<Notice, 'ring' | 'own' | 'count'>): string {
   if (ring === 'name') return 'mentioned you on';
   if (ring === 'comment') return count > 1 ? `left ${count} comments on` : 'commented on';
-  if (ring === 'message') return count > 1 ? `sent you ${count} messages` : 'sent you a message';
-  if (ring === 'asks') return 'asks you for a yes or a no';
   if (ring === 'waits') return count > 1 ? `${count} new things wait for you:` : 'A new one waits for you:';
   const what = own ? 'note' : 'comment';
   return count > 1 ? `answered you ${count} times on` : `replied to your ${what} on`;
