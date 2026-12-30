@@ -28,7 +28,7 @@ The words: the film is the whole. A scene is one part of it, and shots go into i
 - `scenes`: the owner's own. They add, name, move and remove them. They need not be the scenes of the list of shots (`timeline.md`).
 - `clips`: each has an `id` of its own in the whole film, and the id of its `shot`. The same shot may lie in the film more than once.
 - `from`, `to`: may be missing. The seconds of the shot's film where a trimmed clip begins and ends.
-- `stands`: the id of a shot or an element (`timeline.md`), and the film the owner chose as its current version. A clip is always of a shot.
+- `stands`: the id of a shot or an element (`timeline.md`), and the film the owner chose as its current version; an element's may be a picture or a sound too. A clip is always of a shot.
 
 The site alone writes it, for the owner. No command writes it, and no maker does.
 

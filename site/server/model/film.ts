@@ -7,7 +7,8 @@ import type { Grade } from '../../../core/formats/verdicts.ts';
 import { expand, type Found } from '../media/files.ts';
 import { kindOf } from '../../../core/formats/kinds.ts';
 import type { LengthOf } from '../media/lengths.ts';
-import type { RawScene, RawShot } from '../../../core/formats/timeline.ts';
+import type { RawElement, RawScene, RawShot } from '../../../core/formats/timeline.ts';
+import { standsAs } from '../../shared/takes.ts';
 import { frontMatter } from '../../../core/formats/pages.ts';
 import { best } from './best.ts';
 import { stamp } from '../../../core/formats/times.ts';
@@ -69,19 +70,23 @@ export function choices(r: Reader, src: Sources, offers: readonly Offered[]): Ch
 function finder(root: string, r: Reader, src: Sources, lengthOf: LengthOf, used: ReadonlySet<string>) {
   const mark = marks(src);
   const timed = (m: Media): Media => (m.kind === 'video' ? { ...m, seconds: lengthOf(m) } : m);
-  /** What lies at these places: the versions and tests, the one face, the pages. */
-  const at = ({ where, pick }: { where: string[]; pick?: string }) => {
+  /** What lies at its places: the versions and tests, the one face, the pages. */
+  const at = (raw: RawShot | RawElement) => {
+    const { where, pick } = raw;
     const all = media(root, where, mark, 160, used);
     if (pick && !all.some((m) => m.path === pick)) all.unshift(...expand(root, pick, (n) => !!kindOf(n)).flatMap(mark));
     const films = all.map(timed);
-    return { media: films, best: best(films, pick), pages: pages(root, r, where) };
+    return { media: films, best: best(films, pick, standsAs(raw).includes('audio')), pages: pages(root, r, where) };
   };
   return { mark, timed, at };
 }
 
 export function elements(root: string, r: Reader, src: Sources, lengthOf: LengthOf, used: ReadonlySet<string> = new Set()): Element[] {
   const { at } = finder(root, r, src, lengthOf, used);
-  return src.timeline.elements.map(({ where, ...rest }) => ({ ...rest, ...at({ where, pick: rest.pick }) }));
+  return src.timeline.elements.map((raw) => {
+    const { where, ...rest } = raw;
+    return { ...rest, ...at(raw) };
+  });
 }
 
 export function film(root: string, r: Reader, src: Sources, lengthOf: LengthOf, used: ReadonlySet<string> = new Set()): Section[] {

@@ -10,6 +10,7 @@ import { addNote } from '../server/write/notes.ts';
 import { changeTimeline } from '../server/write/timeline.ts';
 import { pages } from '../shared/folders.ts';
 import { join as whole, split } from '../shared/split.ts';
+import { currentOf, shotVersions } from '../shared/takes.ts';
 import { fixture, PNG } from './fixture.ts';
 
 const f = fixture();
@@ -93,6 +94,30 @@ describe('an element', () => {
     await expect(setCut(f.root, order('', { 'harbour-fog': BOTH }))).rejects.toThrow('Only a version');
     await setCut(f.root, order('', { 'harbour-fog': FILM }));
     expect(assemble(f.root).cut.stands).toEqual({ 'harbour-fog': FILM });
+  });
+
+  it('can have a picture or a sound as its current version, and a shot only a film', async () => {
+    const SOUND = `${FOG}/fog.wav`;
+    f.put(SOUND, 'hiss');
+    f.put(pages.sent, `${readFileSync(join(f.root, pages.sent), 'utf8')}- 2026-12-26 18:00 | \`${STILL}\` | 2b5cfa | Still\n- 2026-12-26 18:00 | \`${SOUND}\` | 3b5cfa | Hiss\n`);
+    for (const file of [STILL, SOUND]) {
+      const stamp = assemble(f.root).cut.stamp;
+      await setCut(f.root, { scenes: [], stands: { 'harbour-fog': file }, stamp });
+      expect(currentOf(fog(), assemble(f.root).cut.stands)?.path).toBe(file);
+    }
+    const stamp = assemble(f.root).cut.stamp;
+    await expect(setCut(f.root, { scenes: [], stands: { 'quay-gate': 'studio/output/opening/quay-gate/door.png' }, stamp })).rejects.toThrow('Only a version');
+  });
+
+  it('has a sound for its face where it is nothing else, and no test for its current version', () => {
+    const g = fixture();
+    g.put(pages.timeline, JSON.stringify({ sections: [], elements: [element('gulls', 'Gull calls'), element('study', 'Study')] }));
+    g.put('studio/output/elements/gulls/gulls.wav', 'gulls');
+    g.put('studio/output/elements/study/try.png', PNG);
+    const [gulls, study] = assemble(g.root).elements;
+    expect(gulls.best?.kind).toBe('audio');
+    expect([study.best?.kind, currentOf(study, {}), shotVersions(study, {})]).toEqual(['image', undefined, []]);
+    g.remove();
   });
 
   it('gets its pages over with the long words', () => {

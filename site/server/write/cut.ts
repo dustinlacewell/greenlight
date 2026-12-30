@@ -11,7 +11,8 @@ import { reader } from '../read/reader.ts';
 import { bare, cutText, isCut, parseCut, stampOf } from '../read/cut.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readSent } from '../read/sent.ts';
-import { shotsOf, versionedOf, type RawShot } from '../../../core/formats/timeline.ts';
+import { shotsOf, versionedOf, type RawElement, type RawShot } from '../../../core/formats/timeline.ts';
+import { standsAs } from '../../shared/takes.ts';
 import { changePage, type Format } from '../../../core/store/page.ts';
 import { Refused } from '../../../core/refused.ts';
 
@@ -25,16 +26,19 @@ const CUT: Format<{ text: string; cut?: Cut }> = {
   print: (page) => cutText(page.cut!),
 };
 
-/** Every film that lies in the places of a shot or an element: its versions, its tests and its pieces. */
-const filmsIn = (root: string, shot: Pick<RawShot, 'where' | 'pieces' | 'pick'>): Set<string> => new Set([...shot.where, ...(shot.pieces ?? []).flatMap((p) => p.where), ...(shot.pick ? [shot.pick] : [])]
-  .flatMap((place) => expand(root, place, (name) => kindOf(name) === 'video')).map((f) => f.path));
+/** Every file in the places of a shot or an element that it may stand as: its versions, its tests and its pieces. */
+function filesIn(root: string, thing: RawShot | RawElement): Set<string> {
+  const kinds = standsAs(thing);
+  const places = [...thing.where, ...('pieces' in thing ? thing.pieces ?? [] : []).flatMap((p) => p.where), ...(thing.pick ? [thing.pick] : [])];
+  return new Set(places.flatMap((place) => expand(root, place, (name) => kinds.includes(kindOf(name)!))).map((f) => f.path));
+}
 
 /** A new clip must be a shot of the film; a new current version, of a shot or an element and its own. What was there before may be gone by now. */
 function check(root: string, was: Cut | undefined, next: Cut): void {
   const tree = filmTree(root);
   const shots = new Set(shotsOf(tree).map((s) => s.id));
   const made = new Map(versionedOf(tree).map((s) => [s.id, s]));
-  const belongs = (id: string, file: string): boolean => made.has(id) && filmsIn(root, made.get(id)!).has(file);
+  const belongs = (id: string, file: string): boolean => made.has(id) && filesIn(root, made.get(id)!).has(file);
   const had = new Set(was?.scenes.flatMap((s) => s.clips.map((c) => c.shot)));
   for (const clip of next.scenes.flatMap((s) => s.clips).filter((c) => !had.has(c.shot))) {
     if (!shots.has(clip.shot)) throw new Refused('There is no such shot in the film.');

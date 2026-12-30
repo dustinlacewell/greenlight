@@ -1,20 +1,33 @@
 /** The versions of a shot or an element, and the one that is current: a shot's lies in the film wherever the shot does (docs/formats/cut.md). Pure. */
 import type { Cut } from './cut.ts';
 import type { Media, Shot } from './types.ts';
+import type { MediaKind } from '../../core/formats/kinds.ts';
 
 /** As much of a shot or an element as its versions are told from. */
-type Filmed = Pick<Shot, 'id' | 'media' | 'best' | 'pieces'>;
+type Filmed = Pick<Shot, 'id' | 'media' | 'best' | 'pieces' | 'pick'>;
 
-/** Its films that were shown to the owner, newest first. What was made on the way to it, its `pieces`, is no version. */
+/** A shot has a state, an element none. */
+const isShot = (thing: object): boolean => 'state' in thing;
+const FILM: readonly MediaKind[] = ['video'];
+const ANY: readonly MediaKind[] = ['video', 'image', 'audio'];
+/** The kinds of file a thing may stand as. A shot is filmed; an element is one thing to look at or to listen to. */
+export const standsAs = (thing: object): readonly MediaKind[] => (isShot(thing) ? FILM : ANY);
+
+/** Those of its files that were shown to the owner and that it may stand as, newest first. What was made on the way to it, its `pieces`, is no version. */
 export function takesOf(shot: Filmed): Media[] {
   const pieces = new Set((shot.pieces ?? []).flatMap((p) => p.media.map((m) => m.path)));
-  return shot.media.filter((m) => m.kind === 'video' && m.shownAt && !pieces.has(m.path)).sort((a, b) => b.shownAt! - a.shownAt!);
+  const kinds = standsAs(shot);
+  return shot.media.filter((m) => kinds.includes(m.kind) && m.shownAt && !pieces.has(m.path)).sort((a, b) => b.shownAt! - a.shownAt!);
 }
 
-/** The one the owner chose, else the shot's best; where that is a picture, the newest film they were shown and did not refuse. */
+/** May its best file be the current one though nobody chose it? Of an element, what was neither shown, picked nor liked is a test. */
+const mayLead = (thing: Filmed, m: Media): boolean =>
+  standsAs(thing).includes(m.kind) && (isShot(thing) || !!m.shownAt || m.grade === 'loved' || m.grade === 'liked' || m.path === thing.pick);
+
+/** The one the owner chose, else its best; where that may not lead, the newest they were shown and did not refuse. */
 export function currentOf(shot: Filmed, stands: Cut['stands']): Media | undefined {
-  const chosen = shot.media.find((m) => m.path === stands[shot.id] && m.kind === 'video');
-  return chosen ?? (shot.best?.kind === 'video' ? shot.best : takesOf(shot).find((m) => m.grade !== 'refused'));
+  const chosen = shot.media.find((m) => m.path === stands[shot.id] && standsAs(shot).includes(m.kind));
+  return chosen ?? (shot.best && mayLead(shot, shot.best) ? shot.best : takesOf(shot).find((m) => m.grade !== 'refused'));
 }
 
 /** A version of a shot: its number in the order they were made, and whether it is the one that lies in the film. */
