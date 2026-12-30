@@ -5,9 +5,10 @@ import type { Master } from '../core/formats/masters.ts';
 import { byName, strip } from '../core/formats/text.ts';
 import { aroundArea, pieces, piecesAbove } from '../core/formats/way.ts';
 import {
-  at, craftPages, departmentCard, ideaOf, page, shown, talkOf, what, wayOf, wonOf, type Production,
+  at, craftPages, departmentCard, ideaOf, page, talkOf, what, wayOf, wonOf, type Production,
 } from '../core/production.ts';
 import type { Told } from '../core/rules/handover.ts';
+import { rowsNear } from '../core/rules/materials.ts';
 import { signOf } from '../core/rules/signs.ts';
 import { isFile, matching, read } from '../core/store/files.ts';
 import { standingIn } from './masters.ts';
@@ -25,8 +26,10 @@ const MOST_SAID = 12;
 const WHOLE_PAGES = 3000;
 const THE_WORK = 'the-work.md';
 const LISTS = ['wants.md', 'notes.md', 'questions.md'];
-/** The claims of the parts where all of it cannot be told. Cut last: what the vision and the house ask of every maker; then what this piece asks. */
-const [HOUSE, MUST, SHOULD] = [4, 2, 1];
+/** The claims of the parts that may be cut where all of it cannot be told: what this piece asks goes last. What the vision, the departments and the house ask of everyone is never cut. */
+const [MUST, SHOULD] = [2, 1];
+/** rows told of a table about a whole area: those nearest to the task */
+const ROWS = 4;
 
 /** Nothing where there is no text. */
 const section = (title: string, text: string): Told[] => (strip(text) ? [{ title, text: strip(text) }] : []);
@@ -34,7 +37,8 @@ const said = (text: string): Told[] => (text ? [{ text }] : []);
 /** A text that may be cut, and where all of it stands. */
 const long = (title: string, text: string, weight: number, rest: string): Told[] => section(title, text).map((told) => ({ ...told, cut: { weight, rest } }));
 const longPage = (p: Production, title: string, name: string, weight: number): Told[] => long(title, body(page(p, name)), weight, name);
-const longFile = (p: Production, title: string, path: string | undefined, weight: number): Told[] => (path ? long(title, body(read(path)), weight, shown(p, path)) : []);
+const areaPage = (p: Production, title: string, name: string, task: string): Told[] => long(title, rowsNear(body(page(p, name)), task, ROWS, name), SHOULD, name);
+const wholeFile = (title: string, path: string | undefined): Told[] => (path ? section(title, body(read(path))) : []);
 
 const vision: Part = ({ production: p, job, where }) => {
   const { whole, short } = wholeOrShort(p);
@@ -43,7 +47,8 @@ const vision: Part = ({ production: p, job, where }) => {
     ...said(`${p.settings.name}: you are the maker of \`${job}\`. Read this whole before you do anything.`),
     ...whole.flatMap((name) => {
       const path = `${p.paths.vision}/${name}`;
-      return long(`THE VISION: ${name.slice(0, -3)}`, name === THE_WORK ? aroundArea(body(page(p, path)), area) : body(page(p, path)), HOUSE, path);
+      const [title, text] = [`THE VISION: ${name.slice(0, -3)}`, name === THE_WORK ? aroundArea(body(page(p, path)), area) : body(page(p, path))];
+      return p.settings.read_whole.length ? section(title, text) : long(title, text, MUST, path);
     }),
     ...section('MORE PAGES OF THE VISION', short.map((name) => `- ${p.paths.vision}/${name}: ${what(p, `${p.paths.vision}/${name}`)}`).join('\n')),
   ];
@@ -67,10 +72,10 @@ function wholeOrShort(p: Production): { whole: string[]; short: string[] } {
   return { whole, short };
 }
 
-const place: Part = ({ production: p, where }) => {
+const place: Part = ({ production: p, where, lists }) => {
   if (where === '-') return [];
   const area = where.split('/')[0];
-  return [...longPage(p, `THE WAY THROUGH ${area}`, wayOf(p, area), SHOULD), ...longPage(p, 'WHAT IS WON HERE AND MUST STAY', wonOf(p, area), SHOULD)];
+  return [...areaPage(p, `THE WAY THROUGH ${area}`, wayOf(p, area), lists.task), ...areaPage(p, 'WHAT IS WON HERE AND MUST STAY', wonOf(p, area), lists.task)];
 };
 
 const masters: Part = ({ production: p, where, lists }) => {
@@ -82,7 +87,7 @@ const masters: Part = ({ production: p, where, lists }) => {
     ...section('WHAT STANDS ALREADY', [`One version of each thing. Begin from its program and make that one better; never build a second beside it.
 Before your piece leaves the house, somebody who was told nothing looks for every line under "Must be there". Something may be left out on purpose, if you say why: greenlight help masters`,
       ...others.map((m) => `- ${pageOf(m)}:1  ${what(p, pageOf(m))}`)].join('\n')),
-    ...mine.flatMap((m) => long(`THE MASTER ${m.name}`, body(m.text), SHOULD, pageOf(m))),
+    ...mine.flatMap((m) => long(`THE MASTER ${m.name}`, body(m.text), MUST, pageOf(m))),
   ];
 };
 
@@ -113,14 +118,18 @@ const idea: Part = ({ production: p, where }) => (where === '-' ? [] : [
 ]);
 
 const GAP = 'Nothing was found: that is a gap. Say so in the room, and leave here what you make.';
-const listed = (entries: readonly string[] | undefined): string => (entries?.length ? entries.join('\n') : GAP);
+const listed = (entries: readonly string[]): string => (entries.length ? entries.join('\n') : GAP);
 
 const departments: Part = ({ production: p, departments: names, lists }) => [
-  ...names.flatMap((name) => longFile(p, `YOUR DEPARTMENT: ${name}`, departmentCard(p, name), SHOULD)),
+  ...names.flatMap((name) => wholeFile(`YOUR DEPARTMENT: ${name}`, departmentCard(p, name))),
   ...section('YOUR MATERIALS FOR THIS TASK', `These lists are what your departments and the house have that is relevant to this task. Use them by your own judgement, and read what you open.
 Each line is a page or a program with the line to open it at, and what it is. They were searched with: "${lists.task}"`),
-  ...names.flatMap((name) => section(`MATERIALS OF ${name}`, listed(lists.ofDepartment.get(name)))),
+  ...names.flatMap((name) => {
+    const { found, shelf } = lists.ofDepartment.get(name)!;
+    return [...section(`MATERIALS OF ${name}`, listed(found)), ...section(`ALL ${name} HAS, BY NAME`, shelf.join('\n'))];
+  }),
   ...section('STOCK, MASTERS AND ELEMENTS', listed(lists.shared)),
+  ...section('ALL PARTS IN STOCK, BY NAME (each has a card.md)', lists.stock.join('\n')),
   ...section('FAULTS WE KNOW', listed(lists.faults)),
   ...said(`\nMore: greenlight find WORDS , or twenty of one kind: greenlight find WORDS --more stands|rules|faults|craft|facts|happened
 Ask again in other words, and again whenever something looks wrong.`),
@@ -128,7 +137,7 @@ Ask again in other words, and again whenever something looks wrong.`),
 
 /** What every maker of this production must keep to, whatever the job. */
 const house: Part = ({ production: p }) =>
-  longFile(p, 'THE RULES OF THIS HOUSE', craftPages(p, 'production', 'handbook').get('house-rules.md'), HOUSE);
+  wholeFile('THE RULES OF THIS HOUSE', craftPages(p, 'production', 'handbook').get('house-rules.md'));
 
 const lessons: Part = ({ production: p, departments: names }) => {
   const asked = askedOfDepartments(p, names).filter(({ line }) => askedOf(line, names).length)

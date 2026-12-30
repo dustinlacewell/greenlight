@@ -60,6 +60,8 @@ it('lists what is relevant to the task and hands no journal over whole', async (
   expect(out).toMatch(/- studio\/departments\/sound\/techniques\/ropes\.md:\d+  how a wet rope creaks under a load\n/);
   expect(out).toContain('- studio/departments/sound/journal.md:5  Of ropes: The wet rope still creaks too evenly.');
   expect(out).toContain('- studio/stock/tool/tide-clock/card.md:1  turns the hour into the height of the water');
+  expect(out).toContain('- studio/departments/sound/techniques/: kites, ropes\n');
+  expect(out).toContain('- studio/stock/tool/: tide-clock, unused\n');
   for (const other of ['kites.md', 'Bells are for', 'tool/unused']) expect(out).not.toContain(other);
 });
 
@@ -78,7 +80,7 @@ it('stays short, cuts at a section, and says where the rest stands', async () =>
   put('studio/areas/harbour/won.md', `# Won\n\n${['Mud', 'Fog', 'Rust'].map((name) => `## ${name}\n\n${'It must stay as it is. '.repeat(500)}`).join('\n\n')}\n`);
   put('studio/departments/production/handbook/house-rules.md', `# Rules\n\nTwo threads and no more.\n`);
   const { out } = await call('begin', 'boat', PIECE, 'sound');
-  expect(out.length).toBeLessThanOrEqual(25_000);
+  expect(out.length).toBeLessThanOrEqual(38_000);
   expect(out).toMatch(/\[Cut here\. The rest: studio\/areas\/harbour\/won\.md\. It tells of: [^\]]*Rust\]/);
   expect(out).toContain('Two threads and no more.');
 });

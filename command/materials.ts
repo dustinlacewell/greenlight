@@ -1,5 +1,5 @@
 /** The lists of a handover: what a department, the stock, the masters and the elements hold for one task, found by `greenlight find`'s own search. */
-import { basename, extname, join } from 'node:path';
+import { basename, dirname, extname, join } from 'node:path';
 import { jobs } from '../core/formats/board.ts';
 import { docstring } from '../core/formats/docstring.ts';
 import type { Master } from '../core/formats/masters.ts';
@@ -25,7 +25,8 @@ const PROGRAM = new Set(['.py', '.sh', '.ts', '.js', '.c', '.cc', '.cpp', '.h', 
 /** bytes: what is larger is no program that somebody wrote */
 const LARGEST = 400_000;
 
-export interface Lists { task: string; ofDepartment: Map<string, string[]>; shared: string[]; faults: string[] }
+/** `shelf`, `stock`: all there is, by its name alone, for what no words of a task would find. */
+export interface Lists { task: string; ofDepartment: Map<string, { found: string[]; shelf: string[] }>; shared: string[]; stock: string[]; faults: string[] }
 
 /** `more`: the director's own words on the task. */
 export async function materialsFor(p: Production, job: string, where: string, departments: readonly string[], more?: string): Promise<Lists> {
@@ -33,8 +34,9 @@ export async function materialsFor(p: Production, job: string, where: string, de
   const found = await searched(p, needOf(p, task));
   return {
     task,
-    ofDepartment: new Map(departments.map((d) => [d, departmentList(p, found, d)])),
+    ofDepartment: new Map(departments.map((d) => [d, { found: departmentList(p, found, d), shelf: shelfOf(p, d) }])),
     shared: sharedList(p, found, task, where, departments.length),
+    stock: stockByName(p),
     faults: faultList(p, found, departments),
   };
 }
@@ -86,6 +88,20 @@ function sectionsOf(p: Production, name: string, finds: readonly Find[]): string
   return firstOfEach(finds, (f) => (f.line > 1 ? passageAt.get(f.line)?.heading : undefined), SECTIONS)
     .map((f) => { const { heading, text } = passageAt.get(f.line)!; return entry(name, f.line, `${heading}: ${bareItem(text)}`); });
 }
+
+const SHELVES = ['handbook', 'techniques', 'checks'];
+/** Every page and program a department keeps for its trade, one line for each folder. */
+const shelfOf = (p: Production, department: string): string[] => homesOf(p, department).flatMap((home) => SHELVES.flatMap((kind) =>
+  byFolder(filesBelow(at(p, home, kind), (path) => !path.startsWith('__')).filter((file) => /\.(md|py)$/.test(file)).map((file) => `${home}${kind}/${file}`))));
+
+/** Every part of the stock, one line for each kind. */
+const stockByName = (p: Production): string[] =>
+  byFolder(filesBelow(at(p, p.paths.stock)).filter((file) => /^[^/]+\/[^/]+\/card\.md$/.test(file)).map((file) => `${p.paths.stock}/${dirname(file)}`));
+
+/** `- FOLDER/: a, b, c` */
+const byFolder = (paths: readonly string[]): string[] =>
+  [...new Set(paths.map((path) => dirname(path)))].map((folder) =>
+    `- ${folder}/: ${paths.filter((path) => dirname(path) === folder).map((path) => basename(path, '.md')).join(', ')}`);
 
 // ---- what all departments share
 

@@ -9,7 +9,7 @@ What the maker is handed:
 
 The materials are found by the search of `greenlight find`. It is asked with the name of the job, what [the board](board.md) says the job hands over, what the piece's page says it is, and the words behind `--for`. A stock part that programs of this place or its area already call comes further up: nobody writes into an order which tools a job needs.
 
-A handover for one department has at most 25,000 signs; each department more adds 5,000. Where that is not enough, the longest texts are cut at a section, and the line at the cut says where the rest stands.
+A handover for one department has at most 38,000 signs; each department more adds 8,000. Whole at any length stand the pages named in `read_whole`, the cards of the departments and the rules of the house. Where the rest does not fit, the longest texts are cut at a section, and the line at the cut says where the rest stands.
 
 ```markdown
 ---

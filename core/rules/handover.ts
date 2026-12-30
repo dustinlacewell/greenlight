@@ -1,8 +1,8 @@
 /** How long a handover may be, and where a text that is too long for it is cut. Pure. */
 import { strip } from '../formats/text.ts';
 
-/** signs handed to a maker who calls one department, and for each department more; with the line above them, 25,000 */
-const [ROOM, EACH_MORE] = [24_700, 5_000];
+/** signs handed to a maker who calls one department, and for each department more; with the line above them, 38,000 */
+const [ROOM, EACH_MORE] = [37_700, 8_000];
 export const roomFor = (departments: number): number => ROOM + EACH_MORE * Math.max(0, departments - 1);
 
 /** One part of a handover. Without `cut` it stays whole. `weight`: its claim beside the others. `rest`: where all of it stands. */

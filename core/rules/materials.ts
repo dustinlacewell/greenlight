@@ -48,6 +48,20 @@ export function partsNamed(program: string, stock: string): string[] {
   return [...new Set([...paths.matchAll(new RegExp(`(?<![\\w-])${stock}/([\\w-]+/[\\w-]+)`, 'g'))].map((m) => m[1]))];
 }
 
+/** Each table of a page with only the rows nearest to the task, in their order; where none is near, the first. `page`: where all of them stand. */
+export function rowsNear(text: string, task: string, most: number, page: string): string {
+  return text.replace(/^[ \t]*\|.*(?:\n[ \t]*\|.*)+$/gm, (table) => {
+    const [head, line, ...rows] = table.split('\n');
+    if (rows.length <= most) return table;
+    const near = nearest(task, rows);
+    const kept = rows.map((_, k) => k).sort((a, b) => (near.get(b) ?? 0) - (near.get(a) ?? 0) || a - b).slice(0, most).sort((a, b) => a - b);
+    return [head, line, ...kept.map((k) => rows[k]), '', `[Other rows, ${rows.length - most}: ${page}]`].join('\n');
+  });
+}
+/** How near each text is to the task: the rarer a word they share, the nearer. */
+const nearest = (task: string, texts: readonly string[]): ReadonlyMap<number, number> =>
+  scores(new Map(bare(task).map((word) => [word, 1])), knownOf(texts.map((text) => bare(text))));
+
 const FEWEST_SHARED = 2;
 /** The elements that share the rarest words with the task. */
 export function elementsFor(task: string, elements: readonly RawElement[], most: number): RawElement[] {

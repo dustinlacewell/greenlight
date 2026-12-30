@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { aroundArea } from '../../../core/formats/way.ts';
 import { cutAtSection, fitted, shortened } from '../../../core/rules/handover.ts';
-import { bestParts, elementsFor, names, partsNamed, taskOf } from '../../../core/rules/materials.ts';
+import { bestParts, elementsFor, names, partsNamed, rowsNear, taskOf } from '../../../core/rules/materials.ts';
 
 const long = (name: string, signs: number) => ({ title: name, text: 'mud '.repeat(signs / 4).trim(), cut: { weight: 1, rest: `${name}.md` } });
 
@@ -56,4 +56,11 @@ it('tells the order of the film only as far as this area goes', () => {
   const work = '# The work\n\nThe sea goes out.\n\n1. harbour: a\n2. market: b\n3. lighthouse: c\n4. sea: d\n';
   expect(aroundArea(work, 'harbour')).toBe('# The work\n\nThe sea goes out.\n\n1. harbour: a\n2. market: b\n');
   expect(aroundArea(work, '-')).toBe(work);
+});
+
+it('tells the rows of a long table that are nearest to the task, and where the others stand', () => {
+  const page = '# Won\n\n| picture | what |\n|---|---|\n| a | mud at low tide |\n| b | fog on the quay |\n| c | a wet rope that creaks |\n\nEnd.\n';
+  const near = rowsNear(page, 'a rope that is wet', 2, 'won.md');
+  expect(near).toBe('# Won\n\n| picture | what |\n|---|---|\n| a | mud at low tide |\n| c | a wet rope that creaks |\n\n[Other rows, 1: won.md]\n\nEnd.\n');
+  expect(rowsNear(page, 'a rope that is wet', 3, 'won.md')).toBe(page);
 });
