@@ -6,7 +6,7 @@ import type { AgentItem } from '../shared/agent.ts';
 import type { Maker } from '../shared/at-work.ts';
 import { agentsIn } from '../server/at-work/agents.ts';
 import { keepNewest, nothingRead, readLine } from '../server/at-work/record.ts';
-import { blocksOf, factsOf, modelWords } from '../src/talk/agents/words.ts';
+import { factsOf, modelWords, talkOf } from '../src/talk/agents/words.ts';
 import { fixture } from './fixture.ts';
 
 const at = (second: number) => new Date(Date.UTC(2027, 2, 2, 10, 0, second)).toISOString();
@@ -90,11 +90,16 @@ describe('the window', () => {
   it('says who it is, how long, on which model and how full its memory is', () => {
     expect(['claude-opus-5-6', 'claude-tern-3', 'claude-tern-3-20270101', 'other'].map(modelWords)).toEqual(['Opus 5.6', 'Tern 3', 'Tern 3', 'other']);
     const agent = { id: 'a', what: '', departments: ['sound', 'motion'], since: 60_000 };
-    expect(factsOf({ agent, model: 'claude-tern-3-1', memory: 84_300, brief: '', items: [], cut: false }, { sound: 'Audio' }, 48 * 60_000)).toEqual(['Audio, Motion', 'Working for 47 min', 'Tern 3.1', '84k tokens']);
-    expect(factsOf({ agent, brief: '', items: [], cut: false }, {}, 60_010)[1]).toBe('Just started');
+    expect(factsOf({ agent, model: 'claude-tern-3-1', memory: 84_300 }, { sound: 'Audio' }, 48 * 60_000)).toEqual(['Audio, Motion', 'Working for 47 min', 'Tern 3.1', '84k tokens']);
+    expect(factsOf({ agent }, {}, 60_010)[1]).toBe('Just started');
   });
-  it('steps that follow one another lie in one well', () => {
+  it('reads like the talk with the director: the brief first, their words on their side, steps that follow one another in one box', () => {
     const step = (id: string): AgentItem => ({ is: 'step', step: { id, at: '', began: 0, kind: 'read', words: '' } });
-    expect(blocksOf([step('1'), step('2'), { is: 'said', id: 's', at: 0, text: '' }, step('3')]).map((b) => [b.is, b.key])).toEqual([['steps', '1'], ['said', 's'], ['steps', '3']]);
+    const says = (is: 'said' | 'told' | 'report', id: string): AgentItem => ({ is, id, at: 5, text: id });
+    const agent = { id: 'a', what: '', departments: [], since: 1 };
+    const talk = talkOf({ agent, brief: 'Count the boats.', cut: true, items: [step('1'), step('2'), says('said', 's'), says('told', 't'), step('3'), says('said', 'u'), says('report', 'r')] });
+    expect(talk.map((b) => (b.is === 'words' ? `${b.mine ? 'director' : 'agent'}: ${b.text}${b.goesOn ? ' (goes on)' : ''}${b.ends ? ' (ends)' : ''}` : b.is === 'steps' ? b.steps.length : b.is)))
+      .toEqual(['director: Count the boats. (ends)', 'cut', 2, 'agent: s (ends)', 'director: t (ends)', 1, 'agent: u', 'agent: r (goes on) (ends)']);
+    expect(talkOf({ agent, brief: '', cut: false, items: [] })).toEqual([]);
   });
 });
