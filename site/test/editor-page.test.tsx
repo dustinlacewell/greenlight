@@ -35,7 +35,7 @@ describe('where there is no picture it says why', () => {
   const page = (more: object) => insteadOf({ tiles: [{ film: film('a') }], layout: { clips: [], scenes: [], seconds: 0, width: 0 }, fixed: false, phone: false, seen: () => ({ second: 0, name: '', sub: '' }), ...more } as unknown as Editor);
   const lies = (of?: Media, seconds = 0) => ({ layout: { clips: [{ laid: { film: of } }], scenes: [], seconds, width: 9 } });
   it.each([
-    ['nothing in the film', {}, 'Drag a shot onto the line below'], ['on a phone', { phone: true }, 'Hold a shot below, then put it on the line'], ['where nothing can be changed', { fixed: true }, 'No shot is in the film yet'],
+    ['nothing in the film', {}, 'Drag a shot onto the line'], ['on a phone', { phone: true }, 'Hold a shot below, then put it on the line'], ['where nothing can be changed', { fixed: true }, 'No shot is in the film yet'],
     ['nothing filmed at all', { tiles: [{}] }, 'Nothing is filmed yet'], ['a film that is gone', lies(), 'The film is gone'], ['a length that is not read', lies(film('a')), 'The film is being read'],
     ['a picture', { ...lies(film('a'), 4), seen: () => ({ media: film('a') }) }, ''],
   ])('%s', (_, more, words) => expect(page(more)).toBe(words));

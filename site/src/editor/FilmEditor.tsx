@@ -10,6 +10,7 @@ import { Menu } from '../screen/Menu.tsx';
 import { Bar } from './Bar.tsx';
 import { climb } from './climb.ts';
 import { takeHands } from './hand.ts';
+import { Edge } from './Edge.tsx';
 import { filmKeys } from './keys.ts';
 import { Library } from './Library.tsx';
 import { Line } from './Line.tsx';
@@ -18,6 +19,7 @@ import { theEditor, useEditor } from './use.ts';
 import '../styles/editor.css';
 import '../styles/editor-line.css';
 import '../styles/editor-shots.css';
+import '../styles/editor-desk.css';
 import '../styles/editor-phone.css';
 
 function Asked() {
@@ -41,6 +43,7 @@ export function FilmEditor({ film, scene }: { film: State; scene?: string }) {
         <div className="ed-room">
           <div className="ed-stage"><Picture /><Bar /><Line /></div>
           <Library />
+          <Edge />
         </div>
       </div>
       <Asked />

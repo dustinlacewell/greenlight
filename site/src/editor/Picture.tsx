@@ -12,7 +12,7 @@ export function insteadOf(e: Pick<Editor, 'tiles' | 'layout' | 'fixed' | 'phone'
   if (e.layout.clips.length) return 'The film is gone';
   if (!e.tiles.some((t) => t.film)) return 'Nothing is filmed yet';
   if (e.fixed) return 'No shot is in the film yet';
-  return e.phone ? 'Hold a shot below, then put it on the line' : 'Drag a shot onto the line below';
+  return e.phone ? 'Hold a shot below, then put it on the line' : 'Drag a shot onto the line';
 }
 
 function Where() {
@@ -30,7 +30,7 @@ export function Picture() {
   useLayoutEffect(() => editor.screen.use(canvas.current!), [editor]);
   const words = insteadOf(editor);
   return (
-    <section className="ed-view" aria-label="The picture" data-help="The film at the place where you are. Move over the line or over a shot below, and it shows that. Press it to play and to stop.">
+    <section className="ed-view" aria-label="The picture" data-help="The film at the place where you are. Move over the line or over a shot, and it shows that. Press it to play and to stop.">
       <Glass on={<OnIt />}>
         <canvas ref={canvas} width={1440} height={603} data-lamp onClick={() => editor.play()} />
         {words && <p className="ed-blank">{words}</p>}
