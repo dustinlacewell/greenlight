@@ -51,6 +51,80 @@ cd my-film
 
 What happens then is told in [the life of a piece](docs/arrangement/the-life-of-a-piece.md).
 
+## Open it from outside, behind a Cloudflare tunnel
+
+The site opens only on the computer it runs on. To reach it from your phone or let somebody else in, put a [Cloudflare tunnel](https://developers.cloudflare.com/cloudflare-one/) before it, with a login (Cloudflare Access). You need a domain on Cloudflare and `cloudflared` on this computer. Below, `film.example.com` stands for your address.
+
+**Who comes through this login can talk to the director, and the director runs programs on your computer.** Let in only people you would give your keyboard to.
+
+1. **The login first.** Without it the address would be open to everybody for a while. In the Zero Trust dashboard: Access controls > Applications > Create new application > Self-hosted and private. Add the public hostname `film.example.com` and a policy that allows only the email addresses you name.
+2. **Tell Greenlight about it.** Open the application again: under Additional settings stands its Application Audience (AUD) tag. Write a file outside of any repository, for example `~/greenlight-login.json`:
+
+   ```json
+   {"host": "film.example.com", "team": "my-team", "aud": "the AUD tag"}
+   ```
+
+   `team` is the part before `.cloudflareaccess.com` in the address of your login page.
+3. **Make the tunnel:**
+
+   ```
+   cloudflared tunnel login
+   cloudflared tunnel create film
+   cloudflared tunnel route dns film film.example.com
+   ```
+
+   `create` prints the tunnel's ID and where its credentials file lies. Both go into `~/.cloudflared/config.yml`:
+
+   ```yaml
+   tunnel: TUNNEL-ID
+   credentials-file: /home/me/.cloudflared/TUNNEL-ID.json
+   ingress:
+     - hostname: film.example.com
+       service: http://127.0.0.1:8791
+     - service: http_status:404
+   ```
+
+   Don't set `httpHostHeader`: the site has to see its public name.
+4. **Start both,** each in its own terminal:
+
+   ```
+   cd site
+   GREENLIGHT_PRODUCTION=path/to/my-film GREENLIGHT_OUTSIDE=~/greenlight-login.json pnpm start
+   ```
+   ```
+   cloudflared tunnel run film
+   ```
+
+   The site prints both of its addresses. On this computer it still opens without a login, at http://127.0.0.1:8791.
+
+The site checks the login's token itself on every request from outside, so a tunnel without the login gets nothing but a refusal. For the same reason a quick tunnel (`trycloudflare.com`) does not work. Point the tunnel at `pnpm start`, never at the dev server. A password in place of the login, and all other settings: [the site's own page](site/README.md).
+
+## Work on Greenlight itself
+
+**The site.** The dev server shows each change as you save it. Try it on a copy of the small invented production, because the site writes into what it shows:
+
+```
+cd site
+pnpm install
+cp -r test/invented ../../try-film
+GREENLIGHT_PRODUCTION=../../try-film pnpm dev
+```
+
+It opens at http://127.0.0.1:8791 and needs no build. `GREENLIGHT_PORT=8792` gives it another port, so that it can stand beside a site that runs with `pnpm start`, also on the same production. A change in `src/` shows at once; a change in `server/` or `shared/` starts the server anew. The director's own program moves over only when nothing is in hand.
+
+**The command.** `pip install -e .` in the checkout, and `greenlight` runs from the files you edit.
+
+**The tests:**
+
+```
+python -m unittest discover -s tests
+cd site && pnpm test && pnpm build
+```
+
+In PowerShell a setting goes before the command: `$env:GREENLIGHT_PRODUCTION = 'path/to/my-film'; pnpm dev`.
+
+How the code is built: [the architecture](docs/architecture.md). How the site is built, and how to run it from a tested copy while you change it: [the site's own page](site/README.md).
+
 ## Where things are
 
 - `docs/arrangement/`: how the work is arranged, one page for each part of it
