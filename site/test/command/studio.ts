@@ -17,7 +17,7 @@ export function studio(world: Partial<World> = {}) {
   const call = async (...typed: string[]): Promise<Answer> => {
     const [out, err]: string[][] = [[], []];
     const code = await main(typed, {
-      now: () => new Date(NOW), env: {}, folder: root, run: () => null, say: (words = '') => out.push(words), warn: (words) => err.push(words), ...world,
+      now: () => new Date(NOW), env: {}, folder: root, run: () => null, pause: async () => {}, say: (words = '') => out.push(words), warn: (words) => err.push(words), ...world,
     });
     return { code, out: out.join('\n'), err: err.join('\n') };
   };

@@ -6,6 +6,8 @@ import type { Run } from './programs.ts';
 /** Everything outside of the program. A test hands in its own. */
 export interface World {
   now(): Date;
+  /** for a command that waits: count what was paused, for `now` may stand still */
+  pause(seconds: number): Promise<unknown>;
   env: Record<string, string | undefined>;
   /** where the caller stands */
   folder: string;
