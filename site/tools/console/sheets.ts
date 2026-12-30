@@ -11,7 +11,7 @@ export const [CORNER, ROOM] = [12, 10];
 export const KEY = 2 * CORNER + PERIOD;
 
 export const BLACK: Skin = { albedo: .022, rough: .50, cut: .30, shine: .045 };
-/** the keys are moulded a shade lighter than the desk */
+/** a knob is moulded a shade lighter than the desk */
 export const MOULD: Skin = { albedo: .1, rough: .46, cut: .25, shine: .075 };
 /** The pale one is drawn by shadow: its top stays well under white, so that only its rim comes near it. Its skin shows by its relief, its edges are polished by the tool. */
 export const PALE: Skin = { albedo: .46, rough: .55, cut: .17, shine: .16 };
@@ -46,7 +46,7 @@ export interface Sheet { name: string; /** the colour of the moulding itself, as
 export const GRAIN = .16;
 const foot = deep(KEY) * COS;
 const window = (depth: number, room = 0): Take['window'] => [-KEY / 2 - room, foot - KEY - room + (UP - topAt(depth)) * SIN, KEY + 2 * room, KEY + 2 * room];
-const key = (depth: number, skin: Skin): Take => ({ scene: skin === PALE ? { cap: cap(KEY, KEY, depth, 5), hole: hole(KEY, KEY, 6.2), grain: .85 * GRAIN } : { cap: cap(KEY, KEY, depth), hole: hole(KEY, KEY), grain: GRAIN }, seen: 'cap', skin, window: window(depth) });
+const key = (depth: number, skin: Skin): Take => ({ scene: { cap: cap(KEY, KEY, depth, 5), hole: hole(KEY, KEY, 6.2), grain: .85 * GRAIN }, seen: 'cap', skin, window: window(depth) });
 const well = (depth: number): Take => ({ scene: { cap: cap(KEY, KEY, depth), hole: hole(KEY, KEY), grain: GRAIN }, seen: 'plate', skin: BLACK, window: window(0, ROOM) });
 
 const [SLOT_ROOM, FLOOR] = [4, -2.6];
@@ -81,11 +81,9 @@ const caps = (name: string, skin: Skin, held = 1, tint?: number[], by = lamp): S
 ];
 /** the ground under a hole is seen into; round it, only what a key changes on the desk is drawn */
 export const SHEETS: Sheet[] = [
-  ...caps('key', MOULD),
   ...caps('pale', PALE, HELD, BONE, paleLamp),
   { name: 'well', takes: [well(1)], dot: ([l], [c], bare) => onGround(lamp(l), bare, c) },
   { name: 'cast', takes: [well(1), well(0)], dot: ([a, b], [c]) => [0, c * blackOver(lamp(a), Math.min(lamp(a), lamp(b)))] },
-  { name: 'well-film', takes: [well(1)], dot: ([l], [c], bare) => rims(l, bare, c) },
   { name: 'slot', takes: [slot], dot: ([l], [c], bare) => onGround(lamp(l), bare, c) },
   { name: 'slot-film', takes: [slot], dot: ([l], [c], bare) => rims(l, bare, c) },
   { name: 'knob', takes: [{ scene: knobScene, seen: 'cap', skin: MOULD, window: kw }, { scene: FLAT, seen: 'plate', skin: BLACK, window: kw }],

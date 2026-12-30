@@ -13,9 +13,9 @@ export const Dock = ({ pair, gauges, work, away, onNewest, stops, stopping, onSt
     <div className="dt-dock-row">
       {pair}
       <div className="dt-gauges">{gauges}</div>
-      <Act data-hold sign="down" className="dt-newest" title="To the newest message" disabled={!away} onClick={onNewest} />
+      <Act data-hold sign="down" className="dt-newest" title="Jump to latest" disabled={!away} onClick={onNewest} />
       {work}
-      <Act danger sign="stop" signSize={13} className="dt-stop" title="Stop the director. Its makers go on" busy={stopping} disabled={!stops || stopping} onClick={onStop} />
+      <Act danger sign="stop" signSize={13} className="dt-stop" title={'Stop\nDepartments keep working'} busy={stopping} disabled={!stops || stopping} onClick={onStop} />
     </div>
     {writing}
   </div></div>

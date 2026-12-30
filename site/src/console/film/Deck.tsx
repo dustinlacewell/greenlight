@@ -1,11 +1,11 @@
 /**
- * The keys of a film or a sound, in one bar beneath it: play; the fader of its time; the time; how loud; the whole screen.
+ * What moves a film or a sound, in one bar beneath it: play; the fader of its time; the time; how loud; the whole screen.
  * They stand on the desk and never on the picture; only on the whole screen they lie over its foot, and go when nothing moves.
  */
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { length } from '../../ui/format.ts';
+import { Act } from '../Act.tsx';
 import { Fader, type FaderHand } from '../Fader.tsx';
-import { Key } from '../Key.tsx';
 import { readyTo, seeker, setLoud, toggle } from './reel.ts';
 import { useFull } from './useFull.ts';
 import { useReel } from './useReel.ts';
@@ -31,11 +31,11 @@ export function Deck({ of, stage, seconds = 0 }: Props) {
   };
   const reel = useReel(of, (m) => { time.current?.move(m.currentTime, whole(m) || 1, readyTo(m)); say(m.currentTime, whole(m)); });
   const { full, turn } = useFull(stage);
-  // While it runs, the small keys on the picture are out of its way (film.css).
+  // While it runs, the small signs on the picture are out of its way (film.css).
   useEffect(() => { stage?.current?.toggleAttribute('data-runs', reel.playing); }, [stage, reel.playing]);
   const seek = useMemo(() => (of ? seeker(of) : undefined), [of]);
   const to = (second: number) => { seek?.(second); if (of) say(second, whole(of)); };
-  // The hand is on the film or on its keys: the keyboard serves it. A key or a fader keeps what is its own.
+  // The hand is on the film or on its bar: the keyboard serves it. A button or a fader keeps what is its own.
   useEffect(() => {
     const el = stage?.current;
     if (!el || !of) return;
@@ -52,16 +52,16 @@ export function Deck({ of, stage, seconds = 0 }: Props) {
     return () => el.removeEventListener('keydown', press);
   }, [of, stage, turn]);
   return (
-    <div className={`film-deck${stage ? '' : ' of-sound'}`} role="group" aria-label={stage ? 'The keys of the film' : 'The keys of the sound'}>
-      <Key className="film-play" sign={reel.playing ? 'pause' : 'play'} signSize={14} busy={reel.waits} aria-label={reel.playing ? 'Pause' : 'Play'} title={reel.playing ? 'Pause (Space)' : 'Play (Space)'} disabled={!of} onClick={() => of && toggle(of)} />
+    <div className={`film-deck${stage ? '' : ' of-sound'}`} role="group" aria-label={stage ? 'Film controls' : 'Sound controls'}>
+      <Act className="film-play" sign={reel.playing ? 'pause' : 'play'} signSize={17} busy={reel.waits} aria-label={reel.playing ? 'Pause' : 'Play'} title={reel.playing ? 'Pause (Space)' : 'Play (Space)'} disabled={!of} onClick={() => of && toggle(of)} />
       <Fader ref={time} label="Time" step={STEP} disabled={!of} words={(v) => length(v)} onMove={to}
         onHold={(held) => { if (!of) return; if (held) { ran.current = !of.paused && !of.ended; of.pause(); } else if (ran.current) void of.play().catch(() => {}); }} />
       <time ref={words}>{`${length(0)} / ${length(seconds)}`}</time>
       <span className="film-loud">
-        <Key sign={reel.quiet ? 'soundOff' : 'sound'} signSize={15} on={reel.quiet} dark aria-label="Quiet" title={reel.quiet ? 'With sound (M)' : 'Quiet (M)'} disabled={!of} onClick={() => of && setLoud(of, of.volume, !of.muted)} />
+        <Act sign={reel.quiet ? 'soundOff' : 'sound'} signSize={18} on={reel.quiet} aria-label="Mute" title={reel.quiet ? 'Unmute (M)' : 'Mute (M)'} disabled={!of} onClick={() => of && setLoud(of, of.volume, !of.muted)} />
         <Fader label="Loudness" step={.1} value={reel.loud} words={(v) => `${Math.round(v * 100)} %`} disabled={!of} onMove={(v) => of && setLoud(of, v)} />
       </span>
-      {stage && <Key sign="full" signSize={14} on={full} dark aria-label="Whole screen" title="Whole screen (F)" disabled={!of} onClick={turn} />}
+      {stage && <Act sign="full" signSize={17} on={full} aria-label="Full screen" title="Full screen (F)" disabled={!of} onClick={turn} />}
     </div>
   );
 }

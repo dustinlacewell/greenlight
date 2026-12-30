@@ -51,7 +51,7 @@ describe('the grid', () => {
     const now: Models = modelsWith(grid, { state: 'resting', size: { used: 412_000, model: 'm-large-2' } });
     const at = { ...now, models: now.models.map((m) => ({ ...m, holds: m.id === 'mid' ? 217_000 : 900_000 })), tooSmall: ['mid'] };
     expect([pairIn(at, LARGE), pairIn(at, { model: 'old' })]).toEqual([LARGE, { model: 'old' }]);
-    expect(pairIn(at, MID, 412_000)).toEqual({ no: "Mid 1 holds 217k, and the talk is 412k long. Make the director's memory shorter first" });
+    expect(pairIn(at, MID, 412_000)).toEqual({ no: 'Too small for this chat (needs 412k)' });
     for (const bad of [{ model: 'large' }, { model: 'large', effort: 'xhigh' }, { model: 'old', effort: 'low' }, { model: '--x', effort: 'low' }, {}, { model: ['large'], effort: 'low' }]) expect(pairIn(at, bad)).toHaveProperty('no');
     expect(pairIn({ ...at, models: [] }, LARGE)).toHaveProperty('no');
   });
@@ -154,7 +154,7 @@ describe('a choice', () => {
     const t = open(400);
     await resting(t);
     t.one.choose(MID);
-    await soon(() => expect(t.one.read().at(-1)?.words).toMatch(/was not changed: that model holds/));
+    await soon(() => expect(t.one.read().at(-1)?.words).toMatch(/was not changed: Too small for this chat/));
     expect(t.uses()).toEqual(['use mid xhigh', 'use large low']);
     await soon(() => expect([t.now().model, t.now().size?.model, pairFile(f.root).read()]).toEqual([undefined, 'large', {}]));
   });

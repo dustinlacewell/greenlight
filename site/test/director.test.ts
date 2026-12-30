@@ -68,7 +68,7 @@ describe('the talk', () => {
     one.say('Three', { id: id(3) });
     await soon(() => expect(play.last.sent.at(-1)).toMatch(/^Three\n\n\[The site: they wrote this while you work/));
     const told = (h: Heard) => { play.last.hear(h); return now().doing; };
-    expect([told({ is: 'does', id: 's1', tool: 'Bash', input: {} }), told({ is: 'thinks' }), told({ is: 'writes', tool: 'Write' }), told({ is: 'writes' })]).toEqual(['Runs a command', undefined, 'Writes a file', 'Writes to you']);
+    expect([told({ is: 'does', id: 's1', tool: 'Bash', input: {} }), told({ is: 'thinks' }), told({ is: 'writes', tool: 'Write' }), told({ is: 'writes' })]).toEqual(['Running a command', undefined, 'Writing a file', 'Writing']);
     expect(play.starts).toHaveLength(1);
     expect(one.read()).toHaveLength(3);
     one.end();
@@ -337,7 +337,7 @@ describe('at the door', () => {
     play.last.hear({ is: 'does', id: 'toolu_1', tool: 'Bash', input: { command: 'count the gulls' } });
     play.last.hear({ is: 'did', id: 'toolu_1', wrong: false, text: 'seven' });
     const { steps } = JSON.parse((await ask('events')).body.slice(6)) as News;
-    expect(steps).toMatchObject([{ id: 'toolu_1', after: id(1), words: 'Runs a command' }]);
+    expect(steps).toMatchObject([{ id: 'toolu_1', after: id(1), words: 'Running a command' }]);
     expect(JSON.stringify(steps)).not.toContain('gulls');
     expect(JSON.parse((await ask('earlier')).body).steps).toEqual(steps);
     const whole = await ask('steps/toolu_1');

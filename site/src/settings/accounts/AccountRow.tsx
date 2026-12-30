@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { Account, Waiting } from '../../../shared/accounts.ts';
 import { Bar } from '../../console/Bar.tsx';
 import { Lens } from '../../console/Cap.tsx';
-import { Key } from '../../console/Key.tsx';
+import { Act } from '../../console/Act.tsx';
 import { tipOf } from '../../console/tip/tip.ts';
 import { IconAct } from '../IconAct.tsx';
 import { DEED, deedOf, readingsOf, stateOf, type Deed } from './words.ts';
@@ -34,7 +34,7 @@ export function AccountRow({ account: a, going, onUse, onCancel, onOpen }: Props
       </div>
       <div className="account-use" ref={slot} tabIndex={-1}>
         {flat ? <p><Lens lit busy={deed === 'moving'} />{DEED[deed]}</p>
-          : <Key data-from={`key-${a.id}`} disabled={deed === 'gone' || (deed === 'use' && going?.step === 'moving')} aria-label={`${DEED[deed]}: ${a.name}`} onClick={DOES[deed]}>{DEED[deed]}</Key>}
+          : <Act filled data-from={`key-${a.id}`} disabled={deed === 'gone' || (deed === 'use' && going?.step === 'moving')} aria-label={`${DEED[deed]}: ${a.name}`} onClick={DOES[deed]}>{DEED[deed]}</Act>}
       </div>
       <IconAct sign="pencil" name="Rename or take off" className="account-open" data-from={`open-${a.id}`} aria-label={`Change ${a.name}`} onClick={() => onOpen(`open-${a.id}`)} />
     </li>

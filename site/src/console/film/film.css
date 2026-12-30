@@ -1,13 +1,13 @@
-/* A film with its keys: the picture, and under it the bar. */
+/* A film and what moves it: the picture, and under it the bar. */
 .film-stage { position: relative; min-width: 0; }
 .film-stage video { cursor: pointer; scroll-margin-bottom: 52px; }
 .film-deck { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto auto; align-items: center; gap: 10px; padding: 5px 2px 3px; color: var(--legend); }
 .film-deck.of-sound { grid-template-columns: auto minmax(60px, 1fr) auto auto; padding: 0; }
-.film-deck .key.key.key.key { width: 32px; }
+.film-deck > .act.act.act.act, .film-loud > .act.act.act.act { width: 32px; height: 32px; color: var(--dim); }
 .film-deck time { min-width: 80px; font-size: 12px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
 .film-loud { display: grid; grid-template-columns: auto 64px; gap: 8px; align-items: center; }
 .film-stage:fullscreen { display: grid; align-content: center; background: var(--well); }
-.film-stage:fullscreen .over-keys { display: none; }
+.film-stage:fullscreen .over-film { display: none; }
 .film-stage:fullscreen .film-deck { position: absolute; left: 50%; bottom: 20px; width: min(900px, 92vw); translate: -50% 0; padding: 8px 12px; border-radius: 7px; background: var(--grain), var(--slab); box-shadow: var(--lay); transition: opacity .3s; }
 .film-stage[data-idle]:fullscreen { cursor: none; }
 .film-stage[data-idle]:fullscreen .film-deck:not(:focus-within:has(:focus-visible)) { opacity: 0; }
@@ -18,17 +18,29 @@
   .film-loud .fader { display: none; }
   .film-deck { gap: 8px; padding-block: 5px 4px; }
   .film-deck time { min-width: 72px; }
-  .film-deck .key.key.key.key { width: 38px; }
+  .film-deck > .act.act.act.act, .film-loud > .act.act.act.act { width: 44px; height: 44px; }
 }
 
-/* A picture that is one large key: the whole face is pressed, and the small key on it goes down. */
-.key.key.key.key.is-worn { --d: inherit; position: absolute; left: 8px; bottom: 10px; pointer-events: none; }
-.key.is-worn .cap-words { font-variant-numeric: tabular-nums; }
-/* The small keys on a picture come with the hand; one that is on stays. */
-.over-keys { position: absolute; right: 8px; bottom: 10px; z-index: 2; display: grid; grid-auto-flow: column; gap: 1px; --key: 26px; }
-.over-keys .key { opacity: 0 !important; transition: opacity .12s; }
-:is(.film-stage:hover, .film-stage:has(:focus-visible)) .over-keys .key, .over-keys .key.is-on { opacity: 1 !important; }
-@media (hover: none), (pointer: coarse) { .over-keys { --key: 32px; } .film-stage:not([data-runs]) .over-keys .key { opacity: 1 !important; } }
-/* The sign itself is the lamp. */
-.key.key.key.key.sign-lit.is-on { color: var(--lamp); }
-.sign-lit.is-on .cap-face svg { fill: currentColor; filter: drop-shadow(0 0 3px var(--lamp)); }
+/* What stands on a picture is plain and white, without boxes; a soft fade at the foot of the picture keeps it readable on a bright one. */
+.on-film { position: relative; overflow: hidden; }
+.on-film::before { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: min(76px, 60%); background: var(--fade-foot); opacity: 0; transition: opacity .12s; pointer-events: none; }
+.on-film:has(.film-face, .over-film .is-on)::before { opacity: 1; }
+.film-face { position: absolute; z-index: 2; left: 13px; bottom: 0; display: flex; align-items: center; gap: 7px; height: 40px; color: var(--bright); font-size: 13.5px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; opacity: .86; transition: opacity .12s; pointer-events: none; }
+.film-face svg, .over-film svg { filter: var(--on-film); }
+.film-face span { filter: var(--on-film); }
+:is(button, a):is(:hover, :focus-visible) > .film-face { opacity: 1; }
+.over-film { position: absolute; z-index: 2; right: 5px; bottom: 4px; display: grid; grid-auto-flow: column; }
+.over-film .act.act.act.act { width: 32px; height: 32px; color: var(--bright); opacity: 0; transition: opacity .12s; }
+.over-film .act.act.act.act.is-on { color: var(--v-loved); opacity: 1; }
+.act.is-loved.is-on svg { fill: currentColor; }
+.act.act.act.act.is-loved.is-on { color: var(--v-loved); }
+/* They come with the hand and with the keyboard; under a finger they always stand, but not over a film that runs. */
+.film-stage:is(:hover, :has(:focus-visible)) .on-film::before { opacity: 1; }
+.film-stage:is(:hover, :has(:focus-visible)) .over-film .act.act.act.act:not(.is-on) { opacity: .82; }
+.film-stage .over-film .act.act.act.act:is(:hover, :focus-visible) { opacity: 1; }
+@media (hover: none), (pointer: coarse) {
+  .over-film .act.act.act.act { width: 44px; height: 44px; }
+  .film-face { height: 52px; }
+  .film-stage:not([data-runs]) .on-film::before { opacity: 1; }
+  .film-stage:not([data-runs]) .over-film .act.act.act.act:not(.is-on) { opacity: .9; }
+}

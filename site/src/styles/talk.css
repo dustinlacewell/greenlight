@@ -1,5 +1,5 @@
 /* The talk with the director. All of it is the table itself (ui/table), so the light of a film falls on what lies
-   around it. The talk scrolls in a shallow tray cut into it; the dock stands beneath. In both, one column. The keys, slots and lamps: console/console.css, console/film/film.css. */
+   around it. The talk scrolls in a shallow tray cut into it; the dock stands beneath. In both, one column. What is pressed, slots and lamps: console/console.css, console/film/film.css. */
 .dt-director-page { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; min-height: 0; }
 
 .dt-talk-region { position: relative; min-height: 0; margin: 6px 6px 0; border-radius: var(--r-body); background: var(--tray); box-shadow: var(--sunk); overflow: hidden; }
@@ -9,7 +9,7 @@
 .dt-talk-column { width: min(100%, 900px); margin: 0 auto; padding-inline: var(--s4); }
 /* A short talk stands at the foot, beside the box. */
 .dt-talk-column { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-block: 20px 16px; }
-.key.key.key.key.dt-talk-older { align-self: center; margin-bottom: var(--s3); }
+.act.dt-talk-older { align-self: center; margin-bottom: var(--s3); }
 .dt-talk-day { margin: 18px 0 var(--s2); font-size: 12px; font-weight: 600; color: var(--dim); text-align: center; }
 .dt-talk-day:first-child { margin-top: 0; }
 .dt-talk-note { max-width: 72ch; margin: var(--s2) auto; font-size: var(--t2); line-height: 1.35; color: var(--dim); text-align: center; overflow-wrap: anywhere; }
@@ -21,31 +21,51 @@
 .dt-talk-busy { align-self: flex-start; display: flex; align-items: center; gap: var(--s2); max-width: 100%; min-height: 20px; margin: var(--s3) 0 0; padding: 0 2px; font-size: var(--t2); color: var(--dim); }
 .dt-talk-busy span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* What it did between two messages: a line pressed into the tray, and the list in the same hollow. It is lower than any message. */
-.dt-steps { align-self: stretch; max-width: min(94%, 70ch); margin-top: 8px; border-radius: var(--r-in); font-size: 14.5px; color: var(--dim); }
-.dt-steps > * { font-size: var(--t2); }
+.dt-steps { container: steps / inline-size; box-sizing: border-box; align-self: stretch; flex: none; margin-top: 8px; border-radius: var(--r-in); font-size: var(--t2); color: var(--dim); }
 .dt-steps:first-child { margin-top: 0; }
-.dt-steps:has(> [aria-expanded=true]) { background: var(--hole); box-shadow: var(--sunk); }
+.dt-steps.is-open { background: var(--hole); box-shadow: var(--sunk); }
 .dt-steps button { box-sizing: border-box; min-height: 0; border: 0; border-radius: var(--r-in); background: none; color: inherit; font-size: var(--t2); font-weight: 400; text-align: left; white-space: nowrap; }
 .dt-steps button:focus-visible { outline: 1.5px solid var(--press); outline-offset: -1.5px; }
-.dt-steps .dt-steps-line { display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, auto); grid-auto-columns: auto; justify-content: start; align-items: center; gap: var(--s2); width: 100%; height: 24px; padding: 0 9px; line-height: 24px; }
-.dt-steps.is-live .dt-steps-line { grid-template-columns: auto minmax(0, auto); padding-left: 2px; }
-.dt-steps.is-live:has(> [aria-expanded=true]) .dt-steps-line { padding-left: 9px; }
 .dt-steps button:hover:not(:disabled) { background: none; color: var(--text); }
-.dt-steps-line > span, .dt-step > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.dt-steps b { font-weight: 600; color: var(--legend-red); }
-.dt-steps small { font-size: inherit; color: var(--faint); font-variant-numeric: tabular-nums; }
-.dt-steps-line > i:last-child { width: 5px; height: 5px; margin: 0 3px 3px 2px; border: solid; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
-.dt-steps-line[aria-expanded=true] > i:last-child { margin-bottom: -3px; rotate: 225deg; }
-.dt-steps ol { max-height: 320px; margin: 0; padding: 0 4px 5px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.dt-steps .dt-steps-line { display: flex; align-items: center; gap: 12px; width: 100%; height: 28px; padding: 0 9px 0 6px; }
+.dt-counts { display: flex; flex: none; gap: 12px; }
+.dt-counts:empty { display: none; }
+.dt-counts > span { display: flex; align-items: center; gap: 5px; }
+.dt-counts .count { width: auto; min-width: 8px; }
+.dt-steps .is-wrong { color: var(--legend-red); }
+.dt-steps-now, .dt-step > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dt-steps-line > .spinner { margin-right: -4px; }
+.dt-steps time { color: var(--faint); font-variant-numeric: tabular-nums; }
+.dt-steps-open { flex: none; width: 5px; height: 5px; margin: -3px 3px 0 -2px; border: solid; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+[aria-expanded=true] > .dt-steps-open { margin-top: 3px; rotate: 225deg; }
+.dt-steps ol { margin: 0; padding: 0 4px 5px; list-style: none; }
+.dt-steps li { color: var(--dim); }
 .dt-steps li + li { box-shadow: 0 -1px 0 var(--line); }
-.dt-steps .dt-step { display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; align-items: center; gap: 8px; width: 100%; height: 26px; padding: 0 6px 0 5px; color: var(--text); }
+.dt-steps .dt-step { display: grid; grid-template-columns: 16px minmax(0, 1fr) fit-content(45%) 44px; align-items: center; gap: 9px; width: 100%; height: 28px; padding: 0 6px 0 3px; color: var(--text); }
 .dt-steps .dt-step:hover:not(:disabled) { background: var(--high); }
-.dt-step > :is(svg, .spinner) { justify-self: center; color: var(--dim); }
-.is-wrong .dt-step > svg { color: var(--legend-red); }
-.dt-step time { min-width: 44px; color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
-.dt-step-whole { margin: 0; padding: 1px 6px 8px 29px; }
-.dt-step-whole :is(h4, p) { margin: 5px 0 3px; font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--faint); }
-.dt-step-whole pre { max-height: 220px; margin: 0; padding: 7px 9px; overflow: auto; border-radius: 4px; background: var(--groove); font: 12px/1.5 Consolas, ui-monospace, monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; overscroll-behavior: contain; }
+.dt-step strong { font-weight: 600; color: var(--bright); }
+.dt-step-sign { display: grid; place-items: center; height: 100%; color: var(--dim); }
+.is-wrong > .dt-step > .dt-step-sign { color: var(--legend-red); }
+.dt-step > :is(b, small) { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: inherit; font-weight: 400; color: var(--faint); }
+.dt-step > b { color: var(--legend-red); }
+.dt-step time { text-align: right; }
+.dt-step-none { margin: 0; padding: 2px 6px 9px 28px; color: var(--faint); }
+/* What was asked and what came back: beside one another where there is room, and never a scrollbar of their own. */
+.dt-step-whole { display: grid; gap: 6px; padding: 1px 6px 9px 28px; }
+.dt-part { min-width: 0; padding: 7px 10px 8px; border-radius: 4px; background: var(--groove); }
+.dt-part :is(h4, p) { margin: 0 0 3px; font-size: 12px; font-weight: 400; line-height: 18px; color: var(--faint); }
+.dt-part.is-wrong h4 { color: var(--legend-red); }
+.dt-part pre { margin: 0; font: 12px/18px Consolas, ui-monospace, monospace; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.dt-steps .dt-part-more.dt-part-more.dt-part-more.dt-part-more { width: 100%; height: 28px; margin: 4px 0; padding: 0; border-radius: 4px; background: var(--touch); color: var(--dim); font-size: 12px; text-align: center; }
+.dt-steps .dt-part-more.dt-part-more.dt-part-more.dt-part-more:hover { color: var(--text); }
+@container steps (min-width: 640px) {
+  .dt-step-whole.is-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* On the right of what was asked it needs no name. */
+  .dt-part.is-output h4 { display: none; }
+}
+/* While it works a narrow box has one count for all, so that there is room for what goes on. */
+.dt-counts.is-all { display: none; }
+@container steps (max-width: 479px) { .is-live > .dt-counts { display: none; } .is-live > .dt-counts.is-all { display: flex; } }
 .dt-talk-empty { max-width: 52ch; margin: auto; text-align: center; }
 .dt-talk-empty h1 { font-size: var(--t4); }
 .dt-talk-empty p { margin: var(--s2) 0 0; color: var(--dim); }
@@ -55,13 +75,13 @@
 .dt-msg.mine { align-self: flex-end; justify-items: end; width: min(76%, 60ch); }
 .dt-msg.dt-goes-on { margin-top: 5px; }
 .dt-talk-day + .dt-msg { margin-top: 0; }
-/* The words, and beside them the key that quotes them. */
-.dt-bubble-line { display: grid; grid-template-columns: minmax(0, auto) 28px; gap: 6px; align-items: end; max-width: min(94%, 76ch); }
-.mine .dt-bubble-line { grid-template-columns: 28px minmax(0, auto); max-width: 100%; }
+/* The words, and beside them the sign that quotes them. */
+.dt-bubble-line { display: grid; grid-template-columns: minmax(0, auto) 32px; gap: 3px; align-items: end; max-width: min(94%, 76ch); }
+.mine .dt-bubble-line { grid-template-columns: 32px minmax(0, auto); max-width: 100%; }
 .mine .dt-bubble-line .dt-reply { grid-area: 1 / 1; }
-.key.key.key.key.dt-reply { opacity: 0; transition: opacity .12s; margin-bottom: 3px; }
-.dt-msg:is(:hover, :focus-within) .key.key.key.key.dt-reply { opacity: 1; }
-@media (hover: none) { .key.key.key.key.dt-reply { opacity: .55; } }
+.act.act.act.act.dt-reply { width: 32px; height: 32px; opacity: 0; transition: opacity .12s, color .1s; }
+.dt-msg:is(:hover, :focus-within) .act.act.act.act.dt-reply { opacity: 1; }
+@media (hover: none) { .act.act.act.act.dt-reply { opacity: 1; } }
 .dt-quoted { display: block; width: 100%; min-width: 0; padding: 0 0 0 9px; border: 0; border-left: 2px solid var(--press); border-radius: 0; background: none; font-size: var(--t2); font-weight: 400; line-height: 1.4; color: var(--dim); text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
 .dt-quoted.dt-quoted:hover:not(:disabled) { background: none; color: var(--text); }
 .dt-quoted.dt-quoted:disabled { opacity: 1; cursor: default; }
@@ -95,7 +115,7 @@ a.dt-point:hover { color: var(--press); }
 .dt-strip-room { flex: none; height: var(--strip, 0px); }
 .dt-trouble { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: center; padding: 6px 6px 8px 11px; border-radius: var(--r-in); box-shadow: inset 2px 0 0 var(--needs), inset 0 1px 0 var(--lip), 0 1px 1px var(--well); background: var(--raised); font-size: 14px; }
 .dt-trouble p { margin: 0; }
-/* What waits for them: a plate with an amber edge; the lamp in Yes has the same colour. */
+/* What waits for them: a plate with an amber edge. */
 .dt-asked { padding: 9px 11px 11px; border-radius: var(--r-body); box-shadow: 0 0 0 1px var(--needs), 0 0 16px -6px var(--needs), 0 1px 1px var(--well); background: var(--raised); }
 .dt-asked h2 { margin: 0; font-size: var(--t3); line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
 .dt-asked h2 small { margin-left: var(--s2); font-weight: 400; font-size: var(--t2); color: var(--dim); }
@@ -108,9 +128,9 @@ a.dt-point:hover { color: var(--press); }
 .dt-exactly small { font-size: var(--t2); color: var(--dim); }
 .dt-exactly pre { max-height: 32vh; margin: 0; padding: 0 10px 10px; overflow: auto; font: var(--t2)/1.45 Consolas, ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .dt-asked-foot { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; justify-items: end; gap: 6px; margin-top: 9px; }
-.dt-asked-foot .key.key.key.key:not(.dt-for-good) { grid-row: 1; width: 100%; }
-.dt-asked-foot .key:nth-last-child(2) { grid-column: 2; }
-.dt-asked-foot .key.dt-says-yes { grid-column: 3; --lamp: var(--needs); }
+.dt-asked-foot .act.act.act.act.is-filled:not(.dt-for-good) { grid-row: 1; width: 100%; }
+.dt-asked-foot .act:nth-last-child(2) { grid-column: 2; }
+.dt-asked-foot .act.dt-says-yes { grid-column: 3; }
 .dt-asked-foot .dt-for-good { grid-area: 1 / 1; max-width: 100%; margin-right: 6px; }
 .dt-asked-wrong { margin: var(--s1) 0 0; font-size: var(--t2); }
 
@@ -119,7 +139,6 @@ a.dt-point:hover { color: var(--press); }
 .dt-size p b { color: var(--text); }
 .dt-size h3 { margin: 10px 0 6px; font-weight: 600; color: var(--text); }
 .dt-size .dt-size-now { margin-top: 11px; min-height: 1.35em; }
-.dt-size .key.key.key.key { min-width: 0; }
 .dt-size-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 13px; font-size: var(--t2); color: var(--dim); }
 
 /* What goes with the next message, in the strip: what it answers, what it points at, its pictures. */
@@ -127,7 +146,6 @@ a.dt-point:hover { color: var(--press); }
 .dt-goes-with:empty { display: none; }
 .dt-goes-with .pics-with { padding: 2px 0; }
 .dt-goes-with .pics > li { width: 96px; height: 62px; border-radius: var(--r-in); }
-.dt-goes-with .pics.pics > li .key { position: absolute; inset: 3px 3px auto auto; display: inline-block; width: 26px; min-width: 26px; height: 24px; min-height: 0; padding: 0; }
 .dt-point-chip, .dt-quote-chip { display: grid; grid-template-columns: auto minmax(0, auto) auto; justify-content: start; align-items: center; gap: var(--s2); padding: 0 4px; color: var(--dim); }
 .dt-quote-chip { grid-template-columns: auto minmax(0, 1fr) auto; }
 .dt-point-chip .dt-point { color: var(--text); }
@@ -150,7 +168,7 @@ a.dt-point:hover { color: var(--press); }
 .dt-point-none { padding: var(--s3); color: var(--dim); }
 .dt-point-shot { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--s2); min-width: 0; min-height: 0; padding: 0 11px 11px; }
 p.dt-point-shot { place-content: center; margin: 0; }
-.key.key.key.key.dt-point-back { display: none; justify-self: start; }
+.act.act.act.act.is-filled.dt-point-back { display: none; justify-self: start; }
 .dt-point-screen { grid-row: 2; display: grid; place-items: center; min-height: 0; border-radius: 4px; overflow: hidden; }
 .dt-point-screen > .thumb, .dt-point-screen > .film-stage { width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; }
 .dt-point-screen > .film-stage:not(:fullscreen) { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
@@ -166,19 +184,19 @@ p.dt-point-shot { place-content: center; margin: 0; }
   .place-phone > main:has(> .dt-director-page) { padding: 0; }
   .dt-talk-column { padding-inline: 9px; padding-block: 16px 10px; }
   .dt-talk-region { margin: 0 4px; }
-  .dt-steps { max-width: 100%; }
-  .dt-steps .dt-steps-line { height: 36px; line-height: 36px; }
+  .dt-steps .dt-steps-line { height: 40px; }
   .dt-steps .dt-step { height: 40px; }
-  .dt-step-whole { padding-left: 8px; }
-  .dt-bubble-line { max-width: 100%; grid-template-columns: minmax(0, auto) 32px; }
-  .mine .dt-bubble-line { grid-template-columns: 32px minmax(0, auto); }
+  .dt-step-whole { padding-inline: 3px; }
+  .dt-steps .dt-part-more.dt-part-more.dt-part-more.dt-part-more { height: 40px; }
+  .dt-bubble-line { max-width: 100%; grid-template-columns: minmax(0, auto) 44px; }
+  .mine .dt-bubble-line { grid-template-columns: 44px minmax(0, auto); }
   .dt-bubble { font-size: 15px; }
-  .key.key.key.key.dt-reply { height: 32px; min-width: 32px; }
+  .act.act.act.act.dt-reply { width: 44px; height: 44px; }
   .dt-msg.mine { width: 92%; }
   .dt-asked-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .dt-asked-foot .key:nth-last-child(2) { grid-column: 1; }
-  .dt-asked-foot .key.dt-says-yes { grid-column: 2; }
-  .dt-asked-foot .key.key.key.key.dt-for-good { grid-area: 2 / 1 / 3 / 3; width: 100%; margin: 0; }
+  .dt-asked-foot .act:nth-last-child(2) { grid-column: 1; }
+  .dt-asked-foot .act.dt-says-yes { grid-column: 2; }
+  .dt-asked-foot .act.act.act.act.is-filled.dt-for-good { grid-area: 2 / 1 / 3 / 3; width: 100%; margin: 0; }
   .dt-not-sent { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .dt-not-sent span:first-child { grid-column: 1 / -1; }
   .dt-point-at { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
@@ -186,6 +204,6 @@ p.dt-point-shot { place-content: center; margin: 0; }
   .dt-point-list { padding: 0 9px 9px; }
   .dt-point-list li button { min-height: 52px; }
   .dt-point-at.has-shot .dt-point-list, .dt-point-at:not(.has-shot) .dt-point-shot { display: none; }
-  .key.key.key.key.dt-point-back { display: inline-block; }
+  .act.act.act.act.is-filled.dt-point-back { display: inline-flex; }
   .dt-point-foot { grid-auto-flow: row; justify-content: stretch; }
 }

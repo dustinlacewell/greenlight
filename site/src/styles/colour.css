@@ -33,6 +33,7 @@
   /* behind and over pictures */
   --well: #000000; --shade: #000000b0; --shade-deep: #000000d8; --shade-thin: #00000060; --veil: #ffffff33; --hatch: #ffffff08;
   /* the film on its line: where the pointer or the open shot is, and words on that; a shot whose colour is not known yet; the marks of the ruler */
+  --fade-foot: linear-gradient(transparent, #00000073 45%, #000000d0); --on-film: drop-shadow(0 0 2px #000000b0);
   --here: #ffd27a; --on-here: #1c1300; --toneless: #8a8f9c; --mark-low: #4a4845; --mark-high: #8b877f;
   /* its hairlines, the lit edge of a picture, the knob of a slider, the frame on the small map */
   --hair: #ffffff1c; --rim: inset 0 1px 0 #ffffff24, inset 0 0 0 1px #ffffff0f; --knob: #d8d5ce; --lens: #ffffffc0;
@@ -43,7 +44,7 @@
   --lamp: #ffe3b5; --legend: #d9d6cf; --legend-bone: #1b1916; --legend-red: #f0908a; --cut-dark: #000000d0; --cut-lit: #ffffff24; --cut-bone: #ffffff70;
   /* a shallow tray in the table: what light lies on the table is still seen in it; a lamp that is out; the groove of a fader, and how far its film has come; a slab that lies on the desk, and the words on the film */
   /* what a key is of, under the seams of its picture */
-  --cap: #282828; --cap-front: #181818; --bone: #a5a09a; --bone-front: #423d35; --bone-fall: linear-gradient(#ffffff1f, transparent 38%, #0000002e);
+  --bone: #a5a09a; --bone-front: #423d35; --bone-fall: linear-gradient(#ffffff1f, transparent 38%, #0000002e);
   /* one milled body: its ground, its one rim of light and what it throws on the desk; a hole drilled into it, and the lamp of the one that is chosen */
   --body: linear-gradient(#222224, #1b1b1d); --body-edge: inset 0 1px 0 #ffffff26, inset 0 0 0 1px #ffffff0a, inset 0 -1px 0 #0008, 0 0 0 1px #000, 0 2px 3px #0009, 0 16px 28px -14px #000;
   --pace-on: #55b583; --pace-under: #ffc670; --pace-over: #ee5a50;

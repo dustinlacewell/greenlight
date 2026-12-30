@@ -47,12 +47,12 @@ export function rowsOf(said: Said[], open: Set<string> = new Set()): Row[] {
   return rows;
 }
 
-/** "9 questions, you said yes to all" */
+/** "9 questions, all approved" */
 export function answersWords(list: Answered[]): string {
   const [yes, no] = [true, false].map((v) => list.filter((q) => q.answer?.yes === v).length);
   const none = list.length - yes - no;
-  if (yes === list.length) return `${list.length} questions, you said yes to all`;
-  return `${list.length} questions: ${[yes && `${yes} yes`, no && `${no} no`, none && `${none} not answered`].filter(Boolean).join(', ')}`;
+  if (yes === list.length) return `${list.length} questions, all approved`;
+  return `${list.length} questions: ${[yes && `${yes} approved`, no && `${no} denied`, none && `${none} unanswered`].filter(Boolean).join(', ')}`;
 }
 
 /** What comes from the server joins what is here already: each message once, in its order. */
@@ -73,22 +73,25 @@ export const busy = (standing?: Standing): standing is Standing => standing?.sta
 
 /** What it does now, or why it does nothing. */
 export function nowWords({ state, doing, asked, atWork, trouble }: Standing): string {
-  if (asked.length) return 'Waits for your answer';
+  if (asked.length) return 'Waiting for your answer';
   if (state === 'working') return doing ?? 'Thinking';
-  if (atWork.some((t) => t.maker)) return 'Waits for its makers. You can write';
+  const agents = atWork.filter((t) => t.maker).length;
+  if (agents) return `Waiting for ${agents} ${agents === 1 ? 'agent' : 'agents'}`;
   if (state === 'asleep' && trouble) return 'Not running';
-  return state === 'asleep' ? 'Asleep. It wakes when you write' : 'Ready';
+  return state === 'asleep' ? 'Asleep' : 'Ready';
 }
+/** What goes on this moment has three dots after it. */
+export const live = (words: string): string => (words.endsWith('…') || words === 'Ready' || words === 'Asleep' || words === 'Not running' ? words : `${words}…`);
 /** An error without a name is no end while something goes on: a request is sent again by itself, and a maker that comes back wakes the director. */
 export function troubleShown({ trouble, state, atWork }: Standing): Trouble | undefined {
   if (trouble?.kind !== 'other') return trouble;
   if (state === 'working') return undefined;
-  return atWork.some((t) => t.maker) ? { kind: 'other', words: 'One step of the director failed. Its makers work on, and it goes on when one of them comes back or when you write.' } : trouble;
+  return atWork.some((t) => t.maker) ? { kind: 'other', words: 'A step failed. The departments are still at work.' } : trouble;
 }
-/** "2 makers and 1 program at work" */
+/** "2 agents, 1 program running" */
 export function workWords(atWork: Standing['atWork']): string {
   const makers = atWork.filter((t) => t.maker).length;
   const programs = atWork.length - makers;
   const count = (n: number, what: string) => (n ? `${n} ${what}${n === 1 ? '' : 's'}` : '');
-  return `${[count(makers, 'maker'), count(programs, 'program')].filter(Boolean).join(' and ')} at work`;
+  return `${[count(makers, 'agent'), count(programs, 'program')].filter(Boolean).join(', ')} running`;
 }

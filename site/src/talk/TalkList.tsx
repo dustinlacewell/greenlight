@@ -2,7 +2,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { Point, Said, Standing } from '../../shared/director.ts';
 import { replyIn, type Quote } from '../../shared/reply.ts';
-import { Key } from '../console/Key.tsx';
+import { Act } from '../console/Act.tsx';
 import { Mosaic } from './films/Mosaic.tsx';
 import { useRow } from '../things/along.ts';
 import { useHere } from '../things/here.tsx';
@@ -14,12 +14,13 @@ import { Markdown } from '../ui/Markdown.tsx';
 import { Spinner } from '../ui/Spinner.tsx';
 import type { Step } from '../../shared/steps.ts';
 import { goesOn, withSteps, type Shown } from './steps/between.ts';
+import { CrewContext, useCrew } from './steps/crew.ts';
 import { StepBox } from './steps/StepBox.tsx';
 import { Typed } from './Typed.tsx';
 import type { Outgoing } from '../director/outbox.ts';
 import { shownIn } from '../director/parts.ts';
 import { Quoted, ReplyButton } from './Reply.tsx';
-import { answersWords, busy, nowWords, rowsOf, type Answered, type Row } from '../director/rows.ts';
+import { answersWords, busy, live, nowWords, rowsOf, type Answered, type Row } from '../director/rows.ts';
 import { useFoot } from '../director/useFoot.ts';
 
 /** so many questions in a row stand open */
@@ -63,7 +64,7 @@ function Words({ row, onReply, onOpen }: { row: Extract<Row, { is: 'words' }> } 
   );
 }
 function Question({ one, answer }: Answered) {
-  return <p id={one.id} className="dt-talk-note">{one.words}. <b>{answer ? `You said: ${answer.words}` : 'Not answered'}</b></p>;
+  return <p id={one.id} className="dt-talk-note">{one.words}. <b>{answer ? answer.words : 'Unanswered'}</b></p>;
 }
 /** Many in a row are one line: a day of work has many, and the talk is what was said. */
 function Questions({ list }: { list: Answered[] }) {
@@ -89,14 +90,14 @@ function Sending({ one, onAgain, onDrop }: { one: Outgoing; onAgain: () => void;
         {!!one.pictures?.length && <p className="typed">{one.pictures.length === 1 ? '1 picture' : `${one.pictures.length} pictures`}</p>}
       </div>
       {one.wrong
-        ? <div className="dt-not-sent" role="alert"><span>Not sent. {one.wrong}</span><Key onClick={onAgain}>Send again</Key><Key kind="danger" onClick={onDrop}>Throw away</Key></div>
-        : <time className="dt-msg-time">On its way</time>}
+        ? <div className="dt-not-sent" role="alert"><span>Not sent. {one.wrong}</span><Act filled onClick={onAgain}>Retry</Act><Act filled danger onClick={onDrop}>Discard</Act></div>
+        : <time className="dt-msg-time">Sending…</time>}
     </article>
   );
 }
 
 /** Where its next words will come. It changes all the time, so nobody is read each change aloud. */
-const Busy = ({ standing }: { standing: Standing }) => <p className="dt-talk-busy" aria-live="off"><Spinner /><span>{nowWords(standing)}</span></p>;
+const Busy = ({ standing }: { standing: Standing }) => <p className="dt-talk-busy" aria-live="off"><Spinner /><span>{live(nowWords(standing))}</span></p>;
 
 interface Props { /** the message one was sent to, and what is done when it is reached: only once, the next time the talk begins at its foot */ named: string; onNamed: () => void; said: Said[]; steps: Step[]; earlier: boolean; standing?: Standing; /** the site does not answer: nobody knows what it does now */ lost: boolean; sending: Outgoing[]; onOlder: () => Promise<void>; onReply: (quote: Quote) => void; onAgain: (one: Outgoing) => void; onDrop: (one: Outgoing) => void; /** whether the newest is out of sight, and the way there */ onAway: (away: boolean, toFoot: () => void) => void }
 
@@ -108,6 +109,7 @@ export function TalkList({ named, onNamed, said, steps, earlier, standing, lost,
   const open = standing?.asked.map((a) => a.id).join(' ') ?? '';
   const rows = useMemo(() => rowsOf(said, new Set(open.split(' '))), [said, open]);
   const shown = useMemo<Shown[]>(() => withSteps(said, rows, steps, earlier), [said, rows, steps, earlier]);
+  const crew = useCrew(steps);
   const live = sending.length ? undefined : goesOn(shown, !lost && busy(standing));
   // A message to go to: named in the address, or quoted in a reply. An old one is fetched first.
   const [wanted, setWanted] = useState(named);
@@ -128,15 +130,15 @@ export function TalkList({ named, onNamed, said, steps, earlier, standing, lost,
     <div className="dt-talk-region" data-help="All that you and the director said to each other. It stays, also when the site is started again.">
       <div className="dt-talk-scroll" ref={box} tabIndex={0} aria-label="The talk">
         <div className="dt-talk-column" ref={inner} role="log">
-          {earlier && <Key className="dt-talk-older" onClick={() => void holding(onOlder)}>Show earlier messages</Key>}
+          {earlier && <Act filled className="dt-talk-older" onClick={() => void holding(onOlder)}>Load earlier messages</Act>}
           {standing && !shown.length && !sending.length && (
             <div className="dt-talk-empty">
               <h1>Talk with your director</h1>
-              <p>The director leads the work on this film and hands it to makers. Ask what stands, say what you want, or show a picture.</p>
+              <p>The director leads the work on this film and hands it to the departments. Ask what stands, say what you want, or show a picture.</p>
             </div>
           )}
           {shown.map((row) => (row.is === 'steps'
-            ? <StepBox key={row.key} steps={row.steps} now={row === live ? nowWords(standing!) : undefined} onOpen={letGo} />
+            ? <CrewContext key={row.key} value={crew}><StepBox steps={row.steps} now={row === live ? nowWords(standing!) : undefined} onOpen={letGo} /></CrewContext>
             : <One key={row.key} row={row} onReply={onReply} onOpen={setWanted} />))}
           {sending.map((one) => <Sending key={one.id} one={one} onAgain={() => onAgain(one)} onDrop={() => onDrop(one)} />)}
           {!live && !lost && busy(standing) && <Busy standing={standing} />}

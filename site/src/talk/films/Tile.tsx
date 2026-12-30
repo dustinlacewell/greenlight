@@ -1,12 +1,11 @@
-/** One picture or film of a mosaic: the small keys on it, its words beneath, and while it plays its bar of keys. */
+/** One picture or film of a mosaic: the small signs on it, its words beneath, and while it plays its bar. */
 import { useRef, useState } from 'react';
 import type { FilmInfo } from '../../../shared/types.ts';
 import type { Shown } from '../../../shared/embeds.ts';
 import { thumbUrl } from '../../api.ts';
 import { useFacts } from '../../deck/useFacts.ts';
-import { Cap } from '../../console/Cap.tsx';
 import { Deck } from '../../console/film/Deck.tsx';
-import { FaceKey } from '../../console/FaceKey.tsx';
+import { Icon } from '../../deck/icons.tsx';
 import { toggle } from '../../console/film/reel.ts';
 import { useShowing } from '../../shot/away.ts';
 import { kindOfPath } from '../../shot/kind.ts';
@@ -18,7 +17,7 @@ import { open } from '../../things/open.ts';
 import { OpenLink } from '../../things/OpenLink.tsx';
 import { fileThing } from '../../things/thing.ts';
 import { length } from '../../ui/format.ts';
-import { OverKeys } from './OverKeys.tsx';
+import { OverFilm } from './OverFilm.tsx';
 import { learnShape } from '../../mosaic/shapes.ts';
 
 interface Props { one: Shown; name?: string; shape: number; /** as wide as it stands, in px */ width: number; playing: boolean; onPlay: () => void; onShape: () => void; onGone: () => void }
@@ -44,15 +43,16 @@ export function Tile({ one, name, shape, width, playing, onPlay, onShape, onGone
     <img src={stillOf(one, width)} alt={caption ?? spoken} loading="lazy" decoding="async" onError={onGone}
       onLoad={(e) => { if (learnShape(file, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)) onShape(); }} />
   );
+  const long = <span className="film-face"><Icon name="play" size={16} />{facts && <span>{length(facts.seconds)}</span>}</span>;
   const large = () => { const second = secondOn(file) ?? at; quietOthers(); open(fileThing(file, { at: second, name: called })); };
   return (
     <figure className={`dt-mosaic-tile${playing ? ' is-playing' : ''}`}>
       <div className="film-stage" ref={stage}>
-        <div className="dt-mosaic-screen" style={{ aspectRatio: shape }} onClick={(e) => { if (reel && e.target === reel) toggle(reel); }}>
+        <div className="dt-mosaic-screen on-film" style={{ aspectRatio: shape }} onClick={(e) => { if (reel && e.target === reel) toggle(reel); }}>
           {playing ? <Playing className="dt-mosaic-video" file={file} start={at} poster={stillOf(one, width)} onGone={onGone} onReel={setReel} />
-            : film && here ? <FaceKey className="dt-mosaic-face" aria-label={`Play ${spoken}`} onClick={onPlay} over={still} sign="play" signSize={13}>{facts && length(facts.seconds)}</FaceKey>
-              : <OpenLink className="dt-mosaic-face" thing={thing} aria-label={`Open ${spoken} large`}>{still}{film && <span className="key is-worn"><Cap sign="play" signSize={13}>{facts && length(facts.seconds)}</Cap></span>}</OpenLink>}
-          <OverKeys file={file} name={spoken} onLarge={film && here ? large : undefined} />
+            : film && here ? <button type="button" className="dt-mosaic-face" aria-label={`Play ${spoken}`} onClick={onPlay}>{still}{long}</button>
+              : <OpenLink className="dt-mosaic-face" thing={thing} aria-label={`Open ${spoken} large`}>{still}{film && long}</OpenLink>}
+          <OverFilm file={file} name={spoken} onLarge={film && here ? large : undefined} />
         </div>
         {playing && <Deck of={reel} stage={stage} seconds={facts?.seconds} />}
       </div>

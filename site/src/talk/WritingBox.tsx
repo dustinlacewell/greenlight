@@ -46,22 +46,22 @@ export function WritingBox({ from, quote, onUnquote, strip, onSend }: Props) {
   const goesWith = (
     <>
       {quote && <div className="dt-quote-chip"><Icon name="reply" size={16} /><Quoted quote={quote} />
-        <Act sign="no" signSize={14} aria-label="Do not reply to it" title="Take it off" onClick={onUnquote} /></div>}
+        <Act sign="no" signSize={14} title="Remove quote" onClick={onUnquote} /></div>}
       {on && <div className="dt-point-chip"><Icon name="film" size={16} /><span className="dt-point"><PointWords on={on} /></span>
-        <Act sign="no" signSize={14} aria-label="Do not point at it" title="Take it off" onClick={() => point(undefined)} /></div>}
-      <PictureRow pics={pics} keys />
+        <Act sign="no" signSize={14} title="Remove" onClick={() => point(undefined)} /></div>}
+      <PictureRow pics={pics} />
     </>
   );
   return (
-    <div className="dt-well" {...usePutIn(pics, true)} data-help="Write to the director. Put a picture in by pasting or dropping it. Point at a shot, or at one second of a film.">
+    <div className="dt-well" {...usePutIn(pics, true)} data-help="Message the director. Put a picture in by pasting or dropping it. Point at a shot, or at one second of a film.">
       {strip && createPortal(goesWith, strip)}
       <div className="dt-put">
         <Act sign="shotOn" signSize={18} title="Point at a shot or a film" onClick={() => setChoosing(true)} />
         <PictureButton pics={pics} keys />
       </div>
-      <textarea ref={field} data-kept value={words} placeholder="Write to the director" aria-label="Write to the director" onChange={(e) => setWords(e.target.value)}
+      <textarea ref={field} data-kept value={words} placeholder="Message the director" aria-label="Message the director" onChange={(e) => setWords(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && byKeys()) { e.preventDefault(); if (ready) void send(); } }} />
-      <Key kind="main" sign="send" signSize={29} className="dt-send" title="Send" aria-label="Send" disabled={!ready} onClick={() => void send()} />
+      <Key sign="send" signSize={29} className="dt-send" title="Send" aria-label="Send" disabled={!ready} onClick={() => void send()} />
       {choosing && <PointAt onClose={() => setChoosing(false)} onPoint={(next) => { point(next); setChoosing(false); field.current?.focus(); }} />}
     </div>
   );

@@ -32,16 +32,14 @@ export const isPair = (v: unknown): v is Pair => {
   return typeof model === 'string' && !!model && (effort === undefined || (typeof effort === 'string' && !!effort));
 };
 const thousands = (n: number) => `${Math.floor(n / 1000)}k`;
-/** The program's own number, when the talk is longer than the model holds. */
-export const tooSmallWords = (name: string, used: number, holds: number): string =>
-  `${name} holds ${thousands(holds)}, and the talk is ${thousands(used)} long. Make the director's memory shorter first`;
+export const tooSmallWords = (_name: string, used: number, _holds?: number): string => `Too small for this chat (needs ${thousands(used)})`;
 
 /** What they chose, or why it cannot be. */
 export function pairIn({ models, tooSmall }: Models, { model, effort }: { model?: unknown; effort?: unknown }, used = 0): Pair | { no: string } {
-  if (!models.length) return { no: 'Claude Code could not be asked which models there are' };
+  if (!models.length) return { no: 'Models could not be loaded' };
   const row = models.find((m) => m.id === model);
   if (!row) return { no: 'there is no such model' };
   if (row.efforts.length ? !row.efforts.includes(effort as string) : effort !== undefined) return { no: `${row.name} does not have that effort` };
-  if (tooSmall.includes(row.id)) return { no: tooSmallWords(row.name, used, row.holds ?? 0) };
+  if (tooSmall.includes(row.id)) return { no: tooSmallWords(row.name, used) };
   return { model: row.id, ...(row.efforts.length ? { effort: effort as string } : {}) };
 }

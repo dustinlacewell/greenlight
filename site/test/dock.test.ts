@@ -20,7 +20,7 @@ describe('the grid of models and efforts', () => {
   it('puts down what was chosen, also while it waits', () => {
     const later = { ...of, waits: { model: 'wren' }, takes: 'after-turn' as const };
     expect(gridOf(later)[0].whole).toMatchObject({ chosen: true, waits: true });
-    expect(takesWords(later)).toBe('Holds when this turn ends');
+    expect(takesWords(later)).toBe('Applies after this turn');
     expect(pairWords(later)).toEqual({ model: 'Wren', effort: '' });
   });
   it('has words while nothing is known', () => {
@@ -38,12 +38,12 @@ describe('who is at work', () => {
   it('says by department who left a program running, and nothing for a bare name', () => {
     const makers = [{ id: 'm1', what: 'The harbour wall', job: 'wall', departments: ['sound'] }];
     const whose = (whose: string, whoseWords = whose) => whoseOf({ whose, whoseWords }, makers, {});
-    expect([whose('director', 'the director'), whose('m1', 'The harbour wall'), whose('wall'), whose('', 'a maker'), whose('tilt-2')]).toEqual(['Director', 'Sound', 'Sound', 'A maker', '']);
+    expect([whose('director', 'the director'), whose('m1', 'The harbour wall'), whose('wall'), whose('', 'a maker'), whose('tilt-2')]).toEqual(['Director', 'Sound', 'Sound', '', '']);
   });
   it('says how the last time of a plan went', () => {
     const now = new Date(2027, 2, 2, 15, 0).getTime();
-    expect(lastWords({ last: { at: now, how: 'again', why: 'The limit was reached' }, next: now + 3600_000 }, now)).toMatch(/^It broke off: The limit was reached\. It comes once more at 4:00/);
-    expect(lastWords({ last: { at: now, how: 'failed' } }, now)).toBe('It broke off. It is not tried again.');
+    expect(lastWords({ last: { at: now, how: 'again', why: 'The limit was reached' }, next: now + 3600_000 }, now)).toMatch(/^Failed: The limit was reached\. Retry at 4:00/);
+    expect(lastWords({ last: { at: now, how: 'failed' } }, now)).toBe('Failed');
     expect(lastWords({}, now)).toBe('');
   });
   it('says how long, and when it comes next', () => {

@@ -11,12 +11,12 @@ export function tokens(n: number): string {
 }
 
 export function ofTalk(size?: Size): Gauge {
-  if (!size) return { name: 'Chat', tip: tipOf('This talk', 'Not known while the director sleeps') };
+  if (!size) return { name: 'Chat', tip: tipOf('Context', 'Not known yet') };
   const { used, window, most, compacting } = size;
   const limit = window ?? most;
   return {
     name: 'Chat', ...(limit ? { used: Math.min(100, used / limit * 100) } : {}),
-    tip: tipOf('This talk', ['Holds', `${tokens(used)} tokens`], window ? ['Compacts by itself at', tokens(window)] : undefined, most ? ['The model holds', tokens(most)] : undefined, compacting ? 'It is made shorter now' : 'Press to choose the size, or to compact now'),
+    tip: tipOf('Context', ['Used', `${tokens(used)} tokens`], window ? ['Auto-compact at', tokens(window)] : undefined, most ? ['Model limit', tokens(most)] : undefined, compacting ? 'Compacting…' : undefined),
   };
 }
 
@@ -34,5 +34,5 @@ const [BEFORE, ABOUT] = [33_000, 12_000];
 export function beginsWords({ window, most = MOST }: Size, chosen?: number): string {
   if (!window) return '';
   const waits = chosen !== undefined && Math.abs(Math.min(chosen, most) - BEFORE - window) > ABOUT;
-  return waits ? `Still at ${tokens(window)}. The new size holds when nothing is in hand.` : `It begins a little before, at ${tokens(window)}.`;
+  return waits ? `Still ${tokens(window)}. The new size applies after this turn.` : `Starts at about ${tokens(window)}`;
 }

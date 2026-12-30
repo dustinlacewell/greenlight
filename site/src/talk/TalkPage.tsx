@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { Trouble } from '../../shared/director.ts';
-import { Key } from '../console/Key.tsx';
+import { Act } from '../console/Act.tsx';
 import type { Quote } from '../../shared/reply.ts';
 import { keep, kept } from '../deck/kept.ts';
 import { production } from '../production.ts';
@@ -27,7 +27,7 @@ import { WritingBox } from './WritingBox.tsx';
 import '../styles/talk.css';
 
 function TroubleLine({ of, onAgain }: { of: Trouble; onAgain?: () => void }) {
-  return <div className="dt-trouble" role="alert"><p>{of.words}</p>{onAgain && <Key onClick={onAgain}>Try again</Key>}</div>;
+  return <div className="dt-trouble" role="alert"><p>{of.words}</p>{onAgain && <Act filled onClick={onAgain}>Retry</Act>}</div>;
 }
 const NotHere = ({ why }: { why: string }) => (
   <main className="dt-director-page not-here"><div className="dt-talk-empty"><h1>The director is not here</h1><p>{why}</p></div></main>
@@ -62,7 +62,7 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
       <TalkList named={named} onNamed={() => go(DIRECTOR, true)} said={said} steps={steps} earlier={earlier} standing={standing} lost={lost} sending={sending} onOlder={deeds.older} onReply={reply} onAgain={(one) => void deeds.send(one)} onDrop={(one) => outbox.drop(one.id)} onAway={onAway} />
       <div className="dt-foot">
       <Strip onPlace={setPlace}>
-        {lost && <div className="dt-trouble" role="status"><p>The site does not answer. Trying again</p></div>}
+        {lost && <div className="dt-trouble" role="status"><p>Offline. Reconnecting…</p></div>}
         {standing && trouble && <TroubleLine of={trouble} onAgain={working ? undefined : () => quietly(deeds.again())} />}
         <Questions asked={standing?.asked ?? []} onAnswer={deeds.answer} />
       </Strip>

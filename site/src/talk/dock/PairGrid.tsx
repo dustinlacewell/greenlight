@@ -27,7 +27,7 @@ export function PairGrid({ of, wrong, disabled, onChoose }: Props) {
   };
   const one = (row: GridRow, r: number, cell: Cell, c: number) => (
     <Dot key={cell.effort} data-at={`${r} ${c}`} data-whole={row.whole ? '' : undefined} chosen={cell.chosen} waits={cell.waits} disabled={disabled || row.small} says={cell.says}
-      title={row.small ? `${cell.says}\nThe talk is too long for it. Compact it first.` : undefined} onClick={() => onChoose(cell.pair)}
+      title={row.small ? `${cell.says}\nToo small for this chat. Compact it first.` : undefined} onClick={() => onChoose(cell.pair)}
       onPointerEnter={() => setNear([r, row.whole ? -1 : c])} onFocus={() => setNear([r, row.whole ? -1 : c])} onBlur={() => setNear(undefined)} />
   );
   return (

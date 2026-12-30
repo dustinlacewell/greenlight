@@ -9,6 +9,7 @@ import { Act } from '../../console/Act.tsx';
 import { tipOf } from '../../console/tip/tip.ts';
 import { Signal } from '../../console/Badge.tsx';
 import { Icon, type IconName } from '../../deck/icons.tsx';
+import { live } from '../../director/rows.ts';
 import { useOutput } from './useAtWork.ts';
 import { lasts, lastWords, nextWords, whoIs, whoseOf } from './work.ts';
 
@@ -21,7 +22,7 @@ const Row = ({ sign, letters, name, told, under, at, dim, stop, open, onOpen, ch
         <span><b>{name}</b>{under && <small>{under}</small>}</span>
         <time>{at}</time>
       </button>
-      {stop ? <Act sign="no" signSize={14} danger title="Stop it" aria-label={stop.says} onClick={stop.go} /> : <i />}
+      {stop ? <Act sign="no" signSize={14} danger title="Stop" aria-label={stop.says} onClick={stop.go} /> : <i />}
     </div>
     {open && <div className="dt-work-more">{children}</div>}
   </li>
@@ -29,7 +30,7 @@ const Row = ({ sign, letters, name, told, under, at, dim, stop, open, onOpen, ch
 const Fact = ({ name, children }: { name: string; children: ReactNode }) => <p><b>{name}</b><span>{children}</span></p>;
 function OutputOf({ id }: { id: string }) {
   const output = useOutput(id);
-  if (!output?.text) return <Fact name="Output">{output ? 'It has written nothing yet' : ''}</Fact>;
+  if (!output?.text) return <Fact name="Output">{output ? 'No output yet' : 'Loading…'}</Fact>;
   return <pre tabIndex={0}>{output.cut ? '...\n' : ''}{output.text}</pre>;
 }
 function Part({ name, count, none, over, children }: { name: string; count: number; none: string; /** what holds for all of them */ over?: string; children: ReactNode }) {
@@ -44,29 +45,29 @@ export function WorkPanel({ doing, works, since, at, names, now, onStop }: Props
   const maker = (m: Maker) => {
     const who = whoIs(m, names);
     return (
-      <Row key={m.id} {...row(m.id)} sign={who.sign} letters={who.letters} name={<>{who.name}{who.more > 0 && <em>and {who.more} more</em>}</>} told={who.all} under={m.what} at={lasts(m.since, now)} stop={stops(m.id, m.what)}>
-        <Fact name="Now">{m.doing ?? 'Not told yet'}</Fact><Fact name="Order">{m.what}</Fact>
-        {who.more > 0 && <Fact name="For">{who.all}</Fact>}{m.job && <Fact name="Job">{m.job}</Fact>}
+      <Row key={m.id} {...row(m.id)} sign={who.sign} letters={who.letters} name={<>{who.name}{who.more > 0 && <em>+{who.more}</em>}</>} told={who.all} under={m.what} at={lasts(m.since, now)} stop={stops(m.id, m.what)}>
+        <Fact name="Now">{m.doing ? live(m.doing) : 'Not known yet'}</Fact>
+        {who.more > 0 && <Fact name="Teams">{who.all}</Fact>}{m.job && <Fact name="Job">{m.job}</Fact>}
       </Row>
     );
   };
   const runs = (r: Runs) => (
-    <Row key={r.id} {...row(r.id)} sign={r.kind === 'card' ? 'cube' : 'command'} name={r.what} told={r.what} under={[whoseOf(r, at.makers, names), r.state === 'waits' && 'waits for the card'].filter(Boolean).join(', ')} at={lasts(r.since, now)} dim={r.state === 'waits'} stop={r.stops ? stops(r.id, r.what) : undefined}>
-      <Fact name="What">{r.what}</Fact>{r.output && <OutputOf id={r.id} />}
+    <Row key={r.id} {...row(r.id)} sign={r.kind === 'card' ? 'cube' : 'command'} name={r.what} told={r.what} under={[whoseOf(r, at.makers, names), r.state === 'waits' && 'queued'].filter(Boolean).join(', ')} at={lasts(r.since, now)} dim={r.state === 'waits'} stop={r.stops ? stops(r.id, r.what) : undefined}>
+      {r.output ? <OutputOf id={r.id} /> : <Fact name="Output">None</Fact>}
     </Row>
   );
   const plan = (p: Planned) => (
     <Row key={p.id} {...row(p.id)} sign="clock" name={p.title} told={p.title} under={p.whenWords} at={nextWords(p, now)} dim={p.paused}>
-      <Fact name="Order">{p.words}</Fact>{p.last && <Fact name="Last">{lastWords(p, now)}</Fact>}
+      <Fact name="Task">{p.words}</Fact>{p.last && <Fact name="Last">{lastWords(p, now)}</Fact>}
     </Row>
   );
   return (
     <div className="dt-work">
       <header data-tip={tipOf('Director', doing || undefined)} data-tip-cut="">{works ? <Signal /> : <i className="signal is-out" />}<b>Director</b><span>{doing}</span><time>{works ? lasts(since, now) : ''}</time></header>
       <div className="roll">
-        <Part name="Makers" count={at.makers.length} none="No maker is at work">{at.makers.map(maker)}</Part>
-        <Part name="Running" count={at.running.length} none="Nothing runs beside them">{at.running.map(runs)}</Part>
-        <Part name="Planned" count={at.planned.length} over={at.plansRest} none="Nothing is planned. Tell the director what should happen, and when">{at.planned.map(plan)}</Part>
+        <Part name="Departments" count={at.makers.length} none="None">{at.makers.map(maker)}</Part>
+        <Part name="Running" count={at.running.length} none="None">{at.running.map(runs)}</Part>
+        <Part name="Scheduled" count={at.planned.length} over={at.plansRest} none="None">{at.planned.map(plan)}</Part>
       </div>
     </div>
   );

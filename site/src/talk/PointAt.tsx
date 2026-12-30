@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Point } from '../../shared/director.ts';
 import { PointFilm } from './PointFilm.tsx';
-import { Key } from '../console/Key.tsx';
+import { Act } from '../console/Act.tsx';
 import { Field } from '../console/Slot.tsx';
 import type { Media, Shot } from '../../shared/types.ts';
 import { fileUrl } from '../api.ts';
@@ -19,9 +19,9 @@ function OfShot({ shot, onPoint, onBack }: { shot: Shot; onPoint: (on: Point) =>
   const [second, setSecond] = useState(0);
   return (
     <div className="dt-point-shot">
-      <Key className="dt-point-back" onClick={onBack}>All shots</Key>
+      <Act filled className="dt-point-back" onClick={onBack}>All shots</Act>
       <div className="dt-point-screen">
-        {!file ? <p>No picture or film of it yet.</p>
+        {!file ? <p>No films or pictures yet</p>
           : file.kind === 'video' ? <PointFilm key={file.path} src={fileUrl(file.path, file.mtime)} onSecond={setSecond} />
             : <Thumb media={file} width={1280} />}
       </div>
@@ -31,9 +31,9 @@ function OfShot({ shot, onPoint, onBack }: { shot: Shot; onPoint: (on: Point) =>
         </ul>
       )}
       <div className="dt-point-foot">
-        <Key onClick={() => onPoint({ thing: shot.id })}>The whole shot</Key>
-        {file && <Key onClick={() => onPoint({ thing: shot.id, file: file.path })}>{file.kind === 'video' ? 'This film' : 'This picture'}</Key>}
-        {file?.kind === 'video' && <Key kind="main" onClick={() => onPoint({ thing: shot.id, file: file.path, second: Math.round(second * 10) / 10 })}>{`This moment, ${length(second)}`}</Key>}
+        <Act filled onClick={() => onPoint({ thing: shot.id })}>The whole shot</Act>
+        {file && <Act filled onClick={() => onPoint({ thing: shot.id, file: file.path })}>{file.kind === 'video' ? 'This film' : 'This picture'}</Act>}
+        {file?.kind === 'video' && <Act filled="strong" onClick={() => onPoint({ thing: shot.id, file: file.path, second: Math.round(second * 10) / 10 })}>{`This moment, ${length(second)}`}</Act>}
       </div>
     </div>
   );
@@ -49,7 +49,7 @@ export function PointAt({ onPoint, onClose }: { onPoint: (on: Point) => void; on
   const shots = index.shots.filter((s) => s.state !== 'dropped' && (!wanted || `${s.name} ${s.id}`.toLowerCase().includes(wanted)));
   return (
     <dialog ref={box} className={`dt-point-at${chosen ? ' has-shot' : ''}`} aria-label="Point at a shot or a film" onClose={onClose} onClick={(e) => { if (e.target === box.current) box.current.close(); }}>
-      <header><h2>Point at a shot or a film</h2><Key sign="no" signSize={13} aria-label="Close" title="Close (Esc)" onClick={() => box.current?.close()} /></header>
+      <header><h2>Point at a shot or a film</h2><Act sign="no" aria-label="Close" title="Close (Esc)" onClick={() => box.current?.close()} /></header>
       <div className="dt-point-list">
         <Field type="search" value={find} placeholder="Find a shot" aria-label="Find a shot" onChange={(e) => setFind(e.target.value)} />
         <ul>
@@ -58,10 +58,10 @@ export function PointAt({ onPoint, onClose }: { onPoint: (on: Point) => void; on
               <Thumb media={seen(s)[0]} width={160} /><b>{s.name}</b><small>{index.sceneOf(s.id)?.name}</small>
             </button></li>
           ))}
-          {!shots.length && <li className="dt-point-none">{wanted ? 'No shot has that name.' : 'The film has no shots yet.'}</li>}
+          {!shots.length && <li className="dt-point-none">{wanted ? 'No matches' : 'No shots yet'}</li>}
         </ul>
       </div>
-      {chosen ? <OfShot key={chosen.id} shot={chosen} onPoint={onPoint} onBack={() => setChosen(undefined)} /> : <p className="dt-point-none dt-point-shot">Choose a shot.</p>}
+      {chosen ? <OfShot key={chosen.id} shot={chosen} onPoint={onPoint} onBack={() => setChosen(undefined)} /> : <p className="dt-point-none dt-point-shot">Select a shot</p>}
     </dialog>
   );
 }

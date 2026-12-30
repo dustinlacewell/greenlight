@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MOST_NAME, type Checked } from '../../../shared/accounts.ts';
 import { Lens } from '../../console/Cap.tsx';
-import { Key } from '../../console/Key.tsx';
+import { Act } from '../../console/Act.tsx';
 import { IconAct } from '../IconAct.tsx';
 import { SettingsPage, type Back } from '../SettingsPage.tsx';
 import { Command } from './Command.tsx';
@@ -52,7 +52,7 @@ export function AddAccount({ known: { check, deed }, back, onAdded }: Props) {
         <p id="account-answer" className={`account-answer${bad ? ' is-wrong' : ''}`} role="status">{asked && !wrong && (bad ? answer.words : <><Lens lit busy={checking} />{checking ? 'Looking' : answer?.words}</>)}</p>
         <div className="account-field"><label htmlFor="account-name">Name</label>
           <div className="settings-well settings-field"><input id="account-name" value={name} maxLength={MOST_NAME} autoComplete="off" onChange={(e) => setOwn(e.target.value)} /></div></div>
-        <Key type="submit" kind="main" className="account-main" disabled={!ready} busy={adding}>Add</Key>
+        <Act type="submit" filled="strong" className="account-main" disabled={!ready} busy={adding}>Add</Act>
       </form>
       {asked && checked?.command && (
         <section className="account-foot" aria-label="Sign in">

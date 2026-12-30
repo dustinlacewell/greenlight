@@ -1,11 +1,11 @@
 /** Who is at work, as a sign with their number. Pressed, the panel of all that goes on. */
 import type { AtWork, Standing } from '../../../shared/director.ts';
 import { Act } from '../../console/Act.tsx';
+import { Count } from '../../console/Count.tsx';
 import { tipOf } from '../../console/tip/tip.ts';
 import { useSlab } from '../../console/useSlab.ts';
 import { door, useDoor } from '../../departments/data.ts';
-import { nowWords, workWords } from '../../director/rows.ts';
-import { WorkSign } from '../dock/WorkSign.tsx';
+import { live, nowWords, workWords } from '../../director/rows.ts';
 import { useAtWork } from './useAtWork.ts';
 import { WorkPanel } from './WorkPanel.tsx';
 
@@ -17,11 +17,11 @@ export function WorkKey({ standing, now, onStop }: Props) {
   const at = useAtWork(open, atWork.map((t) => t.id).join(' '));
   const { got: data } = useDoor<{ rows: { id: string; name: string }[] }>(open ? door.list : undefined);
   const names = Object.fromEntries((data?.rows ?? []).map((d) => [d.id, d.name]));
-  const doing = standing ? nowWords(standing) : '';
+  const doing = standing ? live(nowWords(standing)) : '';
   return (
     <>
-      <Act {...ofKey} className="dt-work-key" aria-label={atWork.length ? workWords(atWork) : 'Nobody at work'} title={tipOf(atWork.length ? workWords(atWork) : 'Nobody at work', doing || undefined)}>
-        <WorkSign count={atWork.length} works={atWork.length > 0} />
+      <Act {...ofKey} className="dt-work-key" aria-label={atWork.length ? workWords(atWork) : 'Nothing running'} title={tipOf(atWork.length ? workWords(atWork) : 'Nothing running', doing || undefined)}>
+        <Count sign="crew" count={atWork.length} works={atWork.length > 0} />
       </Act>
       <div {...ofSlab} aria-label="At work" className="slab dt-work-slab">
         {open && <WorkPanel doing={doing} works={standing?.state === 'working'} since={standing?.since} at={at} names={names} now={now} onStop={onStop} />}

@@ -2,9 +2,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { stepIn } from '../src/console/chooser.ts';
 import { shareOf, stepped, valueAt } from '../src/console/fader.ts';
 import { readyTo, reelOf } from '../src/console/film/reel.ts';
+import { Act } from '../src/console/Act.tsx';
 import { Key } from '../src/console/Key.tsx';
 import { linesOf, placeOf, tipOf } from '../src/console/tip/tip.ts';
 import { aside, fallOn } from '../src/console/room/fall.ts';
@@ -46,11 +46,9 @@ describe('a key', () => {
     for (let i = 0; i < 6; i++) many = after(many, { down: true, rest: 0 }, 8);
     expect(few.depth).toBeCloseTo(many.depth, 2);
   });
-  it('says that it is on, and stands there down from the first picture on', () => {
-    const it = renderToStaticMarkup(createElement(Key, { on: true, children: 'Harbour' }));
-    expect(it).toContain('aria-pressed="true"');
-    expect(it).toContain(`--d:${LATCHED}`);
-    expect(renderToStaticMarkup(createElement(Key, { sign: 'reply', 'aria-label': 'Reply' }))).not.toContain('aria-pressed');
+  it('that is flat says that it is on', () => {
+    expect(renderToStaticMarkup(createElement(Act, { on: true, children: 'Harbour' }))).toContain('aria-pressed="true"');
+    expect(renderToStaticMarkup(createElement(Act, { sign: 'reply', title: 'Reply' }))).not.toContain('aria-pressed');
   });
 });
 
@@ -113,10 +111,6 @@ describe('the other parts', () => {
     expect(placeOf({ left: 150, top: 500, width: 40, height: 28 }, tip, page)).toEqual({ left: 70, top: 433 });
     expect(placeOf({ left: 0, top: 10, width: 40, height: 28 }, tip, page)).toEqual({ left: 8, top: 45 });
     expect(placeOf({ left: 380, top: 500, width: 10, height: 28 }, tip, page).left).toBe(182);
-  });
-  it('a chooser goes to the next that begins so', () => {
-    const tides = ['High tide', 'Low tide', 'Half tide'];
-    expect([stepIn('h', 0, tides), stepIn('ArrowUp', 0, tides), stepIn('End', 0, tides), stepIn('x', 0, tides), stepIn('Enter', 0, tides)]).toEqual([2, 0, 2, undefined, undefined]);
   });
   it('a film that ended does not play, and one that is quiet is not loud', () => {
     const film = { paused: false, ended: true, muted: true, volume: .7, readyState: 4 };

@@ -1,6 +1,6 @@
 /** What the director does between two messages, as the page is told of it: small steps, one box for all that follow the same message. Pure. */
 
-export type StepKind = 'command' | 'read' | 'write' | 'look' | 'maker' | 'web' | 'other';
+export type StepKind = 'command' | 'read' | 'write' | 'look' | 'maker' | 'message' | 'web' | 'other';
 export interface Step {
   id: string;
   /** the last line of the talk when it began: steps with the same `after` are one box. Missing: nothing had been said yet */
@@ -12,7 +12,7 @@ export interface Step {
   /** in milliseconds; missing while it runs, also in the background */
   took?: number;
   kind: StepKind;
-  /** one plain line: "Reads studio/vision/the-work.md" */
+  /** one plain line, as it runs: "Reading studio/vision/the-work.md" */
   words: string;
   wrong?: boolean;
   /** the director did not wait for its end: it went on in the background */
@@ -42,11 +42,11 @@ export function boxes<T extends Step>(steps: T[]): Map<string | undefined, T[]> 
   return all;
 }
 
-const NAMES: Record<StepKind, [one: string, more: string]> = {
-  command: ['command', 'commands'], read: ['file read', 'files read'], write: ['file written', 'files written'], look: ['search', 'searches'],
-  maker: ['maker', 'makers'], web: ['web page', 'web pages'], other: ['other', 'others'],
+export const NAMES: Record<StepKind, [one: string, more: string]> = {
+  command: ['command', 'commands'], read: ['file read', 'files read'], write: ['file edited', 'files edited'], look: ['search', 'searches'],
+  maker: ['agent', 'agents'], message: ['message', 'messages'], web: ['web page', 'web pages'], other: ['other step', 'other steps'],
 };
-const counted = (n: number, [one, more]: [string, string]) => `${n} ${n === 1 ? one : more}`;
+export const counted = (n: number, [one, more]: [string, string]) => `${n} ${n === 1 ? one : more}`;
 
 /** "8 s", "3 min", "1 h 5 min" */
 export function lasted(ms: number): string {
@@ -57,14 +57,16 @@ export function lasted(ms: number): string {
   return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
 }
 
-/** "14 steps in 3 min: 9 commands, 4 files read, 1 maker"; "9 commands in 3 min" where all are of one kind. `now`: up to where one that still runs is counted. Nobody waits for what goes on in the background, so its time is not counted. */
+/** From the first to the last. Nobody waits for what goes on in the background, so its time is not counted. `now`: up to where one that still runs is counted. */
+export const spanOf = (steps: Step[], now?: number): number =>
+  Math.max(...steps.map((s) => (s.beside ? s.began : s.began + (s.took ?? Math.max(0, (now ?? s.began) - s.began))))) - Math.min(...steps.map((s) => s.began));
+
+/** "14 steps in 3 min: 9 commands, 4 files read, 1 agent"; "9 commands in 3 min" where all are of one kind. */
 export function summed(steps: Step[], now?: number): string {
   if (!steps.length) return '';
-  const from = Math.min(...steps.map((s) => s.began));
-  const to = Math.max(...steps.map((s) => s.beside ? s.began : s.began + (s.took ?? Math.max(0, (now ?? s.began) - s.began))));
   const kinds = (Object.keys(NAMES) as StepKind[]).map((kind) => ({ kind, n: steps.filter((s) => s.kind === kind).length })).filter(({ n }) => n).sort((a, b) => b.n - a.n);
   const each = kinds.map(({ kind, n }) => counted(n, NAMES[kind]));
-  const time = ` in ${lasted(to - from)}`;
+  const time = ` in ${lasted(spanOf(steps, now))}`;
   if (kinds.length === 1) return `${kinds[0].kind === 'other' ? counted(steps.length, ['step', 'steps']) : each[0]}${time}`;
   return `${counted(steps.length, ['step', 'steps'])}${time}: ${each.join(', ')}`;
 }

@@ -1,7 +1,7 @@
 /** What the director may not do before they say yes: the plain sentence, under it what will be done exactly, and the answers. */
 import { useEffect, useState } from 'react';
 import type { Asked } from '../../shared/director.ts';
-import { Key } from '../console/Key.tsx';
+import { Act } from '../console/Act.tsx';
 
 /** When one goes, the next moves under the finger: for a moment nothing can be pressed. */
 const REST = 700;
@@ -39,9 +39,9 @@ export function Questions({ asked, onAnswer }: { asked: Asked[]; onAnswer: (id: 
       {detail && <Exactly key={id} detail={detail} />}
       {wrong && <p className="dt-asked-wrong" role="alert">{wrong}</p>}
       <div className="dt-asked-foot">
-        {forGood && <Key className="dt-for-good" disabled={!ready} onClick={() => void answer(true, true)}>Yes, and don't ask again for {forGood}</Key>}
-        <Key disabled={!ready} onClick={() => void answer(false)}>No</Key>
-        <Key lamp="lit" className="dt-says-yes" disabled={!ready} onClick={() => void answer(true)}>Yes</Key>
+        {forGood && <Act filled className="dt-for-good" disabled={!ready} onClick={() => void answer(true, true)}>Yes, and don't ask again for {forGood}</Act>}
+        <Act filled disabled={!ready} onClick={() => void answer(false)}>No</Act>
+        <Act filled="strong" className="dt-says-yes" disabled={!ready} onClick={() => void answer(true)}>Yes</Act>
       </div>
     </section>
   );

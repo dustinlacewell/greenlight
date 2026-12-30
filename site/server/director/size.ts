@@ -25,7 +25,7 @@ export function chosenIn(root: string): Chosen {
 
 const thousands = (n: number) => `${Math.round(n / 1000)}k`;
 type Compacted = Extract<Heard, { is: 'compacted' }>;
-export const shorterWords = ({ from, to }: Compacted): string => `The director's memory was made shorter${to === undefined ? '' : `: ${thousands(from)} to ${thousands(to)}`}.`;
+export const shorterWords = ({ from, to }: Compacted): string => (to === undefined ? 'Compacted' : `Compacted: ${thousands(from)} → ${thousands(to)} tokens`);
 
 const EVERY = 30_000;
 const PATIENCE = 15_000;
@@ -85,7 +85,7 @@ export function sizes({ chosen, session, show, say, now, every = EVERY }: Parts)
     hear(h: Extract<Heard, { is: 'compacting' }>): void {
       const failed = asked === 'runs' && h.failed !== undefined;
       compacting = h.on;
-      if (failed) { asked = undefined; say(`The director's memory was not made shorter${h.failed ? `: ${masked(h.failed)}` : '.'}`); }
+      if (failed) { asked = undefined; say(`Compacting failed${h.failed ? `: ${masked(h.failed)}` : ''}`); }
       tell();
     },
     done(h: Compacted): void {

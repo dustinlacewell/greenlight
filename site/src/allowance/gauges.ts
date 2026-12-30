@@ -10,7 +10,7 @@ const DAY = 24 * 3600_000;
 const left = (ms: number): string => {
   const minutes = Math.max(1, Math.ceil(ms / 60_000));
   if (ms > DAY) return `${Math.floor(minutes / 1440)} d ${Math.floor(minutes % 1440 / 60)} h`;
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
+  return minutes < 60 ? `${minutes} m` : `${Math.floor(minutes / 60)} h ${minutes % 60} m`;
 };
 const unknown = (name: string, tip: string): Gauge => ({ name, tip: tipOf(tip, 'Not known yet') });
 
@@ -21,7 +21,7 @@ export function ofFive(five: Used | undefined, now: number): Gauge {
   const full = when?.before ? (when.minutes ? ['Full at this pace', hour(now + when.minutes * 60_000)] : ['Full', `until ${hour(five.resets)}`]) as [string, string] : undefined;
   return {
     name: '5 hours', used: pace.used, pace: standingOf(pace),
-    tip: tipOf('Five hours', standingWords(pace), full, ['Resets', `${hour(five.resets)}, in ${left(five.resets - now)}`]),
+    tip: tipOf('Five hours', standingWords(pace), full, ['Resets in', `${left(five.resets - now)}, ${hour(five.resets)}`]),
   };
 }
 
@@ -31,6 +31,6 @@ export function ofWeek(week: Used | undefined, now: number): Gauge {
   if (!pace) return unknown('Week', 'The week');
   return {
     name: 'Week', used: pace.used, pace: standingOf(pace),
-    tip: tipOf('The week', standingWords(pace), ['Resets', `${DAYS[new Date(week.resets).getDay()]} ${hour(week.resets)}, in ${left(week.resets - now)}`]),
+    tip: tipOf('The week', standingWords(pace), ['Resets in', `${left(week.resets - now)}, ${DAYS[new Date(week.resets).getDay()]} ${hour(week.resets)}`]),
   };
 }

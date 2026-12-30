@@ -1,7 +1,7 @@
 /** Quoting a message: the button beside its words, and the quote as it stands in the reply. */
 import { useRef } from 'react';
 import type { Quote } from '../../shared/reply.ts';
-import { Key } from '../console/Key.tsx';
+import { Act } from '../console/Act.tsx';
 
 /** What is marked in these words, else all of them. */
 function chosenIn(words: HTMLElement): string {
@@ -16,11 +16,11 @@ export function ReplyButton({ to, onReply }: { to: string; onReply: (quote: Quot
   const chosen = useRef('');
   const read = () => { chosen.current = chosenIn(button.current!.previousElementSibling!.querySelector<HTMLElement>('.md, .typed')!); };
   return (
-    <Key ref={button} className="dt-reply" sign="reply" signSize={15} aria-label="Reply to this" title="Reply. Mark some of the words first to quote only those."
+    <Act ref={button} className="dt-reply" sign="reply" aria-label="Reply" title={'Reply\nSelect text first to quote only that'}
       onPointerDown={read} onClick={(e) => { if (!e.detail) read(); onReply({ to, words: chosen.current }); }} />
   );
 }
 
 export const Quoted = ({ quote, onOpen }: { quote: Quote; onOpen?: (id: string) => void }) => (
-  <button type="button" className="dt-quoted" title="Go to this message" disabled={!onOpen} onClick={() => onOpen?.(quote.to)}><span>{quote.words}</span></button>
+  <button type="button" className="dt-quoted" title="Go to message" disabled={!onOpen} onClick={() => onOpen?.(quote.to)}><span>{quote.words}</span></button>
 );

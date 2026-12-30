@@ -1,7 +1,7 @@
 /** The page of one account: its name, its folder, how to sign in where it is signed out, and the way off the list. */
 import { useEffect, useRef, useState } from 'react';
 import { MOST_NAME, type Account } from '../../../shared/accounts.ts';
-import { Key } from '../../console/Key.tsx';
+import { Act } from '../../console/Act.tsx';
 import { IconAct } from '../IconAct.tsx';
 import { SettingsPage, type Back, type Telling } from '../SettingsPage.tsx';
 import { Command } from './Command.tsx';
@@ -30,7 +30,7 @@ export function OneAccount({ account: a, known: { deed }, back, onGone }: Props)
       <form className="account-form" onSubmit={(e) => { e.preventDefault(); if (changed && !busy) save(); }}>
         <div ref={first} className="account-field"><label htmlFor="account-name">Name</label>
           <div className="settings-well settings-field"><input id="account-name" value={name} maxLength={MOST_NAME} autoComplete="off" onChange={(e) => setName(e.target.value)} />
-            <Key type="submit" disabled={!changed || busy}>Save</Key></div></div>
+            <Act filled type="submit" disabled={!changed || busy}>Save</Act></div></div>
         <div className="account-field"><span>Its folder</span><p className="account-folder">{a.folder}</p></div>
         <div className="account-field"><span>Login</span><p role="status">{a.state === 'signed-out' ? 'Not signed in. Run this line in a terminal:' : stateOf(a)}</p></div>
         <div className="account-command">{a.state === 'signed-out' && a.command && <Command line={a.command} />}</div>

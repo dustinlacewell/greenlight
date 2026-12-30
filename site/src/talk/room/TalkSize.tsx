@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import type { Size } from '../../../shared/director.ts';
 import { Dot } from '../../console/Dot.tsx';
-import { Key } from '../../console/Key.tsx';
+import { Act } from '../../console/Act.tsx';
 import { useSlab } from '../../console/useSlab.ts';
 import { beginsWords, chosenWindow, ofTalk, tokens, windows } from './size.ts';
 import { Gauge } from '../dock/Gauge.tsx';
@@ -27,16 +27,16 @@ export function TalkSize({ size, working, disabled, onWindow, onCompact }: Props
   return (
     <>
       <Gauge of={ofTalk(size)} {...ofKey} disabled={!size || disabled} />
-      {size && <div {...ofSlab} aria-label="How full the talk is" className="slab dt-size">
-        <p><b>{tokens(size.used)}</b> tokens in this talk{size.most ? `, of ${tokens(size.most)} at most` : ''}</p>
-        <h3>Compact by itself at</h3>
-        <div className="dt-sizes" role="radiogroup" aria-label="Compact by itself at">
+      {size && <div {...ofSlab} aria-label="Context" className="slab dt-size">
+        <p><b>{tokens(size.used)}</b>{size.most ? ` of ${tokens(size.most)}` : ''} tokens</p>
+        <h3>Auto-compact at</h3>
+        <div className="dt-sizes" role="radiogroup" aria-label="Auto-compact at">
           {all.map((n) => <label key={n} className={n === at ? 'is-at' : ''}><span>{tokens(n)}</span><Dot chosen={n === at} says={tokens(n)} onClick={() => { setChosen(n); tried(onWindow(n), () => setChosen(undefined)); }} /></label>)}
         </div>
         <p className="dt-size-now">{beginsWords(size, at)}</p>
         <div className="dt-size-foot">
-          <span role="status">{wrong || (goes ? (working ? 'Waits for the work in hand' : 'The talk is made shorter now') : working ? 'Comes after the work in hand' : '')}</span>
-          <Key busy={goes} disabled={goes} onClick={() => { setAsked(true); tried(onCompact(), () => setAsked(false)); }}>{goes ? 'Compacting' : 'Compact now'}</Key>
+          <span role="status">{wrong || (goes ? (working ? 'Queued' : '') : working ? 'Runs after this turn' : '')}</span>
+          <Act filled busy={goes} disabled={goes} onClick={() => { setAsked(true); tried(onCompact(), () => setAsked(false)); }}>{goes ? 'Compacting…' : 'Compact now'}</Act>
         </div>
       </div>}
     </>

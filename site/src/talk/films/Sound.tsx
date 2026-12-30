@@ -1,4 +1,4 @@
-/** A sound in the talk: its keys, and at the end its heart. */
+/** A sound in the talk: its bar, and at the end its heart. */
 import { useState } from 'react';
 import type { Shown } from '../../../shared/embeds.ts';
 import { fileUrl } from '../../api.ts';
@@ -6,7 +6,7 @@ import { Deck } from '../../console/film/Deck.tsx';
 import { quietOthers } from '../../shot/Playing.tsx';
 import { nameOfFile } from '../../things/file-facts.ts';
 import { useHere } from '../../things/here.tsx';
-import { HeartOf } from './OverKeys.tsx';
+import { HeartOf } from './OverFilm.tsx';
 
 export function Sound({ one: { file, at, caption }, onGone }: { one: Shown; onGone: () => void }) {
   const [sound, setSound] = useState<HTMLAudioElement | null>(null);

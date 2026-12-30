@@ -7,7 +7,7 @@
 .settings-top { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); }
 .settings-top h2 { margin: 0; font-size: var(--t3); color: var(--text); }
 
-/* What is written or listed lies in a well of the body; a key that belongs to it lies inside too. */
+/* What is written or listed lies in a well of the body; a button that belongs to it lies inside too. */
 .settings-well { border-radius: 8px; background: var(--hole); box-shadow: var(--sunk); }
 .settings-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; height: 38px; padding-right: 5px; }
 .settings-field input { width: 100%; min-width: 0; height: 100%; padding: 0 12px; border: 0; border-radius: 8px; outline: 0; background: none; color: var(--text); font-size: var(--t2); }
@@ -49,7 +49,7 @@
 .account-limits { display: grid; gap: 2px; }
 .account-limits p { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; align-items: center; height: 20px; margin: 0; font-size: var(--t1); color: var(--dim); cursor: default; }
 .account-use { outline: 0; }
-.account-use .key.key.key.key { width: 100%; }
+.account-use .act.act.act.act.is-filled { width: 100%; }
 .account-use p { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; gap: 7px; margin: 0; font-size: var(--t2); font-weight: 600; color: var(--bright); }
 .account .account-open { margin-left: -8px; }
 .accounts-none { margin: 0; padding: 20px 4px; color: var(--dim); font-size: var(--t2); }
@@ -63,7 +63,7 @@
 .account-command { height: 38px; margin: -6px 0 0 88px; }
 .command { width: 100%; }
 .command.command input { font-family: Consolas, ui-monospace, monospace; }
-.key.key.key.key.account-main { justify-self: start; min-width: 84px; margin-left: 88px; }
+.act.account-main { justify-self: start; min-width: 84px; margin-left: 88px; }
 .account-foot { display: grid; gap: 9px; justify-items: start; margin: 14px 4px 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .account-foot.is-off { grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding-top: 16px; }
 .account-foot p { margin: 0; font-size: var(--t2); line-height: 17px; color: var(--dim); }
@@ -87,7 +87,7 @@
   .account-field { grid-template-columns: minmax(0, 1fr); gap: 5px; }
   .account-answer { height: auto; min-height: 18px; margin: 0; }
   .account-command { margin: 0; }
-  .key.key.key.key.account-main { margin-left: 0; }
+  .act.account-main { margin-left: 0; }
 }
 /* A phone on its side is low: the categories stand at the side again. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {

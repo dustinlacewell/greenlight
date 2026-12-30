@@ -26,7 +26,7 @@ describe('a box', () => {
   });
   it('is summed up in a line', () => {
     const many = [...Array.from({ length: 9 }, (_, i) => step(`c${i}`, { took: 10 })), ...Array.from({ length: 4 }, (_, i) => step(`r${i}`, { kind: 'read', began: 180_000, took: 1000 })), step('m', { kind: 'maker', beside: true })];
-    expect(summed(many, 9_000_000)).toBe('14 steps in 3 min: 9 commands, 4 files read, 1 maker');
+    expect(summed(many, 9_000_000)).toBe('14 steps in 3 min: 9 commands, 4 files read, 1 agent');
     expect([summed([]), summed([step('a', { took: 4000 })]), summed([step('a')], 21_000), summed([step('a', { kind: 'other', took: 1 }), step('b', { kind: 'other', took: 1 })])]).toEqual(['', '1 command in 4 s', '1 command in 20 s', '2 steps in 1 s']);
     expect([59_400, 60_000, 3_600_000, 3_900_000].map(lasted)).toEqual(['59 s', '1 min', '1 h', '1 h 5 min']);
   });
@@ -79,7 +79,7 @@ describe('the director', () => {
     does('t3');
     const said = one.read().at(-1)!.id;
     expect(kept().all().map((s) => [s.id, s.after, s.kind])).toEqual([['t1', 'm-000000000001', 'command'], ['t2', 'm-000000000001', 'read'], ['t3', said, 'command']]);
-    expect(all().filter((s) => s.id === 't1')).toEqual([expect.not.objectContaining({ took: expect.anything() }), expect.objectContaining({ took: 1500, words: 'Runs a command: List the quay' })]);
+    expect(all().filter((s) => s.id === 't1')).toEqual([expect.not.objectContaining({ took: expect.anything() }), expect.objectContaining({ took: 1500, words: 'Running: List the quay' })]);
     expect(JSON.stringify(all())).not.toMatch(/ls quay|gull\.png/);
     expect(kept().whole('t1')).toMatchObject({ asked: 'ls quay', said: 'gull.png', took: 1500 });
   });

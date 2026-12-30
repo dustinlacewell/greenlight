@@ -7,7 +7,7 @@ import type { Said } from '../shared/director.ts';
 import { inWords } from '../shared/embeds.ts';
 import { askAddress, pointIn } from '../src/director/address.ts';
 import { namedIn, partsOf, shownIn } from '../src/director/parts.ts';
-import { answersWords, busy, joined, nowWords, rowsOf, troubleShown, workWords } from '../src/director/rows.ts';
+import { answersWords, busy, joined, live, nowWords, rowsOf, troubleShown, workWords } from '../src/director/rows.ts';
 import { nobodyAsked } from '../server/director/claude.ts';
 import { directorsEnv } from '../server/director/env.ts';
 import { forGood } from '../server/director/for-good.ts';
@@ -61,14 +61,14 @@ describe('what is handed to the director', () => {
 describe('a tool in plain words', () => {
   const root = 'P:\\films\\low-tide';
   it('is one quiet line while it runs', () => {
-    expect(doing('Read', { file_path: 'P:\\films\\low-tide\\studio\\a.md' }, root)).toBe('Reads studio/a.md');
-    expect(doing('Bash', { command: 'cd x && greenlight find fog' }, root)).toBe('Runs greenlight find fog');
-    expect(doing('Unheard', {}, root)).toBe('Works');
+    expect(doing('Read', { file_path: 'P:\\films\\low-tide\\studio\\a.md' }, root)).toBe('Reading studio/a.md');
+    expect(doing('Bash', { command: 'cd x && greenlight find fog' }, root)).toBe('Running greenlight find fog');
+    expect(doing('Unheard', {}, root)).toBe('Using Unheard');
   });
   it('is asked for with all that will be done, and names what lies outside', () => {
     const command = `echo ${'x'.repeat(5000)}; rm y`;
     expect(asking({ tool: 'Bash', input: { command, description: 'Say x' }, root })).toEqual({ words: 'The director wants to run a command: Say x', detail: command });
-    expect(asking({ tool: 'Bash', input: { command: 'cat a' }, root, maker: true, outside: 'C:/secret' })).toEqual({ words: 'A maker wants to run a command', detail: 'cat a\n\nIt reaches: C:/secret' });
+    expect(asking({ tool: 'Bash', input: { command: 'cat a' }, root, maker: true, outside: 'C:/secret' })).toEqual({ words: 'An agent wants to run a command', detail: 'cat a\n\nIt reaches: C:/secret' });
     expect(asking({ tool: 'Bash', input: { command: 'a', dangerouslyDisableSandbox: true }, root }).detail).toContain('without the sandbox');
     expect(asking({ tool: 'mcp__post__send', input: { to: 'x' }, root }).detail).toContain('"to"');
   });
@@ -105,7 +105,7 @@ describe('trouble', () => {
     const trouble = troubleOf('other');
     const maker = { id: 'm', what: 'a lantern', maker: true };
     expect(troubleShown({ state: 'working', atWork: [], asked: [], trouble })).toBeUndefined();
-    expect(troubleShown({ state: 'resting', atWork: [maker], asked: [], trouble })?.words).toContain('makers work on');
+    expect(troubleShown({ state: 'resting', atWork: [maker], asked: [], trouble })?.words).toContain('departments are still at work');
     expect(troubleShown({ state: 'resting', atWork: [], asked: [], trouble })).toBe(trouble);
     expect(troubleShown({ state: 'working', atWork: [], asked: [], trouble: troubleOf('login') })?.kind).toBe('login');
   });
@@ -186,18 +186,19 @@ describe('the talk on the page', () => {
     expect(rows[2]).toMatchObject({ goesOn: true });
     expect(rows[3]).toMatchObject({ list: [{ answer: { words: 'Yes' } }] });
     const [yes, no] = [true, false].map((v) => ({ one: said('q', 'director'), answer: said('y', 'patron', { yes: v }) }));
-    expect([answersWords([yes, yes, yes]), answersWords([yes, no, { one: yes.one }])]).toEqual(['3 questions, you said yes to all', '3 questions: 1 yes, 1 no, 1 not answered']);
+    expect([answersWords([yes, yes, yes]), answersWords([yes, no, { one: yes.one }])]).toEqual(['3 questions, all approved', '3 questions: 1 approved, 1 denied, 1 unanswered']);
     expect(rows[5]).toMatchObject({ parts: [{ is: 'text' }, { is: 'shown', of: [{ file: 'studio/output/x.mp4' }] }] });
   });
   it('takes each message once', () => expect(joined([said('a', 'patron')], [said('a', 'patron'), said('b', 'site')]).map((s) => s.id)).toEqual(['a', 'b']));
   it('says in one line what goes on', () => {
     const maker = { id: '1', what: 'x', maker: true };
-    expect(nowWords({ state: 'resting', atWork: [maker], asked: [] })).toContain('makers');
+    expect(nowWords({ state: 'resting', atWork: [maker], asked: [] })).toBe('Waiting for 1 agent');
     expect(nowWords({ state: 'working', atWork: [], asked: [] })).toBe('Thinking');
     expect([busy({ state: 'working', atWork: [], asked: [] }), busy({ state: 'working', atWork: [], asked: [{ id: 'q', words: 'w' }] }), busy({ state: 'resting', atWork: [maker], asked: [] }), busy(undefined)]).toEqual([true, false, false, false]);
-    expect(nowWords({ state: 'resting', atWork: [], asked: [{ id: 'q', words: 'w' }] })).toBe('Waits for your answer');
-    expect(workWords([maker, { ...maker, maker: false }, { ...maker, maker: false }])).toBe('1 maker and 2 programs at work');
+    expect(nowWords({ state: 'resting', atWork: [], asked: [{ id: 'q', words: 'w' }] })).toBe('Waiting for your answer');
+    expect(workWords([maker, { ...maker, maker: false }, { ...maker, maker: false }])).toBe('1 agent, 2 programs running');
   });
+  it('has three dots after what goes on, and none after what rests', () => expect(['Thinking', 'Compacting…', 'Ready', 'Asleep'].map(live)).toEqual(['Thinking…', 'Compacting…', 'Ready', 'Asleep']));
   it('shows only pictures and films of the production', () => {
     expect(namedIn('`a/b.png` `../x/c.png` `C:/x/d.png` `/etc/e.png` `notes.md` `a/b.png`')).toEqual(['a/b.png']);
   });
@@ -224,5 +225,5 @@ describe('what a message shows', () => {
     expect(of('![](../b/c.png)')).toEqual(['`../b/c.png`']);
   });
   it('is told in words where only words stand', () => expect(inWords('Here:\n\n![The gull](a/b.png)\n![](a/c.png)')).toBe('Here:\n\nThe gull\na picture'));
-  it('says what it writes while a step is not known yet', () => expect([undefined, 'Bash', 'Write', 'Agent', 'Read'].map(writing)).toEqual(['Writes to you', 'Writes a command', 'Writes a file', 'Writes to a maker', 'Thinking']));
+  it('says what it writes while a step is not known yet', () => expect([undefined, 'Bash', 'Write', 'Agent', 'Read'].map(writing)).toEqual(['Writing', 'Writing a command', 'Writing a file', 'Starting an agent', 'Thinking']));
 });

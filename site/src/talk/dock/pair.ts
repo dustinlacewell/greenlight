@@ -24,9 +24,9 @@ export function gridOf(of: Models): GridRow[] {
 
 /** Under the grid: when the choice holds. */
 export function takesWords({ waits, takes, models }: Models): string {
-  if (!models.length) return 'The models are not known yet';
-  if (!waits) return takes === 'after-turn' ? 'A choice holds when this turn ends' : '';
-  return takes === 'next-words' ? 'Holds with your next words' : 'Holds when this turn ends';
+  if (!models.length) return 'Loading models…';
+  if (!waits) return takes === 'after-turn' ? 'Applies after this turn' : '';
+  return takes === 'next-words' ? 'Applies to your next message' : 'Applies after this turn';
 }
 
 /** The lettering of the key: the pair that is chosen, or what the program tells of itself. */

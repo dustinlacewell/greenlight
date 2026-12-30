@@ -23,7 +23,7 @@
 
 .foot-tabs.foot-tabs { display: none; }
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .foot-tabs.foot-tabs { display: grid; grid-auto-columns: minmax(0, 1fr); justify-content: stretch; gap: 1px; padding: 4px 4px calc(6px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  .foot-tabs.foot-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); justify-content: stretch; gap: 1px; padding: 4px 4px calc(6px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .foot-tabs .place-link { height: 48px; min-width: 0; font-size: 11px; }
   .place-top .pace-lamps { flex: none; grid-auto-flow: column; grid-auto-columns: 50px; align-items: start; gap: 12px; margin-right: 10px; }
   .place-top .pace-lamps b { flex: none; font-size: 11px; }

@@ -32,7 +32,7 @@ export interface Deeds {
   older(): Promise<void>;
 }
 const DOOR = '/api/director/';
-const NOT_THERE = 'The site does not answer. Is it still running?';
+const NOT_THERE = 'Site offline';
 
 export function useTalk(): Talk {
   const [said, setSaid] = useState<Said[]>([]);

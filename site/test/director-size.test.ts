@@ -113,7 +113,7 @@ describe('making it shorter', () => {
     await soon(() => expect(t.now().size?.compacting).toBe(true));
     expect(t.count('compact')).toBe(0);
     t.hear({ is: 'rests' });
-    expect([t.count('compact'), t.now().state, t.now().doing]).toEqual([1, 'working', 'Makes its memory shorter']);
+    expect([t.count('compact'), t.now().state, t.now().doing]).toEqual([1, 'working', 'Compacting']);
     t.hear({ is: 'compacting', on: true });
     t.one.compact();
     t.full(38_000);
@@ -121,7 +121,7 @@ describe('making it shorter', () => {
     t.hear({ is: 'rests' });
     await soon(() => expect(t.now().size).toEqual({ used: 38_000, most: 200_000, window: 180_000 }));
     expect([t.count('compact'), t.now().state]).toEqual([1, 'resting']);
-    await soon(() => expect(t.one.read().map((s) => `${s.who}: ${s.words}`)).toEqual(['patron: Go', "site: The director's memory was made shorter: 412k to 38k."]));
+    await soon(() => expect(t.one.read().map((s) => `${s.who}: ${s.words}`)).toEqual(['patron: Go', "site: Compacted: 412k → 38k tokens"]));
   });
   it('goes at once at rest, and after a new start of the program in the old session', async () => {
     const first = open();
@@ -140,7 +140,7 @@ describe('making it shorter', () => {
     expect([t.orders[0].resume, t.one.idle(), t.count('words')]).toEqual(['s-1', false, 0]);
     t.hear({ is: 'compacting', on: false, failed: 'Not enough messages' });
     t.hear({ is: 'rests' });
-    expect([t.now().state, t.one.read().at(-1)?.words]).toEqual(['resting', "The director's memory was not made shorter: Not enough messages"]);
+    expect([t.now().state, t.one.read().at(-1)?.words]).toEqual(['resting', "Compacting failed: Not enough messages"]);
     t.one.compact();
     await soon(() => expect(t.count('compact')).toBe(2));
   });
@@ -153,7 +153,7 @@ describe('making it shorter', () => {
     t.hear({ is: 'trouble', error: 'rate_limit', text: '' });
     expect([t.count('compact'), t.now().state, t.now().trouble?.kind]).toEqual([0, 'resting', 'limit']);
   });
-  it('is told when it comes by itself, also without the second number', () => expect(shorterWords({ is: 'compacted', from: 180_400 })).toBe("The director's memory was made shorter."));
+  it('is told when it comes by itself, also without the second number', () => expect(shorterWords({ is: 'compacted', from: 180_400 })).toBe("Compacted"));
   it('is nobody\'s word: neither what is sent for it nor what the program answers', () => {
     const says = (model: string) => ({ type: 'assistant', parent_tool_use_id: null, message: { model, content: [{ type: 'text', text: 'Compacted.' }] } }) as unknown as SDKMessage;
     const held = { ...nothingHeld(), compacts: true };
