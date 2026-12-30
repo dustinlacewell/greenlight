@@ -13,7 +13,7 @@ Two ways fail. In a relay each department adds a coat of paint to what the last 
 ## 1. The idea: half an hour
 1. Each maker finds their strongest idea alone and puts it into the room **before** reading the talk. People who read the others first all have the same idea.
 2. Then argue. Look for the hole: when does a stranger ask "why?" What is the worst case, not the best picture?
-3. One maker writes `idea.md`: one plain sentence, the greatest risk, who still objects.
+3. The maker whose idea stood up best writes `idea.md`: one plain sentence, the greatest risk, who still objects.
 4. If it is dear to make, the patron says yes to that sentence first.
 
 Everybody speaks. At most six make.

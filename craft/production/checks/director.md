@@ -24,11 +24,11 @@ When the patron has spoken. Stops: reacting at once, making a law of one remark,
 2. What do they want to be true when this is done? What larger thing is it an example of?
 3. Is it a decision or a thought in progress? Which loved thing would your next step lose?
 4. What in the way we work let this happen, and what changed there?
-5. Are you about to answer with words where a thing is due?
+5. With which thing do you answer, where words alone would not do?
 
 ## handout
 Before a maker starts. Stops: thin briefs, and dear work without a yes.
-1. Who said yes to this, in which words? Is `greenlight begin` the first line of the brief?
+1. Who said yes to this, in which words? (A job that only looks for the idea needs no yes: name the wish it serves.) Is `greenlight begin` the first line of the brief?
 2. What do you want from it, said so that somebody would like to make it? What is left to their craft?
 3. Which loved piece does it start from, and what in that must stay?
 4. What comes before it and after it, and what one plain question will it be held against?
@@ -63,7 +63,7 @@ Before the crew leaves a piece. Stops: starting from nothing each time.
 Once an hour, after `greenlight clock`. Stops: going round in circles.
 1. What can the patron look at now that they could not an hour ago?
 2. Are we on the line of pace, and what is begun or cut because of it?
-3. Did you make something yourself that a maker should have made?
+3. What did the makers make in this hour, and what did you make yourself that was theirs to make?
 4. Which department has gone silent, and what did you ask it?
 5. What did we do twice or for nothing, and which page or tool changed so that it cannot happen again?
 6. If the patron came in now, what would annoy them? Do that next.

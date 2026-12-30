@@ -21,6 +21,8 @@ A maker starts with an empty head. The brief is all they will ever know of what 
 9. **Limits:** the maker's own folder, what must not be touched, the line at the graphics card, minutes, and what to do when they run out.
 10. **The question** the finished thing is held against.
 
+**Where it lies:** `studio/areas/AREA/PIECE/briefs/JOB.md`. Then the next brief can start from it, and anybody can read what was asked.
+
 ## How it goes wrong
 
 - **An example is taken for an order.** The patron says "like a gull in fog", and the brief orders a gull. Name the larger thing, and quote the example as an example.
