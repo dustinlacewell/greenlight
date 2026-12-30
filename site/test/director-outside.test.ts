@@ -1,5 +1,5 @@
 /** A director from outside, played through the true commands and files: it is chosen as an account, hears all, says what it has, and may fall at any moment. */
-import { appendFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Outside } from '../../core/formats/outside.ts';
@@ -15,6 +15,10 @@ import { outsideRunner } from '../server/director/outside.ts';
 import type { Heard, Order, Runner } from '../server/director/runner.ts';
 import { wasAsked } from '../server/write/outside.ts';
 import { stepsIn } from '../server/director/steps-file.ts';
+import { atWorkIn } from '../server/at-work/now.ts';
+import { jobOf, unnamed } from '../server/director/makers-outside.ts';
+import { stepsOf } from '../server/director/steps-file.ts';
+import { pages } from '../shared/folders.ts';
 import { nowWords } from '../src/director/rows.ts';
 import { studio } from './command/studio.ts';
 
@@ -231,6 +235,24 @@ describe('what it does', () => {
     await soon(() => expect(nowWords(h.now())).toBe('Ready'));
   });
 
+  it('ends without a word where it began before the last words', async () => {
+    const h = house();
+    await h.choose();
+    const w = await h.word();
+    await h.call('talk', 'next', '--word', w);
+    h.one.say('Go', { id: id(1) });
+    await h.call('talk', 'next', '--word', w, '--got', '1');
+    h.begins('a', 'sleep 9');
+    await soon(() => expect(h.steps()).toHaveLength(1));
+    h.at.now += 1000;
+    await h.call('talk', 'say', '--word', w, '--got', '2', '--last', 'Done.');
+    await soon(() => expect(nowWords(h.now())).toBe('Ready'));
+    h.at.now += 1000;
+    h.ends('a');
+    await later();
+    expect(nowWords(h.now())).toBe('Ready');
+  });
+
   it('goes on where the file is cut, begun anew or not there, and where an end never comes', async () => {
     const h = house();
     await h.choose();
@@ -271,6 +293,91 @@ describe('what it does', () => {
     await soon(() => expect(h.now().outside?.away).toBe(h.at.now - 11 * 60_000));
     wasAsked(h.root, h.at.now);
     await soon(() => expect(h.now().outside?.away).toBeUndefined());
+  });
+});
+
+describe('its makers', () => {
+  const BEGUN = '- 2027-03-02 14:10 | crane-wind | harbour/first-boat | motion sound\n- 2027-03-02 14:10 | wind | - | sound\n';
+  async function atWork() {
+    const h = house();
+    h.put(pages.begun, BEGUN);
+    await h.choose();
+    const w = await h.word();
+    await h.call('talk', 'next', '--word', w);
+    await h.call('talk', 'next', '--word', w, '--got', '1', '--wait', '0');
+    await soon(() => expect(h.now().state).toBe('resting'));
+    h.at.now += 1000;
+    const panel = atWorkIn(h.root, stepsIn(h.root));
+    const row = () => panel.now(h.now(), h.at.now).makers.map((m) => [m.id, m.departments, m.did]);
+    const talks = () => stepsOf(stepsIn(h.root).all(), h.one.read(), true).map((s) => s.words);
+    return { ...h, w, panel, row, talks };
+  }
+
+  it('are known by the job in their commands', () => {
+    expect(['greenlight begin crane-wind harbour/first-boat motion', 'GREENLIGHT_ME=crane-wind greenlight board', "$env:GREENLIGHT_ME = 'crane-wind'; python a.py", 'export GREENLIGHT_ME="crane-wind" && ls',
+      'GREENLIGHT_ME=other greenlight begin crane-wind - motion', 'GREENLIGHT_ME=director greenlight board', 'greenlight begin JOB PLACE', 'greenlight board', 'echo $GREENLIGHT_ME'].map(jobOf))
+      .toEqual([...Array(5).fill('crane-wind'), ...Array(4).fill(undefined)]);
+    expect(['GREENLIGHT_ME=a ls -l', "$env:GREENLIGHT_ME = 'a'; ls -l", 'export GREENLIGHT_ME=a && ls -l', 'ls -l'].map(unnamed)).toEqual(Array(4).fill('ls -l'));
+  });
+
+  it('stand in the panel with what they did last, apart from its own steps', async () => {
+    const h = await atWork();
+    h.begins('a', 'greenlight begin crane-wind harbour/first-boat motion');
+    await soon(() => expect(h.row()).toEqual([['crane-wind', ['motion', 'sound'], 'Running greenlight begin crane-wind']]));
+    h.ends('a');
+    h.begins('b', 'GREENLIGHT_ME=crane-wind python render.py');
+    await soon(() => expect(h.row()[0][2]).toBe('Running: python render.py'));
+    // The director itself rests meanwhile, and the page says for whom it waits.
+    expect([h.now().state, nowWords(h.now()), h.talks()]).toEqual(['resting', 'Waiting for 1 agent', []]);
+    await soon(() => expect(JSON.parse(readFileSync(join(h.root, 'cache/greenlight/director/outside/read.json'), 'utf8')).makers).toBe(1));
+    h.begins('c', 'git log');
+    await soon(() => expect(h.talks()).toEqual(['Running: git log']));
+    const page = h.panel.agent(h.now(), 'crane-wind');
+    expect([page.agent.what, page.agent.job, page.agent.ended, page.items.map((i) => i.is === 'step' && i.step.words)])
+      .toEqual(['Crane wind', 'crane-wind', undefined, ['Running greenlight begin crane-wind', 'Running: python render.py']]);
+    expect([h.panel.stepOf('crane-wind', 'j-b')?.asked]).toEqual(['GREENLIGHT_ME=crane-wind python render.py']);
+    expect(() => h.panel.stepOf('crane-wind', 'j-c')).toThrow('nothing is kept');
+  });
+
+  it('are gone when they hand in, sleep or fall silent, and come back with their next command', async () => {
+    const h = await atWork();
+    const many = (n: number) => soon(() => { h.at.now += 2000; expect(h.row()).toHaveLength(n); });
+    const handIn = (job: string) => {
+      const path = `${pages.handIns}/2027-03-02-141500-${job}.json`;
+      h.put(path, JSON.stringify({ job }));
+      utimesSync(join(h.root, path), h.at.now / 1000 + 1, h.at.now / 1000 + 1);
+    };
+    h.begins('a', 'GREENLIGHT_ME=wind ls');
+    await soon(() => expect(h.row()).toHaveLength(1));
+    // The hand-in of a job whose name ends the same.
+    handIn('crane-wind');
+    h.at.now += 3000;
+    await later();
+    expect(h.row()).toHaveLength(1);
+    handIn('wind');
+    await many(0);
+    expect(h.panel.agents(h.now(), h.at.now).map((a) => [a.id, a.ended !== undefined])).toEqual([['wind', true]]);
+    h.at.now += 60_000;
+    h.begins('b', 'GREENLIGHT_ME=wind ls');
+    await many(1);
+    h.put('cache/greenlight/feed/wind.json', JSON.stringify({ asleep: { since: new Date(h.at.now + 1000).toISOString(), waits: 'a word' } }));
+    await many(0);
+    h.at.now += 60_000;
+    h.begins('c', 'GREENLIGHT_ME=wind ls');
+    await many(1);
+    h.at.now += 15 * 60_000;
+    await many(0);
+  });
+
+  it('are known again when the site starts anew', async () => {
+    const h = await atWork();
+    h.begins('a', 'GREENLIGHT_ME=crane-wind ls');
+    await soon(() => expect(h.row()).toHaveLength(1));
+    h.one.end();
+    const { one } = h.open();
+    one.wake();
+    await soon(() => expect(h.now().atWork.map((t) => t.job)).toEqual(['crane-wind']));
+    expect(stepsIn(h.root).all()).toHaveLength(1);
   });
 });
 

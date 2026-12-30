@@ -33,6 +33,8 @@ export interface AtWork {
   since?: number;
   /** what a maker does right now, in a few words */
   doing?: string;
+  /** the name it began its job with, where the program itself knows it: under a director from outside, and `doing` is what it did last */
+  job?: string;
   /** a maker that sleeps until it is called: it is held, not at work (docs/formats/news.md) */
   asleep?: boolean;
 }

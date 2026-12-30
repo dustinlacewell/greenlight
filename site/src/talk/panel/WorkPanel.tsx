@@ -46,7 +46,7 @@ export function WorkPanel({ doing, works, since, at, names, now, onStop, onAgent
   const maker = (m: Maker) => {
     const who = whoIs(m, names);
     return (
-      <Row key={m.id} onOpen={() => onAgent(m.id)} sign={who.sign} letters={who.letters} name={<>{who.name}{who.more > 0 && <em>+{who.more}</em>}</>} told={who.all} under={m.what} at={lasts(m.since, now)} stop={stops(m.id, m.what)} />
+      <Row key={m.id} onOpen={() => onAgent(m.id)} sign={who.sign} letters={who.letters} name={<>{who.name}{who.more > 0 && <em>+{who.more}</em>}</>} told={m.did ? `${who.all}: ${m.what}` : who.all} under={m.did ?? m.what} at={lasts(m.since, now)} stop={stops(m.id, m.what)} />
     );
   };
   const runs = (r: Runs) => (

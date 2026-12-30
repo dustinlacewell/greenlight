@@ -18,6 +18,8 @@ export interface Maker {
   since?: number;
   /** what it does right now, in a few words */
   doing?: string;
+  /** what it did last: only of one whose words on its work nobody told us */
+  did?: string;
 }
 
 /** `command`: a program the director or a maker left running. `card`: a job in the line of the graphics card. */

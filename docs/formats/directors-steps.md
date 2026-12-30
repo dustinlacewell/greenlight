@@ -16,6 +16,7 @@ One line of JSON for each change of a step. A step has a line when it begins and
 | `kind` | `command`, `read`, `write`, `look` (a search through files), `maker`, `web`, `other` |
 | `words` | one plain line |
 | `wrong` | `true`: it ended with an error |
+| `by` | the job of [the maker](outside.md#its-makers) whose step it is, under a director from outside. It has no `after`, and stands in the window of that maker, not in the talk. |
 | `beside` | `true`: the director did not wait for its end, it went on in the background |
 | `asked` | the command, the change to a file, or a maker's order: 20,000 signs at most |
 | `said` | what came back: 8,000 signs at most, the beginning and the end |
@@ -25,4 +26,4 @@ One line of JSON for each change of a step. A step has a line when it begins and
 - **Pictures** that came back stand in `said` as a line `(a picture)` each. The picture itself is not kept here: `GET /api/director/steps/ID/pictures/0` reads the first of them out of the record that Claude Code keeps of the talk, and `…/agents/AGENT/steps/ID/pictures/0` out of an agent's.
 - **Cut** to the newest 5,000 steps each time the director's program starts. A step that program left open is closed then.
 - **A director from outside** has steps from [its journal](outside.md#its-journal): there `asked` is what the journal says of the call, `said` only the reason why it failed, and the `id` begins with `j-`.
-- The steps of makers are not kept. An answer that is only `[quiet]` ends no box.
+- The steps of makers are not kept, but for those with `by`. An answer that is only `[quiet]` ends no box.

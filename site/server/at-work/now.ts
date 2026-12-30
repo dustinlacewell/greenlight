@@ -1,7 +1,9 @@
 /** The panel as it stands: what the director's program tells of its makers and commands, put together with what lies on the disk. */
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Agent, AgentPage } from '../../shared/agent.ts';
 import type { AtWorkNow, Output } from '../../shared/at-work.ts';
+import type { StepWhole } from '../../shared/steps.ts';
 import type { Planned } from '../../../core/rules/plans.ts';
 import type { AtWork, Standing } from '../../shared/director.ts';
 import { pages } from '../../shared/folders.ts';
@@ -12,6 +14,7 @@ import { listPlans } from '../planned/store.ts';
 import { alive, cardLine } from '../read/card-line.ts';
 import { Refused } from '../../../core/refused.ts';
 import { agentsIn, type Known } from './agents.ts';
+import { agentsOutside } from './agents-outside.ts';
 import { briefs } from './brief.ts';
 import { hourEntry } from './hour-entry.ts';
 import { makerNow, readBeginnings, startedBy } from './makers.ts';
@@ -41,18 +44,31 @@ export function atWorkIn(root: string, steps: StepsRead) {
     const by = started(steps.all());
     const session = sessionNow();
     const began = readBeginnings(textOf(join(root, pages.begun)));
-    return { by, maker: (t: AtWork) => makerNow(t, by.get(t.id), began, by.has(t.id) ? undefined : briefOf(session, t.id)) };
+    return { by, maker: (t: AtWork) => makerNow(t, by.get(t.id), began, by.has(t.id) || t.job ? undefined : briefOf(session, t.id)) };
   }
   const agents = agentsIn({ root, session: sessionNow, brief: (id) => briefOf(sessionNow(), id)?.asked });
   function known({ atWork }: Standing): Known {
     const { maker } = whoTheyAre();
     return { makers: atWork.filter((t) => t.maker).map(maker), was: (id, what) => maker({ id, what, maker: true }) };
   }
+  function outside({ atWork }: Standing) {
+    const { maker } = whoTheyAre();
+    return agentsOutside(steps.all(), atWork.filter((t) => t.job).map(maker), maker);
+  }
   return {
     /** Those at work, then those lately done. */
-    agents: (standing: Standing) => agents.list(known(standing)),
-    agent: (standing: Standing, id: string) => agents.page(known(standing), id),
-    stepOf: (id: string, step: string) => agents.step(id, step),
+    agents(standing: Standing, now = Date.now()): Agent[] {
+      const inside = agents.list(known(standing), now);
+      return [...inside, ...outside(standing).done(now)].sort((a, b) => (b.ended ?? Infinity) - (a.ended ?? Infinity) || 0);
+    },
+    agent(standing: Standing, id: string): AgentPage {
+      const theirs = outside(standing);
+      return theirs.has(id) ? theirs.page(id) : agents.page(known(standing), id);
+    },
+    stepOf(id: string, step: string): StepWhole | undefined {
+      const one = steps.whole(step);
+      return one?.by === id ? one : agents.step(id, step);
+    },
     pictureOf: agents.picture,
     now({ atWork }: Standing, now = Date.now()): AtWorkNow {
       const { by, maker } = whoTheyAre();

@@ -30,11 +30,11 @@ export const makerOf = (step: Pick<StepWhole, 'said'>): string | undefined => /\
 export const commandOf = (step: Pick<StepWhole, 'said'>): string | undefined => /\bbackground with ID: ([\w-]+)/.exec(step.said ?? '')?.[1];
 
 export function makerNow(one: AtWork, step: StepWhole | undefined, began: Began[], brief?: Brief): Maker {
-  const job = jobIn((step ? step.asked : brief?.asked) ?? '');
+  const job = one.job ?? jobIn((step ? step.asked : brief?.asked) ?? '');
   // The list knows only minutes.
   const line = job ? began.findLast((b) => b.job === job && (!step || b.at >= step.began - MINUTE)) : undefined;
   const since = step?.began ?? brief?.at ?? one.since;
-  return { id: one.id, what: one.what, ...(line ? { job } : {}), departments: line?.departments ?? [], ...(since ? { since } : {}), ...(one.doing ? { doing: one.doing } : {}) };
+  return { id: one.id, what: one.what, ...(line ? { job } : {}), departments: line?.departments ?? [], ...(since ? { since } : {}), ...(one.doing ? { doing: one.doing } : {}), ...(one.job && one.doing ? { did: one.doing } : {}) };
 }
 
 /** What each step of the director started, by the id of what runs. A step that is over is looked at once, its answer never changes. */

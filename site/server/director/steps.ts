@@ -36,14 +36,14 @@ export function stepper({ root, keep, tell, now }: Parts) {
     else open.delete(step.id);
     // A full disk stops no work.
     try { keep(step); } catch (e) { console.error('a step of the director was not kept:', (e as Error).message); }
-    tell(light(step));
+    if (!step.by) tell(light(step));
   }
   return {
     /** `after`: the last line of the talk */
-    does({ id, tool, input }: Does, after?: string): void {
+    does({ id, tool, input, by }: Does, after?: string): void {
       const asked = cutEnd(clean(whole(tool, input, root)));
       const at = now();
-      put({ id, ...(after ? { after } : {}), at: clockText(at), began: at.getTime(), kind: kindOf(tool), words: clean(doing(tool, input, root)), ...(asked ? { asked } : {}) });
+      put({ id, ...(by ? { by } : after ? { after } : {}), at: clockText(at), began: at.getTime(), kind: kindOf(tool), words: clean(doing(tool, input, root)), ...(asked ? { asked } : {}) });
     },
     did({ id, wrong, text, beside }: Did): void {
       const step = open.get(id);
@@ -51,9 +51,9 @@ export function stepper({ root, keep, tell, now }: Parts) {
       const said = cutMiddle([step.said, plain(text)].filter(Boolean).join('\n\n'));
       put({ ...step, ...(said ? { said } : {}), ...(wrong ? { wrong } : {}), ...(beside ? { beside } : { took: Math.max(0, now().getTime() - step.began) }) });
     },
-    /** The turn is over. `all`: the program too, and with it what went on in the background. */
+    /** The turn is over; makers go on. `all`: the program too, and with it what went on in the background. */
     over(all = false): void {
-      for (const step of [...open.values()]) if (all || !step.beside) put(closed(step, now().getTime()));
+      for (const step of [...open.values()]) if (all || !(step.beside || step.by)) put(closed(step, now().getTime()));
     },
   };
 }

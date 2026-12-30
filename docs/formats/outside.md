@@ -72,6 +72,16 @@ The account can name a file in which the program of that director notes each of 
 - **A start without an end** counts as over when another one begins ten minutes later.
 - The file may be missing, be cut or be begun anew. **It is never copied:** a command can hold something private. A step is masked like any other, and the last word of a summary that was cut is left out.
 
+## Its makers
+
+Its program does not tell who works for it. A maker is known by its commands in the journal: `greenlight begin JOB …`, or `GREENLIGHT_ME=JOB` in the command itself, which must stand in each command where each has a shell of its own.
+
+- **From its first command on** it stands in the panel under the departments [it began with](begun.md), with what it did last. Pressed, it opens with its steps.
+- **Until** it hands in, [sleeps](feed.md), or was not heard for fifteen minutes. Its next command brings it back.
+- **Its steps** are no steps of the director, and the director rests while only its makers work. A call without the name of the job, such as reading a file, cannot be told from the director's own.
+- **Stop** on a maker is a line in the mailbox: the director stops it.
+- When the site starts anew, the makers are read from the end of the journal.
+
 ## The change
 
 Only one directs. Who leaves ends its turn first; one from outside that is away, or does not end within the time every change has, is not waited for. The session of Claude Code stays where it is and is taken up when the talk comes back to it, with what was said meanwhile.

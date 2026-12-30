@@ -6,7 +6,9 @@
 import { statSync } from 'node:fs';
 import { isGroup, jsonOf } from '../../../core/formats/json.ts';
 import { linesAfter } from '../base/lines-after.ts';
+import { jobOf, unnamed, type MakersOutside } from './makers-outside.ts';
 import { masked } from './mask.ts';
+import { doing } from './in-words.ts';
 import type { Heard } from './runner.ts';
 
 /** `ok`: the call itself went well; what the command said of itself is not known. */
@@ -40,26 +42,40 @@ const TALKS = ['read_notes', 'post_message'];
 export const named = (command: string): string => command.replace(/\bnode(?:\.exe)?["']?\s+["']?[^\s"']*command[\\/]main\.ts["']?/g, 'greenlight');
 export const isTalk = ({ tool, summary }: Pick<Began, 'tool' | 'summary'>): boolean => TALKS.includes(tool) || (TOOLS[tool]?.[1] === 'command' && /\bgreenlight(?:\.exe)?["']?\s+talk\b/.test(named(summary)));
 
+/** The maker whose command it is; missing: the director's own. */
+const makerOf = ({ tool, summary }: Began): string | undefined => (TOOLS[tool]?.[1] === 'command' ? jobOf(named(summary)) : undefined);
+
 /** So long is a summary at most. Where it was cut, its last word may be half a key, which nothing would know for one. */
 const CUT = 400;
 const shown = (summary: string): string => masked(summary.length >= CUT ? summary.replace(/\S*$/, '…') : summary);
-export function stepOf({ id, tool, summary }: Began): Extract<Heard, { is: 'does' }> {
-  const words = shown(summary);
+export function stepOf(one: Began): Extract<Heard, { is: 'does' }> {
+  const { id, tool, summary } = one;
+  const [words, by] = [shown(summary), makerOf(one)];
   const [as, key] = TOOLS[tool] ?? [tool || 'a tool', 'summary'];
-  return { is: 'does', id, tool: as, input: { [key]: words, ...(key === 'command' ? { description: named(words) } : {}) } };
+  return { is: 'does', id, tool: as, input: { [key]: words, ...(key === 'command' ? { description: unnamed(named(words)) } : {}) }, ...(by ? { by } : {}) };
 }
 
 /** A start that never got its end, for the bridge fell: over when another one begins so much later. */
 const FALLEN = 10 * 60_000;
 /** Between two calls it thinks: so long after the last one it still counts as at work. */
 export const CALM = 2 * 60_000;
+/** So much of its end is read at the start, for the makers that work already. */
+const BEFORE = 200_000;
 
-/** Follows the file from where it ends now. It may not be there yet, and may be cut or begun anew at any time. */
-export function journalAt(path: string, now: () => number = Date.now) {
-  const open = new Map<string, Began>();
-  let [at, which] = [statSync(path, { throwIfNoEntry: false })?.size ?? 0, statSync(path, { throwIfNoEntry: false })?.ino];
-  let newest = 0;
+/** Follows the file from where it ends now. It may not be there yet, and may be cut or begun anew at any time. `root`: of the production */
+export function journalAt(path: string, { root, makers, now = Date.now }: { root: string; makers: MakersOutside; now?: () => number }) {
+  const open = new Map<string, Began & { by?: string }>();
+  const own = () => [...open.values()].filter((one) => !one.by);
+  const { size: long = 0, ino } = statSync(path, { throwIfNoEntry: false }) ?? {};
+  const before = linesAfter(path, Math.max(0, long - BEFORE));
+  let [at, which, newest] = [before.at, ino, 0];
   let last = { began: 0, over: 0 };
+
+  const begins = (one: Began, { tool, input, by }: ReturnType<typeof stepOf>): void => { if (by) makers.begins(by, one.at, doing(tool, input, root)); };
+  for (const one of notedIn(before.text)) {
+    newest = Math.max(newest, one.at);
+    if (one.is === 'start' && !isTalk(one)) begins(one, stepOf(one));
+  }
 
   function added(): Noted[] {
     const { size, ino } = statSync(path, { throwIfNoEntry: false }) ?? {};
@@ -80,26 +96,31 @@ export function journalAt(path: string, now: () => number = Date.now) {
       const end = (id: string, wrong: boolean, text: string) => { open.delete(id); heard.push({ is: 'did', id, wrong, text }); };
       for (const one of added()) {
         if (one.is === 'end') {
-          if (!open.has(one.id)) continue;
+          const begun = open.get(one.id);
+          if (!begun) continue;
           end(one.id, !one.ok, one.error);
+          if (begun.by) { makers.ends(begun.by, one.at); continue; }
           last.over = one.at;
-          if (!open.size) heard.push({ is: 'thinks' });
+          if (!own().length) heard.push({ is: 'thinks' });
           continue;
         }
         for (const before of open.values()) if (one.at - before.at >= FALLEN) end(before.id, false, '(No answer came.)');
-        if (isTalk(one) || (rested !== undefined && (one.at <= rested || (one.tool === LOOKS_ON && !this.works(rested))))) continue;
-        open.set(one.id, one);
-        last.began = one.at;
-        heard.push(stepOf(one));
+        if (isTalk(one)) continue;
+        const step = stepOf(one);
+        if (!step.by && rested !== undefined && (one.at <= rested || (one.tool === LOOKS_ON && !this.works(rested)))) continue;
+        open.set(one.id, { ...one, by: step.by });
+        begins(one, step);
+        if (!step.by) last.began = one.at;
+        heard.push(step);
       }
       return heard;
     },
     /** When its program last noted anything. */
     heardAt: (): number => newest,
-    /** Something it began after `rested` still runs, or ended a moment ago. */
+    /** Something it began itself after `rested` still runs, or ended a moment ago. */
     works(rested: number): boolean {
       if (last.began <= rested) return false;
-      return [...open.values()].some((one) => one.at > rested && now() - one.at < FALLEN) || now() - Math.max(last.over, last.began) < CALM;
+      return own().some((one) => one.at > rested && now() - one.at < FALLEN) || now() - Math.max(last.over, last.began) < CALM;
     },
   };
 }

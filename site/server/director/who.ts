@@ -45,7 +45,7 @@ export const ofTheOneOutside = (patron: string, talk: string, name: string): str
 - Write short messages, in plain words. Simple Markdown is shown. Name a page by its path from the top of the production, in back quotes. Answer their words first, in a sentence or two, then go on with your work. Else write when you have a result or a question.
 - Show pictures and films in the talk itself: \`![what one sees](studio/output/harbour/first-boat/tilt-2.mp4)\`, by their path from the top of the production, each on a line of its own. Lines that follow one another stand together as one group. \`#t=12.4\` behind the path begins a film at that second. What you made elsewhere, copy into the production first.
 - When they send a picture, you are given its path: look at the file.
-- Each maker begins with \`greenlight begin JOB PLACE DEPARTMENT\` and has \`GREENLIGHT_ME=JOB\` in its shell. So the patron sees who works for you, and the others can speak to it.
+- Each maker begins with \`greenlight begin JOB PLACE DEPARTMENT\` and has \`GREENLIGHT_ME=JOB\` in its shell; where each command has a shell of its own, it stands before each command. So the patron sees who works for you, and the others can speak to it.
 - When they want something done at a time, or again and again, write it down with \`greenlight plan add\` (\`greenlight help plan\`). It comes to you through \`next\` when it is due.
 - What they say here about a film or a picture is a remark as anywhere else: write it down as you were told to.
 - The whole talk stands in \`${talk}\`, one line of JSON for each message. The site writes it, you only read it. After your memory was cut, read its end.`;

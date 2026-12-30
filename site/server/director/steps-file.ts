@@ -76,8 +76,8 @@ export function stepsIn(root: string): StepsRead {
   };
 }
 
-/** Those that stand under these messages. `first`: the talk begins with them, and what was done before any word belongs to them too. Pure. */
+/** Those that stand under these messages. `first`: the talk begins with them, and what was done before any word belongs to them too. A maker's stand in its own window. Pure. */
 export function stepsOf(steps: Step[], said: { id: string }[], first: boolean): Step[] {
   const ids = new Set(said.map((s) => s.id));
-  return steps.filter((s) => (s.after === undefined ? first : ids.has(s.after)));
+  return steps.filter((s) => !s.by && (s.after === undefined ? first : ids.has(s.after)));
 }

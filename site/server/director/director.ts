@@ -335,7 +335,7 @@ export function director({ root, runner, outside: outsider, talk, kept, model, n
     else if (h.is === 'thinks') stand({ state: 'working', doing: undefined, trouble: undefined });
     else if (h.is === 'writes') stand({ state: 'working', doing: writing(h.tool) });
     else if (h.is === 'says') { const words = h.words.replace(QUIET, '').trim(); if (words) write({ who: 'director', words }); }
-    else if (h.is === 'does') { steps.does(h, lastSaid); stand({ state: 'working', doing: masked(doing(h.tool, h.input, root)) }); }
+    else if (h.is === 'does') { steps.does(h, lastSaid); if (!h.by) stand({ state: 'working', doing: masked(doing(h.tool, h.input, root)) }); }
     else if (h.is === 'did') steps.did(h);
     else if (h.is === 'compacting') { size.hear(h); if (h.on) stand({ state: 'working', doing: SHORTENS }); }
     else if (h.is === 'compacted') size.done(h);

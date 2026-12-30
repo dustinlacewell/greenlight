@@ -36,7 +36,8 @@ export type Heard =
   /** it writes: to the patron, or, with `tool`, what that step will need. A long page takes minutes */
   | { is: 'writes'; tool?: string }
   | { is: 'says'; words: string }
-  | { is: 'does'; id: string; tool: string; input: Record<string, unknown> }
+  /** `by`: the job of the maker whose step it is; only from outside, where all come in one line */
+  | { is: 'does'; id: string; tool: string; input: Record<string, unknown>; by?: string }
   /** a step brought something back. `beside`: it goes on in the background, and the same `id` comes once more at its end */
   | { is: 'did'; id: string; wrong: boolean; text: string; beside?: boolean }
   /** the memory of the talk is being made shorter, or no more; `failed`: why it could not be, or empty */

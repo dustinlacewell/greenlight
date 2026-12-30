@@ -17,6 +17,8 @@ export interface Step {
   wrong?: boolean;
   /** the director did not wait for its end: it went on in the background */
   beside?: boolean;
+  /** the job of the maker whose step it is, under a director from outside; it stands in no box of the talk */
+  by?: string;
 }
 /** One step with all that is kept of it: fetched when it is opened. */
 export interface StepWhole extends Step {

@@ -13,11 +13,14 @@ import { linesAfter } from '../base/lines-after.ts';
 import { ownFile } from '../base/own-file.ts';
 import { DIR } from '../../shared/folders.ts';
 import { journalAt } from './journal.ts';
+import { endedIn, makersOutside } from './makers-outside.ts';
 import type { Runner } from './runner.ts';
 
 /** ms */
 const LOOK = 300;
 const ANEW = 60_000;
+/** So often the disk is asked whether a maker has ended. */
+const MAKERS = 2000;
 /** The mailbox is cut to what it has not named when a program begins with more than this. */
 const MOST_MAIL = 200;
 const STOPS = '[The site: the patron pressed Stop. End what you do now and begin nothing new; your makers go on. Say in a sentence where you stopped, with --last.]';
@@ -56,7 +59,8 @@ export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; 
     appendLine(path('mail'), JSON.stringify({ n: ++last, at: now(), words, ...more } satisfies Mail));
   }
 
-  const journal = noted ? journalAt(noted, now) : undefined;
+  const makers = makersOutside(endedIn(folder), now);
+  const journal = noted ? journalAt(noted, { root: folder, makers, now }) : undefined;
   /** a turn is open: something was sent, or it began to speak by itself, and its end was not told yet */
   let open = !sign().idle || sign().got < last;
   /** the page was told that it works, and not yet that it rests: it can go on after its last words */
@@ -67,13 +71,29 @@ export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; 
   let told = '';
   let seen = -1;
   let taken = sign().got;
+  let [atWork, looked] = ['[]', 0];
+  /** `next` does not tell it to end while makers work for it. */
+  function hearMakers(): void {
+    looked = now();
+    const list = makers.list();
+    if (JSON.stringify(list) === atWork) return;
+    atWork = JSON.stringify(list);
+    hear({ is: 'atWork', list });
+    if (read.makers !== list.length) { read.makers = list.length; remember(); }
+  }
   /** The sign is read first and heard last: the command writes the words before the sign that the turn is over. */
   function listen(): void {
     const mark = changed(path('sign'));
     const mine = sign();
     const { at, idle, out } = mine;
     const came = linesAfter(path('said'), read.at);
-    for (const h of journal?.news(open ? undefined : rested) ?? []) { if (h.is === 'does' && !works) goesOn(); hear(h); }
+    const news = journal?.news(open ? undefined : rested) ?? [];
+    for (const h of news) {
+      if (h.is === 'does' && !h.by && !works) goesOn();
+      // The end of what it began before it rested begins no work.
+      if (h.is !== 'thinks' || works) hear(h);
+    }
+    if (news.length || now() - looked >= MAKERS) hearMakers();
     for (const { words } of spokenIn(came.text)) { open = true; goesOn(); hear({ is: 'says', words }); }
     if (came.at !== read.at) { read.at = came.at; remember(); }
     const life = Math.max(journal?.heardAt() ?? 0, askedIn(text(path('asked'))));
