@@ -15,3 +15,11 @@ export const signed = (x: number, digits: number): string => (x < 0 || Object.is
 
 /** Three figures at most, no idle noughts. */
 export const figures = (x: number): string => String(Number(fixed(x, Math.max(0, 2 - Math.floor(Math.log10(x))))));
+
+/** Six figures at most, no idle noughts, and a power of ten for the very large and small: as Python writes a number with `:g`. */
+export function general(x: number): string {
+  const [mantissa, power] = x.toExponential(5).split('e');
+  const tens = Number(power);
+  if (tens >= -4 && tens < 6) return String(Number(fixed(x, 5 - tens)));
+  return `${Number(mantissa)}e${tens < 0 ? '-' : '+'}${String(Math.abs(tens)).padStart(2, '0')}`;
+}

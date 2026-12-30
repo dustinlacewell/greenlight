@@ -4,8 +4,7 @@
  */
 import { eventLine, events as eventsIn, nextId, type Event, type Placed } from '../core/formats/feed.ts';
 import { isGroup, jsonOf, jsonText } from '../core/formats/json.ts';
-import { pattern } from '../core/formats/patterns.ts';
-import { byName } from '../core/formats/text.ts';
+import { byName, LETTER } from '../core/formats/text.ts';
 import { secondsText } from '../core/formats/times.ts';
 import { at, feedOf, feeds, page, toldOf } from '../core/production.ts';
 import { Refused } from '../core/refused.ts';
@@ -27,7 +26,8 @@ export interface Marks {
 const fresh = (): Marks => ({ follows: [], names: [], told: {}, opened: [], together_at: 0 });
 const marksIn = (text: string): Marks => ({ ...fresh(), ...JSON.parse(text || '{}') as Partial<Marks> });
 
-const NAME = pattern(String.raw`^[\w-]+$`);
+/** the whole of it: a name is part of the name of a file */
+const NAME = new RegExp(`^[${LETTER}-]+$`, 'u');
 const PATIENCE = 5000;
 const inSeconds = (d: Date): number => Math.floor(d.getTime() / 1000);
 
