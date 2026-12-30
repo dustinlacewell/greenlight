@@ -89,6 +89,62 @@ describe('one after the other', () => {
   }, 60_000);
 });
 
+describe('what a job leaves running', () => {
+  /** A job that starts one who starts the one that goes on, and ends well. With `hold` the job itself goes on until `end` lies there. */
+  const LEAVES = (hold = false) => `import subprocess,sys,os,time
+low=${JSON.stringify(`import subprocess,sys\nsubprocess.Popen([sys.executable,"-c",${JSON.stringify(`import os\nopen("left","w").write(str(os.getpid()))\n${WAITS}`)}],stdin=-3,stdout=-3,stderr=-3)`)}
+subprocess.run([sys.executable,"-c",low])
+${hold ? 'while not os.path.exists("end"): time.sleep(.02)' : ''}
+print("done")`;
+
+  it('the job ends with 0: its command goes, and the line stays shut until all of it has ended', async () => {
+    begin();
+    const first = line.job('first', LEAVES()), second = await until(() => line.read('left'), 'it has begun').then(() => line.job('second', WORKS(0)));
+    expect(await first.ended).toEqual({ code: 0, out: 'done\n', err: expect.stringMatching(/^The job has ended, but not all that it started \(process [\d, ]+\); the line stays shut until then\.\n$/) });
+    await until(() => second.said().err.includes('waiting for first'), 'the second waits');
+    const { broker } = await line.status();
+    process.kill(broker, 'SIGKILL');
+    await pause(4500);
+    expect((await line.status()).broker).not.toBe(broker);
+    expect(answers(Number(line.read('left')))).toBe(true);
+    expect(times()).toEqual([]);
+    line.write('go', '');
+    expect((await second.ended).code).toBe(0);
+    expect(overlaps(times())).toBe(false);
+    expect(line.rows.map((r) => [r.who, r.end])).toEqual([['first', 'done'], ['second', 'done']]);
+  }, 60_000);
+
+  it('the keeper is ended with its job: what they leave ends with them, or keeps the line shut', async () => {
+    begin();
+    const first = line.job('first', LEAVES(true));
+    const left = Number(await until(() => line.read('left'), 'it has begun')), second = line.job('second', WORKS(0));
+    await until(() => second.said().err.includes('waiting for first'), 'the second waits');
+    for (const { process: number } of line.turn.programs) if (answers(number)) try { process.kill(number, 'SIGKILL'); } catch { /* it went with its keeper */ }
+    if (process.platform === 'win32') await until(() => !answers(left), 'it ends with them', 2000);
+    else {
+      await pause(3000);
+      expect(answers(left)).toBe(true);
+      expect(times()).toEqual([]);
+      line.write('go', '');
+    }
+    expect((await second.ended).code).toBe(0);
+    expect(overlaps(times())).toBe(false);
+    expect((await first.ended).code).toBe(1);
+  }, 60_000);
+
+  it('a broker that begins inside a job is not part of it', async () => {
+    begin();
+    const card = JSON.stringify([process.execPath, new URL('card.ts', import.meta.url).pathname.replace(/^\/(\w:)/, '$1'), JSON.stringify({ does: 'status' })]);
+    const first = line.job('first', `import subprocess,os,time\nopen("works","w").close()\nwhile not os.path.exists("go"): time.sleep(.02)\nsubprocess.run(${card})`);
+    await until(() => line.turn.programs?.length === 2, 'the job is named');
+    const { broker } = await line.status();
+    process.kill(broker, 'SIGKILL');
+    line.write('go', '');
+    expect(await first.ended).toMatchObject({ code: 0, err: '' });
+    expect(line.rows).toMatchObject([{ who: 'first', end: 'done' }]);
+  }, 60_000);
+});
+
 it('says who works and who waits', async () => {
   begin();
   const first = line.job('first', WAITS);

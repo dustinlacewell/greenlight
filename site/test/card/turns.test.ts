@@ -96,7 +96,7 @@ it('what stands outside, or can not be read, shuts the line', () => {
   expect(isIdle(b.state)).toBe(false);
 });
 
-it('a job that begins inside a turn, and what a job leaves running, keep the line shut', () => {
+it('a job that begins inside a turn keeps the line shut, and so does its keeper', () => {
   const b = broker();
   for (const door of [1, 2, 3, 4]) b.comes(door);
   b.hear({ is: 'asks', at: 1, door: 1, wish: wish('outer') });
@@ -105,10 +105,9 @@ it('a job that begins inside a turn, and what a job leaves running, keep the lin
   b.hear({ is: 'asks', at: 3, door: 3, wish: wish('its keeper'), inside: 'inner' });
   expect(b.last(3)).toEqual({ turn: 'yours', inside: true, since: 1 });
   b.hear({ is: 'names', at: 3, door: 3, ticket: 'its keeper', program: { process: 30 } });
-  b.hear({ is: 'names', at: 4, door: 3, ticket: 'its keeper', program: { process: 31 }, stays: true });
-  for (const [door, ticket] of [[2, 'inner'], [3, 'its keeper']] as const) b.hear({ is: 'done', at: 5, door, ticket, end: 'done' });
+  b.hear({ is: 'done', at: 5, door: 2, ticket: 'inner', end: 'done' });
   b.hear({ is: 'asks', at: 6, door: 4, wish: wish('next') });
   expect(inTheWay(b.state, 'next')).toBe('waiting: the turn of outer is over, but a program that it started still runs (its keeper)');
-  b.hear({ is: 'dead', at: 7, program: { process: 31 } });
+  b.hear({ is: 'done', at: 7, door: 3, ticket: 'its keeper', end: 'done' });
   expect(b.last(4)).toEqual({ turn: 'yours', inside: false, since: 7 });
 });

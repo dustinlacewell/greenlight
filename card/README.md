@@ -10,7 +10,7 @@ One job at a time may work on the card. Two at once, or a job cut off in the mid
                                                  └─ core/rules/turns.ts: step(state, event) -> { state, effects }
 
 - **The broker** is started by the first who needs it, as nobody's child, and ends after half a minute in which nobody did. The system allows one listener at one address, and the address is made from the folder of the line.
-- **The keeper** starts one job and stays until it ends, whatever becomes of the command and the broker. On Windows the job ends with its keeper.
+- **The keeper** starts one job and stays until it ends, whatever becomes of the command and the broker. If the job leaves programs running, even with exit code 0, the command says so and returns, but the turn goes on until they have ended too. Windows finds them by a job object, the others by the process group. On Windows the job, and all that it started, ends with its keeper.
 - **The command** may be stopped at any time. A job that has begun goes on, and the line stays shut until it has ended.
 - **`client/greenlight_card.py`** is for renderers in Python that take their turns themselves. `client/on_start` notes which living code a frozen job reads all the same.
 
@@ -32,7 +32,7 @@ One line of JSON each way. A connection begins with `{"hello": PROCESS, "sender"
 | `mine` | `ticket` | after a new broker: `yours` or `no` |
 | `wonder` | `ticket after` | `{ours, give, waits, over}`: may I go on? |
 | `done` | `ticket end last` | `{done: true}` |
-| `name` | `ticket process stays` | `{noted: true}`: the keeper names its job, before the job begins (Windows: just after) |
+| `name` | `ticket process` | `{noted: true}`: the keeper names its job, before the job begins (Windows: just after) |
 | `room` | `bytes` | `{room}`: is there memory on the card for so much in all? |
 | `share` | | `{free, rest, worth, longest}`: how a renderer rests for the person at the screen |
 | `trouble` | `words` | nobody starts warm until somebody has looked |
@@ -56,5 +56,6 @@ Not proved:
 - that the shell does what `step` says. The tests above only try it;
 - more than three programs at once, other than by the twenty of `line.test.ts`;
 - that a program which was told `yours` is well-behaved: one that draws without asking can't be stopped from here;
+- a program that a job starts and that leaves its group: with a session of its own on Linux and macOS, by `CREATE_BREAKAWAY_FROM_JOB` on Windows. Nor what a renderer that takes its own turns leaves running between them: it has its seat, not the card;
 - a driver that goes on working for a program that has ended. The system says the program is gone, and we believe it;
 - macOS: the address there is a file with a lock before it, and that has never run.

@@ -1,4 +1,4 @@
-/** Our one way to ask Windows what Node does not know: windows.ps1, hidden, one question after another. It is started by the first question, and ends after a quiet minute. */
+/** Our one way to ask Windows what Node does not know: windows.ps1, hidden, one question after another. It is started by the first question, and ends after a quiet minute, or with us. */
 import { type ChildProcessByStdio, spawn } from 'node:child_process';
 import { join } from 'node:path';
 import type { Readable, Writable } from 'node:stream';
@@ -11,6 +11,10 @@ export class Helper {
   #program?: ChildProcessByStdio<Writable, Readable, null>;
   #asked: ((answer: unknown) => void)[] = [];
   #quiet?: NodeJS.Timeout;
+  readonly #stays: boolean;
+
+  /** `stays`: it does not end by itself, for it holds what `gather` and `in` have found. */
+  constructor(stays = false) { this.#stays = stays; }
 
   /** null: it can't be told, or not in time. */
   ask(question: string): Promise<unknown> {
@@ -44,7 +48,7 @@ export class Helper {
 
   #rest(): void {
     clearTimeout(this.#quiet);
-    if (!this.#asked.length) this.#quiet = setTimeout(() => this.end(), QUIET).unref();
+    if (!this.#asked.length && !this.#stays) this.#quiet = setTimeout(() => this.end(), QUIET).unref();
   }
 }
 

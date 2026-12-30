@@ -26,5 +26,5 @@ export function startOf(program: string, args: string[], env: Env): Start {
   const line = [safe(program), ...args.map((arg) => safe(quoted(arg)))].join(' ');
   return { program: valueOf(env, 'COMSPEC') || join(valueOf(env, 'SYSTEMROOT') ?? 'C:\\Windows', 'System32', 'cmd.exe'), args: ['/d', '/s', '/c', `"${line}"`], verbatim: true };
 }
-const quoted = (arg: string): string => `"${arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\*)$/, '$1$1')}"`;
+export const quoted = (arg: string): string => `"${arg.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\*)$/, '$1$1')}"`;
 const safe = (text: string): string => text.replace(/[()\][%!^"`<>&|;, *?]/g, '^$&');

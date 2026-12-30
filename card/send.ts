@@ -30,7 +30,11 @@ export async function sendJob(place: Place, wish: Omit<Wish, 'ticket' | 'came' |
     process.exit(130);
   });
   try {
-    if ('turn' in way || 'seat' in way) await line.say(() => ({ ask: 'send', ...whole, warm: 'seat' in way }), (answer) => heard(answer, told));
+    if ('turn' in way || 'seat' in way) {
+      const ended = line.say(() => ({ ask: 'send', ...whole, warm: 'seat' in way }), (answer) => heard(answer, told));
+      let isOver = false;
+      await Promise.race([ended, itsCode(files, () => isOver)]).finally(() => { isOver = true; }); // the line may stay shut longer, for what the job has left running
+    }
     else await besideTheLine(line, place, whole, way, files, told);
     await reader.toTheEnd();
     const { code } = files;
@@ -60,6 +64,10 @@ async function besideTheLine(line: Line, place: Place, wish: Wish, way: Way, fil
   apart('keeper.ts', [JSON.stringify(place), wish.ticket, 'inside' in way ? ours : '-'], place.folder);
   await itsEnd(files);
   if ('inside' in way) await line.say(() => ({ ask: 'done', ticket: ours }), (answer) => answer['done']);
+}
+async function itsCode(files: JobFolder, isOver: () => boolean): Promise<void> {
+  while (files.code === undefined && !isOver()) await pause(200);
+  await pause(1000); // mostly the broker says it sooner, and then the turn is written down too
 }
 /** It has written its code, or its program is gone without one. */
 async function itsEnd(files: JobFolder): Promise<void> {

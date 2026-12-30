@@ -2,7 +2,7 @@
 import { connect, type Socket } from 'node:net';
 import type { Program } from '../core/rules/turns.ts';
 import { Refused } from '../core/refused.ts';
-import { apart } from './apart.ts';
+import { startBroker } from './apart.ts';
 import { asLine, eachLine } from './lines.ts';
 import type { Place } from './place.ts';
 
@@ -17,11 +17,12 @@ export class Line {
   /** Who we are, as the broker sees it. */
   me: Program = { process: process.pid };
   #socket?: Socket;
+  #isClosed = false;
   #hear: (answer: Answer | null) => void = () => {};
 
   constructor(place: Place, patience = 60_000) { [this.place, this.patience] = [place, patience]; }
 
-  /** Says it, and hears answers until `take` makes something of one. If the connection is lost, `word` is asked again for what to say. */
+  /** Says it, and hears answers until `take` makes something of one, or we are closed: then never. If the connection is lost, `word` is asked again for what to say. */
   async say<T>(word: () => object, take: (answer: Answer) => T | undefined): Promise<T> {
     for (;;) {
       const socket = this.#socket ?? await this.#open();
@@ -36,9 +37,10 @@ export class Line {
       });
       this.#hear = () => {};
       if (found) return found.value;
+      if (this.#isClosed) return new Promise(() => {});
     }
   }
-  close(): void { this.#socket?.destroy(); this.#socket = undefined; }
+  close(): void { this.#isClosed = true; this.#socket?.destroy(); this.#socket = undefined; }
 
   async #open(): Promise<Socket> {
     const end = Date.now() + this.patience;
@@ -57,7 +59,7 @@ export class Line {
         continue;
       }
       if (Date.now() > end) throw new Refused(`The broker of this line does not answer. What went wrong stands in ${this.place.folder}, broker.txt.`);
-      if (Date.now() - startedAt > START_AGAIN) { startedAt = Date.now(); apart('broker.ts', [JSON.stringify(this.place)], this.place.folder); }
+      if (Date.now() - startedAt > START_AGAIN) { startedAt = Date.now(); await startBroker(this.place); }
     }
   }
 }

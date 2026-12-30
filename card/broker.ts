@@ -151,10 +151,22 @@ class Broker {
     this.#isLooking = true;
     try {
       for (const program of unseen(this.state)) {
-        const lives = await this.system.lives(program);
+        const lives = await this.#lives(program);
         this.hear(lives === false ? { is: 'dead', at: now(), program } : { is: 'looked', at: now(), program, sure: !!lives });
       }
     } finally { this.#isLooking = false; }
+  }
+
+  /** A program that has ended counts as living as long as anything runs that it started. */
+  async #lives(program: Program): Promise<boolean | undefined> {
+    const lives = await this.system.lives(program);
+    if (lives !== false) return lives;
+    for (const ticket of ticketsOf(program, this.state)) {
+      const left = await this.system.left(ticket, program.process);
+      if (!left) return undefined;
+      if (left.length) return true;
+    }
+    return false;
   }
 
   /** What stands in the way that is not of this line. */
@@ -215,7 +227,7 @@ class Broker {
       case 'room': return this.hear({ is: 'room', at, door, bytes: said.bytes });
       case 'name': {
         const program = await this.system.known(said.process);
-        return this.hear({ is: 'names', at, door, ticket: said.ticket, program, stays: said.stays });
+        return this.hear({ is: 'names', at, door, ticket: said.ticket, program });
       }
       case 'share': return this.tell(door, this.rest(at));
       case 'trouble': this.pages.stopTheWarmStart(said.words); return this.tell(door, { noted: true });
@@ -244,9 +256,15 @@ class Broker {
   }
 }
 
+/** The turns and seats that this program belongs to. */
+function ticketsOf(program: Program, { turn, seats }: State): string[] {
+  const all = [...(turn ? [turn, ...turn.within.map((w) => ({ ticket: w.ticket, programs: [w.program] }))] : []), ...seats];
+  return all.filter(({ programs }) => programs.some((p) => p.process === program.process && p.began === program.began)).map(({ ticket }) => ticket);
+}
+
 // ---- what may be said to us
 
-type Asked = Wish & { ask: string; inside?: string; warm?: boolean; after?: number; end?: string; last?: number; bytes: number; process: number; stays?: boolean; words: string };
+type Asked = Wish & { ask: string; inside?: string; warm?: boolean; after?: number; end?: string; last?: number; bytes: number; process: number; words: string };
 type Hello = { hello: number; sender?: Program };
 
 /** Everything that is not as it should be is thrown away here, so that `step` only ever sees whole events. */

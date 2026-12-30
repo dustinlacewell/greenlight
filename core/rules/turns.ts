@@ -60,8 +60,8 @@ export type Event = { at: number } & (
   | { is: 'asks'; door: number; wish: Wish; inside?: string }
   /** A command wants a job started. `warm`: it takes its turns itself, and needs a seat. `begun`: it has been started already. */
   | { is: 'sends'; door: number; wish: Wish; warm: boolean; begun: boolean }
-  /** The keeper names the job that it has started. `stays`: its job is over, and has left this one running. */
-  | { is: 'names'; door: number; ticket: string; program: Program; stays?: boolean }
+  /** The keeper names the job that it has started. */
+  | { is: 'names'; door: number; ticket: string; program: Program }
   | { is: 'late'; ticket: string }
   | { is: 'taken'; ticket: string; lock?: string }
   | { is: 'refused'; ticket: string; why: string }
@@ -149,7 +149,7 @@ class Line {
       case 'closes': return this.#close(e.door);
       case 'asks': return this.#ask(e.door, e.wish, e.inside);
       case 'sends': return this.#send(e.door, e.wish, e.warm, e.begun);
-      case 'names': return this.#nameJob(e.door, e.ticket, e.program, !!e.stays);
+      case 'names': return this.#nameJob(e.door, e.ticket, e.program);
       case 'late': return this.#late(e.ticket);
       case 'taken': return this.#taken(e.ticket, e.lock);
       case 'refused': return this.#refused(e.ticket, e.why);
@@ -319,11 +319,10 @@ class Line {
     s.seatless.push({ ...this.#named(wish).named, door, job: true, short: isShort(wish) });
   }
 
-  #nameJob(door: number, ticket: string, program: Program, stays: boolean): void {
+  #nameJob(door: number, ticket: string, program: Program): void {
     const { s } = this, t = s.turn, seat = s.seats.find((x) => x.ticket === ticket), inside = t?.within.find((w) => w.ticket === ticket);
-    if (t && (inside || (stays && t.ticket === ticket))) {
-      const { who, what } = inside ?? t, name = stays ? `${ticket}+${program.process}` : ticket;
-      t.within.push({ ticket: name, who, what, program });
+    if (t && inside) {
+      t.within.push({ ticket, who: inside.who, what: inside.what, program });
       this.effects.push({ do: 'keep', turn: t });
     } else if (t?.ticket === ticket && !has(t.programs, program)) { t.programs.push(program); this.effects.push({ do: 'keep', turn: t }); }
     if (seat && !has(seat.programs, program)) this.#seated({ ...seat, programs: [...seat.programs, program] });
