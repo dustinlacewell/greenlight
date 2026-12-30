@@ -1,0 +1,11 @@
+/* Beside a file that is opened large stands the talk of a shot's page (shot-talk.css, on a phone shot-page-phone.css). Here is only what a layer over a page does otherwise. */
+@layer pages {
+/* Flush in the layer: no card of its own. It is one column on a phone too, where the page's talk is taken apart. */
+.opened-side.sp-talk { display: flex; margin: 0; padding-top: 14px; border-radius: 0; box-shadow: none; }
+.sp-talk .sp-feed .sp-behind { margin-top: 18px; }
+.sp-talk .sp-behind button.fold-head { min-height: 32px; font-size: 14px; }
+.sp-talk .sp-behind .fold-head span { font-size: 13px; }
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .sp-talk .sp-behind button.fold-head { min-height: 44px; }
+}
+}

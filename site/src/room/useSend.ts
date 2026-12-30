@@ -9,7 +9,7 @@ import { usePicked } from '../desk/judge/picked.ts';
 import { sendAnswer } from '../desk/judge/sending.ts';
 import type { Subject } from '../desk/judge/subject.ts';
 import type { Index } from '../film-index.ts';
-import { useUnfinished } from '../markup/drafts.ts';
+import { draftOn, useUnfinished } from '../markup/drafts.ts';
 import { sendFrame } from '../markup/sending.ts';
 import { sendDrawnNote, takeWith } from '../markup/withCard.ts';
 import { linesOf } from '../../shared/strokes.ts';
@@ -29,9 +29,11 @@ interface Asked {
   steering: Steering;
   /** `answered`: it wears a mark now, or waits no longer */
   onSent: (answered: boolean) => void;
+  /** the point of the picture the words are on */
+  point?: { x: number; y: number };
 }
 
-export function useSend({ film, index, box, subject, stage, steering, onSent }: Asked) {
+export function useSend({ film, index, box, subject, stage, steering, onSent, point }: Asked) {
   const { media, thing } = subject;
   const { path: file, kind } = media;
   const [words, setWords, sent] = useKept(box);
@@ -41,8 +43,9 @@ export function useSend({ film, index, box, subject, stage, steering, onSent }: 
   const info = useFacts<FilmInfo>('film', kind === 'video' ? file : undefined);
   const card = useQueue(film, index).find((c) => 'file' in c && c.file === file)?.key;
   const draft = useUnfinished(file);
-  const drawn = stage.drawing && !!draft && linesOf(draft.drawing).length > 0;
-  const given: Given = { film: kind === 'video', grade: tapped && tapped !== worn ? tapped : undefined, words: !!words.trim() || pics.any, drawn, second: stage.held, waits: !!card };
+  // What was drawn on a screen of its own and not sent from there goes with the words, unless they are on a point.
+  const drawn = stage.pen === 'sheet' ? kind === 'image' && !point && !!draftOn(file) : stage.drawing && !!draft && linesOf(draft.drawing).length > 0;
+  const given: Given = { film: kind === 'video', grade: tapped && tapped !== worn ? tapped : undefined, words: !!words.trim() || pics.any, drawn, second: stage.held, point: !!point, waits: !!card };
 
   const answer = (whole: boolean) => {
     const { grade, second } = given;
@@ -63,7 +66,7 @@ export function useSend({ film, index, box, subject, stage, steering, onSent }: 
   const note = async () => {
     const [text, pictures, second] = [words, pics.ids, stage.held];
     try {
-      await post('note', { id: thing, words: text.trim(), pictures, file, second, named: true });
+      await post('note', { id: thing, words: text.trim(), pictures, file, second, x: point?.x, y: point?.y, named: true });
       sent(text);
       pics.sent(pictures);
       steering.say(second === undefined ? 'Sent.' : `Sent, at ${length(Math.floor(second))}.`);

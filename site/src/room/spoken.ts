@@ -1,6 +1,7 @@
 /** What was said about a shot, as its page reads it. Pure. */
 import { PATRON } from '../../../core/formats/feed.ts';
 import { saidIn, type Said, type Thread } from '../../shared/threads.ts';
+import type { Entry } from '../../shared/types.ts';
 
 /** Something said about one second. */
 export interface Spoken { id: string; thread: string; who: string; second: number; words: string }
@@ -19,6 +20,14 @@ export function postsOf(threads: Thread[]): Thread[] {
     const beneath = (id?: string) => t.rest.filter((s) => s.id !== id && headOf(s) === id);
     return [{ ...t, rest: beneath() }, ...heads.map((first): Thread => ({ ...t, id: first.id, kind: undefined, first, rest: beneath(first.id) }))];
   }).sort((a, b) => b.first.ts - a.first.ts);
+}
+
+/** The posts that hold one of these words of theirs. */
+export const holding = (posts: Thread[], theirs: ReadonlySet<Entry>): Thread[] => posts.filter((t) => saidIn(t).some((s) => s.entry && theirs.has(s.entry)));
+/** What was said of one file: the posts about it, and those with a word of theirs that was about it among others. */
+export function saidOfFile(posts: Thread[], file: string, theirs: ReadonlySet<Entry>): Thread[] {
+  const held = new Set(holding(posts, theirs));
+  return posts.filter((t) => t.file === file || held.has(t));
 }
 
 export const about = (posts: Thread[], file: string | undefined): Thread[] => posts.filter((t) => t.file === file);

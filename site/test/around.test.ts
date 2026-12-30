@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { Shot } from '../shared/effort.ts';
-import { interleave } from '../src/history/around/interleave.ts';
 import { aboutFile, meanwhile, newerThan } from '../server/model/history/around.ts';
 import { departmentsOf } from '../server/model/history/departments.ts';
 import { placesOf } from '../server/model/history/places.ts';
@@ -60,9 +59,5 @@ describe('the conversation around a file', () => {
     expect(aboutFile(facts, `${DIR}/camera-9.png`, at('02:06'))).toEqual([]);
     expect(meanwhile(facts, `${DIR}/camera-9.png`, at('02:06'))?.some.length).toBe(3);
     expect(meanwhile(facts, `${DIR}/camera-old.png`, at('11:00'))).toBeUndefined();
-  });
-  it('has the patron’s words at their moment', () => {
-    const out = interleave([{ ts: 1 }, { ts: 5 }], [{ ts: 9, key: 'b', node: 0 }, { ts: 3, key: 'a', node: 0 }]);
-    expect(out.map((i) => i.ts)).toEqual([1, 3, 5, 9]);
   });
 });

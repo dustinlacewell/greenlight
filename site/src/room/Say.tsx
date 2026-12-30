@@ -13,11 +13,11 @@ import { Marks, type Answer } from './Marks.tsx';
 import { putAway, takeUp } from './pen.ts';
 import { useStage } from './use.ts';
 
-/** A finger draws on the whole screen; the mouse on the picture itself. */
+/** A finger draws on the whole screen; the mouse on the picture itself, where the stage has one to draw on. */
 function Pen({ media, phone }: { media: Media; phone: boolean }) {
   const stage = useStage();
   const large = useDrawing(media.path, stage.isFilm ? () => { stage.stop(); return stage.second; } : undefined);
-  const press = () => { if (phone) (large.unfinished?.open ?? large.begin)(); else if (stage.drawing) putAway(stage); else takeUp(stage); };
+  const press = () => { if (phone || stage.pen === 'sheet') (large.unfinished?.open ?? large.begin)(); else if (stage.drawing) putAway(stage); else takeUp(stage); };
   return <button type="button" className="sp-pen" title="Draw on the picture (D)" aria-label="Draw on the picture" aria-pressed={stage.drawing} onClick={press}><Icon name="pen" size={20} /></button>;
 }
 
@@ -37,12 +37,14 @@ interface Props {
   timed?: boolean;
   /** what one can draw on */
   draws?: Media;
+  /** the words are on a point of the picture, which this takes off again */
+  onUnpoint?: () => void;
   phone: boolean;
   /** under the box: what was sent */
   children?: ReactNode;
 }
 
-export function Say({ answers, label, picked, onPick, words, onWords, hint = 'Say something about it', pics, ready, onSend, timed, draws, phone, children }: Props) {
+export function Say({ answers, label, picked, onPick, words, onWords, hint = 'Say something about it', pics, ready, onSend, timed, draws, onUnpoint, phone, children }: Props) {
   const stage = useStage();
   const field = useRef<HTMLTextAreaElement>(null);
   const putIn = usePutIn(pics);
@@ -56,7 +58,8 @@ export function Say({ answers, label, picked, onPick, words, onWords, hint = 'Sa
         <div className="sp-foot">
           {timed && stage.held !== undefined && <button type="button" className="sp-at" title="About the whole clip instead" onPointerDown={keepField}
             onClick={() => { if (stage.drawing) putAway(stage); else stage.letGo(); field.current?.focus({ preventScroll: true }); stage.letGo(); }}>At {clock(stage.held)}<Icon name="no" size={14} /></button>}
-          {draws && draws.kind !== 'audio' && <Pen media={draws} phone={phone} />}
+          {onUnpoint && <button type="button" className="sp-at" title="About the whole picture instead" onPointerDown={keepField} onClick={onUnpoint}>On your point<Icon name="no" size={14} /></button>}
+          {draws && draws.kind !== 'audio' && stage.pen !== 'none' && <Pen media={draws} phone={phone} />}
           <PictureButton pics={pics} />
           <button className="sp-send" disabled={!ready}>Send</button>
         </div>

@@ -37,8 +37,6 @@
 .opened-read > section { margin-top: var(--s5); }
 .opened-read h3 { margin: 0 0 var(--s2); font-size: var(--t2); color: var(--dim); }
 .opened-read .talk-turns button { padding: 1px var(--s3); font-size: var(--t2); color: var(--dim); }
-.opened-words { margin: 0; font-size: var(--t4); line-height: 1.4; }
-.opened-words p { margin: var(--s1) 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 
 /* A part of the film: what it holds, and beside it what it is. */
 .opened-main { min-width: 0; min-height: 0; overflow-y: auto; padding: var(--s4); }
@@ -81,15 +79,7 @@
 .opened-side { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 0; border-left: 1px solid var(--line); }
 .opened-talk { min-height: 0; overflow-y: auto; }
 .opened-talk h3 { margin: 0; padding: var(--s3) var(--s3) var(--s1); font-size: var(--t2); color: var(--dim); }
-.opened-said { padding: var(--s2) var(--s3) var(--s3); border-bottom: 1px solid var(--line); }
-.opened-said header { display: flex; align-items: center; gap: var(--s2); font-size: var(--t2); }
-.opened-said header button { padding: 2px var(--s2); font-size: var(--t2); }
-.opened-said header time { margin-left: auto; color: var(--faint); }
-.opened-said > p { margin: var(--s1) 0 0; overflow-wrap: anywhere; white-space: pre-line; }
-.opened-said .came { margin: var(--s2) 0 0; }
 .opened-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); padding: var(--s3); border-top: 1px solid var(--line); }
-.opened-note p { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: var(--t2); color: var(--dim); }
-.opened-note p button { padding: 2px var(--s2); font-size: var(--t2); color: var(--press); }
 .opened-note textarea { min-width: 0; resize: none; }
 /* The field behind a quiet button. */
 .say-on { display: grid; gap: var(--s2); margin-top: var(--s3); }

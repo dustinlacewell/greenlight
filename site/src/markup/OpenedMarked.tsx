@@ -8,7 +8,9 @@ import { Gone } from '../things/Gone.tsx';
 import { useHere } from '../things/here.tsx';
 import { open } from '../things/open.ts';
 import type { OpenedProps } from '../things/Opened.tsx';
-import { SaidOf } from '../things/SaidOf.tsx';
+import { Remarks } from '../things/Remarks.tsx';
+import { holding, postsOf } from '../room/spoken.ts';
+import { threadsIn } from '../threads/useThreads.ts';
 import { fileThing } from '../things/thing.ts';
 import { markedAt } from './Marked.tsx';
 
@@ -27,7 +29,9 @@ export function OpenedMarked({ of }: OpenedProps) {
         <div className="picture-room plain"><span className="picture-whole"><img src={thumbUrl(of, undefined, 1280)} alt="With your drawing on it"
           onLoad={(p) => setTall(p.currentTarget.naturalHeight / p.currentTarget.naturalWidth)} /></span></div>
       </div>
-      <div className="opened-side"><div className="opened-talk"><SaidOf e={e} whole /></div></div>
+      <div className="opened-side"><div className="opened-talk">
+        <Remarks threads={holding(postsOf(threadsIn(film)), new Set([e]))} here={of} onSecond={(at) => open(fileThing(file, { at }))} empty="" />
+      </div></div>
     </Frame>
   );
 }

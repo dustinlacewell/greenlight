@@ -1,5 +1,6 @@
 /** What was said about the shot, the newest first. Every remark can be answered where it stands. */
 import { useEffect, useRef, useState } from 'react';
+import { pictureOf } from '../../shared/marked.ts';
 import { saidIn, type Said, type Thread } from '../../shared/threads.ts';
 import type { Media } from '../../shared/types.ts';
 import { production } from '../production.ts';
@@ -23,9 +24,11 @@ interface Shared {
   /** how a file is called here, and what is known of it */
   known: (file: string) => { media: Media; name: string };
   onFile: (file: string, second?: number) => void;
+  /** the file that is large beside the talk: no small picture of it */
+  here?: string;
 }
 
-function Post({ thread, reached, landed, known, onFile }: Shared & { thread: Thread; reached?: number }) {
+function Post({ thread, reached, landed, known, onFile, here }: Shared & { thread: Thread; reached?: number }) {
   const { first, file } = thread;
   const [to, setTo] = useAnswering(thread);
   const [lit, setLit] = useState(false);
@@ -40,13 +43,15 @@ function Post({ thread, reached, landed, known, onFile }: Shared & { thread: Thr
   }, [reached]);
   useEffect(() => { if (landed) post.current?.querySelector('.landed')?.scrollIntoView({ block: 'center' }); }, [landed]);
   const jump = file ? (second?: number) => onFile(file, second) : undefined;
-  // Its second and its drawing stand on the small picture.
-  const words: Said = file ? { ...first, second: undefined, marked: undefined } : first;
+  const drawn = pictureOf(first.marked);
+  // Its second and its drawing stand on the small picture. Without one they stand with the words; a drawing that is large already does not.
+  const pictured = file && (!here || (file !== here && drawn !== here)) ? file : undefined;
+  const words: Said = pictured ? { ...first, second: undefined, marked: undefined } : here && drawn === here ? { ...first, marked: undefined } : first;
   const answer = production.readonly ? undefined : (said: Said) => () => setTo(said);
   return (
     <article className={`sp-post${lit ? ' lit' : ''}`} ref={post}>
       <OneSaid said={words} most={LONG} did={didOf(thread)} landed={first.id === landed} onSecond={jump} onReply={answer?.(first)}>
-        {file && <Of {...known(file)} said={first} onOpen={() => onFile(file, first.second)} />}
+        {pictured && <Of {...known(pictured)} said={first} onOpen={() => onFile(pictured, first.second)} />}
       </OneSaid>
       <FieldUnder said={first} to={to} thread={thread} onClose={() => setTo(undefined)} />
       <Comments thread={thread} to={to} onTo={answer ? setTo : NEVER} fixed={!answer} landed={landed} onSecond={jump} />

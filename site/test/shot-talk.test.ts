@@ -24,6 +24,8 @@ describe('what is sent when Send is pressed', () => {
     ['a mark, where a second is held and nothing is said', { grade: 'mixed', second: 4 }, ['answer']],
     ['words', { words: true, second: 4 }, ['note']],
     ['words about what waits in Judge', { words: true, waits: true }, ['answer']],
+    ['a mark and words on a point: the point stays with the words', { film: false, grade: 'liked', words: true, point: true }, ['mark', 'note']],
+    ['words on a point of what waits are a note there', { film: false, words: true, point: true, waits: true }, ['note']],
     ['a drawing on a film', { drawn: true, words: true, second: 4 }, ['frame']],
     ['a mark and a drawing on a film', { drawn: true, grade: 'liked' }, ['frame', 'mark']],
     ['a drawing on a still', { film: false, drawn: true }, ['frame']],

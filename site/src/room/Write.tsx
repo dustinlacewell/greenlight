@@ -10,14 +10,16 @@ import { Sent } from './Sent.tsx';
 import { useStage } from './use.ts';
 import { useSend } from './useSend.ts';
 
-interface Props { film: State; index: Index; box: string; subject: Subject; steering: Steering; phone: boolean; onSent: (answered: boolean) => void; /** after Undo the page stays where it is */ stay?: boolean }
+interface Props { film: State; index: Index; box: string; subject: Subject; steering: Steering; phone: boolean; onSent: (answered: boolean) => void; /** after Undo the page stays where it is */ stay?: boolean;
+  /** the point of the picture the words are on; with `onUnpoint` it was chosen, and can be taken off */
+  point?: { x: number; y: number }; onUnpoint?: () => void }
 
-export function Write({ film, index, box, subject, steering, phone, onSent, stay }: Props) {
+export function Write({ film, index, box, subject, steering, phone, onSent, stay, point, onUnpoint }: Props) {
   const stage = useStage();
-  const { words, setWords, pics, send, ready, shown, pick } = useSend({ film, index, box, subject, stage, steering, onSent });
+  const { words, setWords, pics, send, ready, shown, pick } = useSend({ film, index, box, subject, stage, steering, onSent, point });
   return (
     <Say answers={MARKS} label="Your mark" picked={shown} onPick={(key) => pick(key as Grade)} words={words} onWords={setWords} pics={pics} ready={ready} onSend={() => void send()}
-      timed draws={subject.media} phone={phone}>
+      timed draws={subject.media} onUnpoint={onUnpoint} phone={phone}>
       <Sent index={index} steering={steering} stay={stay} />
     </Say>
   );

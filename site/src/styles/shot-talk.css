@@ -91,10 +91,10 @@
 .sp-none { margin: 0; padding: 18px 0; color: var(--faint); font-size: 14.5px; }
 .sp-post { padding: 15px 0; border-bottom: 1px solid var(--hair); scroll-margin: 8px; }
 .sp-post.lit { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--here) 8%, transparent) 12%, color-mix(in srgb, var(--here) 8%, transparent) 88%, transparent); }
-.sp .th-face { width: 32px; height: 32px; font-size: 13px; font-weight: 700; }
-.sp .th-face.you { background: var(--here); color: var(--on-here); }
-.sp .th-face.dir { position: relative; background: var(--text); font-size: 0; }
-.sp .th-face.dir::after { content: ''; position: absolute; inset: 0; margin: auto; width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--alive) 60%, var(--ink)); }
+:is(.sp, .sp-said) .th-face { width: 32px; height: 32px; font-size: 13px; font-weight: 700; }
+:is(.sp, .sp-said) .th-face.you { background: var(--here); color: var(--on-here); }
+:is(.sp, .sp-said) .th-face.dir { position: relative; background: var(--text); font-size: 0; }
+:is(.sp, .sp-said) .th-face.dir::after { content: ''; position: absolute; inset: 0; margin: auto; width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, var(--alive) 60%, var(--ink)); }
 .sp .sp-face.sp-face.dir::after { width: 9px; height: 9px; }
 .cutroom.cutroom .sp-face { background: var(--high); color: var(--text); }
 .cutroom.cutroom .sp-face.you { background: var(--here); color: var(--on-here); }

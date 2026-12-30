@@ -1,5 +1,5 @@
 /** A talk word for word, its pictures between the messages. A long message shows how it begins until it is asked for. */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { dayOf, type Message } from '../../shared/history.ts';
 import { roomAt } from '../departments/address.ts';
 import { isLong, lead } from '../desk/studio/fold.ts';
@@ -7,7 +7,6 @@ import { kindOfPath } from '../shot/kind.ts';
 import { day, hours } from '../ui/format.ts';
 import { Link } from '../ui/Link.tsx';
 import { Markdown } from '../ui/Markdown.tsx';
-import { interleave, type Between } from './around/interleave.ts';
 import { bringTo } from './bring.ts';
 import { Files } from './Files.tsx';
 
@@ -68,24 +67,20 @@ interface TalkProps {
   at?: (n: number) => string;
   /** the first message is an order */
   order?: boolean;
-  /** what stands among the messages at its own moment */
-  between?: Between<ReactNode>[];
   /** the messages lie on several days: each day is named */
   dated?: boolean;
   look?: Look;
 }
 
-export function Talk({ messages, message, at, order, between = [], dated, look = {} }: TalkProps) {
-  if (!messages.length && !between.length) return <p className="hy-none">What was said is not kept.</p>;
+export function Talk({ messages, message, at, order, dated, look = {} }: TalkProps) {
+  if (!messages.length) return <p className="hy-none">What was said is not kept.</p>;
   let last = '';
   return (
     <ol className="hy-talk">
-      {interleave(messages, between).map((item) => {
-        const of = item.ts && dated ? dayOf(item.ts) : last;
-        const head = of !== last ? <li key={`day ${of}`} className="tk-day">{day(item.ts!)}</li> : null;
+      {messages.map((m, i) => {
+        const of = m.ts && dated ? dayOf(m.ts) : last;
+        const head = of !== last ? <li key={`day ${of}`} className="tk-day">{day(m.ts!)}</li> : null;
         last = of;
-        if ('node' in item) return [head, <li key={item.key} className="tk-yours">{item.node}</li>];
-        const { m, i } = item;
         return [head, <Said key={`${m.ts ?? ''} ${i}`} m={m} to={at?.(i)} on={i === message} order={order && i === 0 && m.director && messages.length > 1} look={look} />];
       })}
     </ol>
