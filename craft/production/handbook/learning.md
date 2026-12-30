@@ -6,6 +6,8 @@ from: shared craft of Greenlight
 ---
 # Learning from a job
 
+The place of this in the whole: [how the crew gets better](how-the-crew-gets-better.md).
+
 Makers do not remember. The next one knows only what it is handed. So a lesson counts when what is handed over has changed.
 
 | What you learned is about | It goes into |
@@ -34,7 +36,7 @@ A page that would help any film: `greenlight offer PAGE`.
 
 ## The journal
 
-The memory and the will of a department, 900 words at most, rewritten and never added to: what we are after, what we can do now, what we can't do yet, what we try next and how somebody else can check that we got there, and what we argue about. A department without an open argument has stopped thinking.
+The memory and the will of a department, 900 words at most, rewritten and never added to: what we are after, what we can do now, what we can't do yet, what we try next and how somebody else can check that we got there, and what we argue about. A department without an open argument has stopped thinking. Its next step is its own choice, never the director's.
 
 ## The exam
 

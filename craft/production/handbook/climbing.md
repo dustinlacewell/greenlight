@@ -15,4 +15,8 @@ The commonest loss: a remark comes, the maker begins anew, and the new version c
 5. **Lay it beside the last one:** `greenlight films beside LOVED NEW OUT.jpg`. The better one wins, even when it is the old one.
 6. **Every third version asks a bold question,** one that could make the others look timid. Small steps alone climb the wrong hill to its top.
 
+**Before the first version,** make three cheap ones that differ in kind and not in degree, an hour for all of them. The first idea is the one everybody would have.
+
+**The rough one had force?** It often has more than the fine one after it. Say what made it strong (its speed, its weight, a hard shadow) and write that into the list of what is won, before anybody smooths it.
+
 Grey before colour, whole before fine. The dearest thing in any production is a beautiful version of something that did not work.
