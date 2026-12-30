@@ -4,7 +4,8 @@ import { pattern } from './patterns.ts';
 import { capital, strip, type Read } from './text.ts';
 import { STATES, type ShotState } from './timeline.ts';
 
-export interface Piece { piece: string; name: string; seconds: number; state: ShotState; happens: string }
+/** `written`: the word for the state as the page has it, where that is not exactly one of the states. */
+export interface Piece { piece: string; name: string; seconds: number; state: ShotState; happens: string; written?: string }
 export const HEADINGS = ['piece', 'name', 'seconds', 'state', 'what happens'];
 
 /** Lines "1. AREA: one sentence" of vision/the-work.md, in the order of the film. */
@@ -48,8 +49,9 @@ export function readWay(text: string, page = 'the-way-through.md'): Read<Piece> 
       continue;
     }
     if (out.items.some((p) => p.piece === piece)) continue;
-    const state = said('state').toLowerCase() as ShotState;
-    out.items.push({ piece, name: said('name'), seconds: Math.max(0, Number.parseFloat(said('seconds')) || 0), state: STATES.includes(state) ? state : 'planned', happens: said('what happens') });
+    const written = said('state');
+    const state = STATES.find((s) => s === written.toLowerCase()) ?? 'planned';
+    out.items.push({ piece, name: said('name'), seconds: Math.max(0, Number.parseFloat(said('seconds')) || 0), state, happens: said('what happens'), ...(state === written ? {} : { written }) });
   }
   return out;
 }
