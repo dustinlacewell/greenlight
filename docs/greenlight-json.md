@@ -35,9 +35,7 @@ What can't be used is not replaced by its default: the command and the pages of 
   "queue": {
     "seats": 4,
     "share": 25,
-    "old_lock": "",
     "ordinary": [],
-    "memory": {"soft": 10, "hard": 14},
     "frozen": "",
     "living": [],
     "may_read_living": [],
@@ -66,10 +64,8 @@ What can't be used is not replaced by its default: the command and the pages of 
 - `also.clock`: programs of your own whose lines `greenlight clock` adds, `{"TITLE": "command"}`. They run at the top of the production.
 - `also.show`: programs of your own that look at a film when somebody asks for the questions of `greenlight gate show FILM`; `{file}` stands for the film. Empty: `greenlight films look-over`.
 - `queue.seats`: how many programs may be loaded at once, for programs that take their turns themselves (`--own-turns`). The last seat is kept for turns of 30 seconds at most.
-- `queue.share`: per cent of the graphics card left to the screen while somebody is at the computer. 0 to 80. Programs that rest through `greenlight.queue.share` read it again every second, also in the middle of a render.
-- `queue.old_lock`: a file or folder that programs outside the line make while they use the card, like `cache/card.lock`. The line waits while somebody else has made it, puts its own there during each turn, and never removes one that isn't its own. Empty: there is none.
+- `queue.share`: per cent of the graphics card left to the screen while somebody is at the computer. 0 to 80. Programs that rest through `Share` of `card/client/greenlight_card.py` read it again every second, also in the middle of a render.
 - `queue.ordinary`: names of makers whose programs take ordinary turns from their next start, whatever `--own-turns` says; `["all"]` for everybody.
-- `queue.memory`: gigabytes of the card that all programs with their own turns may have together (`soft`), and how far one of them at a time may go beyond (`hard`). Below the size of the card: the screen and the program in an ordinary turn need room, too.
 - `queue.frozen`: where `greenlight card send` puts its copies. Empty: `CACHE/greenlight/frozen`.
 - `queue.living`: folders with code that others change while a job waits. `greenlight card send` leads paths into them to the frozen copy. Empty: everything but the folders of `paths.output`, `paths.shared_output`, `paths.cache` and `paths.intake`.
 - `queue.may_read_living`: files and folders a job may read where they lie, because nobody changes them, like releases with a number.
