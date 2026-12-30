@@ -7,6 +7,7 @@ import { homedir } from 'node:os';
 import type { CanUseTool, EffortLevel, SDKMessage, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
 import type { Size } from '../../shared/director.ts';
 import { memoryFolder, standardFolder } from '../accounts/places.ts';
+import { hooksOf } from '../news/hooks.ts';
 import { directorsEnv } from './env.ts';
 import { forGood } from './for-good.ts';
 import { mailbox } from './mailbox.ts';
@@ -159,7 +160,7 @@ export const settingsFor = ({ folder, account, compactAt }: { folder: string; ac
   ...(account ? { autoMemoryDirectory: memoryFolder(standard, folder) } : {}),
 });
 
-export const claude: Runner = async ({ folder, instructions, resume, model, effort, neverAsks, account, compactAt }, hear) => {
+export const claude: Runner = async ({ folder, instructions, resume, model, effort, neverAsks, account, compactAt, crew }, hear) => {
   const { query } = await import('@anthropic-ai/claude-agent-sdk');
   const words = mailbox<SDKUserMessage>();
   const session = query({
@@ -168,6 +169,7 @@ export const claude: Runner = async ({ folder, instructions, resume, model, effo
       cwd: folder, resume, ...(model ? { model } : {}), ...(effort ? { effort: effort as EffortLevel } : {}), settings: settingsFor({ folder, account, compactAt }), env: directorsEnv(process.env, account),
       permissionMode: neverAsks ? 'auto' : 'default', canUseTool: neverAsks ? nobodyAsked : asker(hear), disallowedTools: NOT_HERE, includePartialMessages: true,
       systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions },
+      ...(crew ? { hooks: hooksOf(crew) } : {}),
     },
   });
   const held = nothingHeld();

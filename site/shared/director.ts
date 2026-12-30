@@ -33,6 +33,8 @@ export interface AtWork {
   since?: number;
   /** what a maker does right now, in a few words */
   doing?: string;
+  /** a maker that sleeps until it is called: it is held, not at work (docs/formats/news.md) */
+  asleep?: boolean;
 }
 export type TroubleKind = 'missing' | 'login' | 'limit' | 'network' | 'busy' | 'program' | 'other';
 /** `until`: when the plan is free again, in epoch milliseconds, where that is known. */

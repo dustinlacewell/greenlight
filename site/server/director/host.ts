@@ -7,6 +7,8 @@ import { sounds } from '../media/sound.ts';
 import { openProduction } from '../production.ts';
 import { clockText } from '../write/notes.ts';
 import { writeWhole } from '../write/atomic.ts';
+import { crewOf } from '../news/crew.ts';
+import { newsDisk } from '../news/disk.ts';
 import { claude } from './claude.ts';
 import { director } from './director.ts';
 import { keepTheFive } from './five.ts';
@@ -28,6 +30,7 @@ if (readonly) throw new Error('nothing may be written into this production: the 
 const one = director({
   root, runner: claude, talk: talkIn(root), kept: keptIn(root), model, neverAsks: !asks, file: talkFile(),
   moment: momentOf(root, frames(root), sounds()),
+  crew: (on) => crewOf({ disk: newsDisk(root), ...on }),
   instructions: () => instructions(root, { patron, talk: talkFile(), vision: DIR.vision, reads, asks }),
 });
 let stopHearing = () => {};

@@ -17,6 +17,7 @@ import { asking, doing, openSigns, SHORTENS, writing } from './in-words.ts';
 import { QUIET } from './hour.ts';
 import { cutOff, type Keeper, type Kept, type Talk } from './keep.ts';
 import { masked } from './mask.ts';
+import type { Crew, CrewParts } from '../news/crew.ts';
 import type { MomentOf } from './moment.ts';
 import { pairFile, pairs } from './pair.ts';
 import type { SayMore } from './link.ts';
@@ -41,6 +42,8 @@ export interface Parts {
   instructions(): string;
   moment?: MomentOf;
   now?: () => Date;
+  /** the makers' news and their sleep; without it, nothing is handed to them and none is held */
+  crew?(on: Required<Pick<CrewParts, 'may' | 'changed'>>): Crew;
   /** how an account is asked, how the talk is taken along to it, and how long makers get; tests have their own */
   moves?: Partial<Moves>;
 }
@@ -52,12 +55,17 @@ type Asks = Extract<Heard, { is: 'asks' }>;
 const STOP_WAITS = 5000;
 const newId = () => `m-${randomBytes(6).toString('hex')}`;
 
-export function director({ root, runner, talk, kept, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date(), moves = {} }: Parts) {
+export function director({ root, runner, talk, kept, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date(), moves = {}, crew: crewOn }: Parts) {
   const pages = new Set<(news: News) => void>();
   const open = new Map<string, Asks & { asked: Asked }>();
   let standing: Standing = { state: 'asleep', atWork: [], asked: [] };
   let session: Session | undefined;
   let starting: Promise<Session | undefined> | undefined;
+  /** as the program names it, before those are marked that sleep */
+  let listed: Standing['atWork'] = [];
+  const crew = crewOn?.({ may: () => !wind.going(), changed: () => atWork(listed) });
+  /** what is in hand beside the talk: one that sleeps is at rest */
+  const inWork = () => standing.atWork.filter((t) => !t.asleep);
   /** they pressed Stop, and the end of his turn has not come yet */
   let turnEnds: (() => void) | undefined;
   /** what the next session must be told before their words */
@@ -76,7 +84,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   const keep = (change: Kept) => kept.write({ ...kept.read(), ...change });
   /** What a maker does changes every few seconds; who they are, seldom. */
   function keepMakers(list: Standing['atWork']): void {
-    const makers = list.filter((t) => t.maker).map((t) => t.what);
+    const makers = list.filter((t) => t.maker && !t.asleep).map((t) => t.what);
     if (makers.join('\n') !== (kept.read().makers ?? []).join('\n')) keep({ makers });
   }
   function stand(change: Partial<Standing>): void {
@@ -86,6 +94,16 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     if (JSON.stringify(next) === JSON.stringify(standing)) return;
     standing = next;
     tell({ standing });
+  }
+  function atWork(list: Standing['atWork']): void {
+    listed = list;
+    stand({ atWork: crew?.mark(list) ?? list });
+    keepMakers(standing.atWork);
+  }
+  /** Nobody is at work any more: who is held is let go of. */
+  function nobody(): void {
+    crew?.release();
+    listed = [];
   }
   function write(one: Omit<Said, 'id' | 'at'> & { id?: string }): Said {
     const { id = newId(), who, words, ...more } = one;
@@ -133,6 +151,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     steps.over(true);
     size.gone();
     open.clear();
+    nobody();
     stand({ state: 'asleep', atWork: [], asked: [] });
   }
   /** The session they talked in cannot be opened again. */
@@ -145,10 +164,11 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   }
   /** A session keeps the window it was started with. At rest, with nothing beside it, the same one is opened anew with the other. */
   function renew(): void {
-    const quiet = () => standing.state === 'resting' && !standing.atWork.length && !open.size;
+    const quiet = () => standing.state === 'resting' && !inWork().length && !open.size;
     if (!otherWindow || !quiet() || !kept.read().session) return;
     inLine(async () => {
       if (!otherWindow || !session || !quiet()) return;
+      nobody();
       session.end();
       session = undefined;
       if (await running()) size.look();
@@ -171,7 +191,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   /** the account before, until the new one has answered once */
   let proving: { from: InUse; makers: Laid[] } | undefined;
   const wind = winding({
-    uses: () => readInUse(root).id, standing: () => standing, inHand: () => inHand > 0 || !!starting, now: () => now().getTime(), ...moves,
+    uses: () => readInUse(root).id, standing: () => ({ ...standing, atWork: inWork() }), inHand: () => inHand > 0 || !!starting, now: () => now().getTime(), ...moves,
     async hinders(id) { return (await (moves.ask ?? ((folder) => askAccount(root, folder)))(wanted.get(id)?.folder)).state === 'signed-out' ? 'this account is not signed in' : undefined; },
     tell: (words) => inLine(() => handOver(undefined, words)), stopOne: async (id) => { await session?.stopOne(id); },
     show: (news) => stand({ account: news }),
@@ -183,6 +203,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     session?.end();
     session = undefined;
     steps.over(true);
+    nobody();
     stand({ atWork: [], asked: [] });
     writeInUse(root, one);
     const here = await running();
@@ -254,7 +275,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     else if (h.is === 'did') steps.did(h);
     else if (h.is === 'compacting') { size.hear(h); if (h.on) stand({ state: 'working', doing: SHORTENS }); }
     else if (h.is === 'compacted') size.done(h);
-    else if (h.is === 'atWork') { stand({ atWork: h.list }); keepMakers(h.list); renew(); }
+    else if (h.is === 'atWork') { atWork(h.list); renew(); }
     else if (h.is === 'asks') ask(h);
     else if (h.is === 'withdrawn') withdraw(h.id);
     else if (h.is === 'retries') triesAgain(h);
@@ -280,7 +301,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     const early: Heard[] = [];
     try {
       const first = pair.first(!!resume);
-      mine = await runner({ folder: root, instructions: instructions(), resume, model: first?.model ?? model, effort: first?.effort, neverAsks, account: readInUse(root).folder, compactAt: chosen.read() }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
+      mine = await runner({ folder: root, instructions: instructions(), resume, model: first?.model ?? model, effort: first?.effort, neverAsks, account: readInUse(root).folder, compactAt: chosen.read(), ...(crew ? { crew } : {}) }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
     } catch (e) {
       stand({ state: 'asleep' });
       inTrouble(kindOfError('', `${(e as NodeJS.ErrnoException).code ?? ''} ${(e as Error).message}`));
@@ -308,7 +329,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     const words = [before, moved, aside, ...theirs].filter(Boolean).join('\n\n');
     before = moved = '';
     if (!words) return stand({ state: 'resting' });
-    keep({ busy: true, makers: standing.atWork.filter((t) => t.maker).map((t) => t.what) });
+    keep({ busy: true, makers: inWork().filter((t) => t.maker).map((t) => t.what) });
     here.send(words);
     if (atIt && one) reaching.sent();
   }
@@ -358,7 +379,13 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     /** At rest it holds at once, else from the end of the turn. A director who sleeps is not woken for it. */
     choose(chosen: Pair): void { pair.choose(chosen); settle(); },
     /** The makers save and end first; then the talk moves over. False: it is moving already. */
-    useAccount(id: string, folder?: string): boolean { wanted.set(id, { id, ...(folder ? { folder } : {}) }); return wind.use(id); },
+    useAccount(id: string, folder?: string): boolean {
+      wanted.set(id, { id, ...(folder ? { folder } : {}) });
+      const going = wind.use(id);
+      // Who sleeps has nothing to save: it ends at once.
+      if (wind.going()) crew?.release();
+      return going;
+    },
     stayOnAccount: (): boolean => wind.stay(),
     /** At rest it goes at once, in the middle of a turn when that turn ends. A talk that never began has nothing to make shorter. */
     compact(): void {
@@ -367,16 +394,20 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
       stand({ state: 'working', doing: SHORTENS });
       inLine(async () => { if (await running()) size.ask(false); });
     },
-    async stopOne(id: string): Promise<void> { await session?.stopOne(id); },
+    async stopOne(id: string): Promise<void> {
+      crew?.release(id);
+      await session?.stopOne(id);
+    },
     /** What the site itself has to tell the director. It wakes it, and does not stand in the talk. */
     wakeWith(words: string): void { inLine(() => handOver(undefined, words)); },
     again(): void { inLine(() => handOver()); },
     /** With the start of its program: work that was cut off goes on; else nothing is started before they write. */
     wake(): void { if (cutOff(kept.read(), talk.read())) inLine(() => handOver()); },
     /** Nothing is lost if its program ends now: no turn, no maker, no program it left running, no question, no words on the way. */
-    idle: (): boolean => !wind.going() && !inHand && !starting && !open.size && standing.state !== 'working' && !standing.atWork.length,
+    idle: (): boolean => !wind.going() && !inHand && !starting && !open.size && standing.state !== 'working' && !inWork().length,
     end(): void {
       wind.end();
+      crew?.release();
       if (!session) return;
       session.end();
       session = undefined;

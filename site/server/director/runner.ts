@@ -1,6 +1,7 @@
 /** What runs the director, seen from this side: words go in, news come out. claude.ts is the true one; tests have their own. */
 import type { AtWork, Size } from '../../shared/director.ts';
 import type { Pair } from '../../shared/models.ts';
+import type { Crew } from '../news/crew.ts';
 
 export interface Order {
   folder: string;
@@ -18,6 +19,8 @@ export interface Order {
   account?: string;
   /** the window of the talk's memory, in tokens: near its end it is made shorter by itself. Missing: the program's own choice. A session keeps the one it was started with */
   compactAt?: number;
+  /** what reaches its makers between their steps, and holds those that sleep (docs/formats/news.md) */
+  crew?: Crew;
 }
 
 export type Heard =
