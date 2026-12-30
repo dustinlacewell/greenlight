@@ -14,7 +14,7 @@
   background: var(--shade-thin); }
 .pin.new { background: var(--press); border-color: var(--press); pointer-events: none; }
 .stage-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
-.stage-tools button { font-size: var(--t2); padding: 3px 9px; background: var(--shade); }
+.stage-tools button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; background: var(--shade); }
 .away-stage { display: block; height: auto; min-height: 0; overflow: hidden; }
 /* The stage centres what it holds: without a width of its own this would shrink to its buttons. */
 .away { width: 100%; }

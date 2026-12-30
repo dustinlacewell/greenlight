@@ -20,6 +20,7 @@
 :is(.th, .hm-post) button.th-second:hover:not(:disabled) { background: var(--high); }
 :is(.th, .hm-post) :is(button.th-reply, button.th-more, button.th-older) { min-height: 0; padding: var(--s1) 0; border: 0; background: none; color: var(--dim); font-size: var(--t1); font-weight: 650; text-align: left; }
 :is(.th, .hm-post) button.th-reply { margin-right: var(--s4); }
+.th-said a.thing-line + button.th-reply { margin-left: var(--s4); }
 :is(.th, .hm-post) button.th-more { padding: 0; color: var(--press); font-size: inherit; font-weight: 400; }
 :is(.th, .hm-post) :is(button.th-reply, button.th-older):hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .th-list > button.th-older { padding: var(--s3); border: 0; background: none; color: var(--press); }

@@ -31,7 +31,7 @@ export function NoticeRow({ of: n, on, onGo }: { of: Notice; on?: boolean; onGo?
     <li>
       <button type="button" className={`bl-row${n.unread ? ' new' : ''}${on ? ' on' : ''}`} aria-current={on || undefined} onClick={press}>
         <span className="bl-sign">
-          {n.file ? <Thumb path={n.file} width={240} /> : <span className="thumb bl-plain"><Icon name={n.ring === 'waits' ? 'eye' : 'words'} size={20} /></span>}
+          {n.file ? <Thumb path={n.file} width={240} bare /> : <span className="thumb bl-plain"><Icon name={n.ring === 'waits' ? 'eye' : 'words'} size={20} /></span>}
           {n.who[0] && <Face who={n.who[0]} />}
         </span>
         <span className="bl-words">

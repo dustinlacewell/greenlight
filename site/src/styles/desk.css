@@ -15,6 +15,8 @@
 .panel.main > .panel-head .panel-name { font-size: var(--t4); }
 .panel-count { flex: none; font-size: var(--t2); color: var(--dim); }
 .panel-acts { flex: none; display: flex; align-items: center; gap: var(--s1); margin-left: auto; }
+/* A button brings its own room to the edge; a link has none. */
+.panel-acts > a.thing-line:last-child { margin-right: var(--s2); }
 .desk .panel-acts :is(button, .button) { padding: 1px var(--s3); font-size: var(--t2); line-height: 1.6; color: var(--dim); }
 .desk .panel-acts :is(button, .button):hover, .desk .panel-acts button.on { color: var(--text); }
 .panel-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }

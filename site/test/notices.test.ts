@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { firstMarks, marked, noticesOf, unreadIn, unseen, type Told } from '../shared/notices.ts';
 import type { Said, Thread } from '../shared/threads.ts';
 import type { Waiting } from '../shared/types.ts';
+import { leadOf } from '../src/bell/lead.ts';
+import type { Index } from '../src/film-index.ts';
 import { directorLines } from '../server/read/director.ts';
 
 const said = (id: string, who: string, ts: number, words = id, more: Partial<Said> = {}): Said => ({ id, who, ts, words, ...more });
@@ -66,4 +68,11 @@ it('the talk with the director is read, and what is broken or of another kind is
   const page = [{ id: 'd-1', at: '2027-03-02 14:05', who: 'director', words: 'Hello' }, { id: 'p-1', at: '2027-03-02 14:06', who: 'patron', words: 'Yes' }, { at: 'x' }, { id: 'd-2', at: '2027-03-02 14:07', who: 'director', kind: 'question', words: 'Go?' }].map((m) => JSON.stringify(m)).join('\n');
   expect(directorLines(`${page}\nbroken`).map((m) => m.id)).toEqual(['d-1', 'd-2']);
   expect(directorLines('')).toEqual([]);
+});
+
+it('a row leads to the page of its shot, also with a file that lies on no shelf there, and else to its thread', () => {
+  const index = { shot: (id: string) => (id === 'harbour/quay' ? { media: [] } : undefined) } as unknown as Index;
+  const row = { said: 'a-1', file: 'old/try.png', second: 4 };
+  expect(leadOf({ ...row, links: ['harbour/quay'] }, index)).toBe('/shot/harbour%2Fquay?v=old%2Ftry.png&t=4&said=a-1');
+  expect(leadOf({ ...row, links: ['harbour'] }, index)).toBe('/notifications/a-1');
 });

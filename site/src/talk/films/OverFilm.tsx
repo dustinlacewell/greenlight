@@ -11,7 +11,7 @@ export function OverFilm({ file, name, onLarge }: Props) {
   return (
     <span className="over-film">
       {folder.there && <Act sign="folder" signSize={18} title={folder.lost ? 'Could not open the folder' : folder.name} aria-label={`${folder.name}: ${name}`} onClick={folder.show} />}
-      {onLarge && <Act sign="large" signSize={17} title="Open large" aria-label={`Open ${name} large`} onClick={onLarge} />}
+      {onLarge && <Act sign="full" signSize={17} title="Open large" aria-label={`Open ${name} large`} onClick={onLarge} />}
       <HeartOf file={file} name={name} />
     </span>
   );

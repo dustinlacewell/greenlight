@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Entry, Media } from '../../shared/types.ts';
 import { fileUrl, thumbUrl } from '../api.ts';
 import type { Mark } from '../film/view.ts';
+import { Icon } from '../deck/icons.tsx';
 import { HeartRow } from '../heart/Heart.tsx';
 import { open } from '../things/open.ts';
 import { fileThing } from '../things/thing.ts';
@@ -57,7 +58,7 @@ export function LocalStage({ media, notes, mark, onMark, playback, onPlayback, s
         </div>
       )}
       <div className="stage-tools">
-        {media.kind === 'image' && <button title="Open it large (F)" onClick={() => open(fileThing(media.path))}>Enlarge</button>}
+        {media.kind === 'image' && <button title="Open large (F)" aria-label="Open large" onClick={() => open(fileThing(media.path))}><Icon name="full" size={18} /></button>}
       </div>
     </div>
   );
