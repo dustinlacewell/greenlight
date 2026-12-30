@@ -42,6 +42,13 @@ function pointOf(root: string, v: unknown): Point | undefined {
   return Object.keys(point).length ? point : undefined;
 }
 
+/** The director's program can be older than this site, until it has nothing in hand and makes room. */
+export async function newer(asked: void | Promise<void>): Promise<void> {
+  try { await asked; } catch (e) {
+    throw /does not know/.test((e as Error).message) ? new Refused("the director's program is still an older one that cannot do this. It is exchanged as soon as nothing is in hand") : e;
+  }
+}
+
 export function directorDoor(root: string, one: Talker = farDirector(wayTo(root))) {
   /** One for each start of the site: a page that has it was given it by this very server. */
   const token = randomBytes(32).toString('hex');
@@ -86,10 +93,10 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
     if (what === 'stop') await one.stop();
     else if (what === 'stop-one') await one.stopOne(String(data.id ?? ''));
     else if (what === 'again') await one.again();
-    else if (what === 'compact') await one.compact();
+    else if (what === 'compact') await newer(one.compact());
     else if (what === 'compact-at') {
       if (!isWindow(data.tokens, now().size?.most)) throw new Refused('that is not a size the memory can have');
-      await one.compactAt(data.tokens);
+      await newer(one.compactAt(data.tokens));
     }
     else throw new Refused('no such door');
     return {};

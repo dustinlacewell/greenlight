@@ -9,7 +9,7 @@ import { director, type Director } from '../server/director/director.ts';
 import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
 import type { Heard, Order, Runner } from '../server/director/runner.ts';
 import { context, serve } from '../server/http/app.ts';
-import { directorDoor } from '../server/http/director.ts';
+import { directorDoor, newer } from '../server/http/director.ts';
 import type { Door } from '../server/http/guard.ts';
 import { production } from '../server/production.ts';
 import { fixture } from './fixture.ts';
@@ -246,6 +246,12 @@ describe('when it goes wrong', () => {
     down.mockRestore();
     one.end();
   });
+});
+
+it('says so where the program of the director is too old for what is asked', async () => {
+  await expect(newer(Promise.reject(new Error('the director\'s program does not know "compact"')))).rejects.toThrow('still an older one');
+  await expect(newer(Promise.reject(new Error('gone')))).rejects.toThrow('gone');
+  await newer(undefined);
 });
 
 describe('at the door', () => {
