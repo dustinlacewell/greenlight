@@ -46,10 +46,11 @@ class Said(studio.Studio):
         self.assertIn('The week: 41 % used, an even pace stands at 48 %', said)
         self.assertIn('These five hours: 80 % used, an even pace stands at 67 %', said)
         self.assertIn('before the reset', said)
-        self.assertIn('41 per cent used, the line stands at 48: under', said)
+        self.assertIn('41 per cent used, the line stands at 48: the five hours run out: begin nothing new until ', said)
         self.assertEqual(len(self.rows()), 1)
         clock = self.yes('clock')
         self.assertIn('These five hours: 80 % used', clock)
+        self.assertIn('begin nothing new until', clock)
         self.assertEqual(len(self.rows()), 1)
 
     def test_the_week_in_the_settings_is_the_line_while_it_runs(self):
@@ -63,7 +64,7 @@ class Said(studio.Studio):
         self.assertIn('the line stands at 30: over', self.yes('pace'))
 
     def test_a_typed_number_goes_before(self):
-        self.heard()
+        self.heard(five=60)
         self.assertIn('50 per cent used, the line stands at 48: on the line', self.yes('pace', '50'))
 
     def test_what_is_old_broken_or_over_is_not_believed(self):

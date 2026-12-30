@@ -37,11 +37,18 @@ def run(production, args):
     if args.used is None:
         print(*lines(production, known, line), sep='\n')
     used = known.week.used if args.used is None else args.used
-    follows = pace.follows(used, line)
+    follows = verdict(known, used, line)
     if not production.pace.exists():
         rewrite(production.pace, lambda text: text or TITLE)
     append_line(production.pace, f'| {production.now()} | {used:.0f} % | {line:.0f} % | {follows} |\n')
     print(f'{used:.0f} per cent used, the line stands at {line:.0f}: {follows}')
+
+
+def verdict(known, used, line):
+    """The nearer limit goes first: a week with room left is no use while the five hours run out."""
+    if known and known.five and pace.short(*known.five, known.at):
+        return f'the five hours run out: begin nothing new until {pace.clock(known.five.resets, known.at)}'
+    return pace.follows(used, line)
 
 
 def lines(production, known, line):
@@ -57,7 +64,7 @@ def standing(production):
     line = wanted(production, known)
     if known:
         yield from lines(production, known, line)
-        yield f'{pace.follows(known.week.used, line)}. To write it down: greenlight pace'
+        yield f'{verdict(known, known.week.used, line)}. To write it down: greenlight pace'
         return
     if line is None:
         return

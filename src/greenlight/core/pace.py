@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 BAND = 5
+MUCH = 80     # per cent of the five hours; the site wakes the director at the same number
 WEEK, FIVE = timedelta(days=7), timedelta(hours=5)
 OLD = timedelta(minutes=20)     # an allowance older than that says nothing of now
 TOO_EARLY = timedelta(minutes=20)     # before that the first few steps would speak for five hours
@@ -19,6 +20,11 @@ def follows(used, wanted):
     if used < wanted - BAND:
         return 'under: begin the next thing that is wanted anyway'
     return 'on the line'
+
+
+def short(used, resets, now):
+    """The five hours are nearly used up, and will be before they are reset"""
+    return used >= MUCH and full(used, resets, now) is not None
 
 
 def full(used, resets, now, length=FIVE):
