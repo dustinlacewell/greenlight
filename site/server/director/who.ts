@@ -6,7 +6,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { inside } from '../http/safe.ts';
+import { inside } from '../base/inside.ts';
 
 const FILE = 'director-agent.md';
 const TEMPLATE = join(import.meta.dirname, '..', '..', '..', 'src', 'greenlight', 'template', FILE);

@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { keptAllowance } from '../../allowance/file.ts';
 import { tokensLine } from '../../allowance/words.ts';
-import { inside } from '../../http/safe.ts';
+import { inside } from '../../base/inside.ts';
 import { writeWhole } from '../../store/whole.ts';
-import { ownFile } from '../keep.ts';
+import { ownFile } from '../../base/own-file.ts';
+import { DIR } from '../../../shared/folders.ts';
 import type { Box } from './box.ts';
 import { step, type Inbox, type Source } from './inbox.ts';
 import { wakeSettings } from './settings.ts';
-import { QUIET } from './words.ts';
+import { QUIET } from '../../base/quiet.ts';
 
 export const HOUR = 3600_000;
 
@@ -43,7 +44,7 @@ const textOf = (root: string, page: string): string => {
 };
 
 /** When the last hour began, on this disk: a new start of the program, or of the computer, does not begin it anew. */
-const lastFile = (root: string) => ownFile(root, 'hour.json');
+const lastFile = (root: string) => ownFile(root, DIR.cache, 'hour.json');
 export function lastHour(root: string): number | undefined {
   try { const { at } = JSON.parse(readFileSync(lastFile(root), 'utf8')) as { at?: unknown }; return typeof at === 'number' ? at : undefined; } catch { return undefined; }
 }

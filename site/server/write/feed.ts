@@ -7,8 +7,8 @@ import { bellPage } from '../read/bell.ts';
 import { feedPages } from '../read/feeds.ts';
 import { flat } from '../read/text.ts';
 import { held } from '../store/lock.ts';
-import { clockText } from './notes.ts';
-import { Refused } from './ops.ts';
+import { clockText } from '../base/clock.ts';
+import { Refused } from '../base/refused.ts';
 import { layPictures } from './pictures.ts';
 
 /** True where the page ends in the middle of a line. */

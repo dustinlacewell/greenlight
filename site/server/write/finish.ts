@@ -11,7 +11,8 @@ import { TYPED } from '../read/verdicts.ts';
 import { readNotes } from '../read/notes.ts';
 import { flat } from '../read/text.ts';
 import { changePage, TEXT } from '../store/page.ts';
-import { arrowless, clockText } from './notes.ts';
+import { clockText } from '../base/clock.ts';
+import { arrowless } from './notes.ts';
 
 /** `pictures`: more of them, by their paths. */
 export interface Going { said: string; at: Date; writing?: boolean; pictures?: string[] }

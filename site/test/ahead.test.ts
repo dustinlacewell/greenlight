@@ -1,7 +1,7 @@
 /** Which small pictures are made before anybody asks. */
 import { existsSync } from 'node:fs';
 import { afterAll, expect, it } from 'vitest';
-import { inside } from '../server/http/safe.ts';
+import { inside } from '../server/base/inside.ts';
 import { missing, wanted } from '../server/media/ahead.ts';
 import { pictures } from '../server/media/pictures.ts';
 import { assemble } from '../server/model/assemble.ts';

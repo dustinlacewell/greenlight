@@ -1,8 +1,6 @@
 /** What the director reads of the things that are handed over together. Pure. */
+import { QUIET } from '../../base/quiet.ts';
 import type { Item } from './inbox.ts';
-
-/** What the director writes when a thing brought nothing for the patron. It is not shown. */
-export const QUIET = '[quiet]';
 
 const PAGES = `[The site: the patron did this on the pages of the film. They see that it was kept, so write to them only if there is something to say; else write only ${QUIET}, which is not shown.]`;
 const before = (why: string) => `[You may have had this before: that turn broke off (${why.replace(/\.$/, '')}). See first what of it is done.]`;

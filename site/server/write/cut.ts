@@ -13,7 +13,7 @@ import { filmTree } from '../read/film-tree.ts';
 import { readSent } from '../read/sent.ts';
 import type { RawShot } from '../read/timeline.ts';
 import { changePage, type Format } from '../store/page.ts';
-import { Refused } from './ops.ts';
+import { Refused } from '../base/refused.ts';
 
 /** The order, and the text it was read from: the window's stamp is made of that. */
 const CUT: Format<{ text: string; cut?: Cut }> = {

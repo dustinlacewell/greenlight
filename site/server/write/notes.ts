@@ -7,9 +7,10 @@ import { readNotes, type Note } from '../read/notes.ts';
 import { onFiles, namedFiles } from '../../shared/on-files.ts';
 import type { NoteRequest } from '../../shared/types.ts';
 import { GREEN_WORDS } from '../../src/ui/green.ts';
+import { clockText } from '../base/clock.ts';
 import { flat, unix } from '../read/text.ts';
 import { changePage, TEXT } from '../store/page.ts';
-import { Refused } from './ops.ts';
+import { Refused } from '../base/refused.ts';
 import { layPictures } from './pictures.ts';
 
 const HEAD = `---
@@ -25,8 +26,6 @@ from: written by the site as they are typed
 export const arrowless = (words: string): string => words.replaceAll(' -> ', ' \u2192 ');
 /** A marked frame is one frame: its second is written so that it finds it again. */
 const exact = (second: number) => second.toFixed(3).replace(/0{1,2}$/, '');
-const two = (n: number) => String(n).padStart(2, '0');
-export const clockText = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
 
 /**
  * "- [ ] <date time> | <id> | @12.4s (x,y) words [on `file`] {of a try} {marked its picture} {picture one they sent}". A

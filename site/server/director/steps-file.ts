@@ -6,11 +6,12 @@ import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync
 import { dirname } from 'node:path';
 import type { Step, StepWhole } from '../../shared/steps.ts';
 import { writeWhole } from '../store/whole.ts';
-import { ownFile } from './keep.ts';
+import { ownFile } from '../base/own-file.ts';
+import { DIR } from '../../shared/folders.ts';
 import { closed, light } from './steps.ts';
 
 export const MOST_STEPS = 5_000;
-const fileOf = (root: string): string => ownFile(root, 'steps.jsonl');
+const fileOf = (root: string): string => ownFile(root, DIR.cache, 'steps.jsonl');
 const lineOf = (step: StepWhole): string => `${JSON.stringify(step)}\n`;
 
 function read(line: string): StepWhole | undefined {

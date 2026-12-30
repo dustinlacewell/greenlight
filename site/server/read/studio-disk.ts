@@ -2,7 +2,7 @@
 import { DIR } from '../../shared/folders.ts';
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, sep } from 'node:path';
-import { inside } from '../http/safe.ts';
+import { inside } from '../base/inside.ts';
 import { production } from '../production.ts';
 
 /** Only pages under these folders of the film are ever sent by the studio. */

@@ -1,10 +1,11 @@
 /** The inbox on this disk (docs/formats/inbox.md): written by the director's program only, whole or not at all. */
 import { renameSync } from 'node:fs';
 import { changePage, readPage, type Format } from '../../store/page.ts';
-import { ownFile } from '../keep.ts';
+import { ownFile } from '../../base/own-file.ts';
+import { DIR } from '../../../shared/folders.ts';
 import { EMPTY, type Inbox } from './inbox.ts';
 
-export const inboxFile = (root: string): string => ownFile(root, 'inbox.json');
+export const inboxFile = (root: string): string => ownFile(root, DIR.cache, 'inbox.json');
 
 const isObject = (v: unknown): v is object => !!v && typeof v === 'object' && !Array.isArray(v);
 const INBOX: Format<Inbox> = {

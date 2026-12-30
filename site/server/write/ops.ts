@@ -1,12 +1,12 @@
 /** One change to the film's shape, on the JSON of timeline.json. Pure; returns the change that undoes it. */
 import { DIR } from '../../shared/folders.ts';
 import type { OpResult, TimelineOp } from '../../shared/types.ts';
+import { Refused } from '../base/refused.ts';
 import { place as spotFor, type Spot } from '../../shared/place.ts';
 import { flat, slug } from '../read/text.ts';
 import { STATES } from '../read/timeline.ts';
 
 type Loose = Record<string, any>;
-export class Refused extends Error {}
 
 const scenes = (j: Loose): Loose[] => (j.sections as Loose[]).flatMap((s) => s.scenes as Loose[]);
 const ids = (c: Loose) => [c.id, ...(c.shots as Loose[]).map((x) => x.id)];

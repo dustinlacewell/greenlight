@@ -2,11 +2,12 @@
 import { readFileSync } from 'node:fs';
 import { keptAllowance, type KeptAllowance } from '../../allowance/file.ts';
 import { runsOut, runsOutWords } from '../../allowance/words.ts';
-import { ownFile } from '../keep.ts';
+import { ownFile } from '../../base/own-file.ts';
+import { DIR } from '../../../shared/folders.ts';
 import type { Box } from './box.ts';
 import { step, type Inbox, type Source } from './inbox.ts';
 import { movedFive } from './mover.ts';
-import { QUIET } from './words.ts';
+import { QUIET } from '../../base/quiet.ts';
 
 /** The time of the reset is told a little differently from one answer to the next. */
 const SAME = 3600_000;
@@ -26,7 +27,7 @@ export const goneFives = (inbox: Inbox, now: number): string[] =>
 
 /** `five.json`, from before the inbox. */
 function toldBefore(root: string): number | undefined {
-  try { const { resets } = JSON.parse(readFileSync(ownFile(root, 'five.json'), 'utf8')) as { resets?: unknown }; return typeof resets === 'number' ? resets : undefined; } catch { return undefined; }
+  try { const { resets } = JSON.parse(readFileSync(ownFile(root, DIR.cache, 'five.json'), 'utf8')) as { resets?: unknown }; return typeof resets === 'number' ? resets : undefined; } catch { return undefined; }
 }
 
 export async function fiveTurn(root: string, box: Box, now: number): Promise<void> {

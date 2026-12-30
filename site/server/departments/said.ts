@@ -1,7 +1,7 @@
 /** Finds where the things a page names lie, and says each by its title. Only pages and pictures that may be served. */
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { inside } from '../http/safe.ts';
+import { inside } from '../base/inside.ts';
 import { kindOf } from '../media/kinds.ts';
 import { read, servable } from '../read/studio-disk.ts';
 import { mentions, places } from './links.ts';

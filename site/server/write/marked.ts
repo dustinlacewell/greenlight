@@ -13,7 +13,8 @@ import { drawnFrame, drawnPicture } from '../media/frame.ts';
 import { kindOf } from '../media/kinds.ts';
 import { sounds } from '../media/sound.ts';
 import { writeWhole } from '../store/whole.ts';
-import { addNote, clockText, noteMarked } from './notes.ts';
+import { clockText } from '../base/clock.ts';
+import { addNote, noteMarked } from './notes.ts';
 
 const films = sounds();
 

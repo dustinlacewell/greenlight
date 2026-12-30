@@ -4,7 +4,8 @@ import type { Models } from '../../shared/models.ts';
 import { writeWhole } from '../store/whole.ts';
 import type { Asked } from './ask-models.ts';
 import { gridIn } from './grid.ts';
-import { ownFile } from './keep.ts';
+import { ownFile } from '../base/own-file.ts';
+import { DIR } from '../../shared/folders.ts';
 
 const FRESH = 24 * 3600_000;
 /** After no answer it is not asked again at once. */
@@ -22,7 +23,7 @@ export interface Lister {
   now?: () => number;
 }
 export function modelList({ root, ask, window, account = () => '', now = Date.now }: Lister) {
-  const path = ownFile(root, 'models.json');
+  const path = ownFile(root, DIR.cache, 'models.json');
   let known: KeptGrid | undefined;
   let going: { of: string; done: Promise<void> } | undefined;
   let failed = -Infinity;

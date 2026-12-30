@@ -4,7 +4,8 @@ import type { Size } from '../../shared/director.ts';
 import { samePair, type ModelNews, type Pair } from '../../shared/models.ts';
 import { writeWhole } from '../store/whole.ts';
 import { isPair, tooSmallWords } from './grid.ts';
-import { ownFile } from './keep.ts';
+import { ownFile } from '../base/own-file.ts';
+import { DIR } from '../../shared/folders.ts';
 import { masked } from './mask.ts';
 import type { Session } from './runner.ts';
 
@@ -12,7 +13,7 @@ import type { Session } from './runner.ts';
 export interface KeptPair { chosen?: Pair; ran?: Pair }
 export interface PairFile { read(): KeptPair; write(kept: KeptPair): void }
 export function pairFile(root: string): PairFile {
-  const path = ownFile(root, 'model.json');
+  const path = ownFile(root, DIR.cache, 'model.json');
   return {
     read() {
       try {

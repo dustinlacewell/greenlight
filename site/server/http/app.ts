@@ -24,7 +24,7 @@ import { directorDoor, isDirectors } from './director.ts';
 import { earlyLinks } from './early.ts';
 import { admit, fromHere, type Door } from './guard.ts';
 import { live } from './live.ts';
-import { inside } from './safe.ts';
+import { inside } from '../base/inside.ts';
 import * as send from './send.ts';
 
 const TYPES: Record<string, string> = {

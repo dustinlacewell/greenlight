@@ -25,8 +25,9 @@ import { addMarked } from './marked.ts';
 import { keepLedger, ledger, oneAtATime, type Ledger } from '../store/once.ts';
 import { changePage, TEXT } from '../store/page.ts';
 import { layPictures, pictureIds } from './pictures.ts';
-import { addNote, clockText, closeGreenNotes } from './notes.ts';
-import { Refused } from './ops.ts';
+import { clockText } from '../base/clock.ts';
+import { addNote, closeGreenNotes } from './notes.ts';
+import { Refused } from '../base/refused.ts';
 import { changeTimeline, hasTimeline, lightOn } from './timeline.ts';
 import { giveVerdict } from './verdict.ts';
 

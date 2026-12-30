@@ -11,8 +11,8 @@ import { readReference, webAddress } from '../read/reference.ts';
 import { flat, slug } from '../read/text.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { writeWhole } from '../store/whole.ts';
-import { clockText } from './notes.ts';
-import { Refused } from './ops.ts';
+import { clockText } from '../base/clock.ts';
+import { Refused } from '../base/refused.ts';
 
 export const MOST_BYTES = 25_000_000;
 

@@ -3,12 +3,11 @@ import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync
 import { dirname, join } from 'node:path';
 import type { Said } from '../../shared/director.ts';
 import { DIR } from '../../shared/folders.ts';
+import { ownFile } from '../base/own-file.ts';
 import { writeWhole } from '../store/whole.ts';
 import { lineOf, readTalk, unanswered } from './talk.ts';
 
 export const talkFile = (): string => `${DIR.record}/director.jsonl`;
-/** In the folder the sweep leaves alone (src/greenlight/production.py, own_cache). */
-export const ownFile = (root: string, name: string): string => join(root, DIR.cache, 'greenlight', 'director', name);
 
 function json<T>(path: string): T | undefined {
   try { return JSON.parse(readFileSync(path, 'utf8')) as T; } catch { return undefined; }
@@ -41,7 +40,7 @@ export function talkIn(root: string): Talk {
 export interface Kept { session?: string; busy?: boolean; makers?: string[] }
 export interface Keeper { read(): Kept; write(kept: Kept): void }
 export function keptIn(root: string): Keeper {
-  const path = ownFile(root, 'session.json');
+  const path = ownFile(root, DIR.cache, 'session.json');
   return { read: () => json<Kept>(path) ?? {}, write: (kept) => writeWhole(path, `${JSON.stringify(kept)}\n`) };
 }
 
@@ -52,5 +51,5 @@ export const cutOff = ({ session, busy, makers }: Kept, talk: Said[]): boolean =
 /** The program in which the director runs now, for whoever wants to clear its folder away. */
 /** `plans`: it hands the planned events out. */
 export interface Host { pid: number; folder: string; since: string; plans?: boolean }
-export const hostFile = (root: string): string => ownFile(root, 'host.json');
-export const hostLog = (root: string): string => ownFile(root, 'host.log');
+export const hostFile = (root: string): string => ownFile(root, DIR.cache, 'host.json');
+export const hostLog = (root: string): string => ownFile(root, DIR.cache, 'host.log');

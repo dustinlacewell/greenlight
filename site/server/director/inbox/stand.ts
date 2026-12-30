@@ -6,7 +6,7 @@ import { newsDisk, type NewsDisk } from '../../news/disk.ts';
 import { departmentsOf } from '../../news/who.ts';
 import type { Box } from './box.ts';
 import { step, type Inbox, type Source } from './inbox.ts';
-import { QUIET } from './words.ts';
+import { QUIET } from '../../base/quiet.ts';
 
 /** Who just fell asleep may be woken in a moment by what the others wrote last. */
 const SETTLED = 2 * 60_000;

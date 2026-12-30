@@ -3,10 +3,10 @@ import type { LastRun } from '../../../shared/at-work.ts';
 import { isPlan, takeDue, type Due, type Plan } from '../../planned/plans.ts';
 import { readPlans, rewritePlans } from '../../planned/store.ts';
 import { whenWords } from '../../planned/when.ts';
-import { clockText } from '../../write/notes.ts';
+import { clockText } from '../../base/clock.ts';
 import type { Box } from './box.ts';
 import { step, type Inbox, type Source } from './inbox.ts';
-import { QUIET } from './words.ts';
+import { QUIET } from '../../base/quiet.ts';
 
 /** Pure. */
 export const dueWords = ({ plan, at, late }: Due): string => `[The site: a planned event is due (${plan.id}, ${whenWords(plan.when)}). It was written down earlier; the patron is not writing to you now. ${

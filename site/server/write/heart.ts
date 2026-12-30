@@ -4,14 +4,14 @@ import { copyFile, mkdir, rename, rm, stat } from 'node:fs/promises';
 import { extname, join, posix } from 'node:path';
 import { threadId } from 'node:worker_threads';
 import type { HeartRequest } from '../../shared/types.ts';
-import { inside } from '../http/safe.ts';
+import { inside } from '../base/inside.ts';
 import { hashOf } from '../media/hash.ts';
 import { kindOf } from '../media/kinds.ts';
 import { given, parseHearts, taken, type HeartRow } from '../read/hearts.ts';
 import { unix } from '../read/text.ts';
 import { changePage, type Format } from '../store/page.ts';
-import { clockText } from './notes.ts';
-import { Refused } from './ops.ts';
+import { clockText } from '../base/clock.ts';
+import { Refused } from '../base/refused.ts';
 
 /** A larger file gets its heart without a copy. */
 const MOST = 60 * 1024 * 1024;

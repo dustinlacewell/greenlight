@@ -1,7 +1,7 @@
 /** A page that is read to be written anew: read, changed and written with nobody in between. The command's twin: `change_page` in disk.py. */
 import { readFileSync } from 'node:fs';
 import { unix } from '../read/text.ts';
-import { Refused } from '../write/ops.ts';
+import { Refused } from '../base/refused.ts';
 import { held, type Waits } from './lock.ts';
 import { patiently, writeWhole } from './whole.ts';
 

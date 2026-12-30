@@ -9,7 +9,8 @@ import { read } from '../read/studio-disk.ts';
 import { greenOf } from '../model/greens.ts';
 import { GREEN_WORDS } from '../../src/ui/green.ts';
 import { addNote } from './notes.ts';
-import { applyOp, Refused } from './ops.ts';
+import { Refused } from '../base/refused.ts';
+import { applyOp } from './ops.ts';
 
 export const hasTimeline = (root: string): boolean => existsSync(join(root, pages.timeline));
 

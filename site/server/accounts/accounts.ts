@@ -4,7 +4,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { MOST_NAME, STANDARD, accountsWith, type Account, type Accounts, type Checked } from '../../shared/accounts.ts';
 import type { Standing } from '../../shared/director.ts';
-import { Refused } from '../write/ops.ts';
+import { Refused } from '../base/refused.ts';
 import type { Told } from './ask.ts';
 import { readInUse, readList, writeList, type Listed } from './file.ts';
 import { cleaned, samePlace, shown, signInLine, standardFolder } from './places.ts';

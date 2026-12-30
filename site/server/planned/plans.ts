@@ -1,7 +1,7 @@
 /** The planned events as plain data: what is due, and what each change makes of them (docs/formats/planned.md). Pure. */
 import { MOST_PLANS, MOST_PLAN_WORDS, MOST_TITLE, type LastRun, type Planned, type When } from '../../shared/at-work.ts';
 import { flat } from '../read/text.ts';
-import { Refused } from '../write/ops.ts';
+import { Refused } from '../base/refused.ts';
 import { nextAfter, readWhen, whenWords } from './when.ts';
 
 /** As it lies on the disk. `from`: only times after it count; it is set anew by each run, each change of the time and each new start after a pause.

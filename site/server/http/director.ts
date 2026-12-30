@@ -24,11 +24,11 @@ import { pageOf } from '../director/talk.ts';
 import { atWorkIn } from '../at-work/now.ts';
 import { changePlans, plansCan } from '../planned/store.ts';
 import { production } from '../production.ts';
-import { clockText } from '../write/notes.ts';
-import { Refused } from '../write/ops.ts';
+import { clockText } from '../base/clock.ts';
+import { Refused } from '../base/refused.ts';
 import { layPictures } from '../write/pictures.ts';
 import { body } from './api.ts';
-import { inside } from './safe.ts';
+import { inside } from '../base/inside.ts';
 import * as send from './send.ts';
 
 const PATH = '/api/director/';

@@ -8,8 +8,8 @@ import { kindOf } from '../media/kinds.ts';
 import { flat } from '../read/text.ts';
 import { changePage, TEXT } from '../store/page.ts';
 import { setHeart } from './heart.ts';
-import { clockText } from './notes.ts';
-import { Refused } from './ops.ts';
+import { clockText } from '../base/clock.ts';
+import { Refused } from '../base/refused.ts';
 import { layPictures } from './pictures.ts';
 
 /** Where their words came in, so that the page does not say they were said to the director. */
