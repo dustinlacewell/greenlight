@@ -18,6 +18,7 @@ export const MOMENTS: Readonly<Record<string, Readonly<Record<string, string>>>>
     room: 'The talk of all departments about one piece, or about a whole area. Everybody hears everything.',
     feed: 'Show the others on a piece what you made, comment on theirs, and hear what they said to you.',
     watch: 'Wait until the patron writes, comments, answers, grades, gives a heart or brings a file, and say what it is.',
+    elements: 'What shots are made with, each made better by itself: list, find, add, rename, link.',
     masters: 'One standing version of each thing the film shows more than once, and whether a new piece kept what was loved in it.',
   },
   'end a job': {

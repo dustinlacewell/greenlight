@@ -1,9 +1,9 @@
 import { pages } from '../../shared/folders.ts';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Green } from '../../../core/formats/timeline.ts';
+import { TIMELINE_JSON, type Green } from '../../../core/formats/timeline.ts';
 import type { OpResult, TimelineOp } from '../../shared/types.ts';
-import { changePage, type Format } from '../../../core/store/page.ts';
+import { changePage } from '../../../core/store/page.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readNotes } from '../read/notes.ts';
 import { read } from '../read/studio-disk.ts';
@@ -33,20 +33,11 @@ async function withoutTimeline(root: string, op: TimelineOp): Promise<OpResult> 
   return { id: op.id, inverse: { op: 'green', id: op.id, value: null } };
 }
 
-const TIMELINE: Format<Record<string, unknown>> = {
-  parse(text) {
-    try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch {
-      throw new Refused('timeline.json could not be read, so nothing was changed');
-    }
-  },
-  print: (json) => `${JSON.stringify(json, null, 1)}\n`,
-};
-
 /** Read fresh, change one thing, write the whole file. Fields this program does not know are kept. */
 export async function changeTimeline(root: string, op: TimelineOp): Promise<OpResult> {
   if (!hasTimeline(root)) return withoutTimeline(root, op);
   let result!: OpResult;
-  await changePage(join(root, pages.timeline), TIMELINE, (json) => {
+  await changePage(join(root, pages.timeline), TIMELINE_JSON, (json) => {
     const next = { ...json };
     result = applyOp(next, op);
     return next;

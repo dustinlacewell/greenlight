@@ -12,7 +12,8 @@ it('the overview tells every command, and the same as the Python', async () => {
   const { call } = studio();
   const told = await call();
   expect(told).toMatchObject({ code: 0, err: '' });
-  if (both) expect(told.out).toBe(python('from greenlight.cli import overview\nout = overview()', {}));
+  // `elements` has no twin in the Python.
+  if (both) expect(told.out.replace(/^  elements .*\n/m, '')).toBe(python('from greenlight.cli import overview\nout = overview()', {}));
   expect([await call('help'), await call('--help'), await call('help', 'no-such-thing')]).toEqual([told, told, told]);
 });
 

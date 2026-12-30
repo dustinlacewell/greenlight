@@ -1,4 +1,5 @@
 /** timeline.json: the film as its owner sees it, in parts, scenes and shots, and the elements they are made with (docs/formats/timeline.md). Pure. */
+import { Refused } from '../refused.ts';
 import { keptUses } from '../rules/uses.ts';
 import { unix } from './text.ts';
 
@@ -71,6 +72,16 @@ function keepShotUses(sections: readonly RawSection[], there: readonly RawElemen
     shot.uses = uses.length ? uses : undefined;
   }
 }
+
+/** The file as it is, for a change to it: what no program knows stays in it. */
+export const TIMELINE_JSON = {
+  parse(text: string): Record<string, unknown> {
+    try { return JSON.parse(text.replace(/^\uFEFF/, '')) as Record<string, unknown>; } catch {
+      throw new Refused('timeline.json could not be read, so nothing was changed');
+    }
+  },
+  print: (json: Record<string, unknown>): string => `${JSON.stringify(json, null, 1)}\n`,
+};
 
 /** A broken part is passed over with a mark; a broken file gives an empty film. */
 export function readTimeline(text: string): Timeline {
