@@ -71,10 +71,12 @@ def line(event):
         last = event.get('last')
         if event.get('paused'):
             said += '; paused'
-        elif event['when']['every'] == 'once' and last:
+        elif event['when']['every'] == 'once' and last and 'again' not in event:
             said += '; over'
         if last:
-            how = {'done': 'done', 'handed': 'handed over', 'failed': f'broke off: {last.get("why", "no reason known")}'}[last['how']]
+            why = last.get('why', 'no reason known')
+            at = f' {datetime.fromtimestamp(event["again"] / 1000):%Y-%m-%d %H:%M}' if 'again' in event else ''
+            how = {'done': 'done', 'handed': 'handed over', 'failed': f'broke off: {why}', 'again': f'broke off, comes again{at}: {why}'}[last['how']]
             said += f'; last {datetime.fromtimestamp(last["at"] / 1000):%Y-%m-%d %H:%M}, {how}{", late" if last.get("late") else ""}'
         return said + '\n' + '\n'.join('    ' + row for row in event['words'].split('\n'))
     except (KeyError, TypeError, IndexError, AttributeError, ValueError, OSError):

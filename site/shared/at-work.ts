@@ -43,8 +43,8 @@ export type When =
   | { every: 'day'; at: string }
   | { every: 'week'; days: number[]; at: string };
 
-/** `handed`: the director was given it, and the end of that turn was not seen, or not yet. `done`: that turn has ended. `failed`: it broke off. */
-export interface LastRun { at: number; how: 'handed' | 'done' | 'failed'; /** the site was off when it was due */ late?: boolean; /** why it broke off */ why?: string }
+/** `handed`: the director was given it, and the end of that turn was not seen, or not yet. `done`: that turn has ended. `again`: it broke off, and comes once more at `next`. `failed`: it broke off, and is not tried again. */
+export interface LastRun { at: number; how: 'handed' | 'done' | 'again' | 'failed'; /** the site was off when it was due */ late?: boolean; /** why it broke off */ why?: string }
 
 export interface Planned {
   id: string;

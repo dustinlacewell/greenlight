@@ -19,7 +19,7 @@ const WORDS: Record<Exclude<TroubleKind, 'limit'>, string> = {
   other: 'The director stopped, and did not say why. Your words are kept.',
 };
 export function troubleOf(kind: TroubleKind, { until, now = new Date() }: { until?: number; now?: Date } = {}): Trouble {
-  if (kind === 'limit') return { kind, words: `The limit of your Claude plan is reached. ${again(until, now)} Your words are kept.` };
+  if (kind === 'limit') return { kind, words: `The limit of your Claude plan is reached. ${again(until, now)} Your words are kept.`, ...(until ? { until } : {}) };
   return { kind, words: WORDS[kind] };
 }
 

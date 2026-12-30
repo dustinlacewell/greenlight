@@ -2,10 +2,11 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Planned } from '../../shared/at-work.ts';
+import { fullUntil } from '../allowance/file.ts';
 import { ownFile } from '../director/keep.ts';
 import { locked, writeWhole } from '../write/atomic.ts';
 import { Refused } from '../write/ops.ts';
-import { added, altered, dropped, ended, isPlan, nextOf, paused, shown, takeDue, type Due, type Plan } from './plans.ts';
+import { added, altered, dropped, ended, isPlan, nextOf, paused, shown, takeDue, type Broke, type Due, type Plan } from './plans.ts';
 
 export const plansFile = (root: string): string => ownFile(root, 'planned.json');
 
@@ -50,4 +51,8 @@ export function handOut(root: string, now: number): Due[] {
   rewrite(root, (plans) => { const taken = takeDue(plans, now); due = taken.due; return taken.plans; });
   return due;
 }
-export const turnEnded = (root: string, why?: string): void => { if (read(root).some((p) => p.last?.how === 'handed')) rewrite(root, (plans) => ended(plans, why)); };
+export function turnEnded(root: string, now: number, broke?: Broke): void {
+  if (!read(root).some((p) => p.last?.how === 'handed')) return;
+  const known = broke?.kind === 'limit' && !(broke.until && broke.until > now) ? { ...broke, until: fullUntil(root, now) } : broke;
+  rewrite(root, (plans) => ended(plans, now, known));
+}

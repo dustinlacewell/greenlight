@@ -35,7 +35,8 @@ export interface AtWork {
   doing?: string;
 }
 export type TroubleKind = 'missing' | 'login' | 'limit' | 'network' | 'busy' | 'program' | 'other';
-export interface Trouble { kind: TroubleKind; words: string }
+/** `until`: when the plan is free again, in epoch milliseconds, where that is known. */
+export interface Trouble { kind: TroubleKind; words: string; until?: number }
 
 /** How full the memory of the talk is, in tokens. */
 export interface Size {

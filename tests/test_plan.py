@@ -56,6 +56,26 @@ class Command(studio.Studio):
         self.yes('plan', 'drop', event['id'])
         self.assertEqual(self.events(), [])
 
+    def test_a_second_try_is_said_and_goes_with_a_new_time(self):
+        ahead, over = (int(datetime(2099, 3, 2, 16).timestamp() * 1000), 1000)
+        event = {'id': 'p-1', 'title': 'x', 'words': 'y', 'when': {'every': 'once', 'on': '2027-03-02', 'at': '14:00'}, 'from': 1, 'tried': True,
+                 'last': {'at': ahead, 'how': 'again', 'why': 'The limit.'}}
+
+        def lies(**more):
+            write(self.top / PAGE, json.dumps({'events': [event | more]}))
+        lies(again=ahead)
+        said = plans.line(self.events()[0])
+        self.assertIn('broke off, comes again 2099-03-02 16:00: The limit.', said)
+        self.assertNotIn('over', said)
+        self.yes('plan', 'pause', 'p-1')
+        self.yes('plan', 'pause', 'p-1', '--off')
+        self.assertEqual(self.events()[0]['again'], ahead)
+        self.yes('plan', 'change', 'p-1', '--daily', '09:00')
+        self.assertFalse({'again', 'tried'} & set(self.events()[0]))
+        lies(again=over, paused=True)
+        self.yes('plan', 'pause', 'p-1', '--off')
+        self.assertFalse({'again', 'tried', 'paused'} & set(self.events()[0]))
+
     def test_it_says_no(self):
         self.no('plan', 'add', 'x', 'y')
         self.no('plan', 'add', 'x', '--daily', '09:00')

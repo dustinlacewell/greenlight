@@ -122,6 +122,11 @@ def with_new(events, old, new):
     return [new if e is old else e for e in events]
 
 
+def fresh(event):
+    """Without the second try after a turn that broke off"""
+    return {k: v for k, v in event.items() if k not in ('again', 'tried')}
+
+
 def alter(events, args, when, now):
     old = one(events, args.what)
     if args.words is not None:
@@ -132,7 +137,7 @@ def alter(events, args, when, now):
     if args.new_words is not None:
         new['words'] = words(args.new_words)
     if when:
-        new |= {'when': when, 'from': now}
+        new = fresh(new) | {'when': when, 'from': now}
     if new == old:
         raise Refusal('Say what changes: --title "...", --words "..." or a time.')
     return with_new(events, old, new), f'Changed: {plans.line(new) or new["id"]}'
@@ -143,7 +148,8 @@ def pause(events, args, when, now):
     if bool(old.get('paused')) != args.off:
         return events, 'It goes on already.' if args.off else 'It is paused already.'
     # What was missed meanwhile is not made up for.
-    new = {k: v for k, v in old.items() if k != 'paused'} | ({'from': now} if args.off else {'paused': True})
+    kept = fresh(old) if args.off and old.get('again', now) <= now else old
+    new = {k: v for k, v in kept.items() if k != 'paused'} | ({'from': now} if args.off else {'paused': True})
     return with_new(events, old, new), f'{"Goes on" if args.off else "Paused"}: {new.get("title")}'
 
 
