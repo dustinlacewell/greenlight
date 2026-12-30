@@ -3,5 +3,10 @@
   "patron": "the patron",
   "strangers": 3,
   "week": {"starts": "", "ends": "", "aim": 96},
-  "talks": []
+  "talks": [],
+  "director": {
+    "read_whole": ["studio/where-things-stand.md", "studio/vision/the-work.md"],
+    "hour": "",
+    "hears": false
+  }
 }
