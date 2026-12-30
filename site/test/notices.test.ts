@@ -74,9 +74,25 @@ it('the talk with the director is read, and what is broken or of another kind is
 it('a row leads to the page of its shot or element, also with a file that lies on no shelf there, and else to its thread', () => {
   const index = indexOf({ entries: [], sections: [{ id: 's', name: 'S', scenes: [{ id: 'harbour', name: 'The harbour', shots: [{ id: 'harbour/quay', name: 'The quay', media: [] }] }] }],
     elements: [{ id: 'harbour-fog', name: 'Harbour fog', media: [] }] } as unknown as State);
-  const row = { said: 'a-1', file: 'old/try.png', second: 4 };
+  const row = { ring: 'answer' as const, words: 'Mended.', said: 'a-1', file: 'old/try.png', second: 4 };
   expect(leadOf({ ...row, links: ['harbour/quay'] }, index)).toBe('/shot/harbour%2Fquay?v=old%2Ftry.png&t=4&said=a-1');
   expect(leadOf({ ...row, links: ['harbour'] }, index)).toBe('/notifications/a-1');
   expect(leadOf({ ...row, links: ['harbour-fog'] }, index)).toBe('/element/harbour-fog?v=old%2Ftry.png&t=4&said=a-1');
   expect(leadOf({ ...row, links: ['harbour-fog', 'harbour/quay'] }, index)).toContain('/shot/harbour%2Fquay?');
+});
+
+describe('an answer that brings a new film', () => {
+  const film = (path: string) => ({ path, kind: 'video', mtime: 1, size: 1 });
+  const index = indexOf({ entries: [], sections: [{ id: 's', name: 'S', scenes: [{ id: 'harbour', name: 'The harbour', shots: [
+    { id: 'harbour/sea', name: 'The sea', media: [film('out/sea/wave-2.mp4')] }, { id: 'harbour/quay', name: 'The quay', media: [film('out/quay/wave-1.mp4'), film('out/quay/wave-2.mp4')] }] }] }],
+    elements: [] } as unknown as State);
+  const lead = (words: string, more = {}) => leadOf({ ring: 'answer', words, said: 'a-1', file: 'out/quay/wave-1.mp4', second: 4, links: ['harbour/quay'], ...more }, index);
+  it('leads to that film, on the page it belongs to', () => {
+    expect(lead('Slower now: wave-2.mp4. Then wave-1.mp4 goes.')).toBe('/shot/harbour%2Fquay?v=out%2Fquay%2Fwave-2.mp4&said=a-1');
+    expect(lead('See `out/sea/wave-2.mp4`.')).toBe('/shot/harbour%2Fsea?v=out%2Fsea%2Fwave-2.mp4&said=a-1');
+  });
+  it('and to the old one where it names none, or none that is known', () => {
+    const old = '/shot/harbour%2Fquay?v=out%2Fquay%2Fwave-1.mp4&t=4&said=a-1';
+    expect(['Slower now.', 'wave-1.mp4 stays.', 'In ave-2.mp4.', 'wave-9.mp4 is coming.'].map((words) => lead(words))).toEqual(Array(4).fill(old));
+  });
 });

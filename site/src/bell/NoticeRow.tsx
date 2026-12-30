@@ -9,6 +9,7 @@ import { ago } from '../ui/ago.ts';
 import { Thumb } from '../ui/Thumb.tsx';
 import { plain } from '../ui/words.ts';
 import { go } from '../route.ts';
+import { broughtBy } from './answer-file.ts';
 import { leadOf } from './lead.ts';
 import { read } from './useNotices.ts';
 import { deed, names } from './words.ts';
@@ -20,6 +21,7 @@ export function NoticeRow({ of: n, on, onGo }: { of: Notice; on?: boolean; onGo?
   const judge = useToCard(card);
   const thing = n.links[0];
   const file = n.file && nameOfFile(n.file, index);
+  const picture = broughtBy(n, index)?.path ?? n.file;
   const what = thing && (n.ring !== 'waits' || !file || nameless(file)) ? index.nameOf(thing) : !file ? 'the film' : nameless(file) ? file.replace('A', 'a') : file;
   const press = () => {
     read(n.tells);
@@ -31,7 +33,7 @@ export function NoticeRow({ of: n, on, onGo }: { of: Notice; on?: boolean; onGo?
     <li>
       <button type="button" className={`bl-row${n.unread ? ' new' : ''}${on ? ' on' : ''}`} aria-current={on || undefined} onClick={press}>
         <span className="bl-sign">
-          {n.file ? <Thumb path={n.file} width={240} bare /> : <span className="thumb bl-plain"><Icon name={n.ring === 'waits' ? 'eye' : 'words'} size={20} /></span>}
+          {picture ? <Thumb path={picture} width={240} bare /> : <span className="thumb bl-plain"><Icon name={n.ring === 'waits' ? 'eye' : 'words'} size={20} /></span>}
           {n.who[0] && <Face who={n.who[0]} />}
         </span>
         <span className="bl-words">
