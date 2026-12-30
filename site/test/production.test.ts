@@ -27,7 +27,7 @@ describe('the settings file', () => {
   });
   it('may leave out everything', () => {
     expect(readSettings('{}', '/x/low-tide').production).toMatchObject({ name: 'low-tide', patron: 'the patron', port: 8791, readonly: false });
-    expect(readSettings('{"site":{"port":"many"},"name":7}', '/x/low-tide').production).toMatchObject({ name: 'low-tide', port: 8791 });
+    expect(() => readSettings('{"name":7}', '/x/low-tide')).toThrow('name in greenlight.json');
     expect(() => readSettings('[]', '/x')).toThrow('one object');
   });
   it('gives the name, the port and the folders; the environment has the last word on the port', () => {
@@ -38,10 +38,6 @@ describe('the settings file', () => {
 });
 
 describe('the folders', () => {
-  it('stay inside the production', () => {
-    useFolders({ areas: '../other', stock: 'C:/x', record: '/etc', output: 'a/../../b', intake: './brought/' });
-    expect([DIR.areas, DIR.stock, DIR.record, DIR.output, DIR.intake]).toEqual([DEFAULTS.areas, DEFAULTS.stock, DEFAULTS.record, DEFAULTS.output, 'brought']);
-  });
   it.each([{}, { areas: 'studio/slate', output: 'studio/output/slate', knowledge: 'books' }])('a place has one short name wherever it lies: %j', (given) => {
     useFolders(given);
     expect(short(`${DIR.areas}/harbour/quay`)).toBe('areas/harbour/quay');

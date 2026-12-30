@@ -94,7 +94,8 @@ describe('how a shot of a timeline was made', () => {
 describe('small rules', () => {
   it('the setting is a folder inside the production', () => {
     const of = (dailies: unknown) => readSettings(JSON.stringify({ site: { dailies } }), '/x').production.extras.dailies;
-    expect([of('studio/dailies/'), of(''), of('../x'), of(['a'])]).toEqual(['studio/dailies', undefined, undefined, undefined]);
+    expect([of('studio/dailies/'), of('')]).toEqual(['studio/dailies', undefined]);
+    for (const wrong of ['../x', ['a']]) expect(() => of(wrong)).toThrow('site.dailies');
   });
   it('the program of a daily may stand on the page of any place', () => {
     const page = [{ place: 'harbour', text: 'The boat (`dailies/x/boat-1.mp4`; `boat.py`).' }, { place: 'harbour', text: 'The pier (`pier-1.mp4`; program `pier.py`).' }];

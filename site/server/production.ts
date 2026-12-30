@@ -6,7 +6,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { readExtras, type Extras } from './extras.ts';
-import { DIR, insidePath, useFolders, useOlder, type Folders } from '../shared/folders.ts';
+import { DIR, useFolders, useOlder, type Folders } from '../shared/folders.ts';
+import { readSettings as readFile } from '../shared/settings.ts';
 
 export const FILE = 'greenlight.json';
 export const PORT = 8791;
@@ -36,7 +37,6 @@ export interface Production {
 export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', reads: [], asks: true, hour: '', hears: false, extras: {} };
 
 type Env = Record<string, string | undefined>;
-type Loose = Record<string, unknown>;
 
 /** The settings file, and the top of the production it speaks of. */
 export function findSettings(env: Env, from: string): { file?: string; root: string } {
@@ -54,37 +54,56 @@ export function findSettings(env: Env, from: string): { file?: string; root: str
   }
 }
 
-const isObject = (v: unknown): v is Loose => !!v && typeof v === 'object' && !Array.isArray(v);
 const isPort = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) < 65_536;
 
-/** What the settings say, with a default for each thing they leave out. Pure. */
-export function readSettings(text: string, root: string, env: Env = {}): { production: Production; folders: Partial<Record<keyof Folders, unknown>> } {
-  const all: unknown = text.trim() ? JSON.parse(text.replace(/^\uFEFF/, '')) : {};
-  if (!isObject(all)) throw new Error(`${FILE} is not in its shape: it must hold one object`);
-  const site = isObject(all['site']) ? all['site'] : {};
-  const director = isObject(all['director']) ? all['director'] : {};
+/** The settings can't be used: the sentence says which, and `port` is where the site can still say it. */
+export class SettingsRefused extends Error {
+  readonly port: number;
+  constructor(sentence: string, port: number) { super(sentence); this.port = port; }
+}
+
+/** The port alone, also of a file that is refused for something else. Pure. */
+function portOf(text: string, env: Env): number {
   const asked = Number(env['GREENLIGHT_PORT']);
+  if (isPort(asked)) return asked;
+  try {
+    const { port } = (JSON.parse(text.replace(/^\uFEFF/, '')) as { site?: { port?: unknown } }).site ?? {};
+    return isPort(port) ? port : PORT;
+  } catch { return PORT; }
+}
+
+/** What the settings say, with a default for each thing they leave out. Pure. */
+export function readSettings(text: string, root: string, env: Env = {}): { production: Production; folders: Partial<Folders> } {
+  const read = readFile(text);
+  if ('refused' in read) throw new SettingsRefused(read.refused, portOf(text, env));
+  const { name = basename(root), patron = 'the patron', paths = {}, site = {}, director = {} } = read.settings;
   return {
     production: {
       root,
-      name: typeof all['name'] === 'string' && all['name'].trim() ? all['name'].trim() : basename(root),
-      patron: typeof all['patron'] === 'string' && all['patron'].trim() ? all['patron'].trim() : 'the patron',
-      port: isPort(asked) ? asked : isPort(site['port']) ? site['port'] : PORT,
+      name,
+      patron,
+      port: portOf(text, env),
       readonly: env['GREENLIGHT_READONLY'] === '1',
-      model: typeof director['model'] === 'string' ? director['model'].trim() : '',
-      reads: (Array.isArray(director['read_whole']) ? director['read_whole'] : []).flatMap((v) => insidePath(v) || []),
-      asks: director['asks'] !== false,
-      hour: insidePath(director['hour']) ?? '',
-      hears: director['hears'] === true,
+      model: director.model ?? '',
+      reads: director.read_whole ?? [],
+      asks: director.asks ?? true,
+      hour: director.hour ?? '',
+      hears: director.hears ?? false,
       extras: readExtras(site),
     },
-    folders: isObject(all['paths']) ? all['paths'] : {},
+    folders: paths,
   };
 }
 
+/** The settings file as it stands now; empty where there is none. */
+export function settingsNow(env: Env = process.env, from = process.cwd()): string {
+  const { file } = findSettings(env, from);
+  return file ? readFileSync(file, 'utf8') : '';
+}
+
 export function openProduction(env: Env = process.env, from = process.cwd()): Production {
-  const { file, root } = findSettings(env, from);
-  const read = readSettings(file ? readFileSync(file, 'utf8') : '', root, env);
+  const { root } = findSettings(env, from);
+  const read = readSettings(settingsNow(env, from), root, env);
   Object.assign(production, read.production);
   useFolders(read.folders);
   useOlder(production.extras.older);

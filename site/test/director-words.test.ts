@@ -164,11 +164,13 @@ describe('what the director\'s program is told', () => {
     expect(ofThisPage('Ada', 't', false)).not.toContain('a question with yes and no');
     expect(await nobodyAsked('Bash', {}, {} as never)).toMatchObject({ behavior: 'deny' });
     const asks = (v: unknown) => readSettings(JSON.stringify({ director: { asks: v } }), '/x').production.asks;
-    expect([asks(false), asks(true), asks(undefined), asks('no')]).toEqual([false, true, true, true]);
+    expect([asks(false), asks(true), asks(undefined)]).toEqual([false, true, true]);
+    expect(() => asks('no')).toThrow('director.asks');
   });
   it('takes the pages from the settings, and only paths inside the production', () => {
     const reads = (v: unknown) => readSettings(JSON.stringify({ director: { read_whole: v } }), '/x').production.reads;
-    expect(reads(['a/now.md', '../b.md', 3, './c.md'])).toEqual(['a/now.md', 'c.md']);
+    expect(reads(['a/now.md', './c.md'])).toEqual(['a/now.md', 'c.md']);
+    expect(() => reads(['../b.md'])).toThrow('director.read_whole');
     expect(reads(undefined)).toEqual([]);
   });
   it('masks what looks like a key', () => {

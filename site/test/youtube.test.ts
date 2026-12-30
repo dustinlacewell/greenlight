@@ -26,7 +26,8 @@ afterEach(() => { production.extras = {}; });
 describe('the list of films on YouTube', () => {
   it('is named in the settings, inside the production', () => {
     const of = (youtube: unknown) => readSettings(JSON.stringify({ site: { youtube } }), '/x').production.extras.youtube;
-    expect([of(LIST), of('./a\\b.json'), of(''), of(7), of('../a.json'), of('C:/a.json')]).toEqual([LIST, 'a/b.json', undefined, undefined, undefined, undefined]);
+    expect([of(LIST), of('./a\\b.json'), of('')]).toEqual([LIST, 'a/b.json', undefined]);
+    for (const wrong of [7, '../a.json', 'C:/a.json']) expect(() => of(wrong)).toThrow('site.youtube');
   });
   it.each(['https://youtu.be/a', 'https://youtube.com/watch?v=a', 'https://www.youtube.com/watch?v=a'])('takes %s', (u) => expect(youtubeUrl(u)).toBe(u));
   it.each(['http://youtu.be/a', 'javascript:alert(1)', 'https://youtu.be.evil.example/a', 'https://m.youtube.com/a', 'https://a@youtu.be/a',

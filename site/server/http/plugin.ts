@@ -2,20 +2,37 @@
  * `pnpm dev`: the same file server inside Vite, for work on the site. It answers this machine only, and shows each change
  * as it is saved. It may stand beside the site that lasts, on the same production: that one leads.
  */
+import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
-import { openProduction } from '../production.ts';
+import { findSettings, openProduction, SettingsRefused } from '../production.ts';
 import { anotherRuns } from '../running.ts';
 import { context, handle } from './app.ts';
-import { withProduction } from './page.ts';
+import { withProduction, withRefusal } from './page.ts';
+import { handleRefused } from './refused.ts';
 
 export function productionFiles(port: number): Plugin {
+  let refused = '';
   return {
     name: 'production-files',
     apply: 'serve',
-    transformIndexHtml: (html) => withProduction(html),
+    transformIndexHtml: (html) => (refused ? withRefusal(html, refused) : withProduction(html)),
     configureServer(server) {
       if (process.env.VITEST) return;
-      const { root } = openProduction();
+      let root: string;
+      try { ({ root } = openProduction()); } catch (e) {
+        if (!(e instanceof SettingsRefused)) throw e;
+        const why = refused = e.message;
+        console.error(why);
+        const { file } = findSettings(process.env, process.cwd());
+        if (file) {
+          server.watcher.add(file);
+          server.watcher.on('change', (changed) => { if (resolve(changed) === file) void server.restart(); });
+        }
+        server.middlewares.use((req, res, next) => {
+          void handleRefused(req, res, why, { port }).then((done) => { if (!done) next(); }, next);
+        });
+        return;
+      }
       const ctx = context(root, undefined, () => !anotherRuns(root));
       const stop = ctx.live.start();
       ctx.director.begin();

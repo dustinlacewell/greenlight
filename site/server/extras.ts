@@ -2,7 +2,7 @@
  * What only some productions have, from the `site` part of the settings (docs/greenlight-json.md). What is not named
  * is not there: no door, no page and no word of it. Paths are inside the production. Pure.
  */
-import { insidePath } from '../shared/folders.ts';
+import type { Settings } from '../shared/settings.ts';
 
 export interface Extras {
   /** the page that lists which films are on YouTube: from outside they are watched there, and no film is sent from here */
@@ -15,15 +15,10 @@ export interface Extras {
   bets?: string;
 }
 
-const path = (v: unknown): string | undefined => insidePath(v) || undefined;
-const paths = (v: unknown): string[] | undefined => {
-  const all = (Array.isArray(v) ? v : []).flatMap((x) => path(x) ?? []);
-  return all.length ? all : undefined;
-};
-
-export const readExtras = (site: Record<string, unknown>): Extras => ({
-  youtube: path(site['youtube']),
-  dailies: path(site['dailies']),
-  older: paths(site['older']),
-  bets: path(site['bets']),
+/** `site`: checked already (shared/settings.ts). Empty stands for not there. */
+export const readExtras = (site: NonNullable<Settings['site']>): Extras => ({
+  youtube: site.youtube || undefined,
+  dailies: site.dailies || undefined,
+  older: site.older?.length ? site.older : undefined,
+  bets: site.bets || undefined,
 });

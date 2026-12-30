@@ -19,17 +19,16 @@ export const DEFAULTS: Folders = {
 
 export const DIR: Folders = { ...DEFAULTS };
 
-/** Only a path inside the production is taken; anything else leaves the default. */
-const inside = (v: unknown): v is string =>
-  typeof v === 'string' && !!v && !/^([/\\]|[a-z]:)/i.test(v) && !v.split(/[/\\]/).includes('..');
-
 /** The path as the site writes it, or nothing where it is no path inside the production. */
-export const insidePath = (v: unknown): string | undefined => (inside(v) ? v.replace(/\\/g, '/').replace(/^\.\/|\/+$/g, '') : undefined);
+export function insidePath(v: unknown): string | undefined {
+  if (typeof v !== 'string' || /^([/\\]|[a-z]:)/i.test(v)) return undefined;
+  const parts = v.split(/[/\\]/).filter((p) => p && p !== '.');
+  return parts.length && !parts.includes('..') ? parts.join('/') : undefined;
+}
 
-export function useFolders(given: Partial<Record<keyof Folders, unknown>> = {}): void {
-  for (const key of Object.keys(DEFAULTS) as (keyof Folders)[]) {
-    DIR[key] = insidePath(given[key]) ?? DEFAULTS[key];
-  }
+/** `given`: checked already (settings.ts). */
+export function useFolders(given: Partial<Folders> = {}): void {
+  Object.assign(DIR, DEFAULTS, given);
 }
 
 /**
@@ -38,8 +37,8 @@ export function useFolders(given: Partial<Record<keyof Folders, unknown>> = {}):
  */
 let older: readonly string[] = [];
 export const olderFolders = (): readonly string[] => older;
-export function useOlder(given: unknown = []): void {
-  older = (Array.isArray(given) ? given : []).flatMap((v) => insidePath(v) || []);
+export function useOlder(given: readonly string[] = []): void {
+  older = given;
 }
 
 /** Where that lies which belongs to no area. */

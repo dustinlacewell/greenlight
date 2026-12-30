@@ -43,17 +43,34 @@ export function context(root: string, folder = showInFolder, leads = () => true)
   return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), allowance: allowance(() => askClaude(root, readInUse(root).folder), Date.now, (known) => keepAllowance(root, known), () => readInUse(root).id), folder, live: film, answers: answers(root, film), director: directorDoor(root, farDirector(wayTo(root, leads))) };
 }
 
-export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {
+/** Who may not come in has been answered already. */
+export async function letIn(req: IncomingMessage, res: ServerResponse, door: Door): Promise<boolean> {
   const who = await admit(req.method ?? 'GET', req.headers, door, req.socket.remoteAddress);
-  if (!who.ok) {
-    if (who.status === 401) {
-      res.setHeader('WWW-Authenticate', 'Basic realm="Greenlight", charset="UTF-8"');
-      // A guesser has one try in a while.
-      await pause(400);
-    }
-    void send.json(req, res, { error: `refused: ${who.why}` }, who.status);
-    return true;
+  if (who.ok) return true;
+  if (who.status === 401) {
+    res.setHeader('WWW-Authenticate', 'Basic realm="Greenlight", charset="UTF-8"');
+    // A guesser has one try in a while.
+    await pause(400);
   }
+  void send.json(req, res, { error: `refused: ${who.why}` }, who.status);
+  return false;
+}
+
+/** A file of the built page; `html` finishes the one page before it goes. */
+export async function sendBuilt(req: IncomingMessage, res: ServerResponse, page: string, pathname: string, html: (text: string) => Promise<string> | string, policy = POLICY): Promise<void> {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return void send.json(req, res, { error: 'no such door' }, 405);
+  // Every address of the page (/shot/harbour%2Ffirst-boat, /judge) is the one page.
+  const asset = /^\/assets\/[\w.-]+$/.test(pathname) ? pathname.slice(1) : 'index.html';
+  const full = inside(page, asset);
+  if (!full) return void send.json(req, res, { error: 'the page is not built: run pnpm build' }, 404);
+  res.setHeader('Content-Security-Policy', policy);
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  if (asset === 'index.html') await send.text(req, res, 200, TYPES['html'], await html(readFileSync(full, 'utf8')));
+  else await send.file(req, res, full, TYPES[asset.slice(asset.lastIndexOf('.') + 1)] ?? 'application/octet-stream', CACHE.forGood);
+}
+
+export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {
+  if (!(await letIn(req, res, door))) return true;
   const url = new URL(req.url ?? '/', 'http://site');
   const home = fromHere(req.headers, door.port, req.socket.remoteAddress);
   if (isDirectors(url.pathname)) {
@@ -65,26 +82,16 @@ export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx
     return true;
   }
   if (!page) return false;
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    send.json(req, res, { error: 'no such door' }, 405);
-    return true;
-  }
-  // Every address of the page (/shot/harbour%2Ffirst-boat, /judge) is the one page.
-  const asset = /^\/assets\/[\w.-]+$/.test(url.pathname) ? url.pathname.slice(1) : 'index.html';
-  const full = inside(page, asset);
-  if (!full) send.json(req, res, { error: 'the page is not built: run pnpm build' }, 404);
-  else {
-    res.setHeader('Content-Security-Policy', production.extras.youtube && !home ? AWAY_POLICY : POLICY);
-    res.setHeader('Referrer-Policy', 'no-referrer');
-    if (asset === 'index.html') {
-      res.setHeader('Link', await earlyLinks(url, ctx.answers.topOf));
-      await send.text(req, res, 200, TYPES['html'], withProduction(readFileSync(full, 'utf8'), home));
-    } else await send.file(req, res, full, TYPES[asset.slice(asset.lastIndexOf('.') + 1)] ?? 'application/octet-stream', CACHE.forGood);
-  }
+  await sendBuilt(req, res, page, url.pathname, async (html) => {
+    res.setHeader('Link', await earlyLinks(url, ctx.answers.topOf));
+    return withProduction(html, home);
+  }, production.extras.youtube && !home ? AWAY_POLICY : POLICY);
   return true;
 }
 
-export function serve(ctx: Ctx, door: Door, dist = join(import.meta.dirname, '..', '..', 'dist')): Server {
+export const DIST = join(import.meta.dirname, '..', '..', 'dist');
+
+export function serve(ctx: Ctx, door: Door, dist = DIST): Server {
   return createServer((req, res) => {
     void handle(req, res, ctx, door, dist).catch((e) => {
       console.error(e);

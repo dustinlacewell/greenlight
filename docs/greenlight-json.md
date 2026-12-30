@@ -2,6 +2,8 @@
 
 It stands at the top of a production. `greenlight` looks for it from the current folder upward; `GREENLIGHT_PRODUCTION` names another folder. Every key has a default, so `{"name": "My film"}` is enough.
 
+What can't be used is not replaced by its default: the command and the pages of the site name the setting and say what would be right, and nothing else is done. Every folder and file named here lies inside the production, written from its top and without `..`; only `talks` may point elsewhere. A setting nobody knows is no fault. The site reads the file when it starts.
+
 ```json
 {
   "name": "My film",

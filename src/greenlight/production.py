@@ -1,10 +1,10 @@
 """The one place that finds greenlight.json and turns names into folders. Nobody else builds a path."""
-import json
 import os
 from datetime import datetime
 from pathlib import Path
 
 from greenlight.core import pages, times
+from greenlight.core.settings import read_settings
 from greenlight.disk import Refusal, read
 
 SETTINGS = 'greenlight.json'
@@ -55,7 +55,7 @@ def with_defaults(given, defaults=DEFAULTS):
     """Every key has a default; a group is filled up key by key."""
     out = dict(given)
     for key, value in defaults.items():
-        out[key] = with_defaults(given.get(key) or {}, value) if isinstance(value, dict) else given.get(key, value)
+        out[key] = with_defaults(given.get(key, {}), value) if isinstance(value, dict) else given.get(key, value)
     return out
 
 
@@ -97,11 +97,10 @@ class Production:
         text = read(self.config)
         if not text:
             raise Refusal(f'{self.config} is missing or empty.')
-        try:
-            given = json.loads(text)
-        except ValueError as error:
-            raise Refusal(f'{self.config.name} is not valid JSON: {error}') from None
-        self.settings = with_defaults(given)
+        given = read_settings(text)
+        if 'refused' in given:
+            raise Refusal(given['refused'])
+        self.settings = with_defaults(given['settings'])
 
     # ---- the time
     def now(self):

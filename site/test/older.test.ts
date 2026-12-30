@@ -24,7 +24,8 @@ afterEach(() => { useOlder(); production.extras = {}; });
 describe('an older folder', () => {
   it('is a list of folders inside the production', () => {
     const of = (older: unknown) => readSettings(JSON.stringify({ site: { older } }), '/x').production.extras.older;
-    expect([of(['work/shots/', '../x', 7]), of([]), of('work/shots'), of(undefined)]).toEqual([['work/shots'], undefined, undefined, undefined]);
+    expect([of(['work/shots/']), of([]), of(undefined)]).toEqual([['work/shots'], undefined, undefined]);
+    for (const wrong of ['work/shots', ['../x']]) expect(() => of(wrong)).toThrow('site.older');
   });
   it('is told to the threads and to the page', () => {
     production.extras = { older: ['work/shots'] };

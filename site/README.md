@@ -89,7 +89,7 @@ If the new copy does not come up, the one before runs again. The director and it
 ## How it is arranged
 
 - `shared/`: plain data and rules that both sides use. `folders.ts` holds every folder name of a production.
-- `server/production.ts`: the one place that finds and reads the settings.
+- `server/production.ts`: the one place that finds and reads the settings. `shared/settings.ts` says what may stand in them.
 - `server/read/`: from the disk to data. `server/model/`: the rules on that data, without a disk. `server/write/`: the person's words, back into the pages.
 - `server/director/`: the talk with the director. The site holds one end of a line (`far.ts`), the director's own program the other (`host.ts`, `house.ts`); `link.ts` is what goes over it, and may only grow, because the two may be of different versions. `director.ts` is the talk itself. `claude.ts` is the only file that knows the Agent SDK, and loads it with the first message; `runner.ts` is what the rest sees of it.
 - `server/http/`: addresses, and who may ask. `server/media/`: small pictures, frames and sound, made with ffmpeg.

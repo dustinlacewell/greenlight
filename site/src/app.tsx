@@ -103,7 +103,10 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   );
 }
 
-export function App() {
+/** A production whose settings can't be used has nothing to show but why. */
+export const App = () => (production.refused ? <div className="waiting-room">{production.refused}</div> : <Film />);
+
+function Film() {
   const { film, lost } = useFilm();
   const phone = usePhone();
   useSending();
