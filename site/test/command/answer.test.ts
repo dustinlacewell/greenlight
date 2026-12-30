@@ -9,7 +9,9 @@ it('closes the line of the sign, in the page it stands in', async () => {
   const { call, put, read } = studio();
   put(NOTES, '- [ ] 2026-12-02 14:00 | harbour | too thin\n');
   put(PAGE, '- [ ] sound: listen to the hull\n');
-  const [note] = signs((await call('answer')).out);
+  const listed = await call('answer');
+  expect(listed.code).toBe(0);
+  const [note] = signs(listed.out);
   expect((await call('answer', note, '  twice  as\nthick ')).out).toBe('answered: harbour: too thin (2026-12-02 14:00)');
   expect(read(NOTES)).toBe('- [x] 2026-12-02 14:00 | harbour | too thin -> twice as thick (2026-12-02 16:00)\n');
   const asked = (await call('answer')).out.split('\n').find((line) => line.includes('asked:'))!.slice(0, 4);

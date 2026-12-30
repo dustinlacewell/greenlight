@@ -19,7 +19,7 @@ it('without a number it takes what the site heard, and writes nothing where it h
   const { call, put, read, root } = studio();
   expect(await call('pace')).toMatchObject({ code: 1, err: expect.stringMatching(/^No week is set/) });
   put('greenlight.json', weekSet(read));
-  expect((await call('pace')).out).toBe('45 per cent should be used by now.');
+  expect(await call('pace')).toMatchObject({ code: 0, out: '45 per cent should be used by now.' });
   expect(existsSync(join(root, PAGE))).toBe(false);
   const at = +new Date(NOW);
   put('cache/greenlight/allowance.json', JSON.stringify({ at, week: { used: 47, resets: at + 3_600_000 } }));

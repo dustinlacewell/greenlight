@@ -14,7 +14,10 @@ export default command({
   takes: { sign: maybe(), words: maybe() },
   async run(desk, { sign, words }) {
     const lines = openLines(desk);
-    if (!sign) return desk.say(lines.length ? lines.map(lineOf).join('\n') : 'Nothing waits for an answer.');
+    if (!sign) {
+      desk.say(lines.length ? lines.map(lineOf).join('\n') : 'Nothing waits for an answer.');
+      return;
+    }
     const [hit, ...more] = lines.filter((line) => line.sign === sign);
     if (!hit) throw new Refused(`No open line has the sign ${sign}.`);
     if (more.length) throw new Refused(`${more.length + 1} lines have the sign ${sign}; answer the older one by hand.`);

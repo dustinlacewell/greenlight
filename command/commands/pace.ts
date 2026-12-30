@@ -26,8 +26,8 @@ export default command({
     const { heard, line } = weekNow(desk);
     if (line === undefined) throw new Refused('No week is set. Write week.starts and week.ends into greenlight.json: "2027-03-01 09:00"');
     if (used === undefined) {
-      if (!heard) return desk.say(`${fixed(line, 0)} per cent should be used by now.`);
-      desk.say(spoken(heard, line).join('\n'));
+      desk.say(heard ? spoken(heard, line).join('\n') : `${fixed(line, 0)} per cent should be used by now.`);
+      if (!heard) return;
     }
     const share = used ?? heard!.week.used;
     const what = follows(share, line, heard);
