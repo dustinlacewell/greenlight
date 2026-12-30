@@ -3,8 +3,10 @@
  * the first words are sent. Login, model and permissions are Claude Code's own: nothing is allowed here beforehand, no key
  * is read, and what the program writes to its error line stays unwritten.
  */
+import { homedir } from 'node:os';
 import type { CanUseTool, EffortLevel, SDKMessage, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
 import type { Size } from '../../shared/director.ts';
+import { memoryFolder, standardFolder } from '../accounts/places.ts';
 import { directorsEnv } from './env.ts';
 import { forGood } from './for-good.ts';
 import { mailbox } from './mailbox.ts';
@@ -151,13 +153,19 @@ export const nobodyAsked: CanUseTool = async () => ({
   message: 'The safety check did not let this through, and the patron is not asked on this page. Do not try to reach the same in another way. Go on with something else. If the work cannot do without it, tell them in one sentence what is needed.',
 });
 
+/** On another account the director keeps the one memory it has: that of the standard login. */
+export const settingsFor = ({ folder, account, compactAt }: { folder: string; account?: string; compactAt?: number }, standard = standardFolder(process.env, homedir())) => ({
+  ...(compactAt ? { autoCompactWindow: compactAt } : {}),
+  ...(account ? { autoMemoryDirectory: memoryFolder(standard, folder) } : {}),
+});
+
 export const claude: Runner = async ({ folder, instructions, resume, model, effort, neverAsks, account, compactAt }, hear) => {
   const { query } = await import('@anthropic-ai/claude-agent-sdk');
   const words = mailbox<SDKUserMessage>();
   const session = query({
     prompt: words.all,
     options: {
-      cwd: folder, resume, ...(model ? { model } : {}), ...(effort ? { effort: effort as EffortLevel } : {}), ...(compactAt ? { settings: { autoCompactWindow: compactAt } } : {}), env: directorsEnv(process.env, account),
+      cwd: folder, resume, ...(model ? { model } : {}), ...(effort ? { effort: effort as EffortLevel } : {}), settings: settingsFor({ folder, account, compactAt }), env: directorsEnv(process.env, account),
       permissionMode: neverAsks ? 'auto' : 'default', canUseTool: neverAsks ? nobodyAsked : asker(hear), disallowedTools: NOT_HERE, includePartialMessages: true,
       systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions },
     },
