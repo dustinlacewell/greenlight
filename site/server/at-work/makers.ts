@@ -1,11 +1,13 @@
 /**
  * Which job a running maker does. Two things must agree, or it is a helper: its brief names one job (`greenlight begin
- * JOB …`), and the production's list says that this job began after the maker was started (docs/formats/begun.md). Pure.
+ * JOB …`), and the production's list says that this job began after the maker was started (docs/formats/begun.md). Where the
+ * step that started it is not known any more, its brief as Claude Code keeps it stands in, and any line of that job counts. Pure.
  */
 import type { Maker } from '../../shared/at-work.ts';
 import type { AtWork } from '../../shared/director.ts';
 import type { Step, StepWhole } from '../../shared/steps.ts';
 import { stamp, unix } from '../read/text.ts';
+import type { Brief } from './brief.ts';
 
 const MINUTE = 60_000;
 
@@ -26,11 +28,11 @@ export const makerOf = (step: Pick<StepWhole, 'said'>): string | undefined => /\
 /** The same for a command that goes on in the background. */
 export const commandOf = (step: Pick<StepWhole, 'said'>): string | undefined => /\bbackground with ID: ([\w-]+)/.exec(step.said ?? '')?.[1];
 
-export function makerNow(one: AtWork, step: StepWhole | undefined, began: Began[]): Maker {
-  const job = step && jobIn(step.asked ?? '');
+export function makerNow(one: AtWork, step: StepWhole | undefined, began: Began[], brief?: Brief): Maker {
+  const job = jobIn((step ? step.asked : brief?.asked) ?? '');
   // The list knows only minutes.
-  const line = step && job ? began.findLast((b) => b.job === job && b.at >= step.began - MINUTE) : undefined;
-  const since = step?.began ?? one.since;
+  const line = job ? began.findLast((b) => b.job === job && (!step || b.at >= step.began - MINUTE)) : undefined;
+  const since = step?.began ?? brief?.at ?? one.since;
   return { id: one.id, what: one.what, ...(line ? { job } : {}), departments: line?.departments ?? [], ...(since ? { since } : {}), ...(one.doing ? { doing: one.doing } : {}) };
 }
 

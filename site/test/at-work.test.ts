@@ -10,7 +10,8 @@ import { context, serve } from '../server/http/app.ts';
 import { directorDoor } from '../server/http/director.ts';
 import type { Door } from '../server/http/guard.ts';
 import { atWorkIn } from '../server/at-work/now.ts';
-import { jobIn } from '../server/at-work/makers.ts';
+import { briefIn, briefs } from '../server/at-work/brief.ts';
+import { jobIn, makerNow, readBeginnings } from '../server/at-work/makers.ts';
 import { endOf, outputFile } from '../server/at-work/output.ts';
 import { hostFile } from '../server/director/keep.ts';
 import { nothingHeld, told } from '../server/director/claude.ts';
@@ -43,6 +44,20 @@ describe('the panel', () => {
     const { makers } = now(['a1', 'a2', 'a3', 'a4'].map(maker));
     expect(makers.map((m) => [m.job, m.departments])).toEqual([['boat-sound', ['sound', 'motion']], [undefined, []], [undefined, []], [undefined, []]]);
     expect(makers[0].since).toBe(BEGAN);
+  });
+  it('a maker whose start is not known any more is known by its first words', () => {
+    const folder = join(f.root, 'home', 'projects', 'p--x', 's-1', 'subagents');
+    mkdirSync(folder, { recursive: true });
+    const lines = (...all: object[]) => all.map((l) => `${JSON.stringify(l)}\n`).join('');
+    const said = (content: unknown) => ({ type: 'user', timestamp: '2027-03-02T10:00:00.000Z', message: { content } });
+    writeFileSync(join(folder, 'agent-a1.jsonl'), `${lines({ type: 'mode' }, said('greenlight begin boat-sound - x'), said('greenlight begin other - x'))}{"cut`);
+    writeFileSync(join(folder, 'agent-a2.jsonl'), lines(said('Count the boats.')));
+    writeFileSync(join(folder, 'agent-a3.jsonl'), lines(said('greenlight begin unknown - x')));
+    const began = readBeginnings('- 2027-03-01 09:00 | boat-sound | - | camera\n- 2027-03-02 14:10 | boat-sound | - | sound\n- 2027-03-02 14:10 | other | - | light\n');
+    const read = briefs(f.root, () => [join(f.root, 'nowhere'), join(f.root, 'home')]);
+    expect(['a1', 'a2', 'a3', 'a4', '../a1'].map((id) => { const m = makerNow(maker(id), undefined, began, read('s-1', id)); return [m.job, m.departments, m.since]; })).toEqual([
+      ['boat-sound', ['sound'], Date.parse('2027-03-02T10:00Z')], [undefined, [], Date.parse('2027-03-02T10:00Z')], [undefined, [], Date.parse('2027-03-02T10:00Z')], [undefined, [], undefined], [undefined, [], undefined]]);
+    expect([read(undefined, 'a1'), read('s-2', 'a4'), briefIn('{"cut'), briefIn(lines(said([{ type: 'text' }])))]).toEqual([undefined, undefined, undefined, undefined]);
   });
   it('a command belongs to the director, to a maker, or it is not known to which', () => {
     addStep(f.root, { id: 'c', at: '', began: BEGAN, beside: true, kind: 'command', words: '', said: 'Command running in background with ID: b1. Output' });

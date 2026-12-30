@@ -10,6 +10,7 @@ import type { StepsRead } from '../director/steps-file.ts';
 import { listPlans } from '../planned/store.ts';
 import { alive, cardLine } from '../read/card-line.ts';
 import { Refused } from '../write/ops.ts';
+import { briefs } from './brief.ts';
 import { hourEntry } from './hour-entry.ts';
 import { makerNow, readBeginnings, startedBy } from './makers.ts';
 import { endOf, outputFile } from './output.ts';
@@ -30,12 +31,14 @@ function plansRest(root: string, planned: Planned[]): string | undefined {
 
 export function atWorkIn(root: string, steps: StepsRead) {
   const started = startedBy(steps.whole);
+  const briefOf = briefs(root);
   const outputOf = (id: string) => outputFile(keptIn(root).read().session, id);
   return {
     now({ atWork }: Standing, now = Date.now()): AtWorkNow {
       const by = started(steps.all());
+      const { session } = keptIn(root).read();
       const began = readBeginnings(textOf(join(root, pages.begun)));
-      const makers = atWork.filter((t) => t.maker).map((t) => makerNow(t, by.get(t.id), began));
+      const makers = atWork.filter((t) => t.maker).map((t) => makerNow(t, by.get(t.id), began, by.has(t.id) ? undefined : briefOf(session, t.id)));
       const page = hourPage(root);
       const planned = [...(page ? [hourEntry(page, lastHour(root), now)] : []), ...listPlans(root)];
       const rests = plansRest(root, planned);
