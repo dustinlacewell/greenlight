@@ -12,8 +12,8 @@ import { changePlans, listPlans } from '../server/planned/store.ts';
 import { fixture } from './fixture.ts';
 
 const falls = vi.hoisted(() => ({ left: Infinity, writes: 0 }));
-vi.mock('../server/store/whole.ts', async (original) => {
-  const real = await original<typeof import('../server/store/whole.ts')>();
+vi.mock('../../core/store/whole.ts', async (original) => {
+  const real = await original<typeof import('../../core/store/whole.ts')>();
   return { ...real, writeWhole: (path: string, data: string) => { if (falls.left-- <= 0) throw new Error('fallen'); falls.writes++; real.writeWhole(path, data); } };
 });
 

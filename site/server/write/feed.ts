@@ -5,10 +5,10 @@ import { nextId, parseFeed, PATRON, type CommentRequest } from '../../shared/fee
 import { short } from '../../shared/folders.ts';
 import { bellPage } from '../read/bell.ts';
 import { feedPages } from '../read/feeds.ts';
-import { flat } from '../read/text.ts';
-import { held } from '../store/lock.ts';
-import { clockText } from '../base/clock.ts';
-import { Refused } from '../base/refused.ts';
+import { flat } from '../../../core/formats/text.ts';
+import { held } from '../../../core/store/lock.ts';
+import { clockText } from '../../../core/formats/times.ts';
+import { Refused } from '../../../core/refused.ts';
 import { layPictures } from './pictures.ts';
 
 /** True where the page ends in the middle of a line. */

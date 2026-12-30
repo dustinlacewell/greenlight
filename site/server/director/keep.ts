@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import type { Said } from '../../shared/director.ts';
 import { DIR } from '../../shared/folders.ts';
 import { ownFile } from '../base/own-file.ts';
-import { writeWhole } from '../store/whole.ts';
+import { writeWhole } from '../../../core/store/whole.ts';
 import { lineOf, readTalk, unanswered } from './talk.ts';
 
 export const talkFile = (): string => `${DIR.record}/director.jsonl`;

@@ -13,7 +13,8 @@ import { expand } from '../media/files.ts';
 import { kindOf } from '../media/kinds.ts';
 import { list, mtime, read } from './studio-disk.ts';
 import type { StudioAnswer } from './studio.ts';
-import { flat, frontMatter } from './text.ts';
+import { flat } from '../../../core/formats/text.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
 import { readTimeline, type RawShot } from './timeline.ts';
 
 export const MOODS = ['surprised', 'bored', 'lost'] as const;

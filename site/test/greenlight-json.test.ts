@@ -15,7 +15,7 @@ afterAll(() => { rmSync(root, { recursive: true, force: true }); useFolders(); }
 
 describe('the settings as they are read', () => {
   it.each(CASES)('$why', async ({ page, read }) => {
-    const { readSettings } = await import('../shared/settings.ts');
+    const { readSettings } = await import('../../core/formats/settings.ts');
     expect(readSettings(page)).toEqual(read);
   });
 });

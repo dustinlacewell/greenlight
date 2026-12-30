@@ -9,9 +9,9 @@ import { allPictures, pictureMarks, picturesIn } from '../../shared/pictures.ts'
 import { joinSaid, readMarks, splitSaid, writeMarks, type Again } from '../../shared/said.ts';
 import { TYPED } from '../read/verdicts.ts';
 import { readNotes } from '../read/notes.ts';
-import { flat } from '../read/text.ts';
-import { changePage, TEXT } from '../store/page.ts';
-import { clockText } from '../base/clock.ts';
+import { flat } from '../../../core/formats/text.ts';
+import { changePage, TEXT } from '../../../core/store/page.ts';
+import { clockText } from '../../../core/formats/times.ts';
 import { arrowless } from './notes.ts';
 
 /** `pictures`: more of them, by their paths. */

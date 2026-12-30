@@ -3,32 +3,14 @@
  * One process serves one production: `useFolders` is called once, before anything is read. Everything that needs a
  * path takes it from here at the moment it needs it, never from a constant of its own.
  */
-export interface Folders {
-  vision: string; departments: string; areas: string; knowledge: string; stock: string;
-  record: string; verdicts: string; output: string; shared_output: string; intake: string; cache: string;
-  /** `shared_output`: copies of hearts, pictures of departments and stock; empty: they lie in `output` */
-  /** what the crew works on, written by a program of its own; most productions have none, and the board tells it */
-  efforts: string;
-}
+import { FOLDERS, pagesOf, type Folders, type Pages } from '../../core/formats/folders.ts';
 
-export const DEFAULTS: Folders = {
-  vision: 'studio/vision', departments: 'studio/departments', areas: 'studio/areas', knowledge: 'studio/knowledge',
-  stock: 'studio/stock', record: 'studio/record', verdicts: 'studio/verdicts', output: 'studio/output', shared_output: '',
-  intake: 'intake', cache: 'cache', efforts: 'studio/efforts',
-};
-
-export const DIR: Folders = { ...DEFAULTS };
-
-/** The path as the site writes it, or nothing where it is no path inside the production. */
-export function insidePath(v: unknown): string | undefined {
-  if (typeof v !== 'string' || /^([/\\]|[a-z]:)/i.test(v)) return undefined;
-  const parts = v.split(/[/\\]/).filter((p) => p && p !== '.');
-  return parts.length && !parts.includes('..') ? parts.join('/') : undefined;
-}
+export const DIR: Folders = { ...FOLDERS };
 
 /** `given`: checked already (settings.ts). */
 export function useFolders(given: Partial<Folders> = {}): void {
-  Object.assign(DIR, DEFAULTS, given);
+  Object.assign(DIR, FOLDERS, given);
+  named = pagesOf(DIR);
 }
 
 /**
@@ -43,37 +25,9 @@ export function useOlder(given: readonly string[] = []): void {
 
 /** Where that lies which belongs to no area. */
 const shared = () => DIR.shared_output || DIR.output;
-const open = () => `${DIR.departments}/production/open`;
-/** The pages the site and the command share. */
-export const pages = {
-  get work() { return `${DIR.vision}/the-work.md`; },
-  get timeline() { return `${DIR.vision}/timeline.json`; },
-  get notes() { return `${DIR.vision}/notes.md`; },
-  get questions() { return `${DIR.vision}/questions.md`; },
-  get cut() { return `${DIR.vision}/cut.json`; },
-  get hearts() { return `${DIR.vision}/hearts.json`; },
-  get marks() { return `${DIR.vision}/marks`; },
-  get heartCopies() { return `${shared()}/hearts`; },
-  get verdicts() { return DIR.verdicts; },
-  get references() { return DIR.intake; },
-  get sent() { return `${DIR.verdicts}/sent.md`; },
-  get gates() { return `${open()}/gates.md`; },
-  get board() { return `${open()}/board.md`; },
-  get begun() { return `${open()}/begun.md`; },
-  get lookbacks() { return `${open()}/look-backs`; },
-  get now() { return `${open()}/now.md`; },
-  get pace() { return `${open()}/pace.md`; },
-  get index() { return `${DIR.record}/index.json`; },
-  get efforts() { return `${DIR.efforts}/efforts.json`; },
-  get steps() { return `${DIR.efforts}/steps.jsonl`; },
-  /** the line of the card, kept by `greenlight` */
-  get line() { return `${DIR.cache}/greenlight/queue/card`; },
-  /** what the jobs noted of their pictures and turns */
-  get queue() { return `${DIR.cache}/gpu_queue`; },
-  get jobs() { return `${DIR.cache}/now`; },
-  /** the site's own small pictures: all of it may be deleted */
-  get small() { return `${DIR.cache}/site`; },
-};
+/** The pages the site and the command share, by the folders as they are at this moment. */
+let named = pagesOf(DIR);
+export const pages: Pages = new Proxy({} as Pages, { get: (_, name) => named[name as keyof Pages] });
 
 export const isIn = (path: string, folder: string): boolean => path === folder || path.startsWith(`${folder}/`);
 

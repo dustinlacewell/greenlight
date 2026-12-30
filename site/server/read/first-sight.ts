@@ -1,5 +1,6 @@
 /** FILM.seen.md: what strangers who were told nothing saw in a film, next to what its maker meant (docs/formats/first-sight.md). Pure. */
-import { flat, frontMatter } from './text.ts';
+import { flat } from '../../../core/formats/text.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
 
 export interface Told { name: string; lines: string[] }
 export interface FirstSight {

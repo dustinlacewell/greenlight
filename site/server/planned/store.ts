@@ -3,8 +3,8 @@ import { randomBytes } from 'node:crypto';
 import type { Planned } from '../../shared/at-work.ts';
 import { ownFile } from '../base/own-file.ts';
 import { DIR } from '../../shared/folders.ts';
-import { changePage, readPage, type Format } from '../store/page.ts';
-import { Refused } from '../base/refused.ts';
+import { changePage, readPage, type Format } from '../../../core/store/page.ts';
+import { Refused } from '../../../core/refused.ts';
 import { added, altered, dropped, isPlan, nextOf, paused, shown, type Plan } from './plans.ts';
 
 export const plansFile = (root: string): string => ownFile(root, DIR.cache, 'planned.json');

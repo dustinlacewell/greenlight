@@ -14,7 +14,7 @@ import { lookOver, standing, type Looking } from '../../../../command/video/look
 import { peak, room } from '../../../../command/video/loudness.ts';
 import { largeMoments, levels, sheet, sheetsOf, soundOf, type Choosing, type InWords, type Sheet } from '../../../../command/video/sheet.ts';
 import { cuts, scenes, strips } from '../../../../command/video/strips.ts';
-import { figures, fixed, signed } from '../../../../command/video/written.ts';
+import { figures, fixed, signed } from '../../../../core/formats/numbers.ts';
 
 const source = resolve(import.meta.dirname, '../../../../src');
 const works = (program: string, flag: string) => spawnSync(program, [flag]).status === 0;

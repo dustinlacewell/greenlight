@@ -1,6 +1,8 @@
 /** vision/questions.md: written by `greenlight ask`, the answer written beside it by the site. Pure. */
 import { ID } from '../../shared/folders.ts';
-import { frontMatter, stamp, type Read } from './text.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
+import { stamp } from '../../../core/formats/times.ts';
+import { type Read } from '../../../core/formats/text.ts';
 
 export interface Question {
   id: string;

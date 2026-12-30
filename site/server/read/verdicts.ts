@@ -1,4 +1,6 @@
-import { frontMatter, stamp, type Read } from './text.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
+import { stamp } from '../../../core/formats/times.ts';
+import { type Read } from '../../../core/formats/text.ts';
 import { picturesIn } from '../../shared/pictures.ts';
 import type { Came, Grade } from '../../shared/types.ts';
 

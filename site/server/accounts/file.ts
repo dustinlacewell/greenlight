@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { MOST_NAME, STANDARD } from '../../shared/accounts.ts';
 import { ownFile } from '../base/own-file.ts';
 import { DIR } from '../../shared/folders.ts';
-import { writeWhole } from '../store/whole.ts';
+import { writeWhole } from '../../../core/store/whole.ts';
 
 /** Without a folder it is the standard login. */
 export interface Listed { id: string; name: string; folder?: string }

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { expect, it } from 'vitest';
-import { held } from '../server/store/lock.ts';
+import { held } from '../../core/store/lock.ts';
 import { setHeart } from '../server/write/heart.ts';
 import { pages } from '../shared/folders.ts';
 

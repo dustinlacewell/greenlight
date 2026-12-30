@@ -1,4 +1,5 @@
-import { stamp, unix, type Read } from './text.ts';
+import { stamp } from '../../../core/formats/times.ts';
+import { unix, type Read } from '../../../core/formats/text.ts';
 import type { BoardRow } from '../../shared/types.ts';
 
 export interface Board { rows: BoardRow[]; inHand: string; dailies: string; after: string[]; bad: string[] }

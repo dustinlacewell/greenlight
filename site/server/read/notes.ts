@@ -1,4 +1,5 @@
-import { stamp, unix, type Read } from './text.ts';
+import { stamp } from '../../../core/formats/times.ts';
+import { unix, type Read } from '../../../core/formats/text.ts';
 import { readMarks } from '../../shared/said.ts';
 import { readOnFiles } from '../../shared/on-files.ts';
 import type { NoteMark } from '../../shared/types.ts';

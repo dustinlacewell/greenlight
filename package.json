@@ -1,0 +1,10 @@
+{
+  "name": "greenlight",
+  "version": "0.1.0",
+  "description": "Runs a video production made by a team of AI agents with one person who owns the vision.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": { "greenlight": "command/main.ts" },
+  "engines": { "node": ">=24" }
+}

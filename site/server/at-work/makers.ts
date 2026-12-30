@@ -6,7 +6,8 @@
 import type { Maker } from '../../shared/at-work.ts';
 import type { AtWork } from '../../shared/director.ts';
 import type { Step, StepWhole } from '../../shared/steps.ts';
-import { stamp, unix } from '../read/text.ts';
+import { stamp } from '../../../core/formats/times.ts';
+import { unix } from '../../../core/formats/text.ts';
 import type { Brief } from './brief.ts';
 
 const MINUTE = 60_000;

@@ -1,6 +1,6 @@
 /** The director's steps as they come and go: what is kept and told of each. Nothing leaves here with a key in it. */
 import { MOST_ASKED, MOST_SAID, type Step, type StepWhole } from '../../shared/steps.ts';
-import { clockText } from '../base/clock.ts';
+import { clockText } from '../../../core/formats/times.ts';
 import { doing, kindOf, openSigns, whole } from './in-words.ts';
 import { masked } from './mask.ts';
 import type { Heard } from './runner.ts';

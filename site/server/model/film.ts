@@ -7,7 +7,7 @@ import { expand, type Found } from '../media/files.ts';
 import { kindOf } from '../media/kinds.ts';
 import type { LengthOf } from '../media/lengths.ts';
 import type { RawScene, RawShot } from '../read/timeline.ts';
-import { frontMatter } from '../read/text.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
 import { best } from './best.ts';
 import { offered } from './choice.ts';
 import type { Reader } from '../read/reader.ts';

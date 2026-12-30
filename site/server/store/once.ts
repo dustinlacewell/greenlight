@@ -2,8 +2,8 @@
 import { join } from 'node:path';
 import type { Again } from '../../shared/said.ts';
 import { cacheRoot } from '../media/cache-root.ts';
-import { unix } from '../read/text.ts';
-import { changePage, readPage, type Format } from './page.ts';
+import { unix } from '../../../core/formats/text.ts';
+import { changePage, readPage, type Format } from '../../../core/store/page.ts';
 
 export const ledgerAt = (root: string): string => join(cacheRoot(root), 'answers.json');
 const MOST = 1000;

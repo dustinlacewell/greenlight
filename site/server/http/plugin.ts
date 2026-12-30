@@ -2,7 +2,7 @@
  * `pnpm dev`: the same file server inside Vite, for work on the site. It answers this machine only, and shows each change
  * as it is saved. It may stand beside the site that lasts, on the same production: that one leads.
  */
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { findSettings, openProduction, SettingsRefused } from '../production.ts';
 import { anotherRuns } from '../running.ts';
@@ -38,7 +38,8 @@ export function productionFiles(port: number): Plugin {
       ctx.director.begin();
       server.httpServer?.on('close', () => { stop(); ctx.answers.stop(); ctx.director.end(); });
       // The threads read code Vite does not know of: any change on the server's side starts it anew, and the page comes again.
-      server.watcher.on('change', (file) => { if (/[\\/]site[\\/](server|shared)[\\/]/.test(file)) void server.restart(); });
+      server.watcher.add(join(import.meta.dirname, '../../../core'));
+      server.watcher.on('change', (file) => { if (/[\\/](site[\\/](server|shared)|core)[\\/]/.test(file)) void server.restart(); });
       server.middlewares.use((req, res, next) => {
         void handle(req, res, ctx, { port }).then((done) => { if (!done) next(); }, next);
       });

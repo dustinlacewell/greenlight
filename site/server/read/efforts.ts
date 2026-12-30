@@ -1,6 +1,6 @@
 /** record/efforts: efforts.json, the page of what we work on, and steps.jsonl, one line for each step worth telling. Pure. */
 import type { EffortState } from '../../shared/effort.ts';
-import { flat, unix, type Read } from './text.ts';
+import { flat, unix, type Read } from '../../../core/formats/text.ts';
 
 export interface RawEffort { id: string; name: string; state: EffortState; now: string; shots: string[]; where: string[]; until?: string }
 export interface Step { key: string; ts: number; effort: string; who: string; words: string; files: string[]; state?: EffortState }

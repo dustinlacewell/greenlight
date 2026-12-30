@@ -6,8 +6,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { readExtras, type Extras } from './extras.ts';
-import { DIR, useFolders, useOlder, type Folders } from '../shared/folders.ts';
-import { readSettings as readFile } from '../shared/settings.ts';
+import { DIR, useFolders, useOlder } from '../shared/folders.ts';
+import { type Folders } from '../../core/formats/folders.ts';
+import { readSettings as readFile } from '../../core/formats/settings.ts';
 
 export const FILE = 'greenlight.json';
 export const PORT = 8791;

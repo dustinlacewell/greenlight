@@ -8,10 +8,10 @@ import { inside } from '../base/inside.ts';
 import { hashOf } from '../media/hash.ts';
 import { kindOf } from '../media/kinds.ts';
 import { given, parseHearts, taken, type HeartRow } from '../read/hearts.ts';
-import { unix } from '../read/text.ts';
-import { changePage, type Format } from '../store/page.ts';
-import { clockText } from '../base/clock.ts';
-import { Refused } from '../base/refused.ts';
+import { unix } from '../../../core/formats/text.ts';
+import { changePage, type Format } from '../../../core/store/page.ts';
+import { clockText } from '../../../core/formats/times.ts';
+import { Refused } from '../../../core/refused.ts';
 
 /** A larger file gets its heart without a copy. */
 const MOST = 60 * 1024 * 1024;

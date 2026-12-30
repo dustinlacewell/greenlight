@@ -1,9 +1,9 @@
 /** One change to the film's shape, on the JSON of timeline.json. Pure; returns the change that undoes it. */
 import { DIR } from '../../shared/folders.ts';
 import type { OpResult, TimelineOp } from '../../shared/types.ts';
-import { Refused } from '../base/refused.ts';
+import { Refused } from '../../../core/refused.ts';
 import { place as spotFor, type Spot } from '../../shared/place.ts';
-import { flat, slug } from '../read/text.ts';
+import { flat, slug } from '../../../core/formats/text.ts';
 import { STATES } from '../read/timeline.ts';
 
 type Loose = Record<string, any>;

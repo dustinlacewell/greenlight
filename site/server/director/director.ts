@@ -11,7 +11,7 @@ import { carrySession } from '../accounts/carry.ts';
 import { standardFolder } from '../accounts/places.ts';
 import { homedir } from 'node:os';
 import type { Pair } from '../../shared/models.ts';
-import { clockText } from '../base/clock.ts';
+import { clockText } from '../../../core/formats/times.ts';
 import { afterCut, firstWords, handed } from './hand.ts';
 import { asking, doing, openSigns, SHORTENS, writing } from './in-words.ts';
 import { openBox, type Box } from './inbox/box.ts';

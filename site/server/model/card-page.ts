@@ -2,7 +2,8 @@
 import type { CameOut, CardPage, CardRow, Shot } from '../../shared/effort.ts';
 import type { CardJob, RightNow } from '../../shared/right-now.ts';
 import { kindOf } from '../media/kinds.ts';
-import { stamp, unix } from '../read/text.ts';
+import { stamp } from '../../../core/formats/times.ts';
+import { unix } from '../../../core/formats/text.ts';
 import type { Joiner } from './effort-join.ts';
 import { notesOf, sureGuesses, type Note, type Span } from './card-pictures.ts';
 import { answers, said, tokens } from './right-now-words.ts';

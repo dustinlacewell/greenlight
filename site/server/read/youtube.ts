@@ -1,4 +1,4 @@
-import type { Read } from './text.ts';
+import type { Read } from '../../../core/formats/text.ts';
 
 export interface Upload { path: string; url: string; size: number; id?: string; view?: string }
 const HOSTS = ['youtube.com', 'www.youtube.com', 'youtu.be'];

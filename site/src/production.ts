@@ -1,5 +1,6 @@
 /** The production this page shows, as the server wrote it into the page. It stands before anything else is drawn. */
-import { useFolders, useOlder, type Folders } from '../shared/folders.ts';
+import { useFolders, useOlder } from '../shared/folders.ts';
+import { type Folders } from '../../core/formats/folders.ts';
 
 interface Told { name: string; patron: string; readonly: boolean; away: boolean; folders: Partial<Folders>; older: string[]; bets: boolean; refused: string }
 

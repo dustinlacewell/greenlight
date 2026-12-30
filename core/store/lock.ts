@@ -1,19 +1,21 @@
 /**
  * `PAGE.lock`: who makes the file holds it and writes a token into it, and only its holder takes it away
- * (docs/formats/page-heads.md). The command's twin: src/greenlight/lock.py.
+ * (docs/formats/page-heads.md).
  */
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { basename, dirname } from 'node:path';
 import { setTimeout as later } from 'node:timers/promises';
+import { Refused } from '../refused.ts';
 import { inHand, patiently } from './whole.ts';
 
 /** A lock as old as this belongs to a program that is gone. */
 const DEAD = 60_000;
-const PATIENCE = 5_000;
+const PATIENCE = 15_000;
 const LOOK = 50;
 
-export interface Waits { now?(): number; pause?(ms: number): Promise<unknown> }
+/** `patience`: so many milliseconds one waits for somebody else. */
+export interface Waits { patience?: number; now?(): number; pause?(ms: number): Promise<unknown> }
 
 function make(path: string, words: string): boolean {
   try { writeFileSync(path, words, { flag: 'wx' }); return true; } catch (e) {
@@ -60,13 +62,13 @@ export function letGo(lock: string, token: string): boolean {
 }
 
 /** `job` runs while nobody else holds this page. The wait for it stops nothing else in this program. */
-export async function held<T>(path: string, job: () => T | Promise<T>, { now = Date.now, pause = later }: Waits = {}): Promise<T> {
+export async function held<T>(path: string, job: () => T | Promise<T>, { patience = PATIENCE, now = Date.now, pause = later }: Waits = {}): Promise<T> {
   const lock = `${path}.lock`;
   mkdirSync(dirname(path), { recursive: true });
-  const end = now() + PATIENCE;
+  const end = now() + patience;
   let token = take(lock, now);
   while (!token) {
-    if (now() > end) throw new Error(`${lock} is held by somebody else`);
+    if (now() > end) throw new Refused(`${basename(lock)} is held by somebody else. Try again in a minute.`);
     await pause(LOOK);
     token = take(lock, now);
   }

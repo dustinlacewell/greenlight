@@ -1,7 +1,7 @@
 /** How full the memory of the talk is, and how it is made shorter: by itself where the patron chose, or when they ask. */
 import { readFileSync } from 'node:fs';
 import { LEAST_WINDOW, type Size } from '../../shared/director.ts';
-import { writeWhole } from '../store/whole.ts';
+import { writeWhole } from '../../../core/store/whole.ts';
 import { ownFile } from '../base/own-file.ts';
 import { DIR } from '../../shared/folders.ts';
 import { masked } from './mask.ts';

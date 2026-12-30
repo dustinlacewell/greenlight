@@ -18,7 +18,7 @@ import { setCut } from '../write/cut.ts';
 import { addComment } from '../write/feed.ts';
 import { setHeart } from '../write/heart.ts';
 import { addNote, closeGreenNotes } from '../write/notes.ts';
-import { Refused } from '../base/refused.ts';
+import { Refused } from '../../../core/refused.ts';
 import { addReference, takeBack } from '../write/reference.ts';
 import type { Allowance } from '../../shared/allowance.ts';
 import { scrubSheet } from '../../shared/scrub.ts';

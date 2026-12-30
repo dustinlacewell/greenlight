@@ -7,7 +7,7 @@ import { production, readSettings } from '../server/production.ts';
 import { answerAt } from '../server/read/doors.ts';
 import type { Note } from '../server/read/notes.ts';
 import { servable } from '../server/read/studio-disk.ts';
-import { stamp } from '../server/read/text.ts';
+import { stamp } from '../../core/formats/times.ts';
 import type { Verdict } from '../server/read/verdicts.ts';
 import { linesFor, toWaitFor } from '../src/desk/bet/say.ts';
 import { fixture } from './fixture.ts';

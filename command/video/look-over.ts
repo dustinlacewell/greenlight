@@ -2,7 +2,7 @@
 import { facts, ffmpeg, type Run } from './ffmpeg.ts';
 import { light } from './light.ts';
 import { peak, room, type Verdict } from './loudness.ts';
-import { figures, fixed } from './written.ts';
+import { figures, fixed } from '../../core/formats/numbers.ts';
 
 /** The rules on the mean light of each picture, handed in by the caller. */
 export type Looking = {

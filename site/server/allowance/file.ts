@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Allowance, Used } from '../../shared/allowance.ts';
 import { DIR } from '../../shared/folders.ts';
-import { writeWhole } from '../store/whole.ts';
+import { writeWhole } from '../../../core/store/whole.ts';
 
 /** Older than that it says nothing of now. */
 const OLD = 20 * 60_000;

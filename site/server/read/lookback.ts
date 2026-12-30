@@ -1,6 +1,6 @@
 import { inAnyArea } from '../../shared/folders.ts';
 import { readChanges, readLearned, type NamedChange } from './lookback-changes.ts';
-import { frontMatter } from './text.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
 
 export interface LookBack {
   what: string; who: string; body: string; lines: number; open: number;

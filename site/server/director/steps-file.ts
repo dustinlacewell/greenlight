@@ -5,7 +5,7 @@
 import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync } from 'node:fs';
 import { dirname } from 'node:path';
 import type { Step, StepWhole } from '../../shared/steps.ts';
-import { writeWhole } from '../store/whole.ts';
+import { writeWhole } from '../../../core/store/whole.ts';
 import { ownFile } from '../base/own-file.ts';
 import { DIR } from '../../shared/folders.ts';
 import { closed, light } from './steps.ts';

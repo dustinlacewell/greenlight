@@ -3,7 +3,7 @@ import type { LastRun } from '../../../shared/at-work.ts';
 import { isPlan, takeDue, type Due, type Plan } from '../../planned/plans.ts';
 import { readPlans, rewritePlans } from '../../planned/store.ts';
 import { whenWords } from '../../planned/when.ts';
-import { clockText } from '../../base/clock.ts';
+import { clockText } from '../../../../core/formats/times.ts';
 import type { Box } from './box.ts';
 import { step, type Inbox, type Source } from './inbox.ts';
 import { QUIET } from '../../base/quiet.ts';

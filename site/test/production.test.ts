@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { findSettings, openProduction, readSettings } from '../server/production.ts';
-import { DEFAULTS, DIR, inAreas, long, outputOf, pages, short, useFolders, workName } from '../shared/folders.ts';
+import { FOLDERS as DEFAULTS } from '../../core/formats/folders.ts';
+import { DIR, inAreas, long, outputOf, pages, short, useFolders, workName } from '../shared/folders.ts';
 
 const top = mkdtempSync(join(tmpdir(), 'greenlight-test-'));
 afterAll(() => rmSync(top, { recursive: true, force: true }));

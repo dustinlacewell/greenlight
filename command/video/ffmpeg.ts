@@ -1,7 +1,7 @@
 /** The one door to ffmpeg and ffprobe. Who calls hands in `run`; what is asked of them is built by pure functions. */
 import { spawnSync } from 'node:child_process';
 
-import { Refused } from './refused.ts';
+import { Refused } from '../../core/refused.ts';
 
 export type Done = { status: number | null; stdout: Uint8Array; stderr: Uint8Array };
 /** Runs a program to its end. null: there is no such program. */

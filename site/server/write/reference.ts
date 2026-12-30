@@ -8,11 +8,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ReferenceRequest, TakeBackRequest } from '../../shared/types.ts';
 import { readReference, webAddress } from '../read/reference.ts';
-import { flat, slug } from '../read/text.ts';
+import { flat, slug } from '../../../core/formats/text.ts';
 import { filmTree } from '../read/film-tree.ts';
-import { writeWhole } from '../store/whole.ts';
-import { clockText } from '../base/clock.ts';
-import { Refused } from '../base/refused.ts';
+import { writeWhole } from '../../../core/store/whole.ts';
+import { clockText } from '../../../core/formats/times.ts';
+import { Refused } from '../../../core/refused.ts';
 
 export const MOST_BYTES = 25_000_000;
 

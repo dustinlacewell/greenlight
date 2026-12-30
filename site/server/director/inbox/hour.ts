@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { keptAllowance } from '../../allowance/file.ts';
 import { tokensLine } from '../../allowance/words.ts';
 import { inside } from '../../base/inside.ts';
-import { writeWhole } from '../../store/whole.ts';
+import { writeWhole } from '../../../../core/store/whole.ts';
 import { ownFile } from '../../base/own-file.ts';
 import { DIR } from '../../../shared/folders.ts';
 import type { Box } from './box.ts';

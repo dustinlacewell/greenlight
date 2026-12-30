@@ -5,11 +5,11 @@ import { DIR } from '../../shared/folders.ts';
 import { pictureMarks } from '../../shared/pictures.ts';
 import type { VerdictRequest } from '../../shared/types.ts';
 import { kindOf } from '../media/kinds.ts';
-import { flat } from '../read/text.ts';
-import { changePage, TEXT } from '../store/page.ts';
+import { flat } from '../../../core/formats/text.ts';
+import { changePage, TEXT } from '../../../core/store/page.ts';
 import { setHeart } from './heart.ts';
-import { clockText } from '../base/clock.ts';
-import { Refused } from '../base/refused.ts';
+import { clockText } from '../../../core/formats/times.ts';
+import { Refused } from '../../../core/refused.ts';
 import { layPictures } from './pictures.ts';
 
 /** Where their words came in, so that the page does not say they were said to the director. */

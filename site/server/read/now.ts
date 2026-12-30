@@ -5,7 +5,7 @@
  * A part with a line that is not in its shape, or with no line, is left out: the page then shows it the old way.
  */
 import type { Now, NowLine } from '../../shared/types.ts';
-import { unix, type Read } from './text.ts';
+import { unix, type Read } from '../../../core/formats/text.ts';
 
 const SHAPE = {
   now: /^- until ([01]?\d|2[0-3]):([0-5]\d) \| *([\w-]+(?:\/[\w-]+)?) *\| *(\S.*)$/,

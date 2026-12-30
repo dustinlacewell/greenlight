@@ -12,8 +12,8 @@ import type { DrawnFrame } from '../../shared/types.ts';
 import { drawnFrame, drawnPicture } from '../media/frame.ts';
 import { kindOf } from '../media/kinds.ts';
 import { sounds } from '../media/sound.ts';
-import { writeWhole } from '../store/whole.ts';
-import { clockText } from '../base/clock.ts';
+import { writeWhole } from '../../../core/store/whole.ts';
+import { clockText } from '../../../core/formats/times.ts';
 import { addNote, noteMarked } from './notes.ts';
 
 const films = sounds();

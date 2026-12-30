@@ -1,5 +1,5 @@
 /** What a look-back says was changed because of it: "changed: `path`, what it does now". Pure. */
-import { flat } from './text.ts';
+import { flat } from '../../../core/formats/text.ts';
 
 /** `named`: the page as it stands there, which may be short for its path; `does`: what the look-back says of it. */
 export interface NamedChange { named: string; does?: string }

@@ -1,6 +1,6 @@
 /** The inbox on this disk (docs/formats/inbox.md): written by the director's program only, whole or not at all. */
 import { renameSync } from 'node:fs';
-import { changePage, readPage, type Format } from '../../store/page.ts';
+import { changePage, readPage, type Format } from '../../../../core/store/page.ts';
 import { ownFile } from '../../base/own-file.ts';
 import { DIR } from '../../../shared/folders.ts';
 import { EMPTY, type Inbox } from './inbox.ts';

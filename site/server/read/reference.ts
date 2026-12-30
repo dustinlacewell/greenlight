@@ -1,6 +1,7 @@
 /** The page beside what the patron brought: the words, the day, and the link where it is one. Pure. */
 import type { Use } from '../../shared/types.ts';
-import { frontMatter, stamp } from './text.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
+import { stamp } from '../../../core/formats/times.ts';
 
 /** `- used: words, day`: the day is what stands after the last comma, when it holds a digit. */
 const use = (line: string): Use => {

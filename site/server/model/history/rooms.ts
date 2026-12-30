@@ -1,7 +1,7 @@
 /** The talk of a room: who said what at which moment, and the stretches it falls into. Pure. */
 import { areaPart } from '../../../shared/folders.ts';
 import { dayOf, hourOf } from '../../../shared/history.ts';
-import { unix } from '../../read/text.ts';
+import { unix } from '../../../../core/formats/text.ts';
 
 export interface Spoken { ts: number; who: string; text: string }
 

@@ -5,8 +5,8 @@ import { threadsOf } from '../../shared/threads.ts';
 import type { State } from '../../shared/types.ts';
 import { production } from '../production.ts';
 import { bellPage, marksIn } from '../read/bell.ts';
-import { changePage, type Format } from '../store/page.ts';
-import { Refused } from '../base/refused.ts';
+import { changePage, type Format } from '../../../core/store/page.ts';
+import { Refused } from '../../../core/refused.ts';
 
 const isRow = (v: unknown): v is ReadRequest['read'][number] =>
   !!v && typeof (v as { key: unknown }).key === 'string' && (v as { key: string }).key.length < 300 && Number.isFinite((v as { ts: unknown }).ts);

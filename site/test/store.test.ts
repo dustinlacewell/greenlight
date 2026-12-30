@@ -6,9 +6,9 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { context, serve } from '../server/http/app.ts';
 import type { Door } from '../server/http/guard.ts';
-import { letGo, take } from '../server/store/lock.ts';
+import { letGo, take } from '../../core/store/lock.ts';
 import { ledger, ledgerAt, once } from '../server/store/once.ts';
-import { changePage, TEXT, type Format } from '../server/store/page.ts';
+import { changePage, TEXT, type Format } from '../../core/store/page.ts';
 import { pages } from '../shared/folders.ts';
 import { fixture, PNG } from './fixture.ts';
 

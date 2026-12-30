@@ -1,4 +1,6 @@
-import { frontMatter, stamp, type Read } from './text.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
+import { stamp } from '../../../core/formats/times.ts';
+import { type Read } from '../../../core/formats/text.ts';
 
 export interface Gate { ts: number; when: string; task: string; name: string; shut: boolean; answers: string[] }
 

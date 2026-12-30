@@ -7,7 +7,8 @@ import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { context, serve } from '../server/http/app.ts';
 import { openProduction, production } from '../server/production.ts';
-import { DEFAULTS, DIR, pages } from '../shared/folders.ts';
+import { FOLDERS as DEFAULTS } from '../../core/formats/folders.ts';
+import { DIR, pages } from '../shared/folders.ts';
 import type { State } from '../shared/types.ts';
 
 const top = mkdtempSync(join(tmpdir(), 'greenlight-test-'));

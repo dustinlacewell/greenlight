@@ -2,7 +2,7 @@
 import { DIR } from '../../shared/folders.ts';
 import { inWords } from '../../shared/embeds.ts';
 import type { DirectorLine } from '../../shared/notices.ts';
-import { stamp } from './text.ts';
+import { stamp } from '../../../core/formats/times.ts';
 
 export const directorPage = (): string => `${DIR.record}/director.jsonl`;
 /** The bell never tells of more than the newest. */

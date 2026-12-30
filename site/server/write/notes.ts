@@ -7,10 +7,10 @@ import { readNotes, type Note } from '../read/notes.ts';
 import { onFiles, namedFiles } from '../../shared/on-files.ts';
 import type { NoteRequest } from '../../shared/types.ts';
 import { GREEN_WORDS } from '../../shared/green.ts';
-import { clockText } from '../base/clock.ts';
-import { flat, unix } from '../read/text.ts';
-import { changePage, TEXT } from '../store/page.ts';
-import { Refused } from '../base/refused.ts';
+import { clockText } from '../../../core/formats/times.ts';
+import { flat, unix } from '../../../core/formats/text.ts';
+import { changePage, TEXT } from '../../../core/store/page.ts';
+import { Refused } from '../../../core/refused.ts';
 import { layPictures } from './pictures.ts';
 
 const HEAD = `---

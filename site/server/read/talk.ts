@@ -1,4 +1,4 @@
-import { unix } from './text.ts';
+import { unix } from '../../../core/formats/text.ts';
 
 export interface Said { who: string; time: string; body: string }
 

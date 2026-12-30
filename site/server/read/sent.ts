@@ -1,4 +1,5 @@
-import { stamp, unix, type Read } from './text.ts';
+import { stamp } from '../../../core/formats/times.ts';
+import { unix, type Read } from '../../../core/formats/text.ts';
 
 /** `mark`: how the file looked when it was shown, the first 12 signs of its SHA-1. */
 export interface Sent { ts: number; when: string; file: string; mark?: string; note: string }

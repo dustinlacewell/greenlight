@@ -1,7 +1,7 @@
 /** Has the loudest point of a sound room? Measured on the finished file and between the samples (true peak):
  * making the film raises the peak, and a website that packs the sound once more raises it again. */
 import { facts, ffmpeg, type Run } from './ffmpeg.ts';
-import { fixed, signed } from './written.ts';
+import { fixed, signed } from '../../core/formats/numbers.ts';
 
 const REFUSED = -0.5, TIGHT = -1, AIM = -1.5;
 

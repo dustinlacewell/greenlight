@@ -1,12 +1,17 @@
 /** Who leans on whom where they may not, one line for each breach. Pure: text in, lines out. */
 import { importsOf, pathOf } from '../server/base/imports.ts';
 
-/** `file`: its path from the folder of the site. */
+/** `file`: its path from the folder of the site; the core and the command lie beside it, at `../core` and `../command`. */
 export interface Source { file: string; text: string }
 interface Edge { from: string; to: string; runs: boolean }
 
-const within = (...at: string[]) => (f: string) => at.some((a) => f === a || f.startsWith(`${a}/`));
+const within = (...at: string[]) => (f: string): boolean => at.some((a) => f === a || f.startsWith(`${a}/`));
 const AGENT_PROGRAM = '@anthropic-ai/claude-agent-sdk';
+
+const CORE = within('../core');
+const PURE = within('../core/formats', '../core/rules');
+const COMMAND = within('../command');
+const SITE = within('server', 'shared', 'src', 'tools');
 
 const RULES: [string, (e: Edge) => boolean][] = [
   ['shared stands alone', (e) => within('shared')(e.from) && within('server', 'src')(e.to)],
@@ -17,6 +22,13 @@ const RULES: [string, (e: Edge) => boolean][] = [
   ['readers and models do not write', (e) => within('server/read', 'server/model')(e.from) && within('server/write')(e.to)],
   ['one file knows the agent program', (e) => e.to === AGENT_PROGRAM && e.from !== 'server/director/claude.ts'],
   ['a model touches no disk, no process and no net', (e) => within('server/model')(e.from) && /^node:(fs|child_process|net|http)/.test(e.to)],
+  ['the core leans on nothing outside of itself', (e) => CORE(e.from) && !CORE(e.to) && !e.to.startsWith('node:')],
+  ['formats and rules lean on nothing but each other', (e) => PURE(e.from) && CORE(e.to) && !PURE(e.to) && e.to !== '../core/refused.ts'],
+  ['formats and rules touch no disk, no process and no net', (e) => PURE(e.from) && /^node:(fs|child_process|net|http)/.test(e.to)],
+  ['store knows no rule', (e) => within('../core/store')(e.from) && within('../core/rules')(e.to)],
+  ['the command does not know the site', (e) => COMMAND(e.from) && SITE(e.to)],
+  ['the site does not know the command', (e) => SITE(e.from) && COMMAND(e.to)],
+  ['no command leans on another', (e) => within('../command/commands')(e.from) && within('../command/commands')(e.to)],
 ];
 
 /** The files that load each other in a ring, where the order of loading decides whether a value is there (Tarjan). */
@@ -40,7 +52,7 @@ function rings(files: string[], edges: Edge[]): string[][] {
 }
 
 export function breaches(sources: Source[]): string[] {
-  const edges = sources.flatMap(({ file, text }) => importsOf(text).map(({ to, runs }): Edge => ({ from: file, to: pathOf(file, to), runs })));
+  const edges = sources.flatMap(({ file, text }) => importsOf(text).map(({ to, runs }): Edge => ({ from: file, to: pathOf(file, to).replace(/^\.\.\/site\//, ''), runs })));
   const broken = RULES.flatMap(([rule, breaks]) => edges.filter(breaks).map((e) => `${rule}: ${e.from} -> ${e.to}`));
   return [...new Set([...broken, ...rings(sources.map((s) => s.file), edges).map((ring) => `a ring: ${ring.join(', ')}`)])].sort();
 }

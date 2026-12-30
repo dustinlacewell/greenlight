@@ -8,10 +8,11 @@ import { joinArgs, noRoomName } from '../../../../command/video/join.ts';
 import { lightArgs, lightOf } from '../../../../command/video/light.ts';
 import { standingArgs } from '../../../../command/video/look-over.ts';
 import { peakArgs, peakOf } from '../../../../command/video/loudness.ts';
-import { Refused } from '../../../../command/video/refused.ts';
+import { Refused } from '../../../../core/refused.ts';
 import { greyArgs, howMany, levelsArgs, levelsOf, sheetArgs, sheetsArgs, stepsArgs, wholeArgs } from '../../../../command/video/sheet.ts';
 import { cutsArgs, scenes, stripArgs, stripName } from '../../../../command/video/strips.ts';
-import { figures, fixed, signed, slashed, tidy, under } from '../../../../command/video/written.ts';
+import { figures, fixed, signed } from '../../../../core/formats/numbers.ts';
+import { slashed, tidy, under } from '../../../../command/video/written.ts';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 const answers = (status: number, stderr = ''): Run => () => ({ status, stdout: bytes(''), stderr: bytes(stderr) });

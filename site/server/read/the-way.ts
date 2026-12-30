@@ -1,6 +1,7 @@
 /** The order of the film as the crew writes it: the areas in vision/the-work.md, the pieces in AREA/the-way-through.md. Pure. */
 import type { ShotState } from '../../shared/types.ts';
-import { frontMatter, type Read } from './text.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
+import { type Read } from '../../../core/formats/text.ts';
 import { STATES } from './timeline.ts';
 
 export interface Piece { piece: string; name: string; seconds: number; state: ShotState; line: string }
