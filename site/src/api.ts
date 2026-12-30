@@ -1,20 +1,8 @@
-/** The page's only way to the server. The state is fetched anew when the server says it changed. */
-import { useEffect, useState } from 'react';
-import type { State } from '../shared/types.ts';
+/** How the page sends something to the server, and where the server's files are. */
 import { thumbUrl } from '../shared/thumb.ts';
-import { follow } from './follow.ts';
-import { feed } from './heart/store.ts';
-import { bringUploads } from './shot/away.ts';
 import { bring, settle } from './pictures/bring.ts';
 import { reach } from './reach.ts';
 import { tried, tryOf } from './tries.ts';
-
-export function useFilm(): { film?: State; lost: boolean } {
-  const [film, setFilm] = useState<State>();
-  const [lost, setLost] = useState(false);
-  useEffect(() => follow((next) => { feed(next.hearts); bringUploads(next.youtube); setFilm(next); }, setLost), []);
-  return { film, lost };
-}
 
 let onWay = 0;
 /** how many changes are on their way to the server */
