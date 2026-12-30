@@ -7,8 +7,8 @@
  *   POST /api/director/account-add      { name, folder }   -> Accounts
  *   POST /api/director/account-rename   { id, name }       -> Accounts
  *   POST /api/director/account-remove   { id }             -> Accounts   only leaves the list; its folder stays as it is
- *   POST /api/director/account-use      { id }             -> Accounts   waits by itself while something is in hand
- *   POST /api/director/account-stay     {}                 -> Accounts   takes a switch back that still waits
+ *   POST /api/director/account-use      { id }             -> Accounts   answers at once; the makers are wound down first
+ *   POST /api/director/account-stay     {}                 -> Accounts   takes a switch back, until the move begins
  *
  * No for an answer is 400 { error: "a plain sentence" }. A switch is told with the talk's own news: hand each new
  * `standing` to `accountsWith`. What the accounts have left comes only with a new GET: ask again while one has `looking`.
@@ -40,22 +40,31 @@ export interface Account {
   /** it is being asked now */
   looking?: true;
 }
-/** A switch that was chosen, and what it waits for. */
+/**
+ * A switch on its way. `saving`: the makers save and end; it can still be taken back. `moving`: the talk goes over; too late.
+ * It is done when `waiting` is gone and the other account is in use.
+ */
 export interface Waiting {
   to: string;
-  /** the end of the turn that runs */
-  turn?: true;
+  step: 'saving' | 'moving';
+  /** those still at work */
   makers: number;
-  /** programs the director left running */
+  /** programs the director or a maker left running */
   programs: number;
+  /** in epoch milliseconds: whatever maker still goes on then is stopped */
+  until?: number;
+  /** the director's own turn still runs */
+  turn?: true;
   /** a question to the patron is open */
   asked?: true;
 }
 export interface Accounts {
   accounts: Account[];
   waiting?: Waiting;
-  /** why the last switch did not come about, in a plain sentence */
+  /** why the last switch did not come about, in a plain sentence. The account before it goes on */
   failed?: string;
+  /** goes with every POST, in TOKEN_HEADER; only in the answer to the GET */
+  token?: string;
 }
 export interface Checked {
   answer: 'found' | 'signed-out' | 'missing' | 'not-claude' | 'on-list';
@@ -73,5 +82,5 @@ export interface AccountNews { /** in use */ id: string; waiting?: Waiting; fail
 export function accountsWith(known: Accounts, { account }: Pick<Standing, 'account'>): Accounts {
   if (!account) return known;
   const { id, waiting, failed } = account;
-  return { accounts: known.accounts.map((a) => ({ ...a, inUse: a.id === id })), ...(waiting ? { waiting } : {}), ...(failed ? { failed } : {}) };
+  return { ...(known.token ? { token: known.token } : {}), accounts: known.accounts.map((a) => ({ ...a, inUse: a.id === id })), ...(waiting ? { waiting } : {}), ...(failed ? { failed } : {}) };
 }
