@@ -49,5 +49,4 @@
   .sp-changes :is(input, textarea, select) { min-height: 44px; font-size: 16px; }
   .cutroom.cutroom .sp-changes button { min-height: 44px; }
   .cutroom.cutroom .sp-unfilmed button { height: 44px; }
-  .sp .toast { left: 12px; right: 12px; transform: none; max-width: none; width: auto; }
 }

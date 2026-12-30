@@ -13,7 +13,6 @@
 .rail-acts { display: grid; justify-items: center; }
 .place-rail footer { display: grid; gap: var(--s2); font-size: 11.5px; line-height: 1.3; color: var(--dim); text-align: center; }
 .place-rail footer p { margin: 0; }
-.place-rail footer .hot { color: var(--text); font-weight: 600; }
 .pace-lamps { display: grid; gap: 7px; min-width: 0; padding: 0 1px; white-space: nowrap; cursor: default; }
 .place-rail .pace-lamps p, .place-top .pace-lamps p { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin: 0; font-size: 11px; line-height: 12px; letter-spacing: -.01em; color: var(--dim); text-align: left; }
 .pace-lamps b { font-weight: 600; }

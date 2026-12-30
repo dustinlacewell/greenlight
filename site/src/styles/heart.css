@@ -40,7 +40,6 @@
 .mk-bar > .to-folder, .mk-bar > .heart { margin-left: auto; }
 .mk-bar > .to-folder + .heart { margin-left: 0; }
 .rail > .heart { align-self: center; justify-self: center; }
-.heart-unsaved { z-index: 80; }
 
 /* The way to the folder of a film: the same round, beside the heart. */
 .folder-round.folder-round.folder-round.folder-round.folder-round { flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; max-height: none; margin: 0; padding: 0;

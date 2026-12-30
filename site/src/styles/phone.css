@@ -12,7 +12,6 @@
   .meta { flex-wrap: wrap; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .stage { height: auto; min-height: 0; margin: 0 -12px; border-radius: 0; }
-  .toast { bottom: calc(70px + env(safe-area-inset-bottom)); }
   .frame, .stage.video .frame { width: 100%; height: auto; }
   .frame img, .frame video, .stage.video video { width: 100%; height: auto; max-height: 62vh; }
   .stage.video video { min-height: 56vw; }

@@ -114,8 +114,6 @@ a.dt-point:hover { color: var(--press); }
 .dt-strip { position: absolute; z-index: 2; left: 0; right: 0; bottom: 100%; display: grid; gap: 6px; width: min(100%, 912px); box-sizing: border-box; margin: 0 auto; padding: 0 12px; pointer-events: none; }
 .dt-strip > * { pointer-events: auto; } .dt-strip > :last-child { margin-bottom: 8px; }
 .dt-strip-room { flex: none; height: var(--strip, 0px); }
-.dt-trouble { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: center; padding: 6px 6px 8px 11px; border-radius: var(--r-in); box-shadow: inset 2px 0 0 var(--needs), inset 0 1px 0 var(--lip), 0 1px 1px var(--well); background: var(--raised); font-size: 14px; }
-.dt-trouble p { margin: 0; }
 /* What waits for them: a plate with an amber edge. */
 .dt-asked { padding: 9px 11px 11px; border-radius: var(--r-body); box-shadow: 0 0 0 1px var(--needs), 0 0 16px -6px var(--needs), 0 1px 1px var(--well); background: var(--raised); }
 .dt-asked h2 { margin: 0; font-size: var(--t3); line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }

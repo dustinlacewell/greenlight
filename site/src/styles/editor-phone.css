@@ -17,7 +17,6 @@
   .ed-set { grid-template-columns: 1fr 1fr; gap: 12px 10px; }
   .ed.ed .ed-scene button { opacity: 1; }
   .ed-scene > span { padding-right: 22px; }
-  .ed .toast { left: 12px; right: 12px; transform: none; max-width: none; width: auto; }
 }
 /* On its side the picture and its bar fill the screen. Pulled up, the line comes, and then the shots, in what the bar and the line leave. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {

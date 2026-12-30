@@ -15,10 +15,6 @@
 .deck-app .name { padding: 8px 16px 4px; }
 .deck-app .answers { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 6px 12px 10px; }
 
-.deck-app .offline { display: flex; align-items: center; gap: 10px; margin: 0 12px 6px; padding-left: 14px; border-radius: 14px; background: var(--high); z-index: 8; }
-.deck-app .offline span { flex: 1; padding: 6px 0; }
-.deck-app .offline button { min-height: 48px; min-width: 76px; background: none; border: 0; color: var(--press); font-weight: 700; }
-
 .deck-app .loading i { display: block; background: var(--panel); border-radius: 8px; }
 .deck-app .loading .ghost { aspect-ratio: 2.388; margin-bottom: 2px; border-radius: 0; }
 .deck-app .loading .bar-big { height: 28px; width: 62%; margin: 6px 0; }
