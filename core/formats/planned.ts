@@ -1,5 +1,7 @@
 /** Planned events (docs/formats/planned.md): when one comes, read, said and reckoned. By the clock on the wall of this computer, so 09:00 stays 09:00 when summer time begins. Pure. */
 import { Refused } from '../refused.ts';
+import { jsonOf, jsonText } from './json.ts';
+import { unix } from './text.ts';
 import { clockText, when as timeOf } from './times.ts';
 
 /** Monday is 1, Sunday is 7. `at`: "09:00", by the clock of the computer the site runs on. */
@@ -78,6 +80,14 @@ export function whenWords(when: When): string {
   const names = when.days.map((d) => DAYS[d - 1]);
   return `every ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]} at ${when.at}`;
 }
+
+/** The page of the events. Nothing where it cannot be read: it is never taken for an empty one. */
+export function readPlanned(text: string): Plan[] | undefined {
+  if (!text) return [];
+  const events = (jsonOf(unix(text)) as { events?: Plan[] } | null | undefined)?.events;
+  return Array.isArray(events) ? events : undefined;
+}
+export const plannedText = (events: Plan[]): string => `${jsonText({ events }, { indent: 1 })}\n`;
 
 /* --- as somebody types it: `09:00`, `mon,thu`, `2027-03-02 14:00` --- */
 

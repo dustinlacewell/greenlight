@@ -36,7 +36,8 @@ export function isPlan(v: unknown): v is Plan {
   return !!p && typeof p === 'object' && typeof p.id === 'string' && typeof p.title === 'string' && typeof p.words === 'string' && typeof p.from === 'number' && (p.again === undefined || typeof p.again === 'number') && !!readWhen(p.when);
 }
 export const nextOf = (p: Plan): number | undefined => (p.paused ? undefined : p.again ?? nextAfter(p.when, p.from));
-const fresh = ({ again, ...p }: Plan): Plan => p;
+/** Without the second try after a turn that broke off; `tried` counted them in an earlier form. */
+const fresh = ({ again, tried, ...p }: Plan & { tried?: unknown }): Plan => p;
 
 /** `plan`: as it stood before. With `again` it is handed over once more. */
 export interface Due { plan: Plan; at: number; late: boolean }
@@ -60,13 +61,13 @@ export function takeDue(plans: Plan[], now: number, held: ReadonlySet<string> = 
 function titleOf(v: unknown): string {
   const title = typeof v === 'string' ? flat(v) : '';
   if (!title) throw new Refused('a planned event needs a title');
-  if (title.length > MOST_TITLE) throw new Refused(`the title is longer than ${MOST_TITLE} signs`);
+  if ([...title].length > MOST_TITLE) throw new Refused(`the title is longer than ${MOST_TITLE} signs`);
   return title;
 }
 function wordsOf(v: unknown): string {
   const words = typeof v === 'string' ? v.replaceAll('\r\n', '\n').trim() : '';
   if (!words) throw new Refused('say what the director should do');
-  if (words.length > MOST_PLAN_WORDS) throw new Refused(`what the director should do is longer than ${MOST_PLAN_WORDS} signs`);
+  if ([...words].length > MOST_PLAN_WORDS) throw new Refused(`what the director should do is longer than ${MOST_PLAN_WORDS} signs`);
   return words;
 }
 function timeOf(v: unknown, now: number): When {
@@ -76,8 +77,10 @@ function timeOf(v: unknown, now: number): When {
   return when;
 }
 function changed(plans: Plan[], id: unknown, change: (p: Plan) => Plan): Plan[] {
-  if (!plans.some((p) => isPlan(p) && p.id === id)) throw new Refused('this event is not planned any more');
-  return plans.map((p) => (p.id === id ? change(p) : p));
+  // An entry that is no event can be changed by its ID too: else nobody could drop it.
+  const meant = (p: Plan | null): boolean => p?.id === id;
+  if (!plans.some(meant)) throw new Refused('this event is not planned any more');
+  return plans.map((p) => (meant(p) ? change(p) : p));
 }
 
 type Given = Record<string, unknown>;
@@ -95,7 +98,7 @@ export const paused = (plans: Plan[], { id, paused: rests }: Given, now: number)
   if (typeof rests !== 'boolean') throw new Refused('paused or not?');
   return changed(plans, id, ({ paused: before, ...p }) => (rests ? { ...p, paused: true } : before ? { ...(p.again !== undefined && p.again > now ? p : fresh(p)), from: now } : p));
 };
-export const dropped = (plans: Plan[], { id }: Given): Plan[] => { changed(plans, id, (p) => p); return plans.filter((p) => p.id !== id); };
+export const dropped = (plans: Plan[], { id }: Given): Plan[] => { changed(plans, id, (p) => p); return plans.filter((p) => p?.id !== id); };
 
 /** As the page shows them: what comes next first, then those that rest or are over. */
 export const shown = (plans: Plan[]): Planned[] => plans.filter(isPlan).map((p): Planned => {

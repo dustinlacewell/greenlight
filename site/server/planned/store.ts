@@ -6,20 +6,17 @@ import { DIR } from '../../shared/folders.ts';
 import { changePage, readPage, type Format } from '../../../core/store/page.ts';
 import { Refused } from '../../../core/refused.ts';
 import { added, altered, dropped, isPlan, nextOf, paused, shown } from '../../../core/rules/plans.ts';
-import { type Plan } from '../../../core/formats/planned.ts';
+import { plannedText, readPlanned, type Plan } from '../../../core/formats/planned.ts';
 
 export const plansFile = (root: string): string => ownFile(root, DIR.cache, 'planned.json');
 
 const PLANS: Format<Plan[]> = {
   parse: (text) => {
-    if (!text) return [];
-    try {
-      const { events } = JSON.parse(text.replace(/^\uFEFF/, '')) as { events: Plan[] };
-      if (Array.isArray(events)) return events;
-    } catch { /* said below */ }
-    throw new Refused('the page of the planned events cannot be read');
+    const events = readPlanned(text);
+    if (!events) throw new Refused('the page of the planned events cannot be read');
+    return events;
   },
-  print: (events) => `${JSON.stringify({ events }, null, 1)}\n`,
+  print: plannedText,
 };
 export const readPlans = (root: string): Plan[] => readPage(plansFile(root), PLANS.parse);
 const rewrite = (root: string, change: (plans: Plan[]) => Plan[]): Promise<Plan[]> => changePage(plansFile(root), PLANS, change);
