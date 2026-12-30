@@ -376,7 +376,7 @@ class Card(studio.Studio):
         self.assertIn('nobody', self.yes('card', 'status'))
         log = [json.loads(row) for row in next(self.top.rglob('queue/card/log.txt')).read_text().split('\n') if row]
         self.assertEqual([(t['who'], t['end']) for t in log], [('light', 'done'), ('light', 'failed')])
-        self.assertIn('light, one still: waited 0 s, held 0 s, failed', self.yes('card', 'log'))
+        self.assertRegex(self.yes('card', 'log'), r'light, one still: waited \d+ s, held \d+ s, failed')   # how many seconds is a matter of the load
         self.assertIn('no program', self.no('card', 'run', 'light', 'x', '--', 'no-such-program-here'))
 
     def test_no_time_limit_round_a_job(self):
