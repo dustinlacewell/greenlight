@@ -1,4 +1,6 @@
 /** The talk with the director, as it is written down (docs/formats/directors-talk.md) and as the page is told of it. */
+import type { AccountNews } from './accounts.ts';
+import type { ModelNews } from './models.ts';
 import type { Step } from './steps.ts';
 
 /** What a message points at. `thing`: a shot, a scene, a piece or "film". */
@@ -56,6 +58,10 @@ export interface Standing {
   trouble?: Trouble;
   /** missing while it is not known: no session runs, or the director's program is of an older version */
   size?: Size;
+  /** the model and effort they chose (shared/models.ts); missing from an older version */
+  model?: ModelNews;
+  /** the account in use (shared/accounts.ts); missing from an older version */
+  account?: AccountNews;
 }
 
 /** What the page hears. The first of a line holds all of it; `token` goes with everything the page sends. */
