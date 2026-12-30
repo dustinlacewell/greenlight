@@ -5,8 +5,8 @@ export function Kinds({ outside, onChoose }: { outside: boolean; onChoose: (outs
   return (
     <div className="account-field" role="group" aria-label="Kind"><span>Kind</span>
       <div className="account-kinds">
-        <Act filled on={!outside} onClick={() => onChoose(false)}>Claude Code</Act>
-        <Act filled on={outside} onClick={() => onChoose(true)}>Outside director</Act>
+        <Act filled={!outside} on={!outside} onClick={() => onChoose(false)}>Claude Code</Act>
+        <Act filled={outside} on={outside} onClick={() => onChoose(true)}>Outside director</Act>
       </div></div>
   );
 }
