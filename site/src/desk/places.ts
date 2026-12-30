@@ -6,11 +6,12 @@ import type { IconName } from '../deck/icons.tsx';
 import type { Route } from '../route.ts';
 import { DEPARTMENTS } from '../departments/address.ts';
 import { DIRECTOR } from '../director/address.ts';
+import { ELEMENTS } from '../element/address.ts';
 import { HEARTS } from '../heart/address.ts';
 import { HOME } from '../home/address.ts';
 import { crewShelfAt, shelfNamed } from './shelves.ts';
 
-export type Place = 'home' | 'judge' | 'departments' | 'cooking' | 'film' | 'loved' | 'director';
+export type Place = 'home' | 'judge' | 'departments' | 'cooking' | 'film' | 'elements' | 'loved' | 'director';
 
 export interface PlaceRow {
   id: Place;
@@ -31,6 +32,7 @@ export const PLACES: PlaceRow[] = [
   { id: 'judge', to: '/judge', name: 'Judge', icon: 'eye', title: 'Look at one film and say what it is', counts: 'wait for you' },
   { id: 'departments', to: DEPARTMENTS, name: 'Departments', short: 'Crew', icon: 'crew', title: 'Who does which part of the work, what they know and own, and how the shots were made' },
   { id: 'film', to: '/film', name: 'Film', icon: 'film', title: 'Put the film together: its scenes, and the shots in them' },
+  { id: 'elements', to: ELEMENTS, name: 'Elements', icon: 'shapes', title: 'What the shots are made with, each made better by itself' },
   { id: 'loved', to: HEARTS, name: 'Loved', icon: 'heart', title: 'Everything you gave a heart, newest first' },
   { id: 'cooking', to: '/cooking', name: 'Cooking', icon: 'cook', title: 'What the graphics card draws now, what waits for it, and what came out today' },
 ];
@@ -41,7 +43,7 @@ export const placeRow = (id: Place): PlaceRow => PLACES.find((p) => p.id === id)
 export interface PageRow { id: string; to: string; name: string }
 
 const AT: Partial<Record<Route['view'], Place>> = {
-  home: 'home', work: 'home', days: 'home', day: 'home', judge: 'judge', choose: 'judge', departments: 'departments', cooking: 'cooking', hearts: 'loved', director: 'director', words: 'director',
+  home: 'home', work: 'home', days: 'home', day: 'home', judge: 'judge', choose: 'judge', departments: 'departments', cooking: 'cooking', hearts: 'loved', director: 'director', words: 'director', elements: 'elements', element: 'elements',
 };
 export const placeOf = (route: Pick<Route, 'view' | 'id'>): Place => (crewShelfAt(route) ? 'departments' : AT[route.view] ?? 'film');
 

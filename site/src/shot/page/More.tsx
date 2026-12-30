@@ -21,9 +21,9 @@ export function pairOf({ versions }: Shelf, file: string | undefined): [string, 
   return one && other ? [one, other] : undefined;
 }
 
-interface Props { film: State; shot: Shot; shelf: Shelf; file?: string; steering: Steering; onChange: (what: Changing) => void }
+interface Props { film: State; shot: Shot; shelf: Shelf; file?: string; steering: Steering; /** there are elements it could be made with */ elements: boolean; onChange: (what: Changing) => void }
 
-function useRows({ film, shot, shelf, file, steering, onChange }: Props): Rows {
+function useRows({ film, shot, shelf, file, steering, elements, onChange }: Props): Rows {
   const here = `/shot/${encodeURIComponent(shot.id)}`;
   const has = (url: string) => !!useStudio<{ has: boolean }>(`${url}?has`).data?.has;
   const [made, played, watched] = [has(`/api/studio/made/${encodeURIComponent(shot.id)}`), has(playUrl(shot.id)), has(strangerUrl(shot.id))];
@@ -34,7 +34,8 @@ function useRows({ film, shot, shelf, file, steering, onChange }: Props): Rows {
   const row = (there: unknown, text: string, act: () => void): Row[] => (there ? [{ text, do: act }] : []);
   const mayChange = film.editable && !production.readonly;
   const groups = [
-    [...row(mayChange, 'Change the name or the line', () => onChange('words')), ...row(mayChange && shot.state !== 'dropped', 'Move to another scene', () => onChange('scene')),
+    [...row(mayChange, 'Change the name or the line', () => onChange('words')), ...row(mayChange && elements, 'What it is made with', () => onChange('uses')),
+      ...row(mayChange && shot.state !== 'dropped', 'Move to another scene', () => onChange('scene')),
       ...row(mayChange, next ? 'Do not make this next' : 'Make this next', () => void steering.apply({ op: 'next', list: next ? film.next.filter((x) => x !== shot.id) : [...film.next, shot.id] },
         next ? 'Not asked for next any more.' : 'Asked for next.'))],
     [...row(pair, 'Side by side', () => go(`${here}/compare?${pair!.map((p) => `v=${encodeURIComponent(p)}`).join('&')}`)), ...row(made && !phone, 'How it was made', () => go(`${here}?made`)),

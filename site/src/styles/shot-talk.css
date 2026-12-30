@@ -5,6 +5,12 @@
 .sp-talk > header { padding: 15px 18px 14px; }
 .sp-up { color: var(--dim); font-size: 14px; text-decoration: none; }
 .sp-up:hover { color: var(--text); }
+/* The way back on one line: the middle ones give way first. */
+.sp-way { display: flex; min-width: 0; white-space: nowrap; font-size: 14px; color: var(--dim); }
+.sp-way > a { flex: 0 1 auto; min-width: 2.2ch; overflow: hidden; text-overflow: ellipsis; color: inherit; text-decoration: none; }
+.sp-way > a:not(:first-child, :last-child) { flex-shrink: 1000; }
+.sp-way > a:hover { color: var(--text); }
+.sp-way > i { flex: none; padding: 0 6px; font-style: normal; color: var(--faint); }
 .sp-name { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; margin-top: 1px; }
 .sp-name h1 { margin: 0; font-size: 23px; line-height: 1.2; font-weight: 650; letter-spacing: -.015em; overflow-wrap: anywhere; }
 .cutroom.cutroom .sp-dots { display: grid; place-items: center; width: 34px; height: 28px; border-radius: 9px; color: var(--dim); }
@@ -28,6 +34,11 @@
 .cutroom.cutroom .sp-changes button { min-height: 34px; padding: 0 14px; border-radius: 9px; font-size: 14px; font-weight: 600; text-align: center; background: var(--touch); }
 .cutroom.cutroom .sp-changes button:hover:not(:disabled) { background: var(--veil); }
 .cutroom.cutroom .sp-changes button.primary { background: var(--text); color: var(--ink); }
+
+.sp-changes .sp-made-with ul { list-style: none; margin: 0; padding: 0; max-height: 232px; overflow-y: auto; scrollbar-width: thin; }
+.sp-changes .sp-made-with label { display: flex; align-items: center; gap: 9px; min-height: 29px; font-size: 14px; cursor: pointer; }
+.sp-changes .sp-made-with input { flex: none; width: 15px; height: 15px; margin: 0; box-shadow: none; }
+.sp-changes .sp-made-with footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 
 /* what waits for the owner's word */
 .sp-asks { display: grid; gap: 10px; padding: 0 14px 14px; }

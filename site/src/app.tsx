@@ -25,6 +25,8 @@ import { HistoryPage } from './history/HistoryPage.tsx';
 import { LovedPage } from './heart/LovedPage.tsx';
 import { HomePage } from './home/HomePage.tsx';
 import { WorkPage } from './now/WorkPage.tsx';
+import { ElementPage } from './element/ElementPage.tsx';
+import { ElementsPage } from './element/ElementsPage.tsx';
 import { indexOf } from './film-index.ts';
 import { NO_FILM } from './no-film.ts';
 import { useKeys } from './keys.ts';
@@ -61,7 +63,7 @@ function Site({ film }: { film: State }) {
 
 function Page({ film, index, steering }: Here) {
   const route = useRoute();
-  const ofAThing = ['shot', 'scene', 'compare'].includes(route.view);
+  const ofAThing = ['shot', 'scene', 'compare', 'element'].includes(route.view);
   const open = ofAThing ? route.id : 'film';
   const seen = useSeen(film, index, open);
   const phone = usePhone();
@@ -71,7 +73,7 @@ function Page({ film, index, steering }: Here) {
     const what = route.view === 'play' ? 'The film so far' : ofAThing ? index.nameOf(route.id) : where;
     document.title = `${waiting ? `(${waiting}) ` : ''}${what} · ${production.name}`;
   }, [route.view, route.id, waiting, ofAThing, index, film.title]);
-  useKeys(route, index, steering.undo);
+  useKeys(route, index, film.cut.stands, steering.undo);
   if (route.view === 'play') return <PlayPage film={film} index={index} />;
   // 800 px and wider, and not a phone on its side: the desk.
   if (!phone) return <Desk film={film} index={index} route={route} seen={seen} steering={steering} />;
@@ -83,6 +85,7 @@ function Page({ film, index, steering }: Here) {
   if (placeOf(route) === 'director') return <PlacePhone on="director"><TalkPage route={route} /></PlacePhone>;
   if (route.view === 'day' || route.view === 'days') return <PlacePhone on="home"><HistoryPage route={route} /></PlacePhone>;
   if (route.view === 'cooking') return <PlacePhone on="cooking"><CookingPage /></PlacePhone>;
+  if (route.view === 'elements') return <PlacePhone on="elements"><ElementsPage {...given} /></PlacePhone>;
   if (route.view === 'notifications') return <PlacePhone><NoticesPage film={film} index={index} route={route} /></PlacePhone>;
   if (route.view === 'film' || route.view === 'scene') {
     return <div className="app ed-phone"><main><FilmEditor film={film} scene={route.view === 'scene' ? route.id : undefined} /></main><Tabs on="film" /><KeySheet keys={keysTold(production.readonly)} /></div>;
@@ -94,6 +97,8 @@ function Page({ film, index, steering }: Here) {
   if (shot && route.query.has('play')) return <div className="app pm-phone"><PlayMade key={shot.id} shot={shot} film={film} /></div>;
   if (shot && route.query.has('stranger')) return <div className="app pm-phone"><StrangerPage key={shot.id} shot={shot} asked={route.query.get('stranger')} /></div>;
   if (shot) return <div className="app ed-phone"><main><ShotPage key={shot.id} {...one} shot={shot} /></main><Tabs on="film" /><KeySheet keys={shotKeysTold(production.readonly)} /></div>;
+  const element = route.view === 'element' ? index.element(route.id) : undefined;
+  if (element) return <div className="app ed-phone"><main><ElementPage key={element.id} {...one} element={element} /></main><Tabs on="elements" /><KeySheet keys={shotKeysTold(production.readonly, 'element')} /></div>;
   const two = route.view === 'compare' ? index.shot(route.id) : undefined;
   return (
     <div className={`app view-${route.view}`}>

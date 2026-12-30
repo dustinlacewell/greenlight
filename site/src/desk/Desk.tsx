@@ -10,6 +10,7 @@ import { NoticesPage } from '../bell/NoticesPage.tsx';
 import { CookingPage } from '../cooking/CookingPage.tsx';
 import { TalkPage } from '../talk/TalkPage.tsx';
 import { DepartmentsPage } from '../departments/index.ts';
+import { ElementsDesk } from '../element/ElementsDesk.tsx';
 import { HistoryPage } from '../history/HistoryPage.tsx';
 import { LovedPage } from '../heart/LovedPage.tsx';
 import { HomePage } from '../home/HomePage.tsx';
@@ -24,7 +25,7 @@ interface Props { film: State; index: Index; route: Route; seen: Seenness; steer
 
 /** The page of each place in the table (places.ts), and what stands behind a place on a page of its own. */
 const PAGES: Record<Place, (p: ViewProps) => ReactNode> = {
-  home: HomePage, judge: JudgePage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, loved: LovedPage, director: TalkPage,
+  home: HomePage, judge: JudgePage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, elements: ElementsDesk, loved: LovedPage, director: TalkPage,
 };
 const BEHIND: Partial<Record<Route['view'], (p: ViewProps) => ReactNode>> = { work: WorkPage, days: HistoryPage, day: HistoryPage, notifications: NoticesPage };
 
@@ -40,7 +41,7 @@ export function Desk({ film, index, route, seen, steering }: Props) {
     return () => window.removeEventListener('keydown', on);
   }, []);
   const Page = BEHIND[route.view] ?? PAGES[place];
-  const atShot = isShotPage(route) && !!index.shot(route.id);
+  const atShot = (isShotPage(route) && !!index.shot(route.id)) || (route.view === 'element' && !!index.element(route.id));
   const atFilm = place === 'film' && ['film', 'scene'].includes(route.view);
   return (
     <div className={`desk${route.view === 'home' ? ' at-home' : atFilm ? ' at-film' : atShot || place === 'judge' ? ' at-shot' : ''}`}>

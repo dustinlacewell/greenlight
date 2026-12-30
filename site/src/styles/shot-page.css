@@ -48,6 +48,14 @@
 .sp-shelf h2 { margin: 0 0 10px; font-size: 17px; font-weight: 700; letter-spacing: 0; }
 .sp-shelf h3 { margin: 0 0 9px; font-size: 14px; font-weight: 600; color: var(--dim); }
 .sp-subject + .sp-subject { margin-top: 20px; }
+.sp-tests { margin-top: 30px; }
+.sp-shelf > .sp-tests:first-child { margin-top: 0; }
+.sp .sp-tests button.fold-head { justify-content: flex-start; gap: 8px; align-items: baseline; padding: 6px 0; }
+.sp-tests .fold-head b { font-size: 15px; font-weight: 650; }
+.sp-tests .fold-body { max-width: none; padding-top: 6px; }
+.sp-used { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.sp-used a { display: block; padding: 4px 0; color: var(--dim); font-size: 14px; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-used a:hover { color: var(--text); }
 .sp-shelf > * + h2, .sp-behind:not(:first-child) { margin-top: 30px; }
 .sp .ed-set { grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); }
 .sp .ed-card { cursor: pointer; scroll-margin: 40px 0; }

@@ -1,7 +1,8 @@
-/** What lies on the shelf of a shot: its versions, then the working material by subject, each thing once. Pure. */
+/** What lies on the shelf of a shot or an element: its versions, then its tests by subject, each thing once. Pure. */
 import type { Cut } from '../../../shared/cut.ts';
 import { shotVersions, type Version } from '../../../shared/takes.ts';
-import type { Media, Shot } from '../../../shared/types.ts';
+import type { Media } from '../../../shared/types.ts';
+import type { Versioned } from '../../film-index.ts';
 import type { Lying } from '../../room/lying.ts';
 
 export interface Thing extends Lying { media: Media; version?: Version }
@@ -31,25 +32,25 @@ function numbered(media: Media[], title: (test: string) => string): Thing[] {
   });
 }
 
-export function shelfOf(shot: Shot, stands: Cut['stands']): Shelf {
-  const versions = shotVersions(shot, stands).map((version): Thing => ({ media: version.media, name: `Version ${version.n}`, title: `Version ${version.n}`, version, ...(version.current && { badge: 'Current' }) }));
+export function shelfOf(made: Versioned, stands: Cut['stands']): Shelf {
+  const versions = shotVersions(made, stands).map((version): Thing => ({ media: version.media, name: `Version ${version.n}`, title: `Version ${version.n}`, version, ...(version.current && { badge: 'Current' }) }));
   const there = new Set(versions.map((t) => t.media.path));
   const left = (media: Media[]) => media.filter((m) => !there.has(m.path) && there.add(m.path));
-  const named = (shot.pieces ?? []).map(({ name, media }): Subject => ({ name, things: numbered(left(media), (test) => `${name}, ${test.toLowerCase()}`) }));
-  const rest = left(shot.media);
+  const named = (made.pieces ?? []).map(({ name, media }): Subject => ({ name, things: numbered(left(media), (test) => `${name}, ${test.toLowerCase()}`) }));
+  const rest = left(made.media);
   const of = (name: string, kind: Media['kind']): Subject => ({ name, things: numbered(rest.filter((m) => m.kind === kind), (test) => test) });
   const work = [...named, of('Tests', 'video'), of('Stills', 'image'), of('Sounds', 'audio')].filter((s) => s.things.length);
   return { versions, work, all: [...versions, ...work.flatMap((s) => s.things)] };
 }
 
-/** What a shot opens with: its current version, else the first thing one can look at. */
+/** What its page opens with: its current version, else the first thing one can look at. */
 export function firstOf({ versions, all }: Shelf): Thing | undefined {
   return versions.find((t) => t.version!.current) ?? all.find((t) => t.media.kind !== 'audio');
 }
 
-/** The next one to look at, up or down the shelf. */
+/** The next one to look at, up or down the shelf; a sound is passed over unless it is a version. */
 export function beside({ all }: Shelf, file: string | undefined, by: 1 | -1): Thing | undefined {
-  const seen = all.filter((t) => t.media.kind !== 'audio');
+  const seen = all.filter((t) => t.media.kind !== 'audio' || t.version);
   const at = seen.findIndex((t) => t.media.path === file);
   return at < 0 ? undefined : seen[at + by];
 }

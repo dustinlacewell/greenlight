@@ -8,7 +8,7 @@ import '../../styles/glass.css';
 /** The box of the director; what is half written there stays. */
 const BOX = 'director';
 
-export function Unfilmed({ id, name }: { id: string; name: string }) {
+export function Unfilmed({ id, name, words = 'Not filmed yet' }: { id: string; name: string; words?: string }) {
   const talk = () => {
     if (!kept(BOX, '').trim()) keep(BOX, `${name}: `);
     go(askAddress({ thing: id }));
@@ -16,7 +16,7 @@ export function Unfilmed({ id, name }: { id: string; name: string }) {
   return (
     <section className="ed-view" aria-label="The picture">
       <div className="ed-glass">
-        <div className="ed-blank sp-unfilmed"><span>Not filmed yet</span>{!production.readonly && <button onClick={talk}>Talk about it with the Director</button>}</div>
+        <div className="ed-blank sp-unfilmed"><span>{words}</span>{!production.readonly && <button onClick={talk}>Talk about it with the Director</button>}</div>
       </div>
     </section>
   );

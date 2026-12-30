@@ -7,7 +7,7 @@ import { newAddress } from '../shared/old-addresses.ts';
 import { pageOf } from './things/thing.ts';
 
 export interface Route {
-  view: 'home' | 'work' | 'days' | 'day' | 'judge' | 'departments' | 'cooking' | 'film' | 'scene' | 'shot' | 'compare' | 'choose' | 'play' | 'made' | 'words' | 'studio' | 'hearts' | 'notifications' | 'director';
+  view: 'home' | 'work' | 'days' | 'day' | 'judge' | 'departments' | 'cooking' | 'film' | 'scene' | 'shot' | 'compare' | 'choose' | 'play' | 'made' | 'words' | 'studio' | 'hearts' | 'notifications' | 'director' | 'elements' | 'element';
   id: string;
   /** the tab of an effort, or of a day */
   part?: string;
@@ -32,6 +32,8 @@ export function parse(path: string, search: string): Route {
   const [a = '', b = '', c = ''] = newAddress(path).split('/').filter(Boolean).map(decodeURIComponent);
   const query = new URLSearchParams(search);
   if (a === 'shot' && b) return { view: c === 'compare' ? 'compare' : 'shot', id: b, query };
+  if (a === 'element' && b) return { view: a, id: b, query };
+  if (a === 'elements') return { view: a, id: '', query };
   if (a === 'choose' && b) return { view: 'choose', id: b, query };
   if (a === 'scene' && b) return { view: a, id: b, query };
   if (a === 'play') return { view: 'play', id: '', query };
