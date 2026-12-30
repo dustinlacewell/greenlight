@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { Badge } from '../console/Badge.tsx';
-import { Key, KeyLink } from '../console/Key.tsx';
+import { Act } from '../console/Act.tsx';
 import { Icon } from '../deck/icons.tsx';
 import { Link } from '../ui/Link.tsx';
 import { usePhone } from '../ui/useNarrow.ts';
@@ -22,7 +22,7 @@ function Sign({ count }: { count: number }) {
 }
 const called = (count: number) => (count ? `Notifications, ${count} not read` : 'Notifications');
 
-/** `keys`: it is a key of the console. */
+/** `keys`: it lies flat in the menu of the console. */
 export function Bell({ keys }: { keys?: boolean }) {
   const { rows, count, read } = useNotices();
   useDirectorRead();
@@ -38,13 +38,13 @@ export function Bell({ keys }: { keys?: boolean }) {
     return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('keydown', key, true); };
   }, [open]);
   const number = count > 0 && <Badge count={count} />;
-  if (phone && keys) return <KeyLink to={NOTICES} sign="bell" signSize={18} aria-label={called(count)}>{number}</KeyLink>;
+  if (phone && keys) return <Link to={NOTICES} className="act" aria-label={called(count)}><Icon name="bell" size={18} />{number}</Link>;
   if (phone) return <Link to={NOTICES} className="bell" aria-label={called(count)}><Sign count={count} /></Link>;
   const close = () => setOpen(false);
   return (
     <div className="bell-box" ref={box}>
       {keys
-        ? <Key sign="bell" signSize={17} on={open} dark aria-pressed={undefined} aria-expanded={open} aria-haspopup="dialog" title="Notifications" aria-label={called(count)} onClick={() => setOpen(!open)}>{number}</Key>
+        ? <Act sign="bell" aria-expanded={open} aria-haspopup="dialog" title="Notifications" aria-label={called(count)} onClick={() => setOpen(!open)}>{number}</Act>
         : <button type="button" className="bell" aria-expanded={open} aria-haspopup="dialog" title="Notifications" aria-label={called(count)} onClick={() => setOpen(!open)}><Sign count={count} /></button>}
       {open && (
         <section className="bell-panel" role="dialog" aria-label="Notifications">

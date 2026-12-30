@@ -43,7 +43,10 @@
   --lamp: #ffe3b5; --legend: #d9d6cf; --legend-bone: #1b1916; --legend-red: #f0908a; --cut-dark: #000000d0; --cut-lit: #ffffff24; --cut-bone: #ffffff70;
   /* a shallow tray in the table: what light lies on the table is still seen in it; a lamp that is out; the groove of a fader, and how far its film has come; a slab that lies on the desk, and the words on the film */
   /* what a key is of, under the seams of its picture */
-  --cap: #282828; --cap-front: #181818; --bone: #9a968c; --bone-front: #3a3834;
+  --cap: #282828; --cap-front: #181818; --bone: #a5a09a; --bone-front: #423d35; --bone-fall: linear-gradient(#ffffff1f, transparent 38%, #0000002e);
+  /* one milled body: its ground, its one rim of light and what it throws on the desk; a hole drilled into it, and the lamp of the one that is chosen */
+  --body: linear-gradient(#222224, #1b1b1d); --body-edge: inset 0 1px 0 #ffffff26, inset 0 0 0 1px #ffffff0a, inset 0 -1px 0 #0008, 0 0 0 1px #000, 0 2px 3px #0009, 0 16px 28px -14px #000;
+  --drill: inset 0 1.5px 2px #000, 0 1px 0 #ffffff26; --drill-floor: #09090a; --drill-near: #55524c; --amber: #ffb43c; --amber-core: #ffe2ac;
   --tray: #00000070; --unlit: #0a0a0b; --groove: #020203; --run: #c9c4b9; --slab: #1a1a1c; --lay: 0 0 0 1px #000, inset 0 1px 0 #ffffff1c, 0 14px 30px -6px #000;
   /* paper, where a small picture stands for a page */
   --paper: #c4bfb3; --paper-dim: #8b867b;

@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react';
 import type { AtWorkNow, Maker, Planned, Runs } from '../../../shared/at-work.ts';
-import { Key } from '../../console/Key.tsx';
+import { Act } from '../../console/Act.tsx';
 import { Signal } from '../../console/Badge.tsx';
 import { Icon, type IconName } from '../../deck/icons.tsx';
 import { tipOf } from '../../console/tip/tip.ts';
@@ -16,7 +16,7 @@ const Row = ({ sign, letters, name, under, at, tip, dim, stop }: RowProps) => (
     <i className="dt-work-sign" aria-hidden="true">{sign ? <Icon name={sign} size={18} /> : letters}</i>
     <span data-tip={tip}><b>{name}</b><small>{under}</small></span>
     <time>{at}</time>
-    {stop ? <Key sign="no" signSize={11} kind="danger" title="Stop it" aria-label={stop.says} onClick={stop.go} /> : <i />}
+    {stop ? <Act sign="no" signSize={14} danger title="Stop it" aria-label={stop.says} onClick={stop.go} /> : <i />}
   </li>
 );
 function Part({ name, count, none, children }: { name: string; count: number; none: string; children: ReactNode }) {

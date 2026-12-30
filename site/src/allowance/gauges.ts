@@ -5,6 +5,10 @@ import { hour } from '../ui/format.ts';
 
 export interface Gauge { name: string; /** of a hundred; missing: not known */ used?: number; /** it says something they should know now */ warns: boolean; /** all it knows (console/tip/tip.ts) */ tip: string }
 
+/** from here on a bar asks for them */
+export const NEARLY = 85;
+const asks = ({ used, even }: { used: number; even: number }) => used >= NEARLY || used > even;
+
 const DAY = 24 * 3600_000;
 const left = (ms: number): string => {
   const minutes = Math.max(1, Math.ceil(ms / 60_000));
@@ -20,7 +24,7 @@ export function ofFive(five: Used | undefined, now: number): Gauge {
   const when = forecastOf(five, now);
   const full = when?.before ? (when.minutes ? ['Full at this pace', hour(now + when.minutes * 60_000)] : ['Full', `until ${hour(five.resets)}`]) as [string, string] : undefined;
   return {
-    name: '5 hours', used: pace.used, warns: !!full,
+    name: '5 hours', used: pace.used, warns: asks(pace) || !!full,
     tip: tipOf('Five hours', ['Used', share(pace.used)], ['Even pace', share(pace.even)], full, ['Resets', `${hour(five.resets)}, in ${left(five.resets - now)}`]),
   };
 }
@@ -30,7 +34,7 @@ export function ofWeek(week: Used | undefined, now: number): Gauge {
   const pace = week && paceOf(week, now);
   if (!pace) return unknown('Week', 'The week');
   return {
-    name: 'Week', used: pace.used, warns: pace.used >= 100,
+    name: 'Week', used: pace.used, warns: asks(pace),
     tip: tipOf('The week', ['Used', share(pace.used)], ['Even pace', share(pace.even)], ['Resets', `${DAYS[new Date(week.resets).getDay()]} ${hour(week.resets)}, in ${left(week.resets - now)}`]),
   };
 }

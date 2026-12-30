@@ -13,7 +13,8 @@ export const KEY = 2 * CORNER + PERIOD;
 export const BLACK: Skin = { albedo: .022, rough: .50, cut: .30, shine: .045 };
 /** the keys are moulded a shade lighter than the desk */
 export const MOULD: Skin = { albedo: .1, rough: .46, cut: .25, shine: .075 };
-export const PALE: Skin = { albedo: .62, rough: .50, cut: .30, shine: .045 }
+/** The pale one is drawn by shadow: its top stays well under white, so that only its rim comes near it. Its skin shows by its relief, its edges are polished by the tool. */
+export const PALE: Skin = { albedo: .46, rough: .55, cut: .17, shine: .16 };
 /** the floor of a slot: soft, and takes nearly all light */
 const FELT: Skin = { albedo: .008, rough: .8, cut: .8, shine: .012 };
 
@@ -35,21 +36,21 @@ const film = (l: Light) => Math.max(l[3], l[4], l[5], l[6]);
 const [GAP, LEAN, EDGE] = [1.3, .09, .8];
 /** half the depth of the hole on the desk, so that key and hole together are `high` px on the page */
 const deep = (high: number) => (high - UP * SIN + (GAP + LEAN * UP) * COS) / (2 * COS);
-const hole = (wide: number, high: number): Hole => ({ hx: wide / 2, hy: deep(high), corner: 3.6, floor: -9, lip: .4 });
-const cap = (wide: number, high: number, depth: number): Cap => ({ hx: wide / 2 - GAP, hy: deep(high) - GAP, corner: 2.7, top: topAt(depth), lean: LEAN, edge: EDGE });
+const hole = (wide: number, high: number): Hole => ({ hx: wide / 2, hy: deep(high), corner: 5, floor: -9, lip: .4 });
+const cap = (wide: number, high: number, depth: number): Cap => ({ hx: wide / 2 - GAP, hy: deep(high) - GAP, corner: 3.9, top: topAt(depth), lean: LEAN, edge: EDGE });
 
 /** A sheet: what is looked at, through which window, and how its light becomes colour and share. */
 export interface Take { scene: Scene; seen: Seen; skin: Skin; /** left, top, width, height in px of the page */ window: [number, number, number, number] }
-export interface Sheet { name: string; /** the colour of the moulding itself */ tint?: readonly number[]; takes: Take[]; /** the lights of each take at one dot, and how much of the dot each covers; gives grey 0..1 and share 0..1 */ dot: (lights: Light[], covers: number[], bare: Light) => [number, number] }
+export interface Sheet { name: string; /** the colour of the moulding itself, as an exponent for red, green and blue: near white it has none, in the shade it is warm */ tint?: readonly number[]; takes: Take[]; /** the lights of each take at one dot, and how much of the dot each covers; gives grey 0..1 and share 0..1 */ dot: (lights: Light[], covers: number[], bare: Light) => [number, number] }
 
 export const GRAIN = .16;
 const foot = deep(KEY) * COS;
 const window = (depth: number, room = 0): Take['window'] => [-KEY / 2 - room, foot - KEY - room + (UP - topAt(depth)) * SIN, KEY + 2 * room, KEY + 2 * room];
-const key = (depth: number, skin: Skin): Take => ({ scene: { cap: cap(KEY, KEY, depth), hole: hole(KEY, KEY), grain: GRAIN }, seen: 'cap', skin, window: window(depth) });
+const key = (depth: number, skin: Skin): Take => ({ scene: { cap: cap(KEY, KEY, depth), hole: hole(KEY, KEY), grain: skin === PALE ? .85 * GRAIN : GRAIN }, seen: 'cap', skin, window: window(depth) });
 const well = (depth: number): Take => ({ scene: { cap: cap(KEY, KEY, depth), hole: hole(KEY, KEY), grain: GRAIN }, seen: 'plate', skin: BLACK, window: window(0, ROOM) });
 
 const [SLOT_ROOM, FLOOR] = [4, -2.6];
-const slot: Take = { scene: { hole: { hx: KEY / 2, hy: KEY / 2 / COS, corner: 3.4, floor: FLOOR, lip: .7 }, grain: GRAIN, deep: FELT }, seen: 'plate', skin: BLACK, window: [-KEY / 2 - SLOT_ROOM, -KEY / 2 - SLOT_ROOM, KEY + 2 * SLOT_ROOM, KEY + 2 * SLOT_ROOM] };
+const slot: Take = { scene: { hole: { hx: KEY / 2, hy: KEY / 2 / COS, corner: 8, floor: FLOOR, lip: .7 }, grain: GRAIN, deep: FELT }, seen: 'plate', skin: BLACK, window: [-KEY / 2 - SLOT_ROOM, -KEY / 2 - SLOT_ROOM, KEY + 2 * SLOT_ROOM, KEY + 2 * SLOT_ROOM] };
 
 /** The knob of a fader: a small cap with a line cut across it, that rides over a groove. */
 export const KNOB = { wide: 12, high: 20, room: 8 };
@@ -57,7 +58,10 @@ const kDeep = (KNOB.high - UP * SIN) / (2 * COS);
 const knobScene: Scene = { cap: { hx: KNOB.wide / 2, hy: kDeep, corner: 1.8, top: UP, lean: .14, edge: .6, groove: true }, grain: GRAIN };
 const kw: Take['window'] = [-KNOB.wide / 2 - KNOB.room, kDeep * COS - KNOB.high - KNOB.room, KNOB.wide + 2 * KNOB.room, KNOB.high + 2 * KNOB.room];
 /** the pale key is held brighter than the lamp alone would make it: it is the one that has to be found */
-const HELD = 6;
+const HELD = 6.4;
+/** so much of the pale wall in front reaches it: the lamp behind it draws it, and its front stands in shade */
+const FRONT = .11;
+const paleLamp = (l: Light) => l[0] + .5 * l[1] + FRONT * l[7];
 const FLAT: Scene = { ...knobScene, hole: { hx: .01, hy: .01, corner: 0, floor: -.01, lip: 0 } };
 
 const solid = (l: number, cover: number): [number, number] => [shown(l), cover];
@@ -68,17 +72,17 @@ const rims = (l: Light, bare: Light, cover: number): [number, number] => added(l
 const onGround = (l: number, bare: Light, much = 1): [number, number] => { const { white, share } = over(lamp(bare), l); return [white ? 1 : 0, share * much]; };
 
 /** bone, not paper */
-const BONE = [1, .97, .905];
-const caps = (name: string, skin: Skin, held = 1, tint?: number[]): Sheet[] => [
-  { name: `${name}-up`, tint, takes: [key(0, skin)], dot: ([l], [c]) => solid(held * lamp(l), c) },
-  { name: `${name}-down`, tint, takes: [key(1, skin)], dot: ([l], [c]) => solid(held * lamp(l), c) },
-  { name: `${name}-aside`, takes: [key(0, skin)], dot: ([l], [c]) => added(held * lamp(l), held * l[2], c) },
-  { name: `${name}-film`, takes: [key(0, skin)], dot: ([l], [c]) => added(held * lamp(l), film(l), c) },
+const BONE = [.945, 1, 1.09];
+const caps = (name: string, skin: Skin, held = 1, tint?: number[], by = lamp): Sheet[] => [
+  { name: `${name}-up`, tint, takes: [key(0, skin)], dot: ([l], [c]) => solid(held * by(l), c) },
+  { name: `${name}-down`, tint, takes: [key(1, skin)], dot: ([l], [c]) => solid(held * by(l), c) },
+  { name: `${name}-aside`, takes: [key(0, skin)], dot: ([l], [c]) => added(held * by(l), held * l[2], c) },
+  { name: `${name}-film`, takes: [key(0, skin)], dot: ([l], [c]) => added(held * by(l), film(l), c) },
 ];
 /** the ground under a hole is seen into; round it, only what a key changes on the desk is drawn */
 export const SHEETS: Sheet[] = [
   ...caps('key', MOULD),
-  ...caps('pale', PALE, HELD, BONE),
+  ...caps('pale', PALE, HELD, BONE, paleLamp),
   { name: 'well', takes: [well(1)], dot: ([l], [c], bare) => onGround(lamp(l), bare, c) },
   { name: 'cast', takes: [well(1), well(0)], dot: ([a, b], [c]) => [0, c * blackOver(lamp(a), Math.min(lamp(a), lamp(b)))] },
   { name: 'well-film', takes: [well(1)], dot: ([l], [c], bare) => rims(l, bare, c) },

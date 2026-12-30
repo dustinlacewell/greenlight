@@ -1,20 +1,14 @@
-.d-page { box-sizing: border-box; display: grid; gap: 26px; width: 1500px; padding: 30px 36px 40px; background: var(--grain), var(--main); font-size: 14px; }
-.d-page h1 { margin: 0; font-size: 24px; } .d-page header p { margin: 4px 0 0; font-size: 16px; color: var(--dim); }
-.d-page h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--dim); }
-.d-page h2:not(:first-child) { margin-top: 24px; }
-.d-card { min-width: 0; } .d-say { max-width: 60ch; margin: 12px 0 0; color: var(--dim); }
-.d-map { display: grid; grid-template: 250px 74px / 74px minmax(0, 1fr); gap: 4px; font-size: 13px; color: var(--dim); text-align: center; }
-.d-map > div { display: grid; border-radius: 3px; background: var(--tray); box-shadow: var(--sunk); padding: 8px; }
-.d-rail { grid-row: 1 / 3; align-content: space-between; } .d-talk { align-content: space-between; justify-items: center; }
-.d-strip { width: 870px; padding: 13px; border-radius: 4px; background: var(--high); box-shadow: var(--lay); color: var(--text); }
-.d-map > .d-dock { width: 900px; box-sizing: border-box; justify-self: center; place-content: center; }
-.d-plate { position: relative; width: 900px; }
-.d-pin { position: absolute; font: 600 11px/1 inherit; font-size: 11px; font-style: normal; color: var(--here); }
-.d-page table { border-collapse: collapse; } .d-page :is(td, th) { padding: 5px 34px 5px 0; text-align: left; border-bottom: 1px solid var(--line); } .d-page th { color: var(--here); font-weight: 600; } .d-page td:not(:nth-child(2)) { color: var(--dim); }
-.d-three { display: grid; grid-template-columns: 400px 440px 440px; gap: 50px; } .d-two { display: grid; grid-template-columns: 392px 1fr; gap: 58px; }
-.dt-pairs.d-open { width: max-content; }
-.d-keys .d-held { min-width: 92px !important; }
-.d-plate { margin-top: 18px; }
-.d-open { position: static !important; display: block; } .d-work.d-work { box-sizing: border-box; width: 440px; height: 500px; padding: 0; } .d-work.d-work > .dt-work { height: 100%; }
-.d-page iframe { border: 0; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
-.d-keys { zoom: 3; display: flex; gap: 5px; padding: 6px 1px; } .d-near .cap::before { filter: brightness(1.42); } .d-near.key.key.key.key { color: var(--bright); }
+.d-page { box-sizing: border-box; position: relative; display: grid; grid-template-columns: 912px 390px; gap: 12px 70px; align-items: end; width: 1600px; padding: 30px 70px 40px 158px; background: var(--grain), var(--main); font-size: 14px; }
+.d-page h2 { margin: 0; font-size: 14px; font-weight: 500; color: var(--faint); }
+.d-page > h2:not(:nth-of-type(-n+2)) { margin-top: 26px; }
+.d-rail { position: absolute; left: 30px; top: 30px; width: 58px; }
+.d-page iframe { border: 0; border-radius: var(--r-in); box-shadow: 0 0 0 1px var(--line); }
+.d-old { padding: 0 6px; } .d-before.d-before { display: block; height: auto; background: none; box-shadow: none; overflow: visible; border-radius: 0; }
+.d-before-line { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; } .d-before-line textarea { width: 100%; box-sizing: border-box; font: inherit; color: inherit; }
+.d-use { position: relative; } .d-use > .slab { margin: 0 0 2px 6px; }
+.d-open { position: static !important; display: block; } .dt-pairs.d-open { width: max-content; }
+.d-phone, .d-before:only-child { background: var(--main); } .d-phone { display: grid; align-content: end; height: 100vh; } .d-phone > .slab { margin: 0 6px 2px; }
+.d-foot { grid-column: 1 / -1; display: grid; grid-template-columns: 480px 300px 440px; gap: 60px; align-items: start; margin-top: 34px; } .d-foot h2 { margin-bottom: 14px; } .d-foot .tip { margin-top: 18px; }
+.d-foot .dt-bubble { width: fit-content; margin: 0; }
+.d-work.d-work { box-sizing: border-box; width: 440px; height: 470px; padding: 0; } .d-work.d-work > .dt-work { height: 100%; }
+.d-keys { zoom: 3; display: flex; gap: 6px; width: max-content; padding: 3px; border-radius: var(--r-in); background: var(--hole); } .d-keys .key.key.key.key { width: 46px; height: 46px; }

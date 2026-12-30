@@ -87,7 +87,7 @@ const files = chosen.map(({ s, i }) => {
   for (let d = 0; d < wide * high; d++) {
     const lights: Light[] = takes.map((t) => t.dots.subarray(d * K, d * K + K - 1).map((v) => v * strength));
     const [grey, share] = s.dot(lights, takes.map((t) => t.dots[d * K + K - 1]), bare);
-    for (let c = 0; c < 3; c++) out[d * 4 + c] = Math.round(grey * 255 * (s.tint?.[c] ?? 1));
+    for (let c = 0; c < 3; c++) out[d * 4 + c] = Math.round(255 * grey ** (s.tint?.[c] ?? 1));
     out[d * 4 + 3] = Math.round(Math.min(1, Math.max(0, share)) * 255);
   }
   return { name: `${s.name}.png`, data: png(wide, high, out) };

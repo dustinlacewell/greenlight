@@ -1,6 +1,6 @@
-/** The models down, the efforts across: each pair that exists is a small key that stays down, with its lamp. Where a model lacks an effort, the field is empty. */
-import { useRef } from 'react';
-import { Key } from '../../console/Key.tsx';
+/** The models down, the efforts across: each pair that exists is a drilled hole, and the chosen one has its lamp lit. Where a model lacks an effort there is no hole; a model without efforts has one, in the first column. */
+import { useRef, useState } from 'react';
+import { Dot } from '../../console/Dot.tsx';
 import type { Models, Pair } from '../../../shared/models.ts';
 import { gridOf, takesWords, type Cell, type GridRow } from './pair.ts';
 
@@ -10,6 +10,8 @@ const STEP: Record<string, [number, number]> = { ArrowLeft: [0, -1], ArrowRight:
 
 export function PairGrid({ of, wrong, disabled, onChoose }: Props) {
   const grid = useRef<HTMLDivElement>(null);
+  /** the field under the pointer or the keyboard: its two names light with it */
+  const [near, setNear] = useState<[number, number]>();
   const rows = gridOf(of);
   const go = (e: React.KeyboardEvent) => {
     const step = STEP[e.key];
@@ -24,16 +26,17 @@ export function PairGrid({ of, wrong, disabled, onChoose }: Props) {
     }
   };
   const one = (row: GridRow, r: number, cell: Cell, c: number) => (
-    <Key key={cell.effort} data-at={`${r} ${c}`} data-whole={row.whole ? '' : undefined} on={cell.chosen} busy={cell.waits} lamp="when-down" disabled={disabled || row.small} className="dt-pair" role="radio" aria-pressed={undefined} aria-checked={cell.chosen}
-      aria-label={cell.says} title={row.small ? `${cell.says}\nThe talk is too long for it. Compact it first.` : undefined} onClick={() => onChoose(cell.pair)} />
+    <Dot key={cell.effort} data-at={`${r} ${c}`} data-whole={row.whole ? '' : undefined} chosen={cell.chosen} waits={cell.waits} disabled={disabled || row.small} says={cell.says}
+      title={row.small ? `${cell.says}\nThe talk is too long for it. Compact it first.` : undefined} onClick={() => onChoose(cell.pair)}
+      onPointerEnter={() => setNear([r, row.whole ? -1 : c])} onFocus={() => setNear([r, row.whole ? -1 : c])} onBlur={() => setNear(undefined)} />
   );
   return (
-    <div className="dt-grid" ref={grid} role="radiogroup" aria-label="Model and effort" onKeyDown={go} style={{ '--efforts': of.efforts.length } as React.CSSProperties}>
-      <div className="dt-grid-head" aria-hidden="true">{of.efforts.map((e) => <span key={e.id} className={rows.some((r) => r.cells.some((c) => c?.chosen && c.effort === e.id)) ? 'is-at' : ''}>{e.name}</span>)}</div>
+    <div className="dt-grid" ref={grid} role="radiogroup" aria-label="Model and effort" onKeyDown={go} onPointerLeave={() => setNear(undefined)} style={{ '--efforts': of.efforts.length } as React.CSSProperties}>
+      <div className="dt-grid-head" aria-hidden="true">{of.efforts.map((e, c) => <span key={e.id} className={near?.[1] === c || rows.some((r) => r.cells.some((x) => x?.chosen && x.effort === e.id)) ? 'is-at' : ''}>{e.name}</span>)}</div>
       {rows.map((row, r) => (
-        <div key={row.id} className={`dt-grid-row${row.chosen ? ' is-at' : ''}${row.older && !rows[r - 1]?.older ? ' begins' : ''}${row.whole ? ' is-whole' : ''}`}>
+        <div key={row.id} className={`dt-grid-row${row.chosen || near?.[0] === r ? ' is-at' : ''}`}>
           <b data-tip={row.about ? `${row.name}\n${row.about}` : undefined}>{row.name}</b>
-          {row.whole ? one(row, r, row.whole, 0) : row.cells.map((cell, c) => (cell ? one(row, r, cell, c) : <i key={c} className="dt-pair-none" />))}
+          {row.whole ? one(row, r, row.whole, 0) : row.cells.map((cell, c) => (cell ? one(row, r, cell, c) : <i key={c} />))}
         </div>
       ))}
       <p className={wrong ? 'is-wrong' : ''} role="status">{wrong || takesWords(of)}</p>
