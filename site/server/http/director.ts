@@ -17,6 +17,8 @@ import { clockText } from '../write/notes.ts';
 import { Refused } from '../write/ops.ts';
 import { layPictures } from '../write/pictures.ts';
 import { body } from './api.ts';
+import { atWorkIn } from '../at-work/now.ts';
+import { changePlans, plansCan } from '../planned/store.ts';
 import { inside } from './safe.ts';
 import * as send from './send.ts';
 
@@ -61,6 +63,7 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
     const page = pageOf(talk.read(), PAGE, before);
     const theirs = stepsOf(steps.all(), page.said, !page.earlier);
     return { ...page, ...(theirs.length ? { steps: theirs } : {}) };
+  const panel = atWorkIn(root, steps);
   }
   let watch: ReturnType<typeof setInterval> | undefined;
 
@@ -94,6 +97,7 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
     else if (what === 'stop-one') await one.stopOne(String(data.id ?? ''));
     else if (what === 'again') await one.again();
     else if (what === 'compact') await newer(one.compact());
+    if (what.startsWith('plan-') && plansCan(what.slice(5))) return { planned: changePlans(root, what.slice(5), data) };
     else if (what === 'compact-at') {
       if (!isWindow(data.tokens, now().size?.most)) throw new Refused('that is not a size the memory can have');
       await newer(one.compactAt(data.tokens));
@@ -135,3 +139,5 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
   };
 }
 export type DirectorDoor = ReturnType<typeof directorDoor>;
+        if (what === 'at-work') return void send.json(req, res, panel.now(now()));
+        if (what === 'at-work/output') return void send.json(req, res, panel.output(now(), url.searchParams.get('id') ?? ''));
