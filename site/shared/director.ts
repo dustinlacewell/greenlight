@@ -27,6 +27,21 @@ export interface AtWork { id: string; what: string; maker: boolean }
 export type TroubleKind = 'missing' | 'login' | 'limit' | 'network' | 'busy' | 'program' | 'other';
 export interface Trouble { kind: TroubleKind; words: string }
 
+/** How full the memory of the talk is, in tokens. */
+export interface Size {
+  used: number;
+  /** where it is made shorter by itself; missing where that is switched off */
+  window?: number;
+  /** the limit of the model itself, where it is known */
+  most?: number;
+  model?: string;
+  effort?: string;
+  /** it is being made shorter now, or will be as soon as the work in hand is done */
+  compacting?: boolean;
+}
+/** The window the patron may choose, in whole tokens, up to the limit of the model. */
+export const LEAST_WINDOW = 100_000;
+
 /** How things stand now. None of it is kept. */
 export interface Standing {
   state: 'asleep' | 'resting' | 'working';
@@ -37,6 +52,8 @@ export interface Standing {
   atWork: AtWork[];
   asked: Asked[];
   trouble?: Trouble;
+  /** missing while it is not known: no session runs, or the director's program is of an older version */
+  size?: Size;
 }
 
 /** What the page hears. The first of a line holds all of it; `token` goes with everything the page sends. */
