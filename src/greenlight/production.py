@@ -51,6 +51,12 @@ DEFAULTS = {
 FILMS = ('.mp4', '.webm', '.mov', '.mkv')
 
 
+def clock(environment=os.environ):
+    """The time of now. GREENLIGHT_NOW="2027-03-02T14:05:00" lets it stand still: for site/tools/both.ts alone, which compares two runs."""
+    fixed = environment.get('GREENLIGHT_NOW')
+    return datetime.fromisoformat(fixed) if fixed else datetime.now()
+
+
 def with_defaults(given, defaults=DEFAULTS):
     """Every key has a default; a group is filled up key by key."""
     out = dict(given)
@@ -89,7 +95,7 @@ def craft_folder(environment=os.environ):
 
 
 class Production:
-    def __init__(self, top, config=None, clock=datetime.now, craft=None):
+    def __init__(self, top, config=None, clock=clock, craft=None):
         self.top = Path(top).resolve()
         self.config = Path(config).resolve() if config else self.top / SETTINGS
         self.clock = clock
