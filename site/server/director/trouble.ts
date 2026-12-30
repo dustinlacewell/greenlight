@@ -23,6 +23,12 @@ export function troubleOf(kind: TroubleKind, { until, now = new Date() }: { unti
   return { kind, words: WORDS[kind] };
 }
 
+/** In a few words, for who had it before. */
+export const whyBroke = (kind: TroubleKind, text = ''): string => ({
+  limit: 'the usage limit was reached', login: 'Claude was signed out', network: 'there was no connection to Claude', busy: 'Claude was overloaded',
+  missing: 'Claude Code is not installed', program: 'the director did not start', other: text.slice(0, 120) || 'no reason was given',
+}[kind]);
+
 const LOGIN = ['authentication_failed', 'oauth_org_not_allowed', 'account_on_hold', 'verification_required', 'cloud_credential_error'];
 /** `error`: the name Claude Code gives it, `text`: what it says beside it. */
 export function kindOfError(error: string, text = ''): TroubleKind {

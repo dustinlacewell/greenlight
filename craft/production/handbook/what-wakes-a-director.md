@@ -13,9 +13,10 @@ You work in turns, and between them you do not exist. So see to it, before a tur
 | the patron writes to you | at once | when they write in your window |
 | they judge, give a heart, draw on a picture, bring a file | at once, if `director.hears` is `true` | `greenlight watch`, in the background, started again each time it ends |
 | a maker comes back | at once | at once, if your harness does that; else ask |
+| everybody on a shot sleeps | after two minutes | `greenlight board` says who is asleep |
 | an hour has passed | if `director.hour` names a page | you ask `greenlight clock` yourself, at the next chance after an hour |
 
-`director.hears` and `director.hour` stand in `greenlight.json`. Each hour costs one turn, so ask the patron once before you switch it on. The page for it lies ready: `studio/departments/production/checks/the-hour.md`. With `hears` on, nobody else runs `greenlight watch`: it hands out each thing only once.
+`director.hears` and `director.hour` stand in `greenlight.json`. Each hour costs one turn, so ask the patron once before you switch it on. The page for it lies ready: `studio/departments/production/checks/the-hour.md`. With `hears` on, nobody else runs `greenlight watch`: what it hands out, the site does not.
 
 **When you wake, in this order**
 1. The patron's words. Answer them before you finish what you were doing: they often write because it goes the wrong way. Then [write them down](when-the-patron-speaks.md).

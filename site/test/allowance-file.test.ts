@@ -6,8 +6,9 @@ import { allowance } from '../server/allowance/allowance.ts';
 import { keepAllowance, keptAllowance, type KeptAllowance } from '../server/allowance/file.ts';
 import { keepAsking } from '../server/allowance/watch.ts';
 import { runsOut, runsOutWords, timeOf, tokensLine } from '../server/allowance/words.ts';
-import { isDue, keepTheFive } from '../server/director/five.ts';
-import { hourWords } from '../server/director/hour.ts';
+import { openBox } from '../server/director/inbox/box.ts';
+import { fiveTurn, isDue } from '../server/director/inbox/five.ts';
+import { hourWords } from '../server/director/inbox/hour.ts';
 import { fixture } from './fixture.ts';
 
 const MINUTE = 60_000;
@@ -82,22 +83,22 @@ describe('the words', () => {
 describe('the warning', () => {
   it('is due at 80 % and more, when it will be full before the reset, once for these five hours', () => {
     expect([runsOut(known), runsOut({ ...known, five: { ...five, used: 79 } }), runsOut({ ...known, five: { used: 85, resets: now + 10 * MINUTE } }), runsOut({ at: now, week })]).toEqual([true, false, false, false]);
-    expect([isDue(known, undefined), isDue(known, five.resets + 900), isDue(known, five.resets - 5 * HOUR)]).toEqual([true, false, true]);
+    expect([isDue(known, []), isDue(known, [five.resets + 900]), isDue(known, [five.resets - 5 * HOUR])]).toEqual([true, false, true]);
   });
-  it('is not said again after a new start', async () => {
-    const said: string[] = [];
+  it('is not said again after a new start, nor what was said before the inbox', async () => {
     let clock = now;
+    const waits = (box: ReturnType<typeof openBox>) => box.read().items.length;
+    const look = async () => { const box = openBox(f.root, () => clock); await fiveTurn(f.root, box, clock); return box; };
     keepAllowance(f.root, { ...week, five }, now);
-    const start = () => keepTheFive({ root: f.root, tell: (w) => said.push(w), look: 5, now: () => clock });
-    const end = start();
-    await vi.waitFor(() => expect(said).toHaveLength(1));
-    end();
-    const again = start();
-    await pause(40);
-    expect([said.length, existsSync(join(f.root, 'cache/greenlight/director/five.json'))]).toEqual([1, true]);
+    const box = await look();
+    expect(waits(box)).toBe(1);
+    await box.take();
+    await box.ended();
+    expect(waits(await look())).toBe(0);
     clock += 5 * HOUR;
-    keepAllowance(f.root, { ...week, five: { ...five, resets: five.resets + 5 * HOUR + 700 } }, clock);
-    await vi.waitFor(() => expect(said).toHaveLength(2));
-    again();
+    const next = five.resets + 5 * HOUR;
+    keepAllowance(f.root, { ...week, five: { ...five, resets: next + 700 } }, clock);
+    f.put('cache/greenlight/director/five.json', JSON.stringify({ resets: next }));
+    expect([waits(await look()), Object.keys((await look()).read().done)]).toEqual([0, [`five:${next}`]]);
   });
 });

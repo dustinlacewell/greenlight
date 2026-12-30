@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { AtWorkNow, Output, Planned } from '../../shared/at-work.ts';
 import type { Standing } from '../../shared/director.ts';
 import { pages } from '../../shared/folders.ts';
-import { hourPage, lastHour } from '../director/hour.ts';
+import { hourPage, lastHour } from '../director/inbox/hour.ts';
 import { hostFile, keptIn, type Host } from '../director/keep.ts';
 import type { StepsRead } from '../director/steps-file.ts';
 import { listPlans } from '../planned/store.ts';

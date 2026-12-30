@@ -1,12 +1,12 @@
 /** Planned events: when they are due, that each is handed out once, and what the page may change. */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { When } from '../shared/at-work.ts';
-import type { News, Standing } from '../shared/director.ts';
 import { keepAllowance } from '../server/allowance/file.ts';
-import { dueWords, keepThePlans } from '../server/planned/keep.ts';
-import { altered, ended, nextOf, paused, takeDue, type Plan } from '../server/planned/plans.ts';
-import { changePlans, handOut, hasPlans, listPlans, plansFile, turnEnded } from '../server/planned/store.ts';
+import { openBox } from '../server/director/inbox/box.ts';
+import { dueWords, planTurn } from '../server/director/inbox/plans.ts';
+import { paused, takeDue, type Plan } from '../server/planned/plans.ts';
+import { changePlans, hasPlans, listPlans, plansFile } from '../server/planned/store.ts';
 import { nextAfter, readWhen, whenWords } from '../server/planned/when.ts';
 import { fixture } from './fixture.ts';
 
@@ -76,66 +76,10 @@ describe('what is due', () => {
   });
 });
 
-describe('a turn that broke off', () => {
-  const MINUTE = 60_000;
-  const start = at('2027-03-02T07:00Z');
-  const once: Plan = { id: 'p-1', title: 'Go on', words: 'Go on.', when: { every: 'once', on: '2027-03-02', at: '09:00' }, from: start };
-  const now = start + HOUR;
-  const handed = (plans: Plan[], when: number) => { const taken = takeDue(plans, when); expect(taken.due).toHaveLength(1); return taken; };
-  const limit = (until?: number) => ({ why: 'The limit.', kind: 'limit' as const, until });
-
-  it('at the limit comes again after each reset, once, and never fails', () => {
-    let { plans } = handed([once], now);
-    for (const reset of [now + 3 * HOUR, now + 90 * HOUR]) {
-      plans = ended(plans, reset - HOUR, limit(reset));
-      expect([plans[0].last?.how, nextOf(plans[0])]).toEqual(['again', reset + MINUTE]);
-      expect(takeDue(plans, reset).due).toEqual([]);
-      const taken = handed(plans, reset + MINUTE);
-      expect(dueWords(taken.due[0])).toContain('that turn broke off, so it comes once more');
-      plans = taken.plans;
-      expect(takeDue(plans, reset + HOUR).due).toEqual([]);
-    }
-    expect(ended(plans, now + 91 * HOUR)[0]).toMatchObject({ last: { how: 'done' } });
-    expect(nextOf(ended(plans, now + 91 * HOUR)[0])).toBeUndefined();
-  });
-  it('at the limit waits half an hour where no reset is known, or what is told cannot be', () => {
-    for (const until of [undefined, now - 1, now + 9000 * HOUR]) expect(nextOf(ended(handed([once], now).plans, now, limit(until))[0])).toBe(now + 30 * MINUTE);
-  });
-  it('for another reason comes once after five minutes, then it has failed', () => {
-    const broke = { why: 'No net.', kind: 'network' as const };
-    const first = ended(handed([once], now).plans, now, broke);
-    expect(nextOf(first[0])).toBe(now + 5 * MINUTE);
-    // The limit in between does not give it another try.
-    const second = ended(handed(first, now + 5 * MINUTE).plans, now + 6 * MINUTE, limit(now + HOUR));
-    const last = ended(handed(second, now + 2 * HOUR).plans, now + 2 * HOUR, broke);
-    expect(last[0].last).toMatchObject({ how: 'failed', why: 'No net.' });
-    expect(nextOf(last[0])).toBeUndefined();
-  });
-  it('holds the other times back until then, and the next day has its own try', () => {
-    const hourly: Plan = { ...once, when: { every: 'hour', minute: 0 } };
-    const waits = ended(handed([hourly], now).plans, now, limit(now + 5 * HOUR));
-    expect(takeDue(waits, now + 4 * HOUR).due).toEqual([]);
-    expect(nextOf(handed(waits, now + 5 * HOUR + MINUTE).plans[0])).toBe(now + 6 * HOUR);
-    const broke = { why: 'x' };
-    const failed = ended(handed(ended(handed([hourly], now).plans, now, broke), now + 5 * MINUTE).plans, now + 6 * MINUTE, broke);
-    expect(failed[0].last?.how).toBe('failed');
-    expect(ended(handed(failed, now + HOUR).plans, now + HOUR, broke)[0].last?.how).toBe('again');
-  });
-  it('a new time or a pause over the second try takes it away', () => {
-    const waits = ended(handed([{ ...once, when: daily }], now).plans, now, limit(now + HOUR));
-    expect(nextOf(altered(waits, { id: 'p-1', when: { every: 'hour', minute: 30 } }, now)[0])).toBe(now + 30 * MINUTE);
-    const rests = paused(waits, { id: 'p-1', paused: true }, now);
-    expect(nextOf(rests[0])).toBeUndefined();
-    expect(nextOf(paused(rests, { id: 'p-1', paused: false }, now + MINUTE)[0])).toBe(now + HOUR + MINUTE);
-    expect(nextOf(paused(rests, { id: 'p-1', paused: false }, now + 3 * HOUR)[0])).toBe(now + 24 * HOUR);
-  });
-});
-
 describe('on the disk', () => {
   let f: ReturnType<typeof fixture>;
-  let ends: (() => void)[];
-  beforeEach(() => { f = fixture(); ends = []; });
-  afterEach(() => { for (const end of ends) end(); f.remove(); });
+  beforeEach(() => { f = fixture(); });
+  afterEach(() => f.remove());
   const start = at('2027-03-02T07:00Z');
   const add = async () => (await changePlans(f.root, 'add', { title: 'The night', words: 'Look.', when: daily }, start))!;
 
@@ -157,54 +101,70 @@ describe('on the disk', () => {
     expect(readFileSync(plansFile(f.root), 'utf8')).toBe('{"eve');
     expect(hasPlans(f.root)).toBe(false);
   });
-  it('whoever asks second gets nothing', async () => {
-    await add();
-    expect([(await handOut(f.root, start + HOUR)).length, (await handOut(f.root, start + HOUR)).length]).toEqual([1, 0]);
-    await turnEnded(f.root, start + HOUR);
-    expect(listPlans(f.root)[0].last).toEqual({ at: start + HOUR, how: 'done' });
-  });
+  /** The inbox of one program, with its own clock. */
+  function program() {
+    const p = { now: start + HOUR, box: undefined as unknown as ReturnType<typeof openBox> };
+    p.box = openBox(f.root, () => p.now);
+    return { p, look: () => planTurn(f.root, p.box, p.now), ids: () => p.box.read().items.map((i) => i.id), last: () => listPlans(f.root)[0].last };
+  }
 
+  it('hands each run out once, also after a new start, and says how its turn ended', async () => {
+    const { id } = await add();
+    const { p, look, ids, last } = program();
+    await look();
+    await look();
+    expect([ids(), last()?.how]).toEqual([[`plan:${id}:${start + HOUR}`], 'handed']);
+    expect((await p.box.take())?.words).toContain('<planned title="The night">');
+    await p.box.ended();
+    await look();
+    expect([ids(), last(), p.box.read().done]).toEqual([[], { at: start + HOUR, due: start + HOUR, how: 'done' }, {}]);
+    const again = program();
+    await again.look();
+    expect(again.ids()).toEqual([]);
+  });
+  it('holds the other times back while a run waits for the limit', async () => {
+    const { id } = await add();
+    const { p, look, ids, last } = program();
+    await look();
+    await p.box.take();
+    await p.box.ended({ why: 'the usage limit was reached', kind: 'limit', until: p.now + 30 * HOUR });
+    await look();
+    expect(last()).toMatchObject({ how: 'again', why: 'the usage limit was reached' });
+    p.now += 25 * HOUR;
+    await look();
+    expect(ids()).toEqual([`plan:${id}:${start + HOUR}`]);
+    p.now += 6 * HOUR;
+    await p.box.take();
+    await p.box.ended();
+    await look();
+    // The day that was passed over comes late, once.
+    expect(ids()).toEqual([`plan:${id}:${start + 25 * HOUR}`]);
+  });
   it('takes the reset from the last known numbers where Claude did not name it', async () => {
     await add();
-    const now = start + HOUR;
-    await handOut(f.root, now);
-    keepAllowance(f.root, { used: 100, resets: now + 40 * HOUR, five: { used: 100, resets: now + 2 * HOUR } }, now - 3 * HOUR);
-    await turnEnded(f.root, now, { why: 'The limit.', kind: 'limit' });
-    expect([listPlans(f.root)[0].next, hasPlans(f.root)]).toEqual([now + 40 * HOUR + 60_000, true]);
+    const { p, look } = program();
+    await look();
+    await p.box.take();
+    keepAllowance(f.root, { used: 100, resets: p.now + 40 * HOUR, five: { used: 100, resets: p.now + 2 * HOUR } }, p.now - 3 * HOUR);
+    await p.box.ended({ why: 'the usage limit was reached', kind: 'limit' });
+    expect(p.box.read().items[0].notBefore).toBe(p.now + 40 * HOUR + 60_000);
   });
-  it('two programs hand it out once, also after a new start, and see how the turn ended', async () => {
-    await add();
-    let now = start;
-    let hear = (_: News) => {};
-    const said: string[] = [];
-    const keep = () => ends.push(keepThePlans({ root: f.root, tell: (w) => said.push(w), listen: (h) => { hear = h; return { stop() {} }; }, look: 5, now: () => now }));
-    const stands = (standing: Partial<Standing>) => hear({ standing: { state: 'resting', atWork: [], asked: [], ...standing } });
-    const wait = () => new Promise((r) => setTimeout(r, 60));
-    keep(); keep();
-    await wait();
-    expect(said).toEqual([]);
-    now += HOUR;
-    await vi.waitFor(() => expect(said).toHaveLength(1));
-    keep();
-    await wait();
-    expect(said).toHaveLength(1);
-    // News of a director that rests, before the turn has begun, is not its end.
-    stands({});
-    await wait();
-    expect(listPlans(f.root)[0].last?.how).toBe('handed');
-    stands({ state: 'working' });
-    stands({});
-    stands({ trouble: { kind: 'limit', words: 'The plan is used up.', until: now + 2 * HOUR } });
-    await wait();
-    expect(listPlans(f.root)[0].last).toMatchObject({ how: 'again', why: 'The plan is used up.' });
-    now += 2 * HOUR + 60_000;
-    await vi.waitFor(() => expect(said).toHaveLength(2));
-    await wait();
-    expect(said).toHaveLength(2);
+  it('says that a run failed, and lets a waiting one go when its event is taken away', async () => {
+    const { id } = await add();
+    const { p, look, ids, last } = program();
+    await look();
+    for (let i = 0; i < 3; i++) { await p.box.take(); await p.box.ended({ why: 'it fell' }); p.now += 6 * 60_000; }
+    await look();
+    expect(last()).toMatchObject({ how: 'failed', why: 'it fell' });
+    p.now += 24 * HOUR;
+    await look();
+    expect(ids()).toHaveLength(1);
+    await changePlans(f.root, 'drop', { id }, p.now);
+    await look();
+    expect(ids()).toEqual([]);
   });
   it('nothing is written where nothing is planned', async () => {
-    ends.push(keepThePlans({ root: f.root, tell() {}, listen: () => ({ stop() {} }), look: 5 }));
-    await new Promise((r) => setTimeout(r, 40));
+    await planTurn(f.root, openBox(f.root), start);
     expect(existsSync(plansFile(f.root))).toBe(false);
   });
 });

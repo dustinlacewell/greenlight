@@ -14,7 +14,9 @@ import type { Pair } from '../../shared/models.ts';
 import { clockText } from '../write/notes.ts';
 import { afterCut, firstWords, handed } from './hand.ts';
 import { asking, doing, openSigns, SHORTENS, writing } from './in-words.ts';
-import { QUIET } from './hour.ts';
+import { openBox, type Box } from './inbox/box.ts';
+import type { Broke } from './inbox/inbox.ts';
+import { QUIET } from './inbox/words.ts';
 import { cutOff, type Keeper, type Kept, type Talk } from './keep.ts';
 import { masked } from './mask.ts';
 import type { Crew, CrewParts } from '../news/crew.ts';
@@ -28,7 +30,7 @@ import { addStep } from './steps-file.ts';
 import { stepper } from './steps.ts';
 import { unanswered } from './talk.ts';
 import { arrivedWords, stayedWords, winding, type Laid } from './winding.ts';
-import { isLostSession, kindOfError, troubleOf } from './trouble.ts';
+import { isLostSession, kindOfError, troubleOf, whyBroke } from './trouble.ts';
 
 export interface Parts {
   root: string;
@@ -42,6 +44,8 @@ export interface Parts {
   instructions(): string;
   moment?: MomentOf;
   now?: () => Date;
+  /** what wakes it, beside their words (inbox/) */
+  box?: Box;
   /** the makers' news and their sleep; without it, nothing is handed to them and none is held */
   crew?(on: Required<Pick<CrewParts, 'may' | 'changed'>>): Crew;
   /** how an account is asked, how the talk is taken along to it, and how long makers get; tests have their own */
@@ -55,7 +59,7 @@ type Asks = Extract<Heard, { is: 'asks' }>;
 const STOP_WAITS = 5000;
 const newId = () => `m-${randomBytes(6).toString('hex')}`;
 
-export function director({ root, runner, talk, kept, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date(), moves = {}, crew: crewOn }: Parts) {
+export function director({ root, runner, talk, kept, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date(), box = openBox(root, () => now().getTime()), moves = {}, crew: crewOn }: Parts) {
   const pages = new Set<(news: News) => void>();
   const open = new Map<string, Asks & { asked: Asked }>();
   let standing: Standing = { state: 'asleep', atWork: [], asked: [] };
@@ -74,6 +78,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   let moved = '';
   /** they chose another size for its memory than this session was started with */
   let otherWindow = false;
+  /** what of the inbox was sent in the middle of a turn, and is not taken up yet */
+  const unheard = new Set<string>();
   // Where a step cannot be let go of, their words wait for its end, as they always did.
   const reaching = reach(() => { session?.letGo().catch(() => reaching.heard()); });
 
@@ -130,6 +136,27 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     const kind = kindOfError(error, text);
     if (kind === 'other') console.error(`${clockText(now())} a turn ended with an error: ${error || 'no name'}: ${masked(text).slice(0, 400) || 'no words'}`);
     inTrouble(kind, { until });
+  }
+
+  /** A turn is over, or the session: what it had of the inbox is done, or waits again. */
+  function turnHad(broke?: Broke): void {
+    const but = broke ? [] : [...unheard];
+    unheard.clear();
+    box.ended(broke, but).then((failed) => {
+      for (const { id, why } of failed) write({ who: 'site', words: `Three turns broke off over one thing, so it is not handed over again (${id}): ${why}` });
+    }).catch((e: Error) => console.error('the inbox:', e.message));
+  }
+  function brokeBy({ error, text, until }: Extract<Heard, { is: 'trouble' }>): Broke {
+    if (isLostSession(text)) return { why: 'the old session was lost', lost: true };
+    const kind = kindOfError(error, text);
+    return { why: whyBroke(kind, masked(text)), kind, until };
+  }
+  /** What the inbox holds is done only when the turn that had it has ended well. */
+  function hearMail(h: Heard): void {
+    if (h.is === 'thinks' && h.anew) unheard.clear();
+    else if (h.is === 'rests') turnHad();
+    else if (h.is === 'trouble') turnHad(brokeBy(h));
+    else if (h.is === 'ended') turnHad({ why: 'the director\u2019s session ended' });
   }
 
   const asked = () => [...open.values()].map((a) => a.asked);
@@ -193,7 +220,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   const wind = winding({
     uses: () => readInUse(root).id, standing: () => ({ ...standing, atWork: inWork() }), inHand: () => inHand > 0 || !!starting, now: () => now().getTime(), ...moves,
     async hinders(id) { return (await (moves.ask ?? ((folder) => askAccount(root, folder)))(wanted.get(id)?.folder)).state === 'signed-out' ? 'this account is not signed in' : undefined; },
-    tell: (words) => inLine(() => handOver(undefined, words)), stopOne: async (id) => { await session?.stopOne(id); },
+    tell: (words) => { moved = [moved, words].filter(Boolean).join('\n\n'); inLine(() => handOver(null)); }, stopOne: async (id) => { await session?.stopOne(id); },
     show: (news) => stand({ account: news }),
     move: (id, makers) => new Promise((done) => inLine(async () => done(await moveTo(wanted.get(id) ?? { id }, makers).catch((e: Error) => masked(e.message))))),
   });
@@ -229,6 +256,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     }
     stand({ state: 'resting', trouble: undefined });
     size.look();
+    // What waited for the plan of the old account need not wait any longer.
+    await box.hurry();
     proving = { from, makers };
     moved = arrivedWords(makers);
     if (makers.length) await handOver();
@@ -241,6 +270,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     moved = '';
     if (readInUse(root).id !== from.id || (ran && !session)) { session?.end(); session = undefined; writeInUse(root, from); if (ran) await running(); }
     stand({ state: session ? 'resting' : 'asleep', trouble: session ? undefined : standing.trouble });
+    await box.hurry();
     if (!makers.length && !(ran && unanswered(talk.read()).length)) return;
     moved = stayedWords(makers, why);
     await handOver();
@@ -261,6 +291,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     return true;
   }
   function hear(h: Heard): void {
+    hearMail(h);
     if (!proves(h)) return;
     if (h.is === 'rests' || h.is === 'trouble' || h.is === 'ended') turnEnds?.();
     if ((h.is === 'thinks' && h.anew) || h.is === 'rests' || h.is === 'trouble') reaching.heard();
@@ -316,20 +347,27 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     if (session) return Promise.resolve(session);
     return starting ??= start().finally(() => { starting = undefined; });
   }
-  /** Hands over all that has no answer yet, or only `one` where a session runs already. */
-  async function handOver(one?: Said, aside = ''): Promise<void> {
+  /**
+   * Hands over what the inbox holds that is due, and with it their words that have no answer yet. Where a session runs
+   * already: only `one` of theirs, or none (`null`).
+   */
+  async function handOver(one?: Said | null): Promise<void> {
     const ran = !!session;
     const atIt = ran && standing.state === 'working';
     stand({ state: 'working', trouble: undefined });
     const here = await running();
-    if (!here) return;
+    if (!here) return box.hold();
     // A film that cannot be read keeps no words back.
-    const theirs = await Promise.all((!ran || !(one || aside) ? unanswered(talk.read()) : one ? [one] : []).map(async (s) => handed(s, s.on && await moment(s.on).catch(() => undefined), atIt)));
+    const theirs = await Promise.all((!ran || one === undefined ? unanswered(talk.read()) : one ? [one] : []).map(async (s) => handed(s, s.on && await moment(s.on).catch(() => undefined), atIt)));
     if (session !== here) return;
-    const words = [before, moved, aside, ...theirs].filter(Boolean).join('\n\n');
+    // Nor does an inbox that cannot be read.
+    const mail = await box.take().catch((e: Error) => { console.error('the inbox:', e.message); return undefined; });
+    if (session !== here) return;
+    const words = [before, moved, mail?.words, ...theirs].filter(Boolean).join('\n\n');
     before = moved = '';
-    if (!words) return stand({ state: 'resting' });
+    if (!words) return atIt ? undefined : stand({ state: 'resting' });
     keep({ busy: true, makers: inWork().filter((t) => t.maker).map((t) => t.what) });
+    if (atIt) for (const id of mail?.ids ?? []) unheard.add(id);
     here.send(words);
     if (atIt && one) reaching.sent();
   }
@@ -341,7 +379,15 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     line = line.then(job).catch((e) => { console.error('the director:', (e as Error).message); stand({ state: session ? 'resting' : 'asleep' }); inTrouble('other'); }).finally(() => { inHand--; });
   };
 
+  /** Hands over what the inbox holds that is due. */
+  function look(): void {
+    if (box.has()) inLine(async () => { if (box.has()) await handOver(null); });
+  }
+
   return {
+    look,
+    /** A line of the site in the talk; it wakes nobody. */
+    note(words: string): void { write({ who: 'site', words }); },
     /** Writes it down, then hands it on. The same `id` sent again changes nothing. */
     say(words: string, more: SayMore): Said {
       const known = talk.read().find((s) => s.id === more.id);
@@ -398,11 +444,15 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
       crew?.release(id);
       await session?.stopOne(id);
     },
-    /** What the site itself has to tell the director. It wakes it, and does not stand in the talk. */
-    wakeWith(words: string): void { inLine(() => handOver(undefined, words)); },
-    again(): void { inLine(() => handOver()); },
-    /** With the start of its program: work that was cut off goes on; else nothing is started before they write. */
-    wake(): void { if (cutOff(kept.read(), talk.read())) inLine(() => handOver()); },
+    again(): void {
+      box.hurry().catch((e: Error) => console.error('the inbox:', e.message));
+      inLine(() => handOver());
+    },
+    /** With the start of its program: work that was cut off goes on, and what waits is handed over; else nothing is started before they write. */
+    wake(): void {
+      if (cutOff(kept.read(), talk.read())) inLine(() => handOver());
+      else look();
+    },
     /** Nothing is lost if its program ends now: no turn, no maker, no program it left running, no question, no words on the way. */
     idle: (): boolean => !wind.going() && !inHand && !starting && !open.size && standing.state !== 'working' && !inWork().length,
     end(): void {

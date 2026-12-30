@@ -4,8 +4,8 @@ import { createHash } from 'node:crypto';
 import { closeSync, globSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { Way } from './far.ts';
-import { hears } from './hears.ts';
-import { hourPage } from './hour.ts';
+import { readInbox } from './inbox/file.ts';
+import { wakeSettings } from './inbox/settings.ts';
 import { cutOff, hostLog, keptIn, talkIn } from './keep.ts';
 import { hasPlans } from '../planned/store.ts';
 import { lineOfProduction } from './link.ts';
@@ -41,6 +41,15 @@ function startHost(root: string, version: string): void {
   closeSync(out);
 }
 
+/** Something lies in the inbox that was not handed over to its end. */
+function mail(root: string): boolean {
+  try { return readInbox(root).items.length > 0; } catch { return false; }
+}
+/** The settings ask for the hour, or for what is done on the pages. */
+function asked(root: string): boolean {
+  try { const { hears, hour } = wakeSettings(root); return hears || !!hour; } catch { return false; }
+}
+
 /** `leads`: this site starts the program and puts a newer one in its place. Only one of the sites of a production may, or they would exchange it for ever. */
 export function wayTo(root: string, leads = () => true): Way {
   const version = versionOf(settingsOf(root));
@@ -49,6 +58,6 @@ export function wayTo(root: string, leads = () => true): Way {
     version: () => (leads() ? version : undefined),
     start: () => { if (leads()) startHost(root, version); },
     // Whoever is to be woken by the hour, by a planned event or by the pages must be there to be woken.
-    owed: () => leads() && (!!hourPage(root) || hasPlans(root) || hears(root) || cutOff(keptIn(root).read(), talkIn(root).read())),
+    owed: () => leads() && (asked(root) || hasPlans(root) || mail(root) || cutOff(keptIn(root).read(), talkIn(root).read())),
   };
 }

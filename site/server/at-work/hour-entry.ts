@@ -1,4 +1,4 @@
-/** The hour check of the settings, shown among the planned events. It is kept by director/hour.ts. Pure. */
+/** The hour check of the settings, shown among the planned events. It is kept by director/inbox/hour.ts. Pure. */
 import type { Planned } from '../../shared/at-work.ts';
 
 const HOUR = 3600_000;

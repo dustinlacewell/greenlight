@@ -3,7 +3,9 @@ import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { director } from '../server/director/director.ts';
-import { hourIs, hourPage, hourWords, keepTheHour, QUIET } from '../server/director/hour.ts';
+import { openBox } from '../server/director/inbox/box.ts';
+import { hourIs, hourPage, hourTurn, hourWords } from '../server/director/inbox/hour.ts';
+import { QUIET } from '../server/director/inbox/words.ts';
 import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
 import type { Heard } from '../server/director/runner.ts';
 import { wayTo } from '../server/director/start.ts';
@@ -36,38 +38,42 @@ it('the page is read from the settings as they stand now, and never one outside'
 });
 
 describe('the clock', () => {
-  const said: string[] = [];
   let now = 1_000_000;
-  const keep = () => { const end = keepTheHour({ root: f.root, tell: (w) => said.push(w), every: 1000, look: 5, now: () => now }); ends.push(end); return end; };
-  const wait = () => new Promise((r) => setTimeout(r, 60));
-  beforeEach(() => { said.length = 0; now = 1_000_000; });
+  let box: ReturnType<typeof openBox>;
+  const look = () => hourTurn(f.root, box, now, 1000);
+  const hours = () => box.read().items.map((i) => i.words);
+  const told = async () => { await box.take(); await box.ended(); };
+  beforeEach(() => { now = 1_000_000; box = openBox(f.root, () => now); });
 
   it('hands the page over each hour, goes on counting after a new start, and takes many missed hours for one', async () => {
     settings('hour.md');
     writeFileSync(join(f.root, 'hour.md'), 'Look after the card.');
-    const end = keep();
-    await wait();
-    expect(said).toEqual([]);
+    await look();
     now += 600;
-    end();
-    keep();
-    await wait();
-    expect(said).toEqual([]);
+    await look();
+    expect(hours()).toEqual([]);
     now += 500;
-    await soon(() => expect(said).toHaveLength(1));
-    expect(said[0]).toContain('Look after the card.');
+    box = openBox(f.root, () => now);
+    await look();
+    expect(hours()).toEqual([expect.stringContaining('Look after the card.')]);
+    // Another hour passes while this one waits: still one.
     now += 9000;
-    await wait();
-    expect(said).toHaveLength(2);
+    await look();
+    expect(hours()).toHaveLength(1);
+    await told();
+    await look();
+    expect(hours()).toEqual([]);
+    now += 1100;
+    await look();
+    expect([hours().length, Object.keys(box.read().done)]).toEqual([1, []]);
   });
   it('stops with the setting, while it runs', async () => {
     settings('hour.md');
-    keep();
-    await wait();
+    await look();
     settings('');
     now += 5000;
-    await wait();
-    expect(said).toEqual([]);
+    await look();
+    expect(hours()).toEqual([]);
   });
 });
 
@@ -75,14 +81,16 @@ describe('the director at the hour', () => {
   function open() {
     const [sent, starts]: [string[], number[]] = [[], []];
     let hear!: (h: Heard) => void;
-    const one = director({ root: f.root, talk: talkIn(f.root), kept: keptIn(f.root), model: '', file: talkFile(), instructions: () => '',
+    const box = openBox(f.root);
+    const one = director({ root: f.root, box, talk: talkIn(f.root), kept: keptIn(f.root), model: '', file: talkFile(), instructions: () => '',
       runner: async (_, h) => { hear = h; starts.push(1); return { send: (w) => { sent.push(w); }, async stop() {}, async stopOne() {}, async use() {}, async letGo() {}, async size() { return undefined; }, compact() {}, end() {} }; } });
     ends.push(one.end);
-    return { one, sent, starts, hear: (h: Heard) => hear(h) };
+    const hourPasses = async () => { await box.apply({ is: 'came', wakes: [{ id: 'hour:1', from: 'hour', words: 'An hour has passed.', at: 1 }] }); one.look(); };
+    return { one, sent, starts, hourPasses, hear: (h: Heard) => hear(h) };
   }
   it('is woken from its sleep, and nothing of it stands in the talk unless it has something to say', async () => {
-    const { one, sent, hear } = open();
-    one.wakeWith('An hour has passed.');
+    const { one, sent, hear, hourPasses } = open();
+    await hourPasses();
     expect(one.idle()).toBe(false);
     await soon(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toContain('An hour has passed.');
@@ -93,10 +101,10 @@ describe('the director at the hour', () => {
     expect([one.read().map((s) => s.words), one.idle()]).toEqual([['The drive is full.'], true]);
   });
   it('hears it beside its work, and the words it has already are not handed over twice', async () => {
-    const { one, sent, starts } = open();
+    const { one, sent, starts, hourPasses } = open();
     one.say('Paint', { id: 'm-000000000001' });
     await soon(() => expect(sent).toHaveLength(1));
-    one.wakeWith('An hour has passed.');
+    await hourPasses();
     await soon(() => expect(sent).toHaveLength(2));
     expect([sent[1], starts.length]).toEqual(['An hour has passed.', 1]);
   });
