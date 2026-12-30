@@ -37,5 +37,5 @@ describe.skipIf(spawnSync('ffmpeg', ['-version']).status !== 0)('where no produc
     expect((await call('films', 'join', join(folder, '%04d.jpg'), '-', made)).out).toContain('There is no sound in it.');
     expect(existsSync(made)).toBe(true);
     expect((await call('films', 'strips', film, join(folder, 'strips'))).out).toMatch(/^ {3}0\.00 to {4}1\.00 s {2}/);
-  });
+  }, 30_000);   // four real runs of ffmpeg, on a computer that may be busy
 });
