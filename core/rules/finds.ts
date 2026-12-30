@@ -21,7 +21,8 @@ export const STANDING: readonly Group[] = ['stands', 'rules', 'faults', 'craft']
 
 /** A passage as the index knows it. */
 export interface Spot { page: number; line: number; heading: string; fault: boolean }
-export interface Find { page: number; line: number; group: Group }
+/** `score`: how well it answers, beside the other finds of the same need. */
+export interface Find { page: number; line: number; group: Group; score: number }
 type Scores = ReadonlyMap<number, number>;
 
 /** A fault told in the craft or on a card is a fault first. */
@@ -48,8 +49,8 @@ export function rank({ spots, kinds, passages, pages, heads, lifted }: Asked): F
   const top = raw.reduce((most, r) => Math.max(most, r.score), 0);
   return raw.map(({ n, spot, score }) => {
     const group = groupOf(kinds.get(spot.page)!, spot.fault);
-    return { n, score: (score + top * (lifted.get(spot.page) ?? 0)) * (LESS[group] ?? 1), find: { page: spot.page, line: spot.line, group } };
-  }).sort((a, b) => b.score - a.score || a.n - b.n).map((r) => r.find);
+    return { n, find: { page: spot.page, line: spot.line, group, score: (score + top * (lifted.get(spot.page) ?? 0)) * (LESS[group] ?? 1) } };
+  }).sort((a, b) => b.find.score - a.find.score || a.n - b.n).map((r) => r.find);
 }
 
 /** The best passage of each of the best pages. `without`: pages told already. */
