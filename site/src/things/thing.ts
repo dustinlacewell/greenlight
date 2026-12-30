@@ -39,11 +39,11 @@ function read(value: string): Thing | undefined {
 /** Paths stay readable in the address: only what would break it is written in signs. */
 const quiet = (value: string) => encodeURIComponent(value).replaceAll('%2F', '/').replaceAll('%3A', ':').replaceAll('%40', '@');
 
-/** The page alone, without what is opened over it. */
+/** The page alone, without what is opened over it, the settings window (settings/address.ts) too. */
 export function pageOf(url: string): string {
   const cut = url.indexOf('?');
   if (cut < 0) return url;
-  const rest = url.slice(cut + 1).split('&').filter((part) => part && !/^(open|called)=/.test(part));
+  const rest = url.slice(cut + 1).split('&').filter((part) => part && !/^(open|called|settings)=/.test(part));
   return rest.length ? `${url.slice(0, cut)}?${rest.join('&')}` : url.slice(0, cut);
 }
 

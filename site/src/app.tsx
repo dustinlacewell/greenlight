@@ -46,6 +46,7 @@ import { NotThere } from './film/NotThere.tsx';
 import { Compare } from './shot/Compare.tsx';
 import { shotKeysTold } from './shot/page/keys.ts';
 import { ShotPage } from './shot/page/ShotPage.tsx';
+import { Settings } from './settings/Settings.tsx';
 import { Table } from './ui/table/Table.tsx';
 import { usePhone } from './ui/useNarrow.ts';
 const DirectorPage = KEYS_ON_TRIAL ? TalkPage : OldPage;
@@ -55,7 +56,7 @@ function Site({ film, lost }: { film: State; lost: boolean }) {
   const index = useMemo(() => indexOf(film), [film]);
   const steering = useSteering();
   const here = { film, index, steering };
-  return <HereProvider value={here}><Table /><Page {...here} lost={lost} /><Opened /><HeartKey /></HereProvider>;
+  return <HereProvider value={here}><Table /><Page {...here} lost={lost} /><Opened /><Settings /><HeartKey /></HereProvider>;
 }
 
 function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
