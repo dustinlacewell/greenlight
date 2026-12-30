@@ -44,7 +44,7 @@ export function AnswerBox({ thread, to, onClose }: { thread: Thread; to: Said; o
       steering.say(`Your reply to ${nameOfWho(to.who) === 'You' ? 'yourself' : nameOfWho(to.who).replace(/^The/, 'the')} is written.`);
       onClose();
     } catch (e) {
-      steering.say(`${(e as Error).message}. Your words are still here.`);
+      steering.fail(`${(e as Error).message}. Your words are still here.`);
     }
     setBusy(false);
   };

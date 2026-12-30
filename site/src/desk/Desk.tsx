@@ -14,7 +14,6 @@ import { HistoryPage } from '../history/HistoryPage.tsx';
 import { LovedPage } from '../heart/LovedPage.tsx';
 import { HomePage } from '../home/HomePage.tsx';
 import { WorkPage } from '../now/WorkPage.tsx';
-import { Toast } from '../shell/Toast.tsx';
 import { Rail } from './Rail.tsx';
 import { production } from '../production.ts';
 import { keysTold } from '../editor/keys.ts';
@@ -25,7 +24,7 @@ import { JudgePage } from './judge/JudgePage.tsx';
 import { judgeKeysTold } from './judge/keys.ts';
 import { placeOf, type Place } from './places.ts';
 
-interface Props { film: State; index: Index; route: Route; seen: Seenness; steering: Steering; lost: boolean }
+interface Props { film: State; index: Index; route: Route; seen: Seenness; steering: Steering }
 
 /** The page of each place in the table (places.ts), and what stands behind a place on a page of its own. */
 const PAGES: Record<Place, (p: ViewProps) => ReactNode> = {
@@ -33,7 +32,7 @@ const PAGES: Record<Place, (p: ViewProps) => ReactNode> = {
 };
 const BEHIND: Partial<Record<Route['view'], (p: ViewProps) => ReactNode>> = { work: WorkPage, days: HistoryPage, day: HistoryPage, notifications: NoticesPage };
 
-export function Desk({ film, index, route, seen, steering, lost }: Props) {
+export function Desk({ film, index, route, seen, steering }: Props) {
   const place = placeOf(route);
   const [help, setHelp] = useState(false);
   const closeHelp = useCallback(() => setHelp(false), []);
@@ -50,12 +49,11 @@ export function Desk({ film, index, route, seen, steering, lost }: Props) {
   const keys = atFilm ? keysTold : atShot ? shotKeysTold : place === 'judge' ? judgeKeysTold : undefined;
   return (
     <div className={`desk${route.view === 'home' ? ' at-home' : atFilm ? ' at-film' : atShot || place === 'judge' ? ' at-shot' : ''}`}>
-      <Rail film={film} place={route.view === 'notifications' ? undefined : place} lost={lost} onHelp={() => setHelp(true)} />
+      <Rail film={film} place={route.view === 'notifications' ? undefined : place} onHelp={() => setHelp(true)} />
       <main className="desk-page">
         <Page film={film} index={index} route={route} seen={seen} steering={steering} />
       </main>
       {help && <Help onClose={closeHelp} keys={keys?.(production.readonly)} />}
-      <Toast steering={steering} />
     </div>
   );
 }

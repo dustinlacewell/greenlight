@@ -62,7 +62,7 @@ export function NoteField({ thing, file, files, playback, mark, within, onUnmark
       onUnmark?.();
       steering.say('Written. The director will read it.');
     } catch (e) {
-      steering.say((e as Error).message);
+      steering.fail((e as Error).message);
     }
     setBusy(false);
   };

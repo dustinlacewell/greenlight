@@ -2,15 +2,12 @@
 import { useSyncExternalStore } from 'react';
 import type { Heart } from '../../shared/types.ts';
 import { post } from '../api.ts';
+import { toasts } from '../toast/toasts.ts';
 import { heartOf } from './hearts.ts';
 import { settledBy, type Tap } from './pending.ts';
 
-const NOT_SAVED = 'Your heart was not saved. Please try again.';
-
 let hearts: Heart[] = [];
 let taps = new Map<string, Tap>();
-let said = '';
-let hushing: ReturnType<typeof setTimeout> | undefined;
 const sending = new Set<string>();
 const listeners = new Set<() => void>();
 const tell = () => { for (const f of listeners) f(); };
@@ -26,13 +23,6 @@ export function feed(next: Heart[] = []): void {
   tell();
 }
 
-export function say(words: string): void {
-  clearTimeout(hushing);
-  said = words;
-  if (words) hushing = setTimeout(() => say(''), 6000);
-  tell();
-}
-
 /** One request at a time for a piece; a tap made meanwhile is sent after it. */
 async function send(path: string): Promise<void> {
   if (sending.has(path)) return;
@@ -42,7 +32,7 @@ async function send(path: string): Promise<void> {
     const saved = await post('heart', { file: path, on: sent.on }).then(() => true, () => false);
     if (taps.get(path) !== sent) continue;
     if (saved) taps.set(path, { on: sent.on, taken: Date.now() });
-    else { taps.delete(path); say(NOT_SAVED); }
+    else { taps.delete(path); toasts.tell('heart', { words: 'Heart not saved', kind: 'wrong', act: { name: 'Retry', do: () => { if (isOn(path) !== sent.on) press(path); } } }); }
   }
   sending.delete(path);
   tell();
@@ -56,4 +46,3 @@ export function press(path: string): void {
 }
 
 export const useHeart = (path = ''): boolean => useSyncExternalStore(listen, () => isOn(path), () => isOn(path));
-export const useUnsaved = (): string => useSyncExternalStore(listen, () => said, () => said);

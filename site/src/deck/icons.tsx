@@ -3,7 +3,7 @@ import {
   Activity, Aperture, ArrowDown, Bell, Box, CalendarDays, Camera, Check, ChevronDown, ChevronLast, ChevronLeft, ChevronRight,
   Clapperboard, Clock, Copy, Ellipsis, Expand, Eye, FileText, Film, Flame, FlaskConical, Focus, Folder, GalleryHorizontal, GalleryVerticalEnd,
   Globe, Heart, House, Image, Landmark, List, ListTree, LogIn, Maximize, Maximize2, MessageSquare, Package, Pause, Pencil, Play, Plus, Reply,
-  Scale, Search, Send, Settings, Square, Sun, Terminal, ThumbsUp, Trash2, User, Users, Volume2, VolumeX, Waves, Wind, Wrench, X,
+  Scale, Search, Send, Settings, Square, Sun, Terminal, ThumbsUp, Trash2, TriangleAlert, User, Users, Volume2, VolumeX, Waves, Wind, Wrench, X,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -14,7 +14,7 @@ const ICON = {
   folder: Folder, pen: Pencil, shotOn: Clapperboard, picture: Image, bell: Bell, sound: Volume2, soundOff: VolumeX, command: Terminal, tool: Wrench,
   page: FileText, seek: Search, web: Globe, camera: Camera, arch: Landmark, aim: Focus, scales: Scale, sun: Sun, cube: Box, flow: Wind,
   ball: Aperture, flask: FlaskConical, gear: Settings, person: User, more: Ellipsis, clock: Clock, large: Maximize2, made: Package,
-  stop: Square, work: Activity, pick: ChevronDown, back: ChevronLeft, plus: Plus, copy: Copy, enter: LogIn, trash: Trash2,
+  stop: Square, work: Activity, pick: ChevronDown, back: ChevronLeft, plus: Plus, copy: Copy, enter: LogIn, trash: Trash2, alert: TriangleAlert,
 } satisfies Record<string, LucideIcon>;
 export type IconName = keyof typeof ICON;
 

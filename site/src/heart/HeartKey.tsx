@@ -1,6 +1,5 @@
-/** The key H for the piece that is open or being judged, and the one sentence when a heart could not be saved. */
+/** The key H for the piece that is open or being judged. */
 import { useEffect } from 'react';
-import { say, useUnsaved } from './store.ts';
 
 /** Of several options the chosen one's; in what is opened, not the page under it. */
 function mainHeart(): HTMLElement | null {
@@ -18,6 +17,5 @@ export function HeartKey() {
     window.addEventListener('keydown', on, true);
     return () => window.removeEventListener('keydown', on, true);
   }, []);
-  const unsaved = useUnsaved();
-  return unsaved ? <div className="toast heart-unsaved" role="status" onClick={() => say('')}>{unsaved}</div> : null;
+  return null;
 }

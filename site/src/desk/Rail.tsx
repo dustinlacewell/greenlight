@@ -1,6 +1,6 @@
 /**
  * The side menu, flat: the place they are at is lighter. Its regions, from the top: the name of the site;
- * the places, each with what waits there; at the foot what went wrong, the week and the five hours of the plan (the page of the director shows them itself), the bell
+ * the places, each with what waits there; at the foot what is unread, the week and the five hours of the plan (the page of the director shows them itself), the bell
  * and "?".
  */
 import type { State } from '../../shared/types.ts';
@@ -18,12 +18,12 @@ import { PLACES, type Place } from './places.ts';
 import { useCounts } from './useCounts.ts';
 import '../styles/rail.css';
 
-interface Props { film: State; place?: Place; lost: boolean; onHelp: () => void }
+interface Props { film: State; place?: Place; onHelp: () => void }
 
 /** Pressed on Home itself, Home goes to its top. */
 const toTop = () => document.querySelector('.home')?.scrollTo({ top: 0 });
 
-export function Rail({ film, place, lost, onHelp }: Props) {
+export function Rail({ film, place, onHelp }: Props) {
   const counts = useCounts();
   return (
     <header className="place-rail">
@@ -35,7 +35,6 @@ export function Rail({ film, place, lost, onHelp }: Props) {
         ))}
       </nav>
       <footer>
-        {lost && <p className="hot">No line. Trying again.</p>}
         {film.unread.length > 0 && <p title={film.unread.join('\n')}>{unreadWords(film.unread)}</p>}
         {place !== 'director' && <PaceLamps />}
         <div className="rail-acts"><GearKey /><Bell keys /><Act title="What is where (?)" aria-label="What is where" onClick={onHelp}>?</Act></div>

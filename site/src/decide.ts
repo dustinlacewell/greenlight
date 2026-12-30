@@ -23,7 +23,7 @@ export async function decide({ shot, op, line, file, pictures, done }: Decision,
   try {
     if (op) back = await post<OpResult>('op', op);
   } catch (e) {
-    steering.say(`Nothing is written down: ${(e as Error).message}`);
+    steering.fail(`Nothing is written down: ${(e as Error).message}`);
     return false;
   }
   const revert = async () => { if (back) await post('op', back.inverse); };
@@ -31,10 +31,10 @@ export async function decide({ shot, op, line, file, pictures, done }: Decision,
     await note(line, pictures);
   } catch (e) {
     if (back) steering.remember(revert);
-    steering.say(`${back ? 'The rest is saved. ' : ''}Your note is NOT written down: ${(e as Error).message}`);
+    steering.fail(`${back ? 'The rest is saved. ' : ''}Your note is NOT written down: ${(e as Error).message}`);
     return false;
   }
   steering.remember(async () => { await revert(); await note(tookBackLine(line)); });
-  steering.say(done);
+  steering.saved(done);
   return true;
 }

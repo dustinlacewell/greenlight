@@ -11,7 +11,7 @@ const WIDE = 236;
 
 /** Where the file lies on the disk of the house; only who sits there can open it. */
 export const folderRow = (file: string | undefined, steering: Steering): Row[] => (file && atHome(location.hostname)
-  ? [{ text: 'Show the file in its folder', do: () => { post('folder', { file }).catch(() => steering.say('It could not be shown.')); } }] : []);
+  ? [{ text: 'Show the file in its folder', do: () => { post('folder', { file }).catch(() => steering.fail('Could not open the folder')); } }] : []);
 
 export function Dots({ rows }: { rows: Rows }) {
   const button = useRef<HTMLButtonElement>(null);

@@ -4,7 +4,6 @@
  */
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { State } from '../../shared/types.ts';
-import { Said } from '../cut/Said.tsx';
 import { wholeScreen } from '../screen/Glass.tsx';
 import { Menu } from '../screen/Menu.tsx';
 import { Bar } from './Bar.tsx';
@@ -47,7 +46,6 @@ export function FilmEditor({ film, scene }: { film: State; scene?: string }) {
         </div>
       </div>
       <Asked />
-      <Said />
     </div>
   );
 }

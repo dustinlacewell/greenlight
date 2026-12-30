@@ -1,0 +1,15 @@
+/* The toasts (Toasts.tsx): slabs at the top of the page, over everything. The box itself takes no press. */
+.toasts { position: fixed; inset: calc(env(safe-area-inset-top) + 14px) 0 auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--text); overflow: visible; pointer-events: none; }
+.toast-pile { display: grid; justify-items: center; gap: 8px; width: fit-content; max-width: min(520px, calc(100vw - 24px)); margin: 0 auto; pointer-events: none; }
+.toast-one { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto auto; align-items: center; column-gap: 10px; box-sizing: border-box; min-height: 40px; max-width: 100%; padding: 5px 6px 5px 13px; border-radius: var(--r-in); background: var(--grain), var(--high); box-shadow: var(--lay); font-size: 14px; line-height: 19px; pointer-events: auto; transition: opacity .18s, translate .18s cubic-bezier(.2, .8, .3, 1); }
+.toast-one > svg { color: var(--dim); }
+.toast-one.is-wrong > svg { color: var(--needs); }
+.toast-one p { margin: 0; padding: 4px 4px 4px 0; overflow-wrap: anywhere; }
+.toast-one .act:last-child { grid-column: 4; }
+.toast-one.is-going { opacity: 0; translate: 0 -8px; pointer-events: none; }
+@starting-style { .toast-one { opacity: 0; translate: 0 -8px; } }
+@media (prefers-reduced-motion: reduce) { .toast-one { transition: opacity .18s; } .toast-one.is-going { translate: none; } }
+@media (max-width: 799px) {
+  .toasts { inset-block-start: calc(env(safe-area-inset-top) + 58px); }
+  .toast-one { min-height: 48px; }
+}

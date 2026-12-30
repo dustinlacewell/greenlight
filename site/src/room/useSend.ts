@@ -68,7 +68,7 @@ export function useSend({ film, index, box, subject, stage, steering, onSent }: 
       pics.sent(pictures);
       steering.say(second === undefined ? 'Sent.' : `Sent, at ${length(Math.floor(second))}.`);
     } catch (e) {
-      steering.say(`${(e as Error).message}. Your words are still here.`);
+      steering.fail(`${(e as Error).message}. Your words are still here.`);
       return false;
     }
   };

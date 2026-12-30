@@ -24,7 +24,7 @@ function send(): void {
   keeping = K.sent(keeping!);
   post<{ stamp: string }>('cut', cut).then(({ stamp }) => set(K.saved(keeping!, stamp)), (e: Error) => {
     const away = e instanceof TypeError;
-    set(K.refused(keeping!, away ? 'Your last change is not saved yet: the site does not answer. It is still here, and is sent again by itself.' : e.message));
+    set(K.refused(keeping!, away ? 'Last change not saved yet. Retrying…' : e.message));
     if (away) timer = window.setTimeout(() => set(K.retry(keeping!)), AGAIN_MS);
   });
 }

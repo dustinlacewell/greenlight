@@ -5,7 +5,7 @@ import { TOKEN_HEADER } from '../../../shared/director.ts';
 
 const DOOR = '/api/director/';
 const [SOON, LATER] = [1500, 15_000];
-const NO_LINE = 'The site does not answer. Trying again.';
+const NO_LINE = 'Site offline';
 
 interface Deeds { 'account-add': { name: string; folder: string }; 'account-rename': { id: string; name: string }; 'account-remove': { id: string }; 'account-use': { id: string }; 'account-stay': object }
 export interface Known {

@@ -2,7 +2,6 @@
 import { useRef, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { OpenedClip } from './Clip.tsx';
-import { useHere } from './here.tsx';
 import { OpenedMarked } from '../markup/Marked.tsx';
 import { OpenedFrame } from '../markup/OpenedFrame.tsx';
 import { KeysFrom, useBeside, useKeyGuard, useStillPage } from './layer.ts';
@@ -32,7 +31,6 @@ export function Opened() {
 }
 
 function Layer({ thing, dialog }: { thing: Thing; dialog: RefObject<HTMLDivElement | null> }) {
-  const { steering } = useHere();
   const box = useBeside();
   useStillPage(dialog);
   const Inside = OPENED[thing.kind];
@@ -41,6 +39,5 @@ function Layer({ thing, dialog }: { thing: Thing; dialog: RefObject<HTMLDivEleme
       <div className={`opened is-${thing.kind}`} role="dialog" aria-modal="true" tabIndex={-1} ref={dialog} data-hold>
         <KeysFrom.Provider value={dialog}><Inside key={`${thing.kind}:${thing.of}:${thing.cell?.x}-${thing.cell?.y}`} of={thing.of} at={thing.at} name={thing.name} cell={thing.cell} /></KeysFrom.Provider>
       </div>
-      {steering.said && <div className="toast" role="status" onClick={steering.hush}>{steering.said}</div>}
     </div>, box);
 }

@@ -8,6 +8,8 @@ import type { State } from '../shared/types.ts';
 import { standingLine } from './ui/standingLine.ts';
 import { picturesStand } from './ui/picturesStand.ts';
 
+const AGAIN_MS = 4000;
+
 type Part<T> = T & { v: string };
 
 async function get<T>(path: string): Promise<Part<T>> {
@@ -22,6 +24,7 @@ export function follow(show: (film: State) => void, lost: (is: boolean) => void)
   let busy = false;
   let again = false;
   let events: EventSource | undefined;
+  let later: ReturnType<typeof setTimeout> | undefined;
 
   async function fetchFilm(): Promise<void> {
     // A day's own pictures have the line first.
@@ -54,10 +57,14 @@ export function follow(show: (film: State) => void, lost: (is: boolean) => void)
     events = new EventSource('/api/events');
     events.onopen = () => lost(false);
     events.onmessage = (e) => { if (e.data !== held) void load(); };
-    events.onerror = () => lost(true);
+    events.onerror = () => {
+      lost(true);
+      // A line that was refused, as by the way in while the server is away, is not laid again by the browser.
+      if (events?.readyState === EventSource.CLOSED) later = setTimeout(listen, AGAIN_MS);
+    };
   }
   let off: (() => void) | undefined;
   // Hidden too: how much waits stands in the title of the tab. A new line begins with the version, so nothing that changed is missed.
-  void load().finally(() => { if (alive) off = standingLine(listen, () => events?.close(), true); });
+  void load().finally(() => { if (alive) off = standingLine(listen, () => { clearTimeout(later); events?.close(); }, true); });
   return () => { alive = false; off?.(); };
 }

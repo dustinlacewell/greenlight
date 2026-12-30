@@ -6,7 +6,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { chooseVersion } from '../../../shared/cut.ts';
 import type { Media, Shot, State } from '../../../shared/types.ts';
-import { Said } from '../../cut/Said.tsx';
 import { keeper } from '../../cut/keeper.ts';
 import { useKeeper } from '../../cut/useKeeper.ts';
 import type { Index } from '../../film-index.ts';
@@ -107,7 +106,6 @@ export function ShotPage({ film, index, route, shot, steering }: Props) {
               empty={only ? 'Nothing said about this one yet.' : 'Nothing said yet.'} />
           </div>
         </aside>
-        <Said />
       </div>
     </StageContext.Provider>
   );

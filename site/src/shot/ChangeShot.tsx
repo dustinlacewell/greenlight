@@ -18,7 +18,7 @@ export function ChangeShot({ shot, scene, steering, onDone }: Props) {
         <button disabled={order === scene.shots.length - 1}
           onClick={() => void steering.apply({ op: 'move', id: shot.id, scene: scene.id, index: order + 1 })}>Later</button>
         <button className="drop" onClick={() => void steering.apply({ op: 'set', id: shot.id, state: shot.state === 'dropped' ? 'planned' : 'dropped' },
-          shot.state === 'dropped' ? 'Taken back up.' : 'Dropped. Nothing is deleted. Ctrl+Z takes it back.')}>
+          shot.state === 'dropped' ? 'Taken back up.' : 'Dropped. Nothing is deleted.')}>
           {shot.state === 'dropped' ? 'Take it up again' : 'Drop the shot'}
         </button>
       </div>

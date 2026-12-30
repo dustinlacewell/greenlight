@@ -1,5 +1,5 @@
 /**
- * What comes and goes over the foot of the talk: trouble, a question of the director, and what goes with the next message.
+ * What comes and goes over the foot of the talk: a question of the director, and what goes with the next message.
  * It lies over the talk, which gets as much room below its newest words, so that no control beneath is ever moved by it.
  */
 import { useLayoutEffect, useRef, type ReactNode } from 'react';

@@ -6,8 +6,8 @@ export async function takeBack(steering: Steering, page: string, dropped: boolea
   try {
     await post('reference', { page, dropped });
     steering.remember(() => post('reference', { page, dropped: !dropped }));
-    steering.say(dropped ? 'Out. Nothing is deleted.' : 'It is in again.');
+    steering.saved(dropped ? 'Out. Nothing is deleted.' : 'It is in again.');
   } catch (e) {
-    steering.say((e as Error).message);
+    steering.fail((e as Error).message);
   }
 }

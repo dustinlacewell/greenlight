@@ -25,7 +25,7 @@ export function GreenLight({ shot, steering, bare }: { shot: Shot; steering: Ste
   /** words and neither yes nor no */
   const say = async () => {
     if (!more || pics.busy) return;
-    if (await decide({ shot: shot.id, line: wordsLine(words), pictures: pics.ids, done: 'Sent in your words. Ctrl+Z takes it back.' }, steering)) gone();
+    if (await decide({ shot: shot.id, line: wordsLine(words), pictures: pics.ids, done: 'Sent' }, steering)) gone();
   };
   return (
     <div className={`green${shot.green ? ' given' : ''}`}>
