@@ -22,7 +22,7 @@
 .sy-stage .plate .thumb { aspect-ratio: 2 / 1; }
 .sy-words { margin-top: var(--s3); }
 /* Another step has more words or fewer: the page stands still all the same, and long words scroll in their place. */
-.sy:not(.one) .sy-words { height: 120px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.sy:not(.one) .sy-words { height: 120px; overflow-y: auto; }
 .sy-says p { margin: 2px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
 .sy-answer { margin: var(--s3) 0 0; padding: var(--s3) var(--s4); border-radius: 8px; background: var(--raised); }
 .sy-answer header { display: flex; align-items: baseline; gap: var(--s3); font-size: var(--t2); color: var(--dim); }

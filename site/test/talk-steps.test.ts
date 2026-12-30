@@ -45,10 +45,10 @@ describe('the boxes of steps', () => {
 
 describe('the meters above the writing box', () => {
   it('writes tokens short', () => expect([840, 76_400, 999_600, 1_000_000, 1_240_000].map(tokens)).toEqual(['840', '76k', '1M', '1M', '1.2M']));
-  it('is full where the talk is made shorter by itself, and warns before it', () => {
-    expect(ofTalk({ used: 75_000, window: 150_000, most: 1_000_000 })).toMatchObject({ used: 50, warns: false, tip: expect.stringContaining('Compacts by itself at\t150k') });
-    expect(ofTalk({ used: 130_000, window: 150_000, most: 1_000_000 }).warns).toBe(true);
-    expect(ofTalk({ used: 50_000, most: 200_000 })).toMatchObject({ used: 25, warns: false });
+  it('is full where the talk is made shorter by itself, and has no pace', () => {
+    expect(ofTalk({ used: 75_000, window: 150_000, most: 1_000_000 })).toMatchObject({ used: 50, tip: expect.stringContaining('Compacts by itself at\t150k') });
+    expect(ofTalk({ used: 130_000, window: 150_000, most: 1_000_000 }).pace).toBeUndefined();
+    expect(ofTalk({ used: 50_000, most: 200_000 })).toMatchObject({ used: 25 });
     expect(ofTalk({ used: 50_000 }).used).toBeUndefined();
   });
   it('offers no size above what the model holds, and as the last all of it', () => {
@@ -65,9 +65,9 @@ describe('the meters above the writing box', () => {
     expect(beginsWords({ used: 1 }, 150_000)).toBe('');
   });
   const [H, NOW] = [3600_000, new Date(2027, 2, 2, 15, 0).getTime()];
-  it('says of the five hours what is used, and warns when they are full before the reset', () => {
-    expect(ofFive({ used: 30, resets: NOW + 1.35 * H }, NOW)).toMatchObject({ used: 30, warns: false, tip: 'Five hours\nUsed\t30 %\nEven pace\t73 %\nResets\t4:21\u00a0PM, in 1 h 21' });
-    expect(ofFive({ used: 80, resets: NOW + 2.5 * H }, NOW)).toMatchObject({ warns: true, tip: expect.stringContaining('Full at this pace\t3:38\u00a0PM') });
+  it('says of the five hours what is used, and tells when they are full before the reset', () => {
+    expect(ofFive({ used: 30, resets: NOW + 1.35 * H }, NOW)).toMatchObject({ used: 30, pace: 'under', tip: 'Five hours\nUnder pace: 30 % used, 73 % would be even\nResets\t4:21\u00a0PM, in 1 h 21' });
+    expect(ofFive({ used: 80, resets: NOW + 2.5 * H }, NOW)).toMatchObject({ pace: 'over', tip: expect.stringContaining('Full at this pace\t3:38\u00a0PM') });
     expect(ofFive({ used: 100, resets: NOW + H }, NOW).tip).toContain('Full\tuntil 4:00\u00a0PM');
   });
   it('is dark where nothing is known', () => {

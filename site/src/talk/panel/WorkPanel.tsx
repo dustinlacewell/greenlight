@@ -1,45 +1,72 @@
 /**
  * Who and what is at work, in one panel of one size. From the top: what the director does; the makers, each under its
- * department; what runs beside them; what is planned. Each part always stands, also with nothing in it. It scrolls inside.
+ * department; what runs beside them; what is planned. Each part always stands, also with nothing in it. A row that is
+ * pressed opens in its place and says what goes on there right now. All of it scrolls inside.
  */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { AtWorkNow, Maker, Planned, Runs } from '../../../shared/at-work.ts';
 import { Act } from '../../console/Act.tsx';
+import { tipOf } from '../../console/tip/tip.ts';
 import { Signal } from '../../console/Badge.tsx';
 import { Icon, type IconName } from '../../deck/icons.tsx';
-import { tipOf } from '../../console/tip/tip.ts';
-import { lasts, nextWords, whoIs } from './work.ts';
+import { useOutput } from './useAtWork.ts';
+import { lasts, lastWords, nextWords, whoIs, whoseOf } from './work.ts';
 
-interface RowProps { sign?: IconName; letters?: string; name: ReactNode; under: string; at: string; tip?: string; dim?: boolean; stop?: { says: string; go: () => void } }
-const Row = ({ sign, letters, name, under, at, tip, dim, stop }: RowProps) => (
-  <li className={dim ? 'is-dim' : ''}>
-    <i className="dt-work-sign" aria-hidden="true">{sign ? <Icon name={sign} size={18} /> : letters}</i>
-    <span data-tip={tip}><b>{name}</b><small>{under}</small></span>
-    <time>{at}</time>
-    {stop ? <Act sign="no" signSize={14} danger title="Stop it" aria-label={stop.says} onClick={stop.go} /> : <i />}
+interface RowProps { sign?: IconName; letters?: string; name: ReactNode; /** the whole of it, for when it is cut */ told: string; under?: string; at: string; dim?: boolean; stop?: { says: string; go: () => void }; open: boolean; onOpen: () => void; /** what stands under it while it is open */ children: ReactNode }
+const Row = ({ sign, letters, name, told, under, at, dim, stop, open, onOpen, children }: RowProps) => (
+  <li className={`${dim ? 'is-dim' : ''}${open ? ' is-open' : ''}`}>
+    <div className="dt-work-line">
+      <button type="button" className="dt-work-open" aria-expanded={open} onClick={onOpen} data-tip={tipOf(told, under || undefined)} data-tip-cut="">
+        <i className="dt-work-sign" aria-hidden="true">{sign ? <Icon name={sign} size={18} /> : letters}</i>
+        <span><b>{name}</b>{under && <small>{under}</small>}</span>
+        <time>{at}</time>
+      </button>
+      {stop ? <Act sign="no" signSize={14} danger title="Stop it" aria-label={stop.says} onClick={stop.go} /> : <i />}
+    </div>
+    {open && <div className="dt-work-more">{children}</div>}
   </li>
 );
-function Part({ name, count, none, children }: { name: string; count: number; none: string; children: ReactNode }) {
-  return <section><h3>{name}{count > 0 && <small>{count}</small>}</h3>{count ? <ul>{children}</ul> : <p>{none}</p>}</section>;
+const Fact = ({ name, children }: { name: string; children: ReactNode }) => <p><b>{name}</b><span>{children}</span></p>;
+function OutputOf({ id }: { id: string }) {
+  const output = useOutput(id);
+  if (!output?.text) return <Fact name="Output">{output ? 'It has written nothing yet' : ''}</Fact>;
+  return <pre tabIndex={0}>{output.cut ? '...\n' : ''}{output.text}</pre>;
+}
+function Part({ name, count, none, over, children }: { name: string; count: number; none: string; /** what holds for all of them */ over?: string; children: ReactNode }) {
+  return <section><h3>{name}{count > 0 && <small>{count}</small>}</h3>{over && <p className="is-over">{over}</p>}{count ? <ul>{children}</ul> : <p>{none}</p>}</section>;
 }
 
 interface Props { doing: string; /** the director works */ works: boolean; since?: number; at: AtWorkNow; names: Record<string, string>; now: number; onStop: (id: string) => void }
 export function WorkPanel({ doing, works, since, at, names, now, onStop }: Props) {
+  const [open, setOpen] = useState('');
+  const row = (id: string) => ({ open: open === id, onOpen: () => setOpen(open === id ? '' : id) });
+  const stops = (id: string, what: string) => ({ says: `Stop: ${what}`, go: () => onStop(id) });
   const maker = (m: Maker) => {
     const who = whoIs(m, names);
-    return <Row key={m.id} sign={who.sign} letters={who.letters} name={<>{who.name}{who.more > 0 && <em>and {who.more} more</em>}</>} under={m.what} at={lasts(m.since, now)}
-      tip={tipOf(m.what, who.more ? ['For', who.all] : undefined, m.doing ? ['Now', m.doing] : undefined, m.job ? ['Job', m.job] : undefined)} stop={{ says: `Stop: ${m.what}`, go: () => onStop(m.id) }} />;
+    return (
+      <Row key={m.id} {...row(m.id)} sign={who.sign} letters={who.letters} name={<>{who.name}{who.more > 0 && <em>and {who.more} more</em>}</>} told={who.all} under={m.what} at={lasts(m.since, now)} stop={stops(m.id, m.what)}>
+        <Fact name="Now">{m.doing ?? 'Not told yet'}</Fact><Fact name="Order">{m.what}</Fact>
+        {who.more > 0 && <Fact name="For">{who.all}</Fact>}{m.job && <Fact name="Job">{m.job}</Fact>}
+      </Row>
+    );
   };
-  const runs = (r: Runs) => <Row key={r.id} sign={r.kind === 'card' ? 'cube' : 'command'} name={r.what} under={r.state === 'waits' ? `${r.whoseWords}, waits for the card` : r.whoseWords} at={lasts(r.since, now)} tip={r.what} dim={r.state === 'waits'} stop={r.stops ? { says: `Stop: ${r.what}`, go: () => onStop(r.id) } : undefined} />;
-  const plan = (p: Planned) => <Row key={p.id} sign="clock" name={p.title} under={p.whenWords} at={nextWords(p, now)} tip={`${p.title}\n${p.words}`} dim={p.paused} />;
+  const runs = (r: Runs) => (
+    <Row key={r.id} {...row(r.id)} sign={r.kind === 'card' ? 'cube' : 'command'} name={r.what} told={r.what} under={[whoseOf(r, at.makers, names), r.state === 'waits' && 'waits for the card'].filter(Boolean).join(', ')} at={lasts(r.since, now)} dim={r.state === 'waits'} stop={r.stops ? stops(r.id, r.what) : undefined}>
+      <Fact name="What">{r.what}</Fact>{r.output && <OutputOf id={r.id} />}
+    </Row>
+  );
+  const plan = (p: Planned) => (
+    <Row key={p.id} {...row(p.id)} sign="clock" name={p.title} told={p.title} under={p.whenWords} at={nextWords(p, now)} dim={p.paused}>
+      <Fact name="Order">{p.words}</Fact>{p.last && <Fact name="Last">{lastWords(p, now)}</Fact>}
+    </Row>
+  );
   return (
     <div className="dt-work">
-      <header>{works ? <Signal /> : <i className="signal is-out" />}<b>Director</b><span>{doing}</span><time>{works ? lasts(since, now) : ''}</time></header>
+      <header data-tip={tipOf('Director', doing || undefined)} data-tip-cut="">{works ? <Signal /> : <i className="signal is-out" />}<b>Director</b><span>{doing}</span><time>{works ? lasts(since, now) : ''}</time></header>
       <div className="roll">
         <Part name="Makers" count={at.makers.length} none="No maker is at work">{at.makers.map(maker)}</Part>
         <Part name="Running" count={at.running.length} none="Nothing runs beside them">{at.running.map(runs)}</Part>
-        <Part name="Planned" count={at.planned.length} none="Nothing is planned. Tell the director what should happen, and when">{at.planned.map(plan)}</Part>
-        {at.plansRest && at.planned.length > 0 && <p className="dt-work-rest">{at.plansRest}</p>}
+        <Part name="Planned" count={at.planned.length} over={at.plansRest} none="Nothing is planned. Tell the director what should happen, and when">{at.planned.map(plan)}</Part>
       </div>
     </div>
   );

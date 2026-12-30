@@ -98,12 +98,13 @@ function Sending({ one, onAgain, onDrop }: { one: Outgoing; onAgain: () => void;
 /** Where its next words will come. It changes all the time, so nobody is read each change aloud. */
 const Busy = ({ standing }: { standing: Standing }) => <p className="dt-talk-busy" aria-live="off"><Spinner /><span>{nowWords(standing)}</span></p>;
 
-interface Props { /** the message one was sent to, and what is done when it is reached: only once, the next time the talk begins at its foot */ named: string; onNamed: () => void; said: Said[]; steps: Step[]; earlier: boolean; standing?: Standing; /** the site does not answer: nobody knows what it does now */ lost: boolean; sending: Outgoing[]; onOlder: () => Promise<void>; onReply: (quote: Quote) => void; onAgain: (one: Outgoing) => void; onDrop: (one: Outgoing) => void }
+interface Props { /** the message one was sent to, and what is done when it is reached: only once, the next time the talk begins at its foot */ named: string; onNamed: () => void; said: Said[]; steps: Step[]; earlier: boolean; standing?: Standing; /** the site does not answer: nobody knows what it does now */ lost: boolean; sending: Outgoing[]; onOlder: () => Promise<void>; onReply: (quote: Quote) => void; onAgain: (one: Outgoing) => void; onDrop: (one: Outgoing) => void; /** whether the newest is out of sight, and the way there */ onAway: (away: boolean, toFoot: () => void) => void }
 
-export function TalkList({ named, onNamed, said, steps, earlier, standing, lost, sending, onOlder, onReply, onAgain, onDrop }: Props) {
+export function TalkList({ named, onNamed, said, steps, earlier, standing, lost, sending, onOlder, onReply, onAgain, onDrop, onAway }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const { away, toFoot, holding, bringTo, letGo } = useFoot(box, inner);
+  useEffect(() => onAway(away, toFoot), [away, toFoot, onAway]);
   const open = standing?.asked.map((a) => a.id).join(' ') ?? '';
   const rows = useMemo(() => rowsOf(said, new Set(open.split(' '))), [said, open]);
   const shown = useMemo<Shown[]>(() => withSteps(said, rows, steps, earlier), [said, rows, steps, earlier]);
@@ -139,9 +140,9 @@ export function TalkList({ named, onNamed, said, steps, earlier, standing, lost,
             : <One key={row.key} row={row} onReply={onReply} onOpen={setWanted} />))}
           {sending.map((one) => <Sending key={one.id} one={one} onAgain={() => onAgain(one)} onDrop={() => onDrop(one)} />)}
           {!live && !lost && busy(standing) && <Busy standing={standing} />}
+          <div className="dt-strip-room" />
         </div>
       </div>
-      {away && <div className="dt-talk-newest"><Key data-hold sign="down" signSize={13} onClick={toFoot}>To the newest</Key></div>}
     </div>
   );
 }

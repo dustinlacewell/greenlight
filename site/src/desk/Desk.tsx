@@ -8,8 +8,6 @@ import type { Seenness } from '../seen.ts';
 import type { Steering } from '../steering.ts';
 import { NoticesPage } from '../bell/NoticesPage.tsx';
 import { CookingPage } from '../cooking/CookingPage.tsx';
-import { KEYS_ON_TRIAL } from '../console/trial.ts';
-import { DirectorPage as OldPage } from '../director/DirectorPage.tsx';
 import { TalkPage } from '../talk/TalkPage.tsx';
 import { DepartmentsPage } from '../departments/index.ts';
 import { HistoryPage } from '../history/HistoryPage.tsx';
@@ -26,13 +24,12 @@ import { Help } from './Help.tsx';
 import { JudgePage } from './judge/JudgePage.tsx';
 import { judgeKeysTold } from './judge/keys.ts';
 import { placeOf, type Place } from './places.ts';
-const DirectorPage = KEYS_ON_TRIAL ? TalkPage : OldPage;
 
 interface Props { film: State; index: Index; route: Route; seen: Seenness; steering: Steering; lost: boolean }
 
 /** The page of each place in the table (places.ts), and what stands behind a place on a page of its own. */
 const PAGES: Record<Place, (p: ViewProps) => ReactNode> = {
-  home: HomePage, judge: JudgePage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, loved: LovedPage, director: DirectorPage,
+  home: HomePage, judge: JudgePage, departments: DepartmentsPage, cooking: CookingPage, film: FilmPage, loved: LovedPage, director: TalkPage,
 };
 const BEHIND: Partial<Record<Route['view'], (p: ViewProps) => ReactNode>> = { work: WorkPage, days: HistoryPage, day: HistoryPage, notifications: NoticesPage };
 

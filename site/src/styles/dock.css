@@ -1,6 +1,6 @@
-/* The dock under the talk (talk/dock/Dock.tsx): one housing (corner 14), 6 px in it the well (8), 4 px in that Send (5). All its places are fixed: no width here follows from what stands in it. */
+/* The dock under the talk (talk/dock/Dock.tsx): one housing (corner 14), 5 px in it the well (9), 3 px in that Send (6). All its places are fixed: no width here follows from what stands in it. */
 .dt-dock { box-sizing: border-box; width: min(100%, 912px); margin: 0 auto; padding: 8px 6px 12px; --write: 90px; }
-.dt-housing { display: grid; grid-template-rows: 34px var(--write); gap: 3px; padding: 4px 6px 6px; }
+.dt-housing { display: grid; grid-template-rows: 34px var(--write); gap: 3px; padding: 4px 5px 5px; }
 .dt-dock-row { display: grid; grid-template-columns: [pair] 152px [gauges] minmax(0, 1fr) [newest] 32px [work] 46px [stop] 32px; align-items: center; padding: 0 2px; }
 .dt-dock-row > .dt-pair-key { grid-column: pair; } .dt-dock-row > .dt-newest { grid-column: newest; } .dt-dock-row > .dt-work-key { grid-column: work; } .dt-dock-row > .dt-stop { grid-column: stop; }
 .dt-dock-row > .act.act.act.act { width: 100%; }
@@ -20,16 +20,17 @@
 .dt-gauge .bar { height: 3px; border-radius: 1.5px; background: var(--edge); box-shadow: none; }
 .dt-gauge .bar i { inset: 0; border-radius: 1.5px; background: var(--faint); }
 .dt-gauge:is(:hover, [aria-expanded=true]) .bar i { background: var(--dim); }
-.dt-gauge.dt-gauge .bar.warns i { background: var(--needs); }
 
 /* The well has one height, and what is written scrolls in it. Send lies in its corner, what goes with the words under it. */
-.dt-well { position: relative; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) 72px; grid-template-rows: 46px 1fr; gap: 4px 6px; height: var(--write); padding: 4px; border-radius: var(--r-in); background: var(--hole); box-shadow: var(--sunk); }
+.dt-well { --r-well: calc(var(--r-body) - 5px); position: relative; box-sizing: border-box; display: grid; grid-template-columns: 34px minmax(0, 1fr) 72px; grid-template-rows: minmax(0, 1fr); gap: 4px; height: var(--write); padding: 3px; border-radius: var(--r-well); background: var(--hole); box-shadow: var(--sunk); }
 .dt-well::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--press); opacity: 0; transition: opacity .14s; pointer-events: none; }
 .dt-well:focus-within:has(textarea:focus)::after { opacity: .5; }
-.dt-well.dt-well.dt-well.dt-well textarea { grid-area: 1 / 1 / 3 / 2; display: block; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; max-height: none; margin: 0; padding: 9px 11px; border: 0; border-radius: var(--r-deep); outline: 0; background: none; box-shadow: none; color: var(--text); font-size: 14.5px; line-height: 21px; resize: none; overflow-y: auto; }
+.dt-well.dt-well.dt-well.dt-well textarea { display: block; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; max-height: none; margin: 0; padding: 9px 2px 9px 8px; --bar: 4px; scrollbar-gutter: stable; border: 0; border-radius: var(--r-deep); outline: 0; background: none; box-shadow: none; color: var(--text); font-size: 14.5px; line-height: 21px; resize: none; overflow-y: auto; }
 .dt-well textarea::placeholder { color: var(--faint); opacity: 1; }
-.dt-dock .key.key.key.key.dt-send { grid-area: 1 / 2; width: 100%; height: 100%; }
-.dt-put { grid-area: 2 / 2; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+.dt-dock .key.key.key.key.dt-send { width: 100%; height: 100%; border-radius: calc(var(--r-well) - 3px); }
+/* The plane weighs at its upper right: moved, it looks as if it stood in the middle. */
+.dt-dock .dt-send svg { stroke-width: 2.05; transform: translate(-1.5px, 1.5px); }
+.dt-put { display: grid; grid-template-rows: 1fr 1fr; padding: 3px 0; }
 .dt-put > .act.act.act.act { width: 100%; height: 100%; }
 
 /* One of many: names over and beside small holes at one even pitch */
@@ -55,15 +56,23 @@
 .dt-work header span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); }
 .dt-work time { font-size: 12.5px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .signal.is-out::after { display: none; }
-.dt-work > .roll { overflow-y: auto; overscroll-behavior: contain; padding: 0 0 10px; }
-.dt-work section { padding: 13px 10px 0 14px; }
+.dt-work > .roll { overflow: hidden auto; scrollbar-gutter: stable; overscroll-behavior: contain; padding: 0 0 10px; }
+.dt-work section { min-width: 0; padding: 13px 0 0 14px; }
 .dt-work h3 { display: flex; align-items: baseline; gap: 7px; margin: 0 0 3px; font-size: 12px; font-weight: 600; line-height: 16px; color: var(--faint); }
 .dt-work h3 small { font-size: 12px; color: var(--dim); }
-.dt-work section > p, .dt-work-rest { margin: 0; padding: 4px 0 5px; line-height: 19px; color: var(--faint); }
-.dt-work-rest { padding-inline: 14px; }
+.dt-work section > p { margin: 0; padding: 4px 0 5px; line-height: 19px; color: var(--faint); }
 .dt-work .roll ul { margin: 0; padding: 0; list-style: none; }
-.dt-work .roll li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 28px; gap: 11px; align-items: center; min-height: 0; height: 48px; padding: 0; line-height: 1.2; cursor: default; white-space: normal; }
-.dt-work li > span { display: grid; gap: 3px; min-width: 0; }
+.dt-work .roll li { min-height: 0; margin-left: -8px; padding: 0; line-height: 1.2; cursor: default; white-space: normal; }
+.dt-work .roll li.is-open { background: var(--touch); }
+.dt-work-line { display: grid; grid-template-columns: minmax(0, 1fr) 30px; align-items: center; height: 48px; }
+.dt-work-open.dt-work-open.dt-work-open { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 11px; align-items: center; width: 100%; height: 100%; min-height: 0; padding: 0 6px 0 8px; border: 0; border-radius: var(--r-in); background: none; box-shadow: none; color: inherit; font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
+.dt-work-open:hover small, .dt-work-open:hover time { color: var(--text); }
+.dt-work-more { padding: 0 12px 11px 51px; font-size: 13px; line-height: 18px; color: var(--dim); }
+.dt-work .dt-work-more p { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; margin: 0 0 3px; padding: 0; line-height: 18px; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
+.dt-work .dt-work-more p b { overflow: visible; font-size: 12.5px; font-weight: 500; line-height: 18px; color: var(--faint); }
+.dt-work-more pre { max-height: 170px; margin: 6px 0 0; padding: 7px 9px; overflow: auto; border-radius: var(--r-deep); background: var(--groove); font: 12px/1.5 Consolas, ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dt-work section > p.is-over { color: var(--needs); }
+.dt-work-open > span { display: grid; gap: 3px; min-width: 0; }
 .dt-work li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 600; color: var(--text); }
 .dt-work li em { margin-left: 7px; font-size: 12px; font-style: normal; font-weight: 400; color: var(--faint); }
 .dt-work li small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--dim); }
@@ -75,10 +84,10 @@
   .dt-housing { grid-template-rows: 70px var(--write); }
   .dt-dock-row { grid-template: 40px 28px / [pair] minmax(0, 1fr) [newest] 44px [work] 52px [stop] 44px; row-gap: 2px; }
   .dt-gauges { grid-area: 2 / 1 / 3 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 0 6px; }
-  .dt-well { grid-template-columns: minmax(0, 1fr) 84px; grid-template-rows: 42px 1fr; gap: 2px 4px; }
-  .dt-well.dt-well.dt-well.dt-well textarea { padding: 9px 8px; font-size: 16px; line-height: 22px; }
+  .dt-well { grid-template-columns: 42px minmax(0, 1fr) 62px; gap: 2px; }
+  .dt-well.dt-well.dt-well.dt-well textarea { padding: 9px 2px 9px 5px; font-size: 16px; line-height: 22px; }
   .dt-grid-head, .dt-grid-row { grid-template-columns: 78px repeat(var(--efforts), 45px); }
   .dt-grid-row { height: 44px; } .dt-sizes label { grid-template-rows: 18px 44px; }
-  .dt-work .roll li { height: 54px; }
+  .dt-work-line { grid-template-columns: minmax(0, 1fr) 40px; height: 54px; }
 }
-@media (min-width: 800px) and (max-height: 820px) { .dt-dock { --write: 76px; } .dt-well { grid-template-rows: 38px 1fr; } }
+@media (min-width: 800px) and (max-height: 820px) { .dt-dock { --write: 76px; } }

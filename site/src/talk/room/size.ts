@@ -9,15 +9,13 @@ export function tokens(n: number): string {
   if (n < 999_500) return `${Math.round(n / 1000)}k`;
   return `${Math.round(n / 100_000) / 10}M`;
 }
-/** From here on it is soon made shorter. */
-const SOON = .85;
 
 export function ofTalk(size?: Size): Gauge {
-  if (!size) return { name: 'Chat', warns: false, tip: tipOf('This talk', 'Not known while the director sleeps') };
+  if (!size) return { name: 'Chat', tip: tipOf('This talk', 'Not known while the director sleeps') };
   const { used, window, most, compacting } = size;
   const limit = window ?? most;
   return {
-    name: 'Chat', ...(limit ? { used: Math.min(100, used / limit * 100) } : {}), warns: !compacting && !!limit && used >= limit * SOON,
+    name: 'Chat', ...(limit ? { used: Math.min(100, used / limit * 100) } : {}),
     tip: tipOf('This talk', ['Holds', `${tokens(used)} tokens`], window ? ['Compacts by itself at', tokens(window)] : undefined, most ? ['The model holds', tokens(most)] : undefined, compacting ? 'It is made shorter now' : 'Press to choose the size, or to compact now'),
   };
 }

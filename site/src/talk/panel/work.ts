@@ -1,5 +1,5 @@
 /** What the panel "At work" says, in its three parts. Pure. */
-import type { AtWorkNow, Maker, Planned } from '../../../shared/at-work.ts';
+import type { AtWorkNow, Maker, Planned, Runs } from '../../../shared/at-work.ts';
 import { lettersOf, nameFrom, signOf } from '../../departments/signs.ts';
 import type { IconName } from '../../deck/icons.tsx';
 import { hour } from '../../ui/format.ts';
@@ -11,6 +11,14 @@ export function whoIs({ departments }: Pick<Maker, 'departments'>, names: Record
   if (!first) return { name: 'Helper', sign: 'person', letters: 'H', more: 0, all: 'Helper' };
   const called = departments.map((d) => names[d] ?? nameFrom(d));
   return { name: called[0], sign: signOf(first), letters: lettersOf(called[0]), more: called.length - 1, all: called.join(', ') };
+}
+
+/** Who left it running, by department like the makers themselves; nothing where only a bare name is known. */
+export function whoseOf({ whose, whoseWords }: Pick<Runs, 'whose' | 'whoseWords'>, makers: Maker[], names: Record<string, string>): string {
+  if (whose === 'director') return 'Director';
+  const maker = makers.find((m) => m.id === whose || m.job === whose);
+  if (maker) return whoIs(maker, names).name;
+  return whose === '' ? 'A maker' : whose === whoseWords ? '' : whoseWords;
 }
 
 /** "under 1 min", "42 min", "2 h 05" */
@@ -25,5 +33,14 @@ export function nextWords({ next, paused }: Pick<Planned, 'next' | 'paused'>, no
   if (paused) return 'Paused';
   if (!next) return 'Over';
   return next - now < DAY && new Date(next).getDate() === new Date(now).getDate() ? hour(next) : `${new Date(next).toLocaleDateString('en-GB', { weekday: 'short' })} ${hour(next)}`;
+}
+/** How the last time went, where that is worth a word. */
+export function lastWords({ last, next }: Pick<Planned, 'last' | 'next'>, now: number): string {
+  if (!last) return '';
+  const why = last.why ? `: ${last.why}` : '';
+  if (last.how === 'again') return `It broke off${why}.${next ? ` It comes once more at ${nextWords({ next, paused: false }, now)}.` : ''}`;
+  if (last.how === 'failed') return `It broke off${why}. It is not tried again.`;
+  const when = nextWords({ next: last.at, paused: false }, now);
+  return last.how === 'handed' ? `Handed to the director at ${when}.` : `Done, last at ${when}.${last.late ? ' It came late: the site was off.' : ''}`;
 }
 export const NOTHING: AtWorkNow = { makers: [], running: [], planned: [] };

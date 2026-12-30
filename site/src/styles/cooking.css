@@ -1,5 +1,5 @@
 /* Cooking: three lists under each other in one column. */
-.cooking-page { height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--main); border-radius: 8px; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.cooking-page { height: 100%; overflow-y: auto; overflow-x: hidden; background: var(--main); border-radius: 8px; }
 .cooking-column { width: min(100%, 928px); margin: 0 auto; padding: var(--s5) var(--s5) var(--s6); }
 .page-says { margin: var(--s2) 0 0; color: var(--dim); }
 .cooking-column h2 { display: flex; gap: var(--s2); margin: var(--s5) 0 var(--s2); color: var(--text); font-size: var(--t4); }

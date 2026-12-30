@@ -1,6 +1,7 @@
 /** The line to the director: what was said, how things stand, and the few things one can do. It mends itself when it breaks. */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TOKEN_HEADER, type News, type Said, type Standing } from '../../shared/director.ts';
+import type { Models, Pair } from '../../shared/models.ts';
 import { joined as withNew, type Step } from '../../shared/steps.ts';
 import { bring, settle } from '../pictures/bring.ts';
 import { outbox, type Outgoing } from './outbox.ts';
@@ -26,6 +27,8 @@ export interface Deeds {
   /** the talk is made shorter by itself when it holds so many tokens */
   compactAt(tokens: number): Promise<void>;
   compact(): Promise<void>;
+  /** another model or effort; the answer is the grid as it stands then */
+  chooseModel(pair: Pair): Promise<Models>;
   older(): Promise<void>;
 }
 const DOOR = '/api/director/';
@@ -69,6 +72,7 @@ export function useTalk(): Talk {
       again: () => post('again', {}),
       compactAt: (tokens) => post('compact-at', { tokens }),
       compact: () => post('compact', {}),
+      chooseModel: (pair) => post('model', pair),
       async older() {
         const answer = await fetch(`${DOOR}earlier?before=${held.current[0]?.id}`);
         if (!answer.ok) return;

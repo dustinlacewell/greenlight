@@ -47,9 +47,9 @@ describe('what an account says', () => {
   it('a limit that is not known is not shown as empty; one whose time is over is', () => {
     expect(readingsOf(one, NOW).map((r) => r.used)).toEqual([undefined, undefined]);
     const [five, week] = readingsOf({ ...one, limits: { used: 95, resets: NOW + 48 * HOUR, five: { used: 40, resets: NOW - 1 } } }, NOW);
-    expect([five.used, five.warns]).toEqual([0, false]);
-    expect([week.used, week.warns]).toEqual([95, true]);
-    expect(week.tip).toMatch(/^Week\nUsed\t95 %\nResets\tFriday /);
+    expect([five.used, five.pace]).toEqual([0, undefined]);
+    expect([week.used, week.pace]).toEqual([95, 'over']);
+    expect(week.tip).toMatch(/^Week\nOver pace: 95 % used, 71 % would be even\nResets\tFriday /);
   });
 });
 

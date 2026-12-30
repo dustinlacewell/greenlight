@@ -3,7 +3,7 @@
  * browser lets a page read the clipboard, it asks first: from the photos, or what they copied.
  */
 import { useRef } from 'react';
-import { Key } from '../console/Key.tsx';
+import { Act } from '../console/Act.tsx';
 import { Icon } from '../deck/icons.tsx';
 import { KINDS } from './rules.ts';
 import type { Pictures } from './usePictures.ts';
@@ -16,6 +16,7 @@ async function fromClipboard(): Promise<File[]> {
   return Promise.all(found.map(async ({ i, type }) => new File([await i.getType(type)], 'copied', { type })));
 }
 
+/** `keys`: it lies flat on a body of the console */
 export function PictureButton({ pics, keys }: { pics: Pictures; keys?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -40,7 +41,7 @@ export function PictureButton({ pics, keys }: { pics: Pictures; keys?: boolean }
   const told = { ref: button, 'aria-label': 'Add a picture', title: 'Add a picture. Or copy one and press Ctrl+V.', onPointerDown: (e: React.PointerEvent) => e.preventDefault(), onClick: press };
   return (
     <>
-      {keys ? <Key {...told} sign="picture" /> : <button {...told} type="button" className="pic-add"><Icon name="picture" size={22} /></button>}
+      {keys ? <Act {...told} sign="picture" signSize={18} /> : <button {...told} type="button" className="pic-add"><Icon name="picture" size={22} /></button>}
       <input ref={input} type="file" hidden multiple accept={KINDS.join(',')} aria-hidden="true"
         onChange={(e) => { void pics.add([...(e.target.files ?? [])]); e.target.value = ''; }} />
       <div ref={menu} popover="auto" className="pic-menu">

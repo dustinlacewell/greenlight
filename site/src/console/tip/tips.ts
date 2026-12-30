@@ -9,6 +9,8 @@ import { linesOf, placeOf } from './tip.ts';
 const [RESTS, NEXT] = [650, 300];
 /** a hand that rests still trembles, in px */
 const TREMBLES = 3;
+/** With `data-tip-cut` its words stand on it already: the tip is only for when they are cut off there. */
+const readsWhole = (el: HTMLElement) => 'tipCut' in el.dataset && ![...el.querySelectorAll('b, span, small')].some((part) => part.scrollWidth > part.clientWidth && getComputedStyle(part).textOverflow === 'ellipsis');
 const ownsTap = (el: Element) => !!el.closest('button:not([data-tip-tap]), a, input, textarea, select, summary');
 
 export function startTips(): () => void {
@@ -20,7 +22,7 @@ export function startTips(): () => void {
   /** what the pointer is over, and where it came to rest */
   let waits: HTMLElement | undefined;
   let [x, y] = [0, 0];
-  const of = (e: Event) => (e.target as Element | null)?.closest?.<HTMLElement>('[data-tip]') ?? undefined;
+  const of = (e: Event) => { const el = (e.target as Element | null)?.closest?.<HTMLElement>('[data-tip]'); return el && !readsWhole(el) ? el : undefined; };
 
   function draw(el: HTMLElement): void {
     box.replaceChildren(...linesOf(el.dataset.tip ?? '').map(({ words, value }) => {

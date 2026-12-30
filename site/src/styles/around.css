@@ -3,7 +3,7 @@
 .tk-tabs { grid-row: 1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); }
 .tk-tabs button, .desk .tk-tabs button { height: 36px; border: 0; border-radius: 8px; background: none; color: var(--dim); font-size: var(--t2); }
 .tk-tabs button[aria-selected=true], .desk .tk-tabs button[aria-selected=true] { background: var(--high); color: var(--text); font-weight: 600; }
-.tk-scroll { grid-row: 2; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 var(--s3) var(--s4); scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.tk-scroll { grid-row: 2; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 var(--s3) var(--s4); }
 .tk-scroll > .hy-none, .tk-places + .hy-none { margin: var(--s4) 0; }
 .tk-title { margin: 0; padding: var(--s3) 0 0; font-size: var(--t2); color: var(--dim); }
 .hy-talk .tk-day { padding: var(--s3) 0 var(--s1); font-size: var(--t2); color: var(--dim); content-visibility: visible; }

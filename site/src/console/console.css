@@ -136,7 +136,6 @@
 
 /* A plain bar: a groove, and in it a slit of light as long as what is used. */
 .bar { --run: var(--legend); display: block; position: relative; width: 100%; min-width: 24px; height: 5px; border-radius: 1.5px; background: var(--groove); box-shadow: inset 0 1px 1px var(--well), 0 1px 0 var(--cut-lit); overflow: hidden; }
-.bar.warns { --run: var(--needs); }
 .bar i { position: absolute; inset: 1px; border-radius: 1px; background: linear-gradient(var(--run) 60%, color-mix(in srgb, var(--run) 70%, transparent)); transform-origin: 0 50%; transform: scaleX(var(--much)); transition: transform .3s; }
 
 /* The one tip (tip/tips.ts): a thin plate over everything. Its first line is its name; a value stands at the right. */
@@ -156,10 +155,6 @@
 .slab li { min-height: 28px; padding: 0 12px 0 20px; border-radius: var(--r-in); line-height: 28px; cursor: pointer; white-space: nowrap; }
 .slab li.is-at { background: var(--high); color: var(--bright); }
 .slab li[aria-selected=true] { background-image: linear-gradient(var(--lamp), var(--lamp)); background-repeat: no-repeat; background-size: 3px 10px; background-position: 9px 9px; }
-
-/* What scrolls has a thin bar in a groove; it wakes under the hand. */
-.roll { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
-.roll:hover { scrollbar-color: var(--mark-low) transparent; }
 
 /* A thumb: the keys grow a little, and the field that takes it is 44 px and more. */
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px), (pointer: coarse) {

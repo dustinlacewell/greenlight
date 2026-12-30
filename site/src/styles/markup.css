@@ -67,7 +67,7 @@
 /* A picture: no steps beside it, and it can be looked at more closely, up to a small spot on a large sheet. */
 .of-picture .mk-picture { touch-action: none; }
 .of-picture .mk-frame { width: calc(min(100cqw, 100cqh / var(--shape)) * var(--zoom)); }
-.of-picture .mk-picture.is-near { overflow: auto; place-items: safe center; overscroll-behavior: contain; scrollbar-width: thin; }
+.of-picture .mk-picture.is-near { overflow: auto; place-items: safe center; overscroll-behavior: contain; }
 .of-picture .mk-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .of-picture .mk-tools button { padding: 0; }
 .mk.is-desk.of-picture { grid-template: 48px minmax(0, 1fr) minmax(72px, auto) / 400px minmax(0, 1fr) 140px; grid-template-areas: 'head head head' 'picture picture picture' 'tools words send'; }

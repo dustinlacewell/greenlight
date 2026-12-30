@@ -20,7 +20,7 @@
 .st-name a { margin-left: 14px; color: var(--press); pointer-events: auto; text-decoration: underline; text-underline-offset: 3px; }
 
 .st-low { grid-row: 2; position: relative; min-width: 0; padding: 12px 16px 14px 0; border-radius: 8px; background: var(--main); }
-.st-scroll { overflow: auto hidden; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; padding-bottom: 5px; }
+.st-scroll { overflow: auto hidden; padding-bottom: 5px; }
 .st-line { position: relative; --at: 0; }
 .st-row { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); }
 .st-row h2 { position: sticky; left: 0; z-index: 2; margin: 0; padding: 8px 0 0 16px; font-size: var(--t3); font-weight: 600; background: var(--main); }
@@ -107,7 +107,7 @@
 
 /* Strangers who saw stills and told it in their own words: what they told stands beside the film. */
 .stranger.play-made:has(.st-told) { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); column-gap: 8px; }
-.st-told { grid-row: 1 / -1; grid-column: 2; min-height: 0; overflow: hidden auto; padding: 64px 20px 20px; border-radius: 8px; background: var(--main); scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.st-told { grid-row: 1 / -1; grid-column: 2; min-height: 0; overflow: hidden auto; padding: 64px 20px 20px; border-radius: 8px; background: var(--main); }
 .st-told h2 { margin: 24px 0 6px; font-size: var(--t2); font-weight: 600; color: var(--dim); }
 .st-told h2:first-child { margin-top: 0; }
 .st-told p { margin: 0 0 6px; font-size: var(--t3); line-height: 1.45; color: var(--text); }

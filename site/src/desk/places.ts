@@ -3,7 +3,6 @@
  * one row here and its page in desk/Desk.tsx and app.tsx. The lists inside a place: shelves.ts. Pure.
  */
 import type { IconName } from '../deck/icons.tsx';
-import { KEYS_ON_TRIAL } from '../console/trial.ts';
 import type { Route } from '../route.ts';
 import { DEPARTMENTS } from '../departments/address.ts';
 import { DIRECTOR } from '../director/address.ts';
@@ -35,9 +34,6 @@ export const PLACES: PlaceRow[] = [
   { id: 'loved', to: HEARTS, name: 'Loved', icon: 'heart', title: 'Everything you gave a heart, newest first' },
   { id: 'cooking', to: '/cooking', name: 'Cooking', icon: 'cook', title: 'What the graphics card draws now, what waits for it, and what came out today' },
 ];
-
-/** Whether the menu, the foot of the phone and the bell are the ones made of keys (src/console). */
-export const OF_KEYS = KEYS_ON_TRIAL;
 
 export const placeRow = (id: Place): PlaceRow => PLACES.find((p) => p.id === id)!;
 

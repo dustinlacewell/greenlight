@@ -70,6 +70,15 @@ describe('what a colour says is seen', () => {
   it.each(['--needs', '--press', '--alive', '--text', '--dim', ...VERDICTS])('%s is read on every ground, at least 4.5 to 1', (name) => {
     for (const ground of GROUNDS) expect(contrast(table[name], table[ground]), ground).toBeGreaterThanOrEqual(4.5);
   });
+  const PACES = ['--pace-on', '--pace-under', '--pace-over'];
+  it.each(PACES)('%s is read as a small word', (name) => {
+    for (const ground of ['--panel', '--raised', '--slab']) expect(contrast(table[name], table[ground]), ground).toBeGreaterThanOrEqual(4.5);
+  });
+  it('the three paces differ in lightness alone', () => {
+    const [over, on, under] = PACES.map((p) => lab(table[p])[0]).sort((a, b) => a - b);
+    expect(on - over).toBeGreaterThanOrEqual(8);
+    expect(under - on).toBeGreaterThanOrEqual(8);
+  });
   it('what stands on gold and on light grey is read', () => {
     expect(contrast(table['--ink'], table['--needs'])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(table['--ink'], table['--text'])).toBeGreaterThanOrEqual(4.5);

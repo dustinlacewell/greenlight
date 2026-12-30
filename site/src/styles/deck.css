@@ -27,5 +27,5 @@
 
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .deck-app { grid-template-rows: minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom); }
-  .deck-app .tabbar { display: none; }
+  .deck-app .foot-tabs.foot-tabs { display: none; }
 }

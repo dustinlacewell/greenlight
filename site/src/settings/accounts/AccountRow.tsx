@@ -30,7 +30,7 @@ export function AccountRow({ account: a, going, onUse, onCancel, onOpen }: Props
     <li className={`account is-${a.state}${a.inUse ? ' is-on' : ''}`}>
       <div className="account-name" data-tip={tipOf(a.name, a.folder)}><b>{a.name}</b><span>{stateOf(a, going)}</span></div>
       <div className="account-limits">
-        {readingsOf(a, Date.now()).map((r) => <p key={r.name} data-tip={r.tip}><span>{r.name}</span><Bar used={r.used} warns={r.warns} label={`${r.name}, ${a.name}`} /></p>)}
+        {readingsOf(a, Date.now()).map((r) => <p key={r.name} data-tip={r.tip}><span className={r.pace && `pace-${r.pace}`}>{r.name}</span><Bar used={r.used} label={`${r.name}, ${a.name}`} /></p>)}
       </div>
       <div className="account-use" ref={slot} tabIndex={-1}>
         {flat ? <p><Lens lit busy={deed === 'moving'} />{DEED[deed]}</p>

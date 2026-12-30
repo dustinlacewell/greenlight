@@ -17,8 +17,6 @@ import { StrangerPage } from './desk/stranger/StrangerPage.tsx';
 import { pageNamed, placeOf, placeRow } from './desk/places.ts';
 import { NoticesPage } from './bell/NoticesPage.tsx';
 import { CookingPage } from './cooking/CookingPage.tsx';
-import { KEYS_ON_TRIAL } from './console/trial.ts';
-import { DirectorPage as OldPage } from './director/DirectorPage.tsx';
 import { TalkPage } from './talk/TalkPage.tsx';
 import { DepartmentsPage } from './departments/index.ts';
 import { HeartKey } from './heart/HeartKey.tsx';
@@ -49,7 +47,6 @@ import { ShotPage } from './shot/page/ShotPage.tsx';
 import { Settings } from './settings/Settings.tsx';
 import { Table } from './ui/table/Table.tsx';
 import { usePhone } from './ui/useNarrow.ts';
-const DirectorPage = KEYS_ON_TRIAL ? TalkPage : OldPage;
 
 /** The page, and the thing that is opened over it: both have the same film and the same way back. */
 function Site({ film, lost }: { film: State; lost: boolean }) {
@@ -80,7 +77,7 @@ function Page({ film, index, steering, lost }: Here & { lost: boolean }) {
   const given = { film, index, route, steering };
   if (route.view === 'hearts') return <PlacePhone on="loved"><LovedPage route={route} /><Toast steering={steering} /></PlacePhone>;
   if (placeOf(route) === 'departments') return <PlacePhone on="departments"><DepartmentsPage {...given} /><Toast steering={steering} /></PlacePhone>;
-  if (placeOf(route) === 'director') return <PlacePhone on="director"><DirectorPage route={route} /><Toast steering={steering} /></PlacePhone>;
+  if (placeOf(route) === 'director') return <PlacePhone on="director"><TalkPage route={route} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'day' || route.view === 'days') return <PlacePhone on="home"><HistoryPage route={route} /><Toast steering={steering} /></PlacePhone>;
   if (route.view === 'cooking') return <PlacePhone on="cooking"><CookingPage /></PlacePhone>;
   if (route.view === 'notifications') return <PlacePhone><NoticesPage film={film} index={index} route={route} /><Toast steering={steering} /></PlacePhone>;

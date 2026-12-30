@@ -6,6 +6,6 @@ import type { Gauge as Of } from '../../allowance/gauges.ts';
 type Props = { of: Of } & Omit<ComponentProps<'button'>, 'children'>;
 export const Gauge = ({ of, className = '', ...rest }: Props) => (
   <button type="button" className={`dt-gauge ${className}`} data-tip={of.tip} data-tip-tap={rest.onClick ? undefined : ''} {...rest}>
-    <span>{of.name}</span><Bar used={of.used} warns={of.warns} label={of.name} />
+    <span className={of.pace && `pace-${of.pace}`}>{of.name}</span><Bar used={of.used} label={of.name} />
   </button>
 );

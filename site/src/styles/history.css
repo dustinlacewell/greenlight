@@ -3,7 +3,7 @@
 .history { display: grid; grid-template: minmax(0, 1fr) / 264px minmax(0, 1fr); gap: var(--s2); height: 100%; min-height: 0; }
 .history.has-open { grid-template-columns: 264px minmax(0, 1fr) 520px; }
 .history > * { min-width: 0; min-height: 0; background: var(--main); border-radius: 8px; overflow: hidden; }
-.hy-list, .hy-room, .hy-inside { overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.hy-list, .hy-room, .hy-inside { overflow-x: hidden; overflow-y: auto; }
 .hy-none { max-width: 60ch; margin: 0; padding: var(--s5) 0; color: var(--dim); }
 
 .history > .hy-list { padding: var(--s4) var(--s2); overflow-y: auto; }

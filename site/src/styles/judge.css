@@ -3,7 +3,7 @@
 /* no strip and no playback row: the picture has their room */
 .sp.is-judge.is-still .ed-view { height: min((100cqw - var(--say) - var(--gap) - 12px) / 2.39 + 14px, 100cqh - 236px); }
 
-.jd-words { position: absolute; inset: 0; display: grid; place-content: safe center; margin: 0; padding: 24px 9%; overflow-y: auto; scrollbar-width: thin; text-align: center; text-wrap: balance; overflow-wrap: anywhere;
+.jd-words { position: absolute; inset: 0; display: grid; place-content: safe center; margin: 0; padding: 24px 9%; overflow-y: auto; text-align: center; text-wrap: balance; overflow-wrap: anywhere;
   font-size: clamp(19px, 2.7cqw, 34px); line-height: 1.35; font-weight: 500; letter-spacing: -.01em; }
 .jd-words.long { font-size: clamp(16px, 1.8cqw, 23px); line-height: 1.5; letter-spacing: 0; }
 .jd-words span { max-width: 40ch; }

@@ -18,13 +18,13 @@ export interface Tab {
   close: () => Promise<void>;
 }
 
-/** `as`: a made-up host name that points at this machine, to see a page as a visitor from elsewhere does. */
-export async function browser(profile: string, as?: string): Promise<Tab> {
+/** `as`: a made-up host name that points at this machine, to see a page as a visitor from elsewhere does. `bars`: with the bars of what scrolls. */
+export async function browser(profile: string, as?: string, bars = false): Promise<Tab> {
   mkdirSync(profile, { recursive: true });
   const portFile = join(profile, 'DevToolsActivePort');
   rmSync(portFile, { force: true });
   const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--disable-gpu', '--mute-audio',
-    '--no-first-run', '--hide-scrollbars', ...(as ? [`--host-resolver-rules=MAP ${as} 127.0.0.1`] : []), 'about:blank'], { stdio: 'ignore' });
+    '--no-first-run', ...(bars ? [] : ['--hide-scrollbars']), ...(as ? [`--host-resolver-rules=MAP ${as} 127.0.0.1`] : []), 'about:blank'], { stdio: 'ignore' });
   const end = Date.now() + 30_000;
   while (!existsSync(portFile) || !readFileSync(portFile, 'utf8').includes('\n')) {
     if (Date.now() > end) {

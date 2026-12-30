@@ -1,46 +1,44 @@
 /**
- * The rail at the left of the desk. Its regions, from the top: the name of the site and of the production; the places,
- * each with what it counts; at the foot the pace of the week's tokens, the bell and "?".
+ * The side menu, flat: the place they are at is lighter. Its regions, from the top: the name of the site;
+ * the places, each with what waits there; at the foot what went wrong, the week and the five hours of the plan (the page of the director shows them itself), the bell
+ * and "?".
  */
 import type { State } from '../../shared/types.ts';
-import { production, SITE } from '../production.ts';
-import { PaceSign } from '../allowance/PaceSign.tsx';
+import { PaceLamps } from '../allowance/PaceLamps.tsx';
 import { Bell } from '../bell/Bell.tsx';
-import { Icon } from '../deck/icons.tsx';
+import { Badge } from '../console/Badge.tsx';
+import { Act } from '../console/Act.tsx';
+import { PlaceLink } from '../console/PlaceLink.tsx';
 import { HOME } from '../home/address.ts';
+import { production, SITE } from '../production.ts';
 import { Link } from '../ui/Link.tsx';
 import { unreadWords } from '../ui/words.ts';
-import { KeyRail } from './KeyRail.tsx';
-import { OF_KEYS, PLACES, type Place } from './places.ts';
+import { GearKey } from './GearKey.tsx';
+import { PLACES, type Place } from './places.ts';
 import { useCounts } from './useCounts.ts';
 import '../styles/rail.css';
 
-interface Props { film: State; /** none on a page that belongs to no place */ place?: Place; lost: boolean; onHelp: () => void }
+interface Props { film: State; place?: Place; lost: boolean; onHelp: () => void }
 
 /** Pressed on Home itself, Home goes to its top. */
 const toTop = () => document.querySelector('.home')?.scrollTo({ top: 0 });
 
 export function Rail({ film, place, lost, onHelp }: Props) {
   const counts = useCounts();
-  if (OF_KEYS) return <KeyRail film={film} place={place} lost={lost} onHelp={onHelp} onHome={toTop} />;
   return (
-    <header className="desk-rail">
+    <header className="place-rail">
       <Link to={HOME} className="brand" title={production.name || SITE} onClick={toTop}><b>{SITE}</b></Link>
-      <nav className="places" aria-label="The places">
+      <nav className="place-links roll" aria-label="The places">
         {PLACES.map((p, i) => (
-          <Link key={p.id} to={p.to} title={`${p.title} (Shift+${i + 1})`} className={p.id === place ? 'on' : ''} aria-current={p.id === place ? 'page' : undefined} onClick={p.id === 'home' ? toTop : undefined}>
-            <Icon name={p.icon} size={22} />
-            <span>{p.name}</span>
-            {p.counts && !!counts[p.id] && <i className="needs" title="wait for you">{counts[p.id]}</i>}
-          </Link>
+          <PlaceLink key={p.id} to={p.to} title={`${p.title}\nShift+${i + 1}`} aria-label={p.name} at={p.id === place} sign={p.icon} name={p.short ?? p.name}
+            waits={p.counts && !!counts[p.id] && <Badge count={counts[p.id]!} title="wait for you" />} onClick={p.id === 'home' ? toTop : undefined} />
         ))}
       </nav>
       <footer>
         {lost && <p className="hot">No line. Trying again.</p>}
-        {film.unread.length > 0 && <p className="unread" title={film.unread.join('\n')}>{unreadWords(film.unread)}</p>}
-        <PaceSign />
-        <Bell />
-        <button className="help-button" title="What is where (?)" aria-label="What is where" onClick={onHelp}>?</button>
+        {film.unread.length > 0 && <p title={film.unread.join('\n')}>{unreadWords(film.unread)}</p>}
+        {place !== 'director' && <PaceLamps />}
+        <div className="rail-acts"><GearKey /><Bell keys /><Act title="What is where (?)" aria-label="What is where" onClick={onHelp}>?</Act></div>
       </footer>
     </header>
   );

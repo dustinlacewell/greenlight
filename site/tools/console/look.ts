@@ -26,7 +26,7 @@ const [out, url, ...steps] = process.argv.slice(2).filter((a) => !a.startsWith('
 if (!out || !LOCAL.test(url ?? '')) throw new Error('node look.ts <picture.png> <url of this machine> [step ...]');
 const [width, height] = (flag('size') ?? '1500x950').split('x').map(Number);
 const scale = Number(flag('scale') ?? 1);
-const tab = await browser(join(tmpdir(), `greenlight-look-${process.pid}`));
+const tab = await browser(join(tmpdir(), `greenlight-look-${process.pid}`), undefined, true);
 try {
   const phone = width < 800;
   await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: phone });

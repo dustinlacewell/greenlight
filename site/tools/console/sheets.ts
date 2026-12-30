@@ -36,8 +36,8 @@ const film = (l: Light) => Math.max(l[3], l[4], l[5], l[6]);
 const [GAP, LEAN, EDGE] = [1.3, .09, .8];
 /** half the depth of the hole on the desk, so that key and hole together are `high` px on the page */
 const deep = (high: number) => (high - UP * SIN + (GAP + LEAN * UP) * COS) / (2 * COS);
-const hole = (wide: number, high: number): Hole => ({ hx: wide / 2, hy: deep(high), corner: 5, floor: -9, lip: .4 });
-const cap = (wide: number, high: number, depth: number): Cap => ({ hx: wide / 2 - GAP, hy: deep(high) - GAP, corner: 3.9, top: topAt(depth), lean: LEAN, edge: EDGE });
+const hole = (wide: number, high: number, corner = 5): Hole => ({ hx: wide / 2, hy: deep(high), corner, floor: -9, lip: .4 });
+const cap = (wide: number, high: number, depth: number, corner = 3.9): Cap => ({ hx: wide / 2 - GAP, hy: deep(high) - GAP, corner, top: topAt(depth), lean: LEAN, edge: EDGE });
 
 /** A sheet: what is looked at, through which window, and how its light becomes colour and share. */
 export interface Take { scene: Scene; seen: Seen; skin: Skin; /** left, top, width, height in px of the page */ window: [number, number, number, number] }
@@ -46,7 +46,7 @@ export interface Sheet { name: string; /** the colour of the moulding itself, as
 export const GRAIN = .16;
 const foot = deep(KEY) * COS;
 const window = (depth: number, room = 0): Take['window'] => [-KEY / 2 - room, foot - KEY - room + (UP - topAt(depth)) * SIN, KEY + 2 * room, KEY + 2 * room];
-const key = (depth: number, skin: Skin): Take => ({ scene: { cap: cap(KEY, KEY, depth), hole: hole(KEY, KEY), grain: skin === PALE ? .85 * GRAIN : GRAIN }, seen: 'cap', skin, window: window(depth) });
+const key = (depth: number, skin: Skin): Take => ({ scene: skin === PALE ? { cap: cap(KEY, KEY, depth, 5), hole: hole(KEY, KEY, 6.2), grain: .85 * GRAIN } : { cap: cap(KEY, KEY, depth), hole: hole(KEY, KEY), grain: GRAIN }, seen: 'cap', skin, window: window(depth) });
 const well = (depth: number): Take => ({ scene: { cap: cap(KEY, KEY, depth), hole: hole(KEY, KEY), grain: GRAIN }, seen: 'plate', skin: BLACK, window: window(0, ROOM) });
 
 const [SLOT_ROOM, FLOOR] = [4, -2.6];

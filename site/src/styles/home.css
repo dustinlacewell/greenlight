@@ -1,6 +1,6 @@
 /* Home. The page scrolls as a whole; at the desk the column at the right stays in sight. The feed is at most 860 px wide. */
 .home { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 860px) 312px; grid-template-areas: "main aside"; justify-content: center; align-content: start; column-gap: var(--s6);
-  height: 100%; padding: 0 var(--s5); overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+  height: 100%; padding: 0 var(--s5); overflow-x: hidden; overflow-y: auto; }
 .home h2, .home h3, .home p { margin: 0; }
 .hm-main { grid-area: main; min-width: 0; padding-bottom: var(--s6); }
 .hm-aside { grid-area: aside; position: sticky; top: 0; align-self: start; display: grid; gap: 20px; max-height: 100dvh; padding: 18px 2px var(--s5); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }

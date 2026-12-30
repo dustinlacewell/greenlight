@@ -2,7 +2,7 @@
    picture smaller (editor/climb.ts). What it has in common with the page of a shot (the picture, the bar, the cards, the menu): glass.css. The line: editor-line.css. The shots: editor-shots.css. A phone: editor-phone.css. */
 .desk.at-film > .desk-page { padding: 0; }
 .ed { --most: calc((100cqw - 18px) / 2.39 + 236px); --full: min(100cqh - 176px, var(--most)); --least: min(clamp(380px, 56cqh, 520px), var(--most)); --lift: 0px; --foot: 14px;
-  position: relative; height: 100%; overflow: hidden auto; container-type: size; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+  position: relative; height: 100%; overflow: hidden auto; container-type: size; }
 .ed-room { position: sticky; top: 0; height: 100cqh; margin-right: 8px; overflow: clip; overflow-clip-margin: 20px; }
 .ed-stage { position: absolute; z-index: 2; inset: 0 0 auto; height: max(var(--least), calc(var(--full) - var(--lift))); display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
 

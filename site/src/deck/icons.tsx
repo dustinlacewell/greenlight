@@ -1,16 +1,16 @@
 /** Every sign of the site, by what it means here. All are of one family (Lucide), drawn with one stroke. */
 import {
-  Activity, Aperture, ArrowDown, ArrowUp, Bell, Box, CalendarDays, Camera, Check, ChevronDown, ChevronLast, ChevronLeft, ChevronRight,
+  Activity, Aperture, ArrowDown, Bell, Box, CalendarDays, Camera, Check, ChevronDown, ChevronLast, ChevronLeft, ChevronRight,
   Clapperboard, Clock, Copy, Ellipsis, Expand, Eye, FileText, Film, Flame, FlaskConical, Focus, Folder, GalleryHorizontal, GalleryVerticalEnd,
   Globe, Heart, House, Image, Landmark, List, ListTree, LogIn, Maximize, Maximize2, MessageSquare, Package, Pause, Pencil, Play, Plus, Reply,
-  Scale, Search, Settings, Square, Sun, Terminal, ThumbsUp, Trash2, User, Users, Volume2, VolumeX, Waves, Wind, X,
+  Scale, Search, Send, Settings, Square, Sun, Terminal, ThumbsUp, Trash2, User, Users, Volume2, VolumeX, Waves, Wind, X,
   type LucideIcon,
 } from 'lucide-react';
 
 const ICON = {
   heart: Heart, up: ThumbsUp, mix: Waves, no: X, play: Play, pause: Pause, deck: GalleryVerticalEnd, film: Film, home: House, today: Clock,
   check: Check, zoom: Expand, full: Maximize, eye: Eye, words: MessageSquare, crew: Users, queue: List, strip: GalleryHorizontal,
-  tree: ListTree, send: ArrowUp, reply: Reply, next: ChevronLast, down: ArrowDown, onward: ChevronRight, days: CalendarDays, cook: Flame,
+  tree: ListTree, send: Send, reply: Reply, next: ChevronLast, down: ArrowDown, onward: ChevronRight, days: CalendarDays, cook: Flame,
   folder: Folder, pen: Pencil, shotOn: Clapperboard, picture: Image, bell: Bell, sound: Volume2, soundOff: VolumeX, command: Terminal,
   page: FileText, seek: Search, web: Globe, camera: Camera, arch: Landmark, aim: Focus, scales: Scale, sun: Sun, cube: Box, flow: Wind,
   ball: Aperture, flask: FlaskConical, gear: Settings, person: User, more: Ellipsis, clock: Clock, large: Maximize2, made: Package,

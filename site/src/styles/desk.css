@@ -16,7 +16,7 @@
 .panel-acts { flex: none; display: flex; align-items: center; gap: var(--s1); margin-left: auto; }
 .desk .panel-acts :is(button, .button) { padding: 1px var(--s3); font-size: var(--t2); line-height: 1.6; color: var(--dim); }
 .desk .panel-acts :is(button, .button):hover, .desk .panel-acts button.on { color: var(--text); }
-.panel-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.panel-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .panel-body > .nothing-yet { padding: var(--s3); margin: 0; }
 /* A part: an area inside another, one below the next. It keeps its head and takes its room. */
 

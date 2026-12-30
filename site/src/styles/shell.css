@@ -3,7 +3,7 @@
 
 .columns { display: grid; min-height: 0; }
 .columns.one { grid-template-columns: minmax(0, 640px); justify-content: center; }
-.region { overflow-y: auto; min-height: 0; min-width: 0; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.region { overflow-y: auto; min-height: 0; min-width: 0; }
 .columns > .region:first-child { border-right: 1px solid var(--line); background: var(--panel); }
 .columns > .region:last-child:not(:first-child) { border-left: 1px solid var(--line); background: var(--panel); }
 /* The keys, on "?". */

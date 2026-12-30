@@ -1,6 +1,7 @@
 /** What the page of the accounts says. Pure. */
 import type { Account, Accounts, Checked, Waiting } from '../../../shared/accounts.ts';
-import type { Used } from '../../../shared/allowance.ts';
+import { FIVE_HOURS, paceOf, WEEK, type Used } from '../../../shared/allowance.ts';
+import { standingOf, standingWords, type Standing } from '../../allowance/standing.ts';
 import { tipOf } from '../../console/tip/tip.ts';
 import { countOf, hour } from '../../ui/format.ts';
 
@@ -40,18 +41,19 @@ export function deedOf(a: Account, going?: Waiting): Deed {
 }
 export const DEED: Record<Deed, string> = { 'in-use': 'In use', cancel: 'Cancel', moving: 'Moving', use: 'Use', 'sign-in': 'Sign in', gone: 'Use' };
 
-export interface Reading { name: string; /** of a hundred; missing while it is not known */ used?: number; warns: boolean; tip: string }
+export interface Reading { name: string; /** of a hundred; missing while it is not known */ used?: number; /** how it stands to an even pace */ pace?: Standing; tip: string }
 const resets = (at: number, now: number) => (at - now < 20 * HOUR ? hour(at) : `${DAYS[new Date(at).getDay()]} ${hour(at)}`);
-function reading(name: string, used: Used | undefined, now: number, asked: boolean): Reading {
-  if (!used) return { name, warns: false, tip: tipOf(name, asked ? 'Asking' : 'Not known') };
+function reading(name: string, used: Used | undefined, length: number, now: number, asked: boolean): Reading {
+  if (!used) return { name, tip: tipOf(name, asked ? 'Asking' : 'Not known') };
   // A number whose time is over belongs to the time before: nothing is used of the new one.
-  if (used.resets <= now) return { name, used: 0, warns: false, tip: tipOf(name, ['Used', '0 %']) };
-  return { name, used: used.used, warns: used.used >= 90, tip: tipOf(name, ['Used', `${Math.round(used.used)} %`], ['Resets', resets(used.resets, now)]) };
+  if (used.resets <= now) return { name, used: 0, tip: tipOf(name, ['Used', '0 %']) };
+  const pace = paceOf(used, now, length);
+  return { name, used: used.used, ...(pace ? { pace: standingOf(pace) } : {}), tip: tipOf(name, pace ? standingWords(pace) : ['Used', `${Math.round(used.used)} %`], ['Resets', resets(used.resets, now)]) };
 }
 export function readingsOf(a: Account, now: number): Reading[] {
   // The five hours begin with the first word said: while none run, nothing of them is used.
   const five = a.limits && !a.limits.five ? { used: 0, resets: 0 } : a.limits?.five;
-  return [reading('5 hours', five, now, !!a.looking), reading('Week', a.limits, now, !!a.looking)];
+  return [reading('5 hours', five, FIVE_HOURS, now, !!a.looking), reading('Week', a.limits, WEEK, now, !!a.looking)];
 }
 
 /** The plain answer about a folder; `good`: it can go on the list. */

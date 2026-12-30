@@ -1,7 +1,6 @@
 /* Now: at the desk the list of efforts, 340 px, and beside it the one that is open; on a phone each is a page. */
 .now-page { display: grid; grid-template: minmax(0, 1fr) / 340px minmax(0, 1fr); gap: var(--s2); height: 100%; min-height: 0; }
-.effort-list { min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: var(--s4); background: var(--panel); border-radius: 8px;
-  scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.effort-list { min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: var(--s4); background: var(--panel); border-radius: 8px; }
 .effort-group ul { list-style: none; margin: 0; padding: 0; }
 .effort-group h2, .effort-group h2 button { display: flex; align-items: center; gap: var(--s2); margin: 0; font-size: var(--t2); font-weight: 600; color: var(--dim); }
 .effort-group h2 { min-height: 40px; padding: var(--s3) var(--s3) var(--s1); }
@@ -23,7 +22,7 @@
 /* The effort: its room scrolls, the field at the foot stays. */
 .effort { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--main); border-radius: 8px; overflow: hidden; }
 .effort.is-absent { align-content: start; justify-items: start; grid-template: auto auto / minmax(0, 1fr); gap: var(--s3); padding: var(--s5); }
-.effort-room { min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--high) transparent; }
+.effort-room { min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .effort-room > *, .effort-say > * { max-width: 920px; }
 .effort-head { padding: var(--s5) var(--s5) var(--s4); overflow-wrap: anywhere; }
 .effort-head p { margin: 0; }

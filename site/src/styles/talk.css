@@ -4,13 +4,12 @@
 
 .dt-talk-region { position: relative; min-height: 0; margin: 6px 6px 0; border-radius: var(--r-body); background: var(--tray); box-shadow: var(--sunk); overflow: hidden; }
 /* Words go out softly at both edges, they are never cut through. */
-.dt-talk-scroll { height: 100%; mask-image: linear-gradient(transparent, var(--well) 20px calc(100% - 14px), transparent); overflow-y: auto; overscroll-behavior: contain; }
+.dt-talk-scroll { height: 100%; mask-image: linear-gradient(transparent, var(--well) 20px calc(100% - 14px), transparent); overflow-y: auto; scrollbar-gutter: stable both-edges; overscroll-behavior: contain; }
 .dt-talk-scroll:focus-visible { outline-offset: -2px; border-radius: 5px; }
-.dt-talk-column, .dt-talk-dock { width: min(100%, 900px); margin: 0 auto; padding-inline: var(--s4); }
+.dt-talk-column { width: min(100%, 900px); margin: 0 auto; padding-inline: var(--s4); }
 /* A short talk stands at the foot, beside the box. */
 .dt-talk-column { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-block: 20px 16px; }
 .key.key.key.key.dt-talk-older { align-self: center; margin-bottom: var(--s3); }
-.dt-talk-newest { position: absolute; left: 50%; bottom: var(--s3); translate: -50% 0; padding: 4px 4px 6px; border-radius: 8px; background: var(--grain), var(--slab); box-shadow: var(--lay); }
 .dt-talk-day { margin: 18px 0 var(--s2); font-size: 12px; font-weight: 600; color: var(--dim); text-align: center; }
 .dt-talk-day:first-child { margin-top: 0; }
 .dt-talk-note { max-width: 72ch; margin: var(--s2) auto; font-size: var(--t2); line-height: 1.35; color: var(--dim); text-align: center; overflow-wrap: anywhere; }
@@ -89,7 +88,11 @@ a.dt-point:hover { color: var(--press); }
 .dt-point small { min-width: 0; font-size: var(--t2); font-weight: 400; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dt-point time { font-variant-numeric: tabular-nums; }
 
-.dt-talk-dock { display: grid; gap: 5px; padding-block: 5px 9px; }
+/* It lies over the foot of the talk, and the talk has as much room under its newest words (Strip.tsx). */
+.dt-foot { position: relative; min-width: 0; }
+.dt-strip { position: absolute; z-index: 2; left: 0; right: 0; bottom: 100%; display: grid; gap: 6px; width: min(100%, 912px); box-sizing: border-box; margin: 0 auto; padding: 0 12px; pointer-events: none; }
+.dt-strip > * { pointer-events: auto; } .dt-strip > :last-child { margin-bottom: 8px; }
+.dt-strip-room { flex: none; height: var(--strip, 0px); }
 .dt-trouble { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: center; padding: 6px 6px 8px 11px; border-radius: var(--r-in); box-shadow: inset 2px 0 0 var(--needs), inset 0 1px 0 var(--lip), 0 1px 1px var(--well); background: var(--raised); font-size: 14px; }
 .dt-trouble p { margin: 0; }
 /* What waits for them: a plate with an amber edge; the lamp in Yes has the same colour. */
@@ -111,48 +114,20 @@ a.dt-point:hover { color: var(--press); }
 .dt-asked-foot .dt-for-good { grid-area: 1 / 1; max-width: 100%; margin-right: 6px; }
 .dt-asked-wrong { margin: var(--s1) 0 0; font-size: var(--t2); }
 
-.dt-now-line { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; gap: 6px; align-items: center; min-height: var(--key); font-size: var(--t2); color: var(--dim); }
-.dt-now-line > p { display: flex; align-items: center; gap: var(--s2); min-width: 0; margin: 0; padding-left: 4px; }
-.dt-now-line > p span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dt-now-line time { flex: none; color: var(--faint); font-variant-numeric: tabular-nums; }
-/* The room that is left: three short meters, each with its name before it and its value beneath. The first is a key. */
-.dt-room { display: grid; grid-auto-flow: column; grid-auto-columns: auto; align-items: center; gap: 12px; margin-right: 8px; }
-.dt-reading { display: grid; grid-template: 9px 12px / auto 46px; gap: 2px 7px; align-items: center; font-size: 11px; line-height: 12px; text-align: left; white-space: nowrap; cursor: default; }
-.dt-reading > b { font-size: 12px; font-weight: 600; color: var(--dim); }
-.dt-reading > span:last-child { grid-column: 2; color: var(--dim); font-variant-numeric: tabular-nums; }
-.dt-reading.warns { --run: var(--needs); }
-.dt-reading.warns > span:last-child { justify-self: end; grid-column: 1 / -1; color: var(--needs); }
-.key .dt-reading { cursor: pointer; }
-.key .dt-reading > b { color: inherit; }
-.dt-size-key .cap-face { padding: 0 9px 3px; }
-.dt-size-key .cap-words { padding: 0; overflow: visible; text-shadow: none; }
-.dt-model { display: grid; margin: 0; font-size: 11px; line-height: 12px; color: var(--faint); text-align: right; white-space: nowrap; }
-.dt-model b { font-weight: 600; color: var(--dim); }
 .dt-size.dt-size { box-sizing: border-box; width: min(348px, calc(100vw - 16px)); padding: 11px 12px 13px; white-space: normal; }
 .dt-size p, .dt-size h3 { margin: 0; font-size: var(--t2); line-height: 1.35; color: var(--dim); }
 .dt-size p b { color: var(--text); }
 .dt-size h3 { margin: 10px 0 6px; font-weight: 600; color: var(--text); }
 .dt-size .dt-size-now { margin-top: 11px; min-height: 1.35em; }
 .dt-size .key.key.key.key { min-width: 0; }
-.dt-size .bank .cap-face { gap: 5px; padding-inline: 3px; }
 .dt-size-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 13px; font-size: var(--t2); color: var(--dim); }
-.dt-at-work { list-style: none; max-height: 30vh; margin: 0 0 6px; padding: 3px 5px 3px 10px; overflow-y: auto; border-radius: 5px; background: var(--hole); box-shadow: var(--sunk); font-size: var(--t2); }
-.dt-at-work li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 3px 0 5px; }
-.dt-at-work li + li { border-top: 1px solid var(--line); }
-.dt-at-work li > span { overflow-wrap: anywhere; line-height: 1.3; }
 
-/* All that goes with the next message: what it points at, its pictures, its words in the slot; the keys stand beside it. */
-.dt-writing { display: grid; gap: 5px; min-width: 0; }
-.dt-writing-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; }
-.dt-writing .pic-field { gap: 5px; }
-.dt-writing .pic-line { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 1px; align-items: end; }
-.dt-writing .slot { margin-right: 6px; }
-.dt-writing .slot.slot.slot.slot textarea { display: block; width: 100%; min-height: calc(var(--key) + 4px); max-height: 34vh; padding: 6px 10px; font-size: 14.5px; line-height: 20px; resize: none; overflow-y: auto; }
-.dt-writing .pic-line > .key, .dt-writing .dt-send { margin-bottom: 3px; }
-.dt-writing .key.key.key.key.dt-send { min-width: 60px; }
-.dt-writing .pics-with { padding: 2px 0 0; }
-.dt-writing .pics > li { width: 96px; height: 62px; border-radius: 4px; }
-.dt-writing .pics.pics > li .key { position: absolute; inset: 3px 3px auto auto; display: inline-block; width: 24px; min-width: 24px; height: 22px; min-height: 0; padding: 0; }
+/* What goes with the next message, in the strip: what it answers, what it points at, its pictures. */
+.dt-goes-with { display: grid; gap: 5px; padding: 5px 6px 5px 10px; border-radius: var(--r-body); background: var(--grain), var(--high); box-shadow: var(--lay); }
+.dt-goes-with:empty { display: none; }
+.dt-goes-with .pics-with { padding: 2px 0; }
+.dt-goes-with .pics > li { width: 96px; height: 62px; border-radius: var(--r-in); }
+.dt-goes-with .pics.pics > li .key { position: absolute; inset: 3px 3px auto auto; display: inline-block; width: 26px; min-width: 26px; height: 24px; min-height: 0; padding: 0; }
 .dt-point-chip, .dt-quote-chip { display: grid; grid-template-columns: auto minmax(0, auto) auto; justify-content: start; align-items: center; gap: var(--s2); padding: 0 4px; color: var(--dim); }
 .dt-quote-chip { grid-template-columns: auto minmax(0, 1fr) auto; }
 .dt-point-chip .dt-point { color: var(--text); }
@@ -190,16 +165,11 @@ p.dt-point-shot { place-content: center; margin: 0; }
   .app.place-phone:has(> main > .dt-director-page) { background: none; }
   .place-phone > main:has(> .dt-director-page) { padding: 0; }
   .dt-talk-column { padding-inline: 9px; padding-block: 16px 10px; }
-  .dt-talk-dock { padding: 5px 9px 4px; }
   .dt-talk-region { margin: 0 4px; }
   .dt-steps { max-width: 100%; }
   .dt-steps .dt-steps-line { height: 36px; line-height: 36px; }
   .dt-steps .dt-step { height: 40px; }
   .dt-step-whole { padding-left: 8px; }
-  .dt-now-line > p { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s2); line-height: 1.25; }
-  .dt-now-line > p > :not(.signal) { grid-column: 2; }
-  .dt-now-line > p > span:first-child { grid-column: 1 / -1; }
-  .dt-now-line time { font-size: 12px; }
   .dt-bubble-line { max-width: 100%; grid-template-columns: minmax(0, auto) 32px; }
   .mine .dt-bubble-line { grid-template-columns: 32px minmax(0, auto); }
   .dt-bubble { font-size: 15px; }
@@ -209,12 +179,6 @@ p.dt-point-shot { place-content: center; margin: 0; }
   .dt-asked-foot .key:nth-last-child(2) { grid-column: 1; }
   .dt-asked-foot .key.dt-says-yes { grid-column: 2; }
   .dt-asked-foot .key.key.key.key.dt-for-good { grid-area: 2 / 1 / 3 / 3; width: 100%; margin: 0; }
-  /* 16 px: with less, an iPhone enlarges the page when the field is touched. */
-  .dt-writing .slot.slot.slot.slot textarea { padding: 9px 9px; font-size: 16px; line-height: 21px; }
-  .dt-writing .dt-send { margin-bottom: 1px; } .dt-writing .pic-line > .key { margin-bottom: 1px; }
-  .dt-writing .key.key.key.key.dt-send { min-width: 58px; }
-  .dt-writing .pics > li { width: 84px; height: 60px; }
-  .dt-writing .pics.pics > li .key { width: 32px; height: 30px; }
   .dt-not-sent { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .dt-not-sent span:first-child { grid-column: 1 / -1; }
   .dt-point-at { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
@@ -224,13 +188,4 @@ p.dt-point-shot { place-content: center; margin: 0; }
   .dt-point-at.has-shot .dt-point-list, .dt-point-at:not(.has-shot) .dt-point-shot { display: none; }
   .key.key.key.key.dt-point-back { display: inline-block; }
   .dt-point-foot { grid-auto-flow: row; justify-content: stretch; }
-}
-/* An upright phone: the meters have a line of their own. */
-@media (max-width: 700px) {
-  .dt-now-line { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 7px; }
-  .dt-now-line > p { grid-column: 1; } .dt-now-line > .dt-makers { grid-row: 1; grid-column: 2; } .dt-now-line > .dt-stop { grid-row: 1; grid-column: 3; }
-  .dt-room { grid-row: 2; grid-column: 1 / -1; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0; }
-  .dt-room .dt-model { display: none; }
-  .dt-room .dt-reading { grid-template-columns: auto minmax(24px, 1fr); }
-  .dt-room .dt-size-key .cap-words { width: 100%; }
 }

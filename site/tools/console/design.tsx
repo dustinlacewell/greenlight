@@ -1,11 +1,10 @@
-/** The dock of the Director page beside the bar it follows, and what follows from it, drawn with its real parts and made-up data: http://127.0.0.1:<port>/tools/console/design.html while the site is served by Vite. */
+/** The dock of the Director page and what follows from it, drawn with its real parts and made-up data: http://127.0.0.1:<port>/tools/console/design.html while the site is served by Vite. */
 import { createRoot } from 'react-dom/client';
 import '../../src/styles/colour.css';
 import '../../src/styles/base.css';
 import '../../src/console/console.css';
 import '../../src/styles/dock.css';
-import '../../src/styles/key-rail.css';
-import '../../src/styles/director.css';
+import '../../src/styles/rail.css';
 import '../../src/styles/talk.css';
 import './design.css';
 import type { AtWorkNow } from '../../shared/at-work.ts';
@@ -55,8 +54,8 @@ const at: AtWorkNow = {
 const gauges = (known: boolean) => <><Gauge of={ofTalk(known ? size : undefined)} aria-haspopup="dialog" /><Gauge of={ofFive(known ? five : undefined, NOW)} /><Gauge of={ofWeek(known ? week : undefined, NOW)} /></>;
 const LONG = 'The wall is right now. Let the gulls come later, when the water is down, and let me hear the rope first.';
 const Writing = ({ words }: { words?: string }) => (
-  <div className="dt-well"><textarea aria-label="Write" placeholder="Write to the director" defaultValue={words} /><Key kind="main" className="dt-send" sign="send" signSize={21} title="Send" aria-label="Send" disabled={!words} />
-    <div className="dt-put"><Act sign="shotOn" signSize={18} title="Point at a shot or a film" /><Act sign="picture" signSize={18} title="Put in a picture" /></div></div>
+  <div className="dt-well"><div className="dt-put"><Act sign="shotOn" signSize={18} title="Point at a shot or a film" /><Act sign="picture" signSize={18} title="Put in a picture" /></div>
+    <textarea aria-label="Write" placeholder="Write to the director" defaultValue={words} /><Key kind="main" className="dt-send" sign="send" signSize={22} title="Send" aria-label="Send" disabled={!words} /></div>
 );
 const Whole = ({ full, open }: { full?: boolean; open?: boolean }) => (
   <Dock pair={<Act className="dt-pair-key has-words" aria-expanded={open}><PairWords model="Tern" effort="High" /></Act>} gauges={gauges(true)}
@@ -64,21 +63,14 @@ const Whole = ({ full, open }: { full?: boolean; open?: boolean }) => (
     away={!!full} onNewest={none} stops={!!full} stopping={false} onStop={none} writing={<Writing words={full ? LONG : undefined} />} />
 );
 const Grid = () => <div className="slab d-open dt-pairs"><PairGrid of={models} onChoose={none} /></div>;
-/** the bar it follows, with its own rules (styles/director.css) */
-const Before = ({ words }: { words?: string }) => (
-  <div className="director-page d-before"><div className="writing"><div className="writing-line"><button className="point-open" aria-label="Point"><Icon name="shotOn" size={24} /></button>
-    <div className="d-before-line"><textarea rows={1} aria-label="Write" placeholder="Write to the director" defaultValue={words} /><Icon name="picture" size={24} /></div><button className="yes" disabled={!words}>Send</button></div></div></div>
-);
-const Phone = ({ of }: { of: 'before' | 'rest' | 'use' }) => <iframe title={`A phone: ${of}`} src={`./design.html?phone=${of}`} width={390} height={{ before: 76, rest: 190, use: 452 }[of]} />;
+const Phone = ({ of }: { of: 'rest' | 'use' }) => <iframe title={`A phone: ${of}`} src={`./design.html?phone=${of}`} width={390} height={{ rest: 190, use: 452 }[of]} />;
 const PLACES: [IconName, string][] = [['home', 'Home'], ['words', 'Director'], ['heart', 'Judge'], ['film', 'Film'], ['crew', 'Crew']];
 
 function Design() {
   return (
     <div className="d-page">
       <nav className="d-rail place-links">{PLACES.map(([sign, name], i) => <PlaceLink key={name} to="/" sign={sign} name={name} at={i === 1} waits={i === 2 && <Badge count={3} />} />)}</nav>
-      <h2>Before</h2><h2>Before, 390 wide</h2>
-      <div className="d-old"><Before /></div><Phone of="before" />
-      <h2>Now, at rest</h2><h2>At rest</h2>
+      <h2>At rest</h2><h2>At rest, 390 wide</h2>
       <Whole /><Phone of="rest" />
       <h2>In use, the choice of the model open</h2><h2>In use, the choice open</h2>
       <div className="d-use"><Grid /><Whole full open /></div><Phone of="use" />
@@ -92,4 +84,4 @@ function Design() {
 }
 const phone = new URLSearchParams(location.search).get('phone');
 startTips();
-createRoot(document.getElementById('root')!).render(phone === 'before' ? <Before /> : phone ? <div className="d-phone">{phone === 'use' && <Grid />}<Whole full={phone === 'use'} open={phone === 'use'} /></div> : <Design />);
+createRoot(document.getElementById('root')!).render(phone ? <div className="d-phone">{phone === 'use' && <Grid />}<Whole full={phone === 'use'} open={phone === 'use'} /></div> : <Design />);

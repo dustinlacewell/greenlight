@@ -1,18 +1,30 @@
-/* The rail with the places. 80 px on every page, the names under the signs. */
-.desk-rail { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 80px; min-height: 0; padding: var(--s3) var(--s1); }
-.desk-rail .brand { display: grid; min-width: 0; padding: 0 var(--s1) var(--s4); text-align: center; }
-.desk-rail .brand b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.desk-rail .brand b { font-size: var(--t1); font-weight: 650; }
-.places { display: grid; align-content: start; gap: var(--s1); min-height: 0; overflow-y: auto; scrollbar-width: none; }
-.places a { position: relative; display: grid; justify-items: center; gap: 3px; padding: 10px 0 var(--s2); border-radius: 10px; font-size: var(--t1); line-height: 1.2; letter-spacing: -.01em; color: var(--dim); }
-.places a:hover { background: var(--touch); color: var(--text); }
-.places a.on { color: var(--text); font-weight: 650; background: var(--hole); box-shadow: var(--sunk); }
-.places i { position: absolute; top: 4px; left: calc(50% + 4px); min-width: 18px; padding: 0 5px; border-radius: 9px; font-style: normal; font-size: var(--t1); font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
-.places i.needs { background: var(--needs); color: var(--ink); }
-.desk-rail footer { display: grid; justify-items: center; gap: var(--s2); padding-top: var(--s2); }
-.desk-rail footer p { margin: 0; font-size: var(--t1); line-height: 1.3; text-align: center; color: var(--faint); cursor: default; }
-.desk-rail footer .hot { color: var(--text); font-weight: 600; }
-/* The panel stands beside the rail and covers nothing of it. */
-.desk-rail .bell-box { position: static; }
-.desk-rail .bell-panel { top: auto; bottom: var(--s3); }
-.desk .help-button { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; font-weight: 700; }
+/* The menu of the places as flat words and signs: at the left of the desk 58 px wide, at the foot of a phone. */
+.place-rail { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s2); width: 64px; min-height: 0; padding: var(--s2) 6px; }
+.place-rail .brand { display: block; min-width: 0; padding: 2px 0; font-size: 11px; line-height: 16px; letter-spacing: -.02em; text-align: center; white-space: nowrap; }
+.place-rail .brand b { font-weight: 650; color: var(--dim); }
+.place-rail .brand:hover b { color: var(--text); }
+.place-rail > nav { min-height: 0; margin: 0 -6px; padding: 3px 6px 8px; overflow-y: auto; scrollbar-width: none; }
+.place-links { display: grid; align-content: start; gap: 2px; }
+.place-link { position: relative; display: grid; grid-template-rows: 20px 13px; gap: 3px; place-items: center; align-content: center; height: 48px; border-radius: var(--r-in); color: var(--faint); font-size: 11.5px; font-weight: 500; line-height: 13px; letter-spacing: -.01em; white-space: nowrap; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color .1s; }
+.place-link.is-at { background: var(--touch); color: var(--text); }
+.place-link:focus-visible { outline: 0; box-shadow: 0 0 0 1.5px var(--press); }
+@media (hover: hover) { .place-link:hover { color: var(--text); } }
+.place-link .badge { position: absolute; left: calc(50% + 5px); top: 4px; min-width: 15px; height: 14px; padding: 0 3px; line-height: 14px; }
+.rail-acts { display: grid; justify-items: center; }
+.place-rail footer { display: grid; gap: var(--s2); font-size: 11.5px; line-height: 1.3; color: var(--dim); text-align: center; }
+.place-rail footer p { margin: 0; }
+.place-rail footer .hot { color: var(--text); font-weight: 600; }
+.pace-lamps { display: grid; gap: 7px; min-width: 0; padding: 0 1px; white-space: nowrap; cursor: default; }
+.place-rail .pace-lamps p, .place-top .pace-lamps p { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin: 0; font-size: 11px; line-height: 12px; letter-spacing: -.01em; color: var(--dim); text-align: left; }
+.pace-lamps b { font-weight: 600; }
+/* The panel of the bell stands beside the rail and covers nothing of it. */
+.place-rail .bell-box { position: static; display: grid; }
+.place-rail .bell-panel { top: auto; bottom: var(--s3); border-radius: var(--r-body); }
+
+.foot-tabs.foot-tabs { display: none; }
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .foot-tabs.foot-tabs { display: grid; grid-auto-columns: minmax(0, 1fr); justify-content: stretch; gap: 1px; padding: 4px 4px calc(6px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  .foot-tabs .place-link { height: 48px; min-width: 0; font-size: 11px; }
+  .place-top .pace-lamps { flex: none; grid-auto-flow: column; grid-auto-columns: 50px; align-items: start; gap: 12px; margin-right: 10px; }
+  .place-top .pace-lamps b { flex: none; font-size: 11px; }
+}
