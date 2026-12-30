@@ -161,7 +161,7 @@ describe('the talk with one outside', () => {
     const w = await h.word();
     await h.call('talk', 'next', '--word', w);
     const all: string[] = [];
-    for (let k = 0; k < 6; k++) all.push((await h.call('talk', 'next', '--word', w, '--got', '1', '--wait', '210')).out);
+    for (let k = 0; k < 6; k++) { all.push((await h.call('talk', 'next', '--word', w, '--got', '1', '--wait', '1')).out); h.at.now += 230_000; }
     expect(all.map((out) => /^Nothing for a quarter/.test(out))).toEqual([false, false, false, false, true, false]);
     h.at.now += 11 * 60_000;
     await soon(() => expect(nowWords(h.now())).toMatch(/^Ada is away since \S+/));
