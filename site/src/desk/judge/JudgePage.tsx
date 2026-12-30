@@ -14,6 +14,7 @@ import { Picture } from '../../room/Picture.tsx';
 import { Playback } from '../../room/Playback.tsx';
 import { Posts, type Reached } from '../../room/Posts.tsx';
 import { Sent } from '../../room/Sent.tsx';
+import { CLIPS } from '../../room/side.ts';
 import { postsOf, spokenAt } from '../../room/spoken.ts';
 import { Strip } from '../../room/Strip.tsx';
 import { StageContext, useOwnStage, useStands } from '../../room/use.ts';
@@ -25,7 +26,6 @@ import { open as openOver } from '../../things/open.ts';
 import { fileThing } from '../../things/thing.ts';
 import { threadsAbout } from '../../threads/useThreads.ts';
 import { SideEdge } from '../../ui/side/SideEdge.tsx';
-import type { SideOf } from '../../ui/side/side.ts';
 import { usePhone, useRoomy } from '../../ui/useNarrow.ts';
 import { cardAddress, fileAddress } from './address.ts';
 import { ChoiceAnswer } from './ChoiceAnswer.tsx';
@@ -49,8 +49,6 @@ import '../../styles/shot-talk.css';
 import '../../styles/shot-page-phone.css';
 import '../../styles/judge.css';
 
-/** At the left of the picture, where the page is wide enough: what waits, and what was judged. */
-const CLIPS: SideOf = { id: 'judge', at: 'left', name: 'the clips', first: 272, least: 224, most: 0.35 };
 const NOTHING = 'Nothing waits for you';
 
 interface Props { film: State; index: Index; route: Route; steering: Steering }

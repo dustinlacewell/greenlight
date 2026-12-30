@@ -22,13 +22,9 @@
 .jd-part + .jd-part { margin-top: 28px; }
 .jd-part h2 span { margin-left: 4px; color: var(--needs); font-variant-numeric: tabular-nums; }
 
-/* A wide desk: what waits and what was judged is a side at the left that can be pulled, and the picture has the height. */
-.sp.has-side { --beside: calc(var(--side-wide) + var(--say) + 2 * var(--gap)); position: relative; grid-template-columns: var(--side-wide) minmax(0, 1fr) var(--say); padding: 0 12px; }
-.sp.has-side .ed-view { height: min((100cqw - var(--beside)) / 2.39 + 14px, 100cqh - 172px); }
-.sp.has-side.is-still .ed-view { height: min((100cqw - var(--beside)) / 2.39 + 14px, 100cqh - 24px); }
-.sp.has-side.has-options .ed-view { height: min((100cqw - var(--beside)) / 2.39 + 14px, 100cqh - 384px); }
-.sp.has-side > .side-edge { display: block; left: calc(12px + var(--side-wide) + (var(--gap) - 14px) / 2); }
-.sp-shelf.jd-side { margin-top: 12px; padding: 15px 10px 24px 14px; border-radius: 16px 16px 0 0; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; }
+/* Beside the side (shot-page.css) the picture has the height; the options of a choice keep a row beneath it. */
+.sp.is-judge.has-side.is-still .ed-view { height: min((100cqw - var(--beside)) / 2.39 + 14px, 100cqh - 24px); }
+.sp.is-judge.has-side.has-options .ed-view { height: min((100cqw - var(--beside)) / 2.39 + 14px, 100cqh - 384px); }
 
 /* nothing was ever judged: the dark screen alone */
 .sp.is-judge.is-empty { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); padding: 0 12px 12px; gap: 0; }

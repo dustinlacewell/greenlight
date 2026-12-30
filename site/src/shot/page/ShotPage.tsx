@@ -1,6 +1,6 @@
 /**
  * One shot. Its regions: the picture, as large as the height allows; how it runs; the strip of what stands on the
- * screen; the shelf with the versions and the working material; and at the right, from top to foot, the talk. On a phone
+ * screen; the shelf with the versions and the working material (on a wide desk a side of its own at the left); and at the right, from top to foot, the talk. On a phone
  * they are one column, and the picture stays in sight.
  */
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -15,6 +15,7 @@ import { useRoomKeys } from '../../room/keys.ts';
 import { Picture } from '../../room/Picture.tsx';
 import { Playback } from '../../room/Playback.tsx';
 import { Posts, type Reached } from '../../room/Posts.tsx';
+import { CLIPS } from '../../room/side.ts';
 import { about, postsOf, spokenAt } from '../../room/spoken.ts';
 import { Strip } from '../../room/Strip.tsx';
 import { StageContext, useOwnStage, useStands } from '../../room/use.ts';
@@ -25,7 +26,8 @@ import { mediaOf, nameOfFile } from '../../things/file-facts.ts';
 import { open as openOver } from '../../things/open.ts';
 import { fileThing } from '../../things/thing.ts';
 import { threadsAbout } from '../../threads/useThreads.ts';
-import { usePhone } from '../../ui/useNarrow.ts';
+import { SideEdge } from '../../ui/side/SideEdge.tsx';
+import { usePhone, useRoomy } from '../../ui/useNarrow.ts';
 import { Behind } from './Behind.tsx';
 import { Head } from './Head.tsx';
 import { beside, firstOf, shelfOf, type Thing } from './shelf.ts';
@@ -41,6 +43,7 @@ const addressOf = (shot: string, file: string) => `/shot/${encodeURIComponent(sh
 
 export function ShotPage({ film, index, route, shot, steering }: Props) {
   const phone = usePhone();
+  const roomy = useRoomy();
   const root = useRef<HTMLDivElement>(null);
   const feed = useRef<HTMLDivElement>(null);
   const stage = useOwnStage();
@@ -87,15 +90,20 @@ export function ShotPage({ film, index, route, shot, steering }: Props) {
   const scene = index.sceneOf(shot.id)!;
   const mayStand = !production.readonly && thing?.version && !thing.version.current && thing.media.shownAt;
   const known = (path: string) => { const { media, title } = thingOf(path); return { media, name: title }; };
+  const hasSide = roomy && shelf.all.length > 0;
+  const clips = { shelf, chosen: file, sideways: phone, onOpen: press };
+  const behind = <Behind film={film} index={index} shot={shot} steering={steering} />;
   const top = () => { if (!phone) feed.current?.scrollTo(0, 0); };
   return (
     <StageContext.Provider value={stage}>
-      <div className={`sp cutroom${thing ? '' : ' is-bare'}${thing && thing.media.kind !== 'video' ? ' is-still' : ''}`} ref={root}>
+      <div className={`sp cutroom${thing ? '' : ' is-bare'}${thing && thing.media.kind !== 'video' ? ' is-still' : ''}${hasSide ? ' has-side' : ''}`} ref={root}>
+        {hasSide && <Shelf {...clips} side />}
+        {hasSide && <SideEdge side={CLIPS} />}
         <div className="sp-left">
           {thing ? <Picture thing={thing} /> : <Unfilmed id={shot.id} name={shot.name} />}
           {thing && <Playback onStep={step} ends={[!!beside(shelf, file, -1), !!beside(shelf, file, 1)]} onCurrent={mayStand ? () => keeper.change(chooseVersion(keeper.now, shot.id, thing.media.path)) : undefined} />}
           {thing?.media.kind === 'video' && <Strip said={spoken} onReach={(one) => { stage.seek(one.second, false); setOnly(false); setReached((was) => ({ thread: one.thread, n: (was?.n ?? 0) + 1 })); }} />}
-          <Shelf shelf={shelf} chosen={file} sideways={phone} onOpen={press}><Behind film={film} index={index} shot={shot} steering={steering} /></Shelf>
+          {hasSide ? <div className="sp-shelf">{behind}</div> : <Shelf {...clips}>{behind}</Shelf>}
         </div>
         <aside className="sp-talk" aria-label="Talk" data-help="Said about this shot">
           <Head film={film} index={index} shot={shot} scene={scene} shelf={shelf} file={file} steering={steering} />

@@ -63,6 +63,14 @@
 .cutroom.cutroom .sp-all:hover { color: var(--text); background: var(--veil); }
 .sp-behind .ref-list { max-width: 760px; }
 
+/* A wide desk: the clips are a side at the left that can be pulled, and the picture has the height. What lies behind them stays beneath the picture. */
+.sp.has-side { --beside: calc(var(--side-wide) + var(--say) + 2 * var(--gap)); position: relative; grid-template-columns: var(--side-wide) minmax(0, 1fr) var(--say); padding: 0 12px; }
+.sp.has-side .ed-view { height: min((100cqw - var(--beside)) / 2.39 + 14px, 100cqh - 172px); }
+.sp.has-side.is-still .ed-view { height: min((100cqw - var(--beside)) / 2.39 + 14px, 100cqh - 84px); }
+.sp.has-side:has(.sp-left .sp-behind) .ed-view { height: min((100cqw - var(--beside)) / 2.39 + 14px, 100cqh - 320px); }
+.sp.has-side > .side-edge { display: block; left: calc(12px + var(--side-wide) + (var(--gap) - 14px) / 2); }
+.sp-shelf.sp-side { margin-top: 12px; padding: 15px 10px 24px 14px; border-radius: 16px 16px 0 0; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; }
+
 /* nothing was made of it yet */
 .sp-unfilmed { align-content: center; justify-items: center; gap: 16px; }
 .cutroom.cutroom .sp-unfilmed button { height: 42px; padding: 0 18px; border-radius: 12px; font-weight: 600; color: var(--text); background: var(--grain), var(--raised); box-shadow: var(--stands); }
