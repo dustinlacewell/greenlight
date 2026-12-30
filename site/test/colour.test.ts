@@ -101,6 +101,14 @@ describe('a line of a page', () => {
     expect(out).toContain('one goes on</p>');
     expect(out).toContain('<h4>Head</h4><p>words</p>');
   });
+  it('code inside bold, slanted words and an address keep their form', () => {
+    expect(html('**`a.md` gets it:** what *is* 2 * 3 * 4')).toContain('<b><code>a.md</code> gets it:</b> what <em>is</em> 2 * 3 * 4');
+    expect(html('**https://example.com/a_(b)**')).toContain('href="https://example.com/a_(b)" target="_blank" rel="noopener noreferrer">https://example.com/a_(b)</a></b>');
+  });
+  it('a quote is one block, and the words after it stand outside', () => {
+    expect(html('> One.\n>\n> *Two.*\n\nAfter.', true))
+      .toBe('<div class="md"><blockquote><div class="md"><p>One.</p><p><em>Two.</em></p></div></blockquote><p>After.</p></div>');
+  });
   it('a line break of the patron stays', () => {
     expect(html('One.\nTwo.', true)).toBe('<div class="md"><p>One.</p><p>Two.</p></div>');
   });

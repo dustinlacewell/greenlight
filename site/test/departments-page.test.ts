@@ -3,7 +3,7 @@ import { above, addressOf, fieldAt, frontAt, isFront, parseAt, pathOf, roomAt, s
 import { stepsOf } from '../src/departments/Crumbs.tsx';
 import { marked } from '../src/departments/found.ts';
 import { blocksOf, cells } from '../src/departments/reading/blocks.ts';
-import { inlineOf, wordsIn } from '../src/departments/reading/inline.ts';
+import { inlineOf, wordsIn } from '../src/ui/inline.ts';
 
 const sound = { id: 'sound', digs: ['sea'] };
 

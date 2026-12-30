@@ -5,7 +5,7 @@ export type Inline =
   | { t: 'heavy'; words: Inline[] }
   | { t: 'slanted'; words: Inline[] }
   | { t: 'struck'; words: Inline[] }
-  | { t: 'link'; to: string; words: Inline[] }
+  | { t: 'link'; to: string; words: Inline[]; /** the address stood there by itself */ bare?: true }
   | { t: 'picture'; to: string; name: string }
   /** a path that names a thing of ours, to be said by its title */
   | { t: 'named'; to: string };
@@ -14,7 +14,7 @@ const FORMS: { form: RegExp; make: (m: RegExpExecArray, known: ReadonlySet<strin
   { form: /`([^`]+)`/, make: (m, known) => (known.has(m[1]) ? { t: 'named', to: m[1] } : { t: 'code', text: m[1] }) },
   { form: /!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?[^)]*\)/, make: (m) => ({ t: 'picture', name: m[1], to: m[2] }) },
   { form: /\[([^\]]+)\]\(\s*<?([^)\s>]+)>?[^)]*\)/, make: (m, known) => ({ t: 'link', to: m[2], words: inlineOf(m[1], known) }) },
-  { form: /https?:\/\/[^\s<>|)\]]+[^\s<>|)\].,;:!?'"]/, make: (m) => ({ t: 'link', to: m[0], words: [{ t: 'plain', text: site(m[0]) }] }) },
+  { form: /https?:\/\/(?:\([^\s()]*\)|[^\s<>|()\]])*(?:\([^\s()]*\)|[^\s<>|()\].,;:!?'"*`])/, make: (m) => ({ t: 'link', to: m[0], words: [{ t: 'plain', text: site(m[0]) }], bare: true }) },
   { form: /\*\*(?=\S)(.+?\S|\S)\*\*(?!\*)/, make: (m, known) => ({ t: 'heavy', words: inlineOf(m[1], known) }) },
   { form: /(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])/, make: (m, known) => ({ t: 'slanted', words: inlineOf(m[1], known) }) },
   { form: /(?<![\w_])_(?=[^\s_])(.+?)(?<=[^\s_])_(?![\w_])/, make: (m, known) => ({ t: 'slanted', words: inlineOf(m[1], known) }) },

@@ -8,7 +8,7 @@ import { hours } from '../../ui/format.ts';
 import { addressOf, isTalk, type Whose } from '../address.ts';
 import { Go } from '../Go.tsx';
 import { blocksOf, type Block } from './blocks.ts';
-import { inlineOf, wordsIn, type Inline } from './inline.ts';
+import { inlineOf, wordsIn, type Inline } from '../../ui/inline.ts';
 
 interface Setting { links: Links; known: ReadonlySet<string>; whose?: Whose; /** hours of the day in it are ours, and read as ours do */ ours: boolean }
 

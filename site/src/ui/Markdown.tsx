@@ -1,17 +1,26 @@
 /**
- * The crew's pages, shown as text: headings, lists, tables, bold and code. Nothing in a page is ever run.
+ * The crew's pages, shown as text: headings, lists, quotes, tables and the forms of a line. Nothing in a page is ever run.
  * A single line break in a page is a space: its writer broke the line for the width of an editor. In the patron's
  * own words (`own`) a line break is meant, and stays.
  */
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
+import { inlineOf, type Inline } from './inline.ts';
 import { Linked } from './Linked.tsx';
 
-function inline(text: string): ReactNode {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <b key={i}><Linked text={part.slice(2, -2)} /></b>
-      : part.startsWith('`') && part.endsWith('`') && part.length > 2 ? <code key={i}><Linked text={part.slice(1, -1)} /></code>
-        : <Linked key={i} text={part} />);
-}
+const NONE: ReadonlySet<string> = new Set();
+/** One reader of a line for the whole site (`inline.ts`), so that code inside bold and slanted words are the same everywhere. */
+const drawn = (of: Inline[]): ReactNode => of.map((i, n) => {
+  if (i.t === 'plain') return <Linked key={n} text={i.text} />;
+  if (i.t === 'code') return <code key={n}><Linked text={i.text} /></code>;
+  if (i.t === 'heavy') return <b key={n}>{drawn(i.words)}</b>;
+  if (i.t === 'slanted') return <em key={n}>{drawn(i.words)}</em>;
+  if (i.t === 'struck') return <s key={n}>{drawn(i.words)}</s>;
+  if (i.t === 'picture') return <Fragment key={n}>{i.name}</Fragment>;
+  if (i.t === 'named') return <Fragment key={n}>{i.to}</Fragment>;
+  if (!/^https?:/.test(i.to)) return <Fragment key={n}>{drawn(i.words)}</Fragment>;
+  return <a key={n} className="out" href={i.to} target="_blank" rel="noopener noreferrer">{i.bare ? i.to : drawn(i.words)}</a>;
+});
+const inline = (text: string): ReactNode => drawn(inlineOf(text, NONE));
 /** What stands over a column, for a phone, where each cell stands alone. */
 const head = (cell = '') => cell.replace(/[*`]/g, '') || undefined;
 /** A row begins and ends with a bar; "|step| / distance" is a sentence. */
@@ -19,8 +28,9 @@ const isRow = (line: string) => /^\|.*\|\s*$/.test(line);
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
 
 const ITEM = /^(\s*)([-*]|\d+\.) (.*)$/;
+const QUOTE = /^\s*> ?/;
 /** Plain words that go on with the line before them. */
-const goesOn = (line?: string) => !!line?.trim() && !line.startsWith('```') && !isRow(line) && !/^#{1,6} /.test(line) && !ITEM.test(line) && !/^\s*-{3,}\s*$/.test(line);
+const goesOn = (line?: string) => !!line?.trim() && !QUOTE.test(line) && !line.startsWith('```') && !isRow(line) && !/^#{1,6} /.test(line) && !ITEM.test(line) && !/^\s*-{3,}\s*$/.test(line);
 
 export function Markdown({ text, own }: { text: string; own?: boolean }) {
   const lines = text.split('\n');
@@ -38,6 +48,11 @@ export function Markdown({ text, own }: { text: string; own?: boolean }) {
       const code: string[] = [];
       while (++i < lines.length && !lines[i].startsWith('```')) code.push(lines[i]);
       out.push(<pre key={i}>{code.join('\n')}</pre>);
+    } else if (QUOTE.test(line)) {
+      const quoted: string[] = [];
+      for (; i < lines.length && QUOTE.test(lines[i]); i++) quoted.push(lines[i].replace(QUOTE, ''));
+      i--;
+      out.push(<blockquote key={i}><Markdown own={own} text={quoted.join('\n')} /></blockquote>);
     } else if (isRow(line)) {
       const rows: string[][] = [];
       for (; i < lines.length && isRow(lines[i]); i++) if (!/^\|[\s|:-]+\|?$/.test(lines[i])) rows.push(cells(lines[i]));
