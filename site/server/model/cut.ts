@@ -3,7 +3,7 @@ import { firstCut, type SavedCut } from '../../shared/cut.ts';
 import { pages } from '../../shared/folders.ts';
 import type { Scene } from '../../shared/types.ts';
 import { parseCut, stampOf } from '../read/cut.ts';
-import type { Reader } from './sources.ts';
+import type { Reader } from '../read/reader.ts';
 
 export function cut(r: Reader, scenes: Pick<Scene, 'id' | 'name'>[]): SavedCut {
   const text = r.text(pages.cut);

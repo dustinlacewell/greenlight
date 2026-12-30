@@ -7,7 +7,8 @@ import { expand } from '../media/files.ts';
 import { olderBeside } from '../read/beside.ts';
 import { readTalk } from '../read/talk.ts';
 import { link } from './link.ts';
-import type { Reader, Sources } from './sources.ts';
+import type { Reader } from '../read/reader.ts';
+import type { Sources } from './sources.ts';
 
 const numbered = (a: string[]) => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
 

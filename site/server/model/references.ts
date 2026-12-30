@@ -3,7 +3,7 @@ import { pages } from '../../shared/folders.ts';
 import type { Reference } from '../../shared/types.ts';
 import { kindOf } from '../media/kinds.ts';
 import { readReference } from '../read/reference.ts';
-import type { Reader } from './sources.ts';
+import type { Reader } from '../read/reader.ts';
 
 export function references(r: Reader): Reference[] {
   return r.list(pages.references).flatMap((thing) => {

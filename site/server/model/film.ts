@@ -10,7 +10,8 @@ import type { RawScene, RawShot } from '../read/timeline.ts';
 import { frontMatter } from '../read/text.ts';
 import { best } from './best.ts';
 import { offered } from './choice.ts';
-import type { Reader, Sources } from './sources.ts';
+import type { Reader } from '../read/reader.ts';
+import type { Sources } from './sources.ts';
 
 export type Marks = (found: Found) => Media[];
 

@@ -1,5 +1,4 @@
 [
- "a model touches no disk, no process and no net: server/model/sources.ts -> node:fs",
  "a ring: src/desk/Answered.tsx, src/film/CameLine.tsx, src/history/Files.tsx, src/history/Talk.tsx, src/history/around/FileTalk.tsx, src/history/around/WholeTalk.tsx, src/lines/Plate.tsx, src/markup/Marked.tsx, src/things/AnyFile.tsx, src/things/Clip.tsx, src/things/OpenedFile.tsx, src/things/Picture.tsx, src/things/SaidOf.tsx, src/things/Sound.tsx, src/things/yours.tsx",
  "one file knows the agent program: server/accounts/ask.ts -> @anthropic-ai/claude-agent-sdk",
  "one file knows the agent program: server/allowance/ask.ts -> @anthropic-ai/claude-agent-sdk",

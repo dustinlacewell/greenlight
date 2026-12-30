@@ -7,6 +7,7 @@ import { effortsIn } from '../read/efforts-now.ts';
 import { readBell } from '../read/bell.ts';
 import { directorLines, directorPage } from '../read/director.ts';
 import { feedPages, readFeeds } from '../read/feeds.ts';
+import { filmTree } from '../read/film-tree.ts';
 import { asks } from './asks.ts';
 import { waiting } from './day.ts';
 import { choices, film } from './film.ts';
@@ -14,14 +15,15 @@ import { cut } from './cut.ts';
 import { hearts } from './hearts.ts';
 import { link } from './link.ts';
 import { references } from './references.ts';
-import { reader, sources } from './sources.ts';
+import { reader } from '../read/reader.ts';
+import { sources } from './sources.ts';
 import { talk } from './talk.ts';
 import { uploads } from './youtube.ts';
 
 /** `lengthOf`: how long a film is, `hashOf`: how a file looks now, both as far as they are known. */
 export function assemble(root: string, now = new Date(), lengthOf: LengthOf = () => undefined, hashOf: HashOf = () => undefined): State {
   const r = reader(root);
-  const src = sources(root, r, now);
+  const src = sources(r, filmTree(root), now);
   const order = cut(r, src.timeline.sections.flatMap((s) => s.scenes));
   const sections = film(root, r, src, lengthOf, filesOf(order));
   const entries = talk(root, r, src);

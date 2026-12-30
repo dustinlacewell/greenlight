@@ -7,7 +7,7 @@ import { same, type Cut } from '../../shared/cut.ts';
 import { pages } from '../../shared/folders.ts';
 import { expand } from '../media/files.ts';
 import { kindOf } from '../media/kinds.ts';
-import { reader } from '../model/sources.ts';
+import { reader } from '../read/reader.ts';
 import { bare, cutText, isCut, parseCut, stampOf } from '../read/cut.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readSent } from '../read/sent.ts';

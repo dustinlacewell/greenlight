@@ -1,7 +1,5 @@
-/** Opens every page the design names, and hands each to its reader. The only reading of the disk for words. */
+/** Hands every page the design names to the one who can read it. Pure: the pages and the tree of the film are given. */
 import { pages as at } from '../../shared/folders.ts';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { readBoard } from '../read/board.ts';
 import { readNow } from '../read/now.ts';
 import { readGates } from '../read/gates.ts';
@@ -10,37 +8,16 @@ import { readLookBack } from '../read/lookback.ts';
 import { readNotes } from '../read/notes.ts';
 import { readQuestions } from '../read/questions.ts';
 import { readSent } from '../read/sent.ts';
-import { filmTree } from '../read/film-tree.ts';
+import type { Reader } from '../read/reader.ts';
+import type { Timeline } from '../read/timeline.ts';
 import { readVerdictPage } from '../read/verdicts.ts';
-
-export function reader(root: string) {
-  const unread: string[] = [];
-  const text = (rel: string): string => {
-    try { return readFileSync(join(root, rel), 'utf8'); } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') unread.push(`${rel} could not be opened`);
-      return '';
-    }
-  };
-  const list = (rel: string): string[] => {
-    try { return readdirSync(join(root, rel)).sort(); } catch { return []; }
-  };
-  const mtime = (rel: string): number => {
-    try { return Math.round(statSync(join(root, rel)).mtimeMs); } catch { return 0; }
-  };
-  const size = (rel: string): number | undefined => {
-    try { return statSync(join(root, rel)).size; } catch { return undefined; }
-  };
-  return { text, list, mtime, size, unread };
-}
-export type Reader = ReturnType<typeof reader>;
 
 /** The marks of what they love. A broken page of hearts holds none; the hearts' own part of the page says that. */
 function lovedMarks(text: string): ReadonlySet<string> {
   try { return new Set(parseHearts(text).map((h) => h.hash)); } catch { return new Set(); }
 }
 
-export function sources(root: string, r: Reader, now: Date) {
-  const timeline = filmTree(root);
+export function sources(r: Reader, timeline: Timeline, now: Date) {
   const sent = readSent(r.text(at.sent));
   const pages = r.list(at.verdicts).filter((f) => f.endsWith('.md') && f !== 'sent.md');
   const verdicts = pages.map((f) => readVerdictPage(f.slice(0, -3), r.text(`${at.verdicts}/${f}`)));

@@ -1,7 +1,8 @@
 /** The open questions, each with its picture as it is on the disk now. */
 import type { Ask } from '../../shared/types.ts';
 import { marks } from './film.ts';
-import type { Reader, Sources } from './sources.ts';
+import type { Reader } from '../read/reader.ts';
+import type { Sources } from './sources.ts';
 
 export function asks(r: Reader, src: Sources): Ask[] {
   const mark = marks(src);
