@@ -6,7 +6,7 @@ import { shotStanding } from '../desk/standing.ts';
 import { frontOf } from '../film/front.ts';
 import { StandingWord } from '../ui/Mark.tsx';
 import { Thumb } from '../ui/Thumb.tsx';
-import { OpenedAnyFile } from './AnyFile.tsx';
+import { OpenedAnyFile } from './OpenedAnyFile.tsx';
 import { Gone } from './Gone.tsx';
 import { useHere } from './here.tsx';
 import type { OpenedProps } from './Opened.tsx';

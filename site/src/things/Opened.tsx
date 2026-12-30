@@ -1,16 +1,16 @@
 /** The thing that is opened over the page, whichever it is. */
 import { useRef, type ComponentType, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { OpenedClip } from './Clip.tsx';
-import { OpenedMarked } from '../markup/Marked.tsx';
+import { OpenedClip } from './OpenedClip.tsx';
+import { OpenedMarked } from '../markup/OpenedMarked.tsx';
 import { OpenedFrame } from '../markup/OpenedFrame.tsx';
 import { KeysFrom, useBeside, useKeyGuard, useStillPage } from './layer.ts';
 import { close, useOpened } from './open.ts';
-import { OpenedPicture } from './Picture.tsx';
+import { OpenedPicture } from './OpenedPicture.tsx';
 import { OpenedSaid } from './Said.tsx';
 import { OpenedScene } from './Scene.tsx';
 import { OpenedShot } from './Shot.tsx';
-import { OpenedSound } from './Sound.tsx';
+import { OpenedSound } from './OpenedSound.tsx';
 import { OpenedTalk } from './Talk.tsx';
 import type { Kind, Thing } from './thing.ts';
 
