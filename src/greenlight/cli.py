@@ -14,7 +14,7 @@ MOMENTS = {
     'during a job': ['room', 'feed', 'watch', 'masters'],
     'end a job': ['look-back', 'hand-in'],
     'show a thing': ['films', 'first-sight', 'sent', 'verdict', 'ask'],
-    'the hour': ['clock', 'answer', 'pace', 'record', 'sweep', 'offer'],
+    'the hour': ['clock', 'plan', 'answer', 'pace', 'record', 'sweep', 'offer'],
     'the graphics card': ['card'],
 }
 NAMES = [name for names in MOMENTS.values() for name in names]

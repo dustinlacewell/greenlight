@@ -22,7 +22,7 @@ Greenlight never holds anything that belongs to one film. A production never hol
   - `queue/` : one job at a time on the graphics card, fair order, a frozen copy of the code, a warm start, room for the person at the screen. Optional.
   - `template/` : what `greenlight init` lays down for a new production.
 - `craft/` : the shared departments. Each has its purpose, handbook, checks and exam. General craft only.
-- `site/` : the site where the person watches, judges and reads. TypeScript. It reads a production's files and writes only verdicts, notes, answers, hearts, the owner's film (`formats/cut.md`) and the talk with the director. The director runs in a program of its own, which the site starts and finds again but never ends: a new start of the site disturbs neither the director nor its makers.
+- `site/` : the site where the person watches, judges and reads. TypeScript. It reads a production's files and writes only verdicts, notes, answers, hearts, the owner's film (`formats/cut.md`), planned events (`formats/planned.md`) and the talk with the director. The director runs in a program of its own, which the site starts and finds again but never ends: a new start of the site disturbs neither the director nor its makers.
 - `docs/` : how the arrangement works, and the file formats.
 
 ## Seams
