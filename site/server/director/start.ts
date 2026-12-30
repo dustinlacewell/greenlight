@@ -1,8 +1,9 @@
 /** How the site finds and starts the director's program: the pieces of far.ts that touch this computer. */
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { closeSync, globSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { loadedBy } from '../base/imports.ts';
 import type { Way } from './far.ts';
 import { readInbox } from './inbox/file.ts';
 import { wakeSettings } from './inbox/settings.ts';
@@ -12,13 +13,17 @@ import { lineOfProduction } from './link.ts';
 import { settingsOf } from './settings.ts';
 
 const SITE = join(import.meta.dirname, '..', '..');
-const HOST = join(import.meta.dirname, 'host.ts');
+/** From the folder of the site. */
+const HOST = 'server/director/host.ts';
 const MOST_LOG = 1_000_000;
 
-/** Another number for other code, or for other settings of the production: then the director's program is one of yesterday. */
+/**
+ * Another number for other code of the director's own program, or for other settings of the production: then the program
+ * that runs is one of yesterday. Only what the host loads counts, so a change to a page or a thumbnail leaves it running.
+ */
 export function versionOf(settings: string, site = SITE): string {
   const hash = createHash('sha256').update(settings);
-  for (const file of globSync(['server/**/*.ts', 'shared/**/*.ts'], { cwd: site }).sort()) hash.update(file).update(readFileSync(join(site, file)));
+  for (const file of loadedBy(site, HOST)) hash.update(file).update(readFileSync(join(site, file)));
   return hash.digest('hex').slice(0, 16);
 }
 
@@ -35,7 +40,7 @@ function startHost(root: string, version: string): void {
   const long = (statSync(log, { throwIfNoEntry: false })?.size ?? 0) > MOST_LOG;
   const out = openSync(log, long ? 'w' : 'a');
   // On its own: neither the end of the site nor a new start of it touches the director.
-  const child = spawn(process.execPath, [HOST, version], { cwd: root, env: hostsEnv(process.env, root), detached: true, windowsHide: true, stdio: ['ignore', out, out] });
+  const child = spawn(process.execPath, [join(SITE, HOST), version], { cwd: root, env: hostsEnv(process.env, root), detached: true, windowsHide: true, stdio: ['ignore', out, out] });
   child.on('error', (e) => console.error('the director\'s program:', e.message));
   child.unref();
   closeSync(out);
