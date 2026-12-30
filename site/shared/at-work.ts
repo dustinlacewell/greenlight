@@ -25,7 +25,7 @@ export interface Runs {
   /** `waits`: for its turn on the card */
   state: 'works' | 'waits';
   since?: number;
-  /** 'director', the `id` of a Maker, or, for the card, the name the job was sent under */
+  /** 'director', the `id` of a Maker, or, for the card, the name the job was sent under; empty: a maker, it isn't known which */
   whose: string;
   /** `whose` in plain words */
   whoseWords: string;
@@ -43,7 +43,7 @@ export type When =
   | { every: 'day'; at: string }
   | { every: 'week'; days: number[]; at: string };
 
-/** `handed`: the director has it in hand. `done`: the turn it was handed over in has ended. `failed`: that turn broke off. */
+/** `handed`: the director was given it, and the end of that turn was not seen, or not yet. `done`: that turn has ended. `failed`: it broke off. */
 export interface LastRun { at: number; how: 'handed' | 'done' | 'failed'; /** the site was off when it was due */ late?: boolean; /** why it broke off */ why?: string }
 
 export interface Planned {

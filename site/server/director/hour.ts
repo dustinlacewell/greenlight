@@ -37,7 +37,7 @@ const textOf = (root: string, page: string): string => {
 
 /** When the last hour began, on this disk: a new start of the program, or of the computer, does not begin it anew. */
 const lastFile = (root: string) => ownFile(root, 'hour.json');
-function lastHour(root: string): number | undefined {
+export function lastHour(root: string): number | undefined {
   try { const { at } = JSON.parse(readFileSync(lastFile(root), 'utf8')) as { at?: unknown }; return typeof at === 'number' ? at : undefined; } catch { return undefined; }
 }
 

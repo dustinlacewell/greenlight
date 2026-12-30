@@ -5,7 +5,7 @@ import { pages } from '../../shared/folders.ts';
 import { inOrder, readTicket, type Ticket } from '../model/line-order.ts';
 
 /** A program that is there answers to its number. What a program left behind that has ended is nobody's. */
-const alive = (pid: number): boolean => { try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; } };
+export const alive = (pid: number): boolean => { try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EPERM'; } };
 
 /** Who draws comes first, then those who wait, in the order of their turns. */
 export function cardLine(root: string, now: number): Ticket[] {

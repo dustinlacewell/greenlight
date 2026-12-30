@@ -8,7 +8,7 @@ import type { Heard } from './runner.ts';
 /** Masked before it is cut: half a key would not be known for one. */
 const clean = (text: string): string => openSigns(masked(text));
 /** Colours for a terminal say nothing here. */
-const plain = (text: string): string => clean(text.replace(/\u001b\[[0-9;]*[A-Za-z]/g, ''));
+export const plain = (text: string): string => clean(text.replace(/\u001b\[[0-9;]*[A-Za-z]/g, ''));
 const left = (n: number) => `(${n.toLocaleString('en-US')} signs left out)`;
 /** Room for the line that says how much is left out. */
 const LINE = 40;
