@@ -50,6 +50,7 @@ export const cutOff = ({ session, busy, makers }: Kept, talk: Said[]): boolean =
   !!busy || !!makers?.length || (!!session && unanswered(talk).length > 0);
 
 /** The program in which the director runs now, for whoever wants to clear its folder away. */
-export interface Host { pid: number; folder: string; since: string }
+/** `plans`: it hands the planned events out. */
+export interface Host { pid: number; folder: string; since: string; plans?: boolean }
 export const hostFile = (root: string): string => ownFile(root, 'host.json');
 export const hostLog = (root: string): string => ownFile(root, 'host.log');

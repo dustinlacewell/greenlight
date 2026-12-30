@@ -25,7 +25,15 @@ export interface Said {
 /** `forGood`: what "and don't ask again" lets through until the director is started anew; missing where it is not offered. */
 export interface Asked { id: string; words: string; detail?: string; forGood?: string }
 /** `maker`: an agent; else a program the director left running. */
-export interface AtWork { id: string; what: string; maker: boolean }
+export interface AtWork {
+  id: string; what: string; maker: boolean;
+  /** the maker that started it; missing: the director, or it isn't known */
+  by?: string;
+  /** epoch milliseconds */
+  since?: number;
+  /** what a maker does right now, in a few words */
+  doing?: string;
+}
 export type TroubleKind = 'missing' | 'login' | 'limit' | 'network' | 'busy' | 'program' | 'other';
 export interface Trouble { kind: TroubleKind; words: string }
 

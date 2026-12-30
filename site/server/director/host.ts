@@ -1,6 +1,7 @@
 /** The director's own program: `node server/director/host.ts VERSION`, started by the site when it is needed (start.ts). */
 import { join } from 'node:path';
 import { DIR } from '../../shared/folders.ts';
+import { keepThePlans } from '../planned/keep.ts';
 import { frames } from '../media/frame.ts';
 import { sounds } from '../media/sound.ts';
 import { openProduction } from '../production.ts';
@@ -34,11 +35,12 @@ try {
   const here = await house(one, { line: lineOfProduction(root), version: process.argv[2] ?? versionOf(settingsOf(root)), ended: () => { stopHearing(); say('ends: nothing was in hand'); process.exit(0); } });
   for (const end of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(end, () => here.end());
   tidySteps(root);
-  writeWhole(hostFile(root), `${JSON.stringify({ pid: process.pid, folder: join(import.meta.dirname, '..', '..', '..'), since: clockText(new Date()) } satisfies Host)}\n`);
+  writeWhole(hostFile(root), `${JSON.stringify({ pid: process.pid, folder: join(import.meta.dirname, '..', '..', '..'), since: clockText(new Date()), plans: true } satisfies Host)}\n`);
   say('begins');
   one.wake();
   keepTheHour({ root, tell: one.wakeWith });
   keepTheFive({ root, tell: one.wakeWith });
+  keepThePlans({ root, tell: one.wakeWith, listen: one.listen });
   stopHearing = keepHearing({ root, tell: one.wakeWith });
 } catch (e) {
   // Two sites asked for it at the same moment: the other one is enough.

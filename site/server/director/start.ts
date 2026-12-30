@@ -7,6 +7,7 @@ import type { Way } from './far.ts';
 import { hears } from './hears.ts';
 import { hourPage } from './hour.ts';
 import { cutOff, hostLog, keptIn, talkIn } from './keep.ts';
+import { hasPlans } from '../planned/store.ts';
 import { lineOfProduction } from './link.ts';
 import { settingsOf } from './settings.ts';
 
@@ -47,7 +48,7 @@ export function wayTo(root: string, leads = () => true): Way {
     line: () => lineOfProduction(root),
     version: () => (leads() ? version : undefined),
     start: () => { if (leads()) startHost(root, version); },
-    // Whoever is to be woken by the hour or by the pages must be there to be woken.
-    owed: () => leads() && (!!hourPage(root) || hears(root) || cutOff(keptIn(root).read(), talkIn(root).read())),
+    // Whoever is to be woken by the hour, by a planned event or by the pages must be there to be woken.
+    owed: () => leads() && (!!hourPage(root) || hasPlans(root) || hears(root) || cutOff(keptIn(root).read(), talkIn(root).read())),
   };
 }
