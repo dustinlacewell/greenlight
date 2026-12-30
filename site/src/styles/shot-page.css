@@ -33,7 +33,7 @@
 .cutroom.cutroom .sp-current:hover { background: var(--veil); }
 
 /* the clip from its start to its end */
-.sp-strip { position: relative; height: 88px; }
+.sp-strip { position: relative; height: 88px; margin: 0 8px 0 16px; }
 .sp-run { position: relative; height: 100%; border-radius: 12px; background: var(--hole); box-shadow: var(--sunk); overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
 .sp-run.pulls { cursor: ew-resize; }
 .sp-run canvas { position: absolute; top: 0; }
@@ -44,7 +44,7 @@
 .cutroom.cutroom .sp-face:is(:hover, .now) { scale: 1.2; }
 
 /* the versions, and what was made on the way */
-.sp-shelf { min-height: 0; overflow-y: auto; padding: 18px 8px 40px 4px; }
+.sp-shelf { min-height: 0; overflow-y: auto; padding: 18px 8px 40px 16px; }
 .sp-shelf h2 { margin: 0 0 10px; font-size: 17px; font-weight: 700; letter-spacing: 0; }
 .sp-shelf h3 { margin: 0 0 9px; font-size: 14px; font-weight: 600; color: var(--dim); }
 .sp-subject + .sp-subject { margin-top: 20px; }

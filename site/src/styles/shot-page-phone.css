@@ -12,7 +12,7 @@
   .cutroom.cutroom.sp .ed-bar .ed-key { height: 44px; }
   .cutroom.cutroom.sp .ed-over button { width: 44px; height: 44px; }
   .cutroom.cutroom .sp-current { height: 44px; }
-  .sp-strip { order: 3; height: 72px; }
+  .sp-strip { order: 3; height: 72px; margin: 0; }
   .sp-run { border-radius: 0; }
   /* The face is small on the strip; the finger's field is larger. */
   .sp-face::before { content: ''; position: absolute; inset: -12px -10px -4px; }
