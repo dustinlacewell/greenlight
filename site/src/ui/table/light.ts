@@ -1,6 +1,6 @@
 /**
  * Lays the light of the picture that is looked at on the table (Table.tsx). The two small canvases take turns, so that one
- * light passes into the next; their blur is the whole softness. The colour goes to every edge by `--glow` (colour.css), a step at a time and never
+ * light passes into the next; their blur is the whole softness. The colour goes to every edge by `--table-glow` (colour.css), a step at a time and never
  * while the page scrolls: each step draws every edge of the page anew. And
  * the light itself, dot by dot, to the things of the console (console/room).
  */
@@ -41,7 +41,7 @@ export function lightRoom(spill: HTMLElement): () => void {
     const next = performance.now() - scrolled > RESTS_MS ? nearer(glow, aim, still.matches) : glow;
     if (next === glow) return;
     glow = next;
-    document.documentElement.style.setProperty('--glow', `rgb(${glow.map(Math.round).join(' ')})`);
+    document.documentElement.style.setProperty('--table-glow', `rgb(${glow.map(Math.round).join(' ')})`);
   };
   const follow = () => {
     if (!lamp?.isConnected) return;

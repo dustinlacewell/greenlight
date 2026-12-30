@@ -1,6 +1,6 @@
 /**
- * Tells every thing of the console on the page where the two lights of the room are: `--n --e --s --w`, the film on its
- * four sides, and `--side`, how far to the right of the lamp it lies. The film is told by the table under the page (ui/table).
+ * Tells every thing of the console on the page where the two lights of the room are: `--console-n --console-e --console-s --console-w`, the film on its
+ * four sides, and `--console-side`, how far to the right of the lamp it lies. The film is told by the table under the page (ui/table).
  */
 import { aside, fallOn, type Fall, type Film } from './fall.ts';
 
@@ -26,8 +26,8 @@ function tell(): void {
     const all = `${side} ${words.join()}`;
     if (told.get(thing) === all) return;
     told.set(thing, all);
-    thing.style.setProperty('--side', side);
-    ['--n', '--e', '--s', '--w'].forEach((name, k) => (words[k] ? thing.style.setProperty(name, words[k]) : thing.style.removeProperty(name)));
+    thing.style.setProperty('--console-side', side);
+    ['--console-n', '--console-e', '--console-s', '--console-w'].forEach((name, k) => (words[k] ? thing.style.setProperty(name, words[k]) : thing.style.removeProperty(name)));
   });
 }
 const soon = () => { asked ||= requestAnimationFrame(tell); };

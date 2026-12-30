@@ -1,12 +1,12 @@
 /* The console: slots, faders and lamps of one matt black moulding, and one pale key; all else that is pressed lies flat. One lamp hangs behind the desk; the film is the
    only other light. The pictures in made/ hold what each light does to each solid (tools/console/draw.ts); here they are
-   mixed: by how deep a key is (--d: 0 up, 1 at the floor), by where the film stands (--n --e --s --w) and by how far to
-   the right of the lamp a thing lies (--side). A sheet is cut in nine at 12 px: a key has any size from 24 px on. */
-@property --n { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --e { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --s { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --w { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --side { syntax: "<number>"; inherits: true; initial-value: 0; }
+   mixed: by how deep a key is (--d: 0 up, 1 at the floor), by where the film stands (--console-n --console-e --console-s --console-w) and by how far to
+   the right of the lamp a thing lies (--console-side). A sheet is cut in nine at 12 px: a key has any size from 24 px on. */
+@property --console-n { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --console-e { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --console-s { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --console-w { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --console-side { syntax: "<number>"; inherits: true; initial-value: 0; }
 :root {
   /* Corners are nested: the inner one is the outer one less the distance between them. A body on the desk, what is cut into it, what lies in that. */
   --r-body: 14px; --r-in: 8px; --r-deep: 5px;
@@ -37,9 +37,9 @@
 .cap::before { z-index: -4; border-image: var(--of-pale-up) 25% fill / 12px / 0 repeat; }
 .cap::after { z-index: -3; border-image: var(--of-pale-down) 25% fill / 12px / 0 repeat; opacity: var(--d); }
 /* The lamp stands to the left of what lies to its right; the same sheet, turned round, serves the other side. */
-.cap-side { z-index: -2; border-image: var(--of-pale-aside) 25% fill / 12px / 0 repeat; opacity: calc(max(var(--side), -1 * var(--side)) * (1 - .6 * var(--d)) * .9); transform: scaleX(calc(sign(var(--side)) + 1 - abs(sign(var(--side))))); }
+.cap-side { z-index: -2; border-image: var(--of-pale-aside) 25% fill / 12px / 0 repeat; opacity: calc(max(var(--console-side), -1 * var(--console-side)) * (1 - .6 * var(--d)) * .9); transform: scaleX(calc(sign(var(--console-side)) + 1 - abs(sign(var(--console-side))))); }
 /* Each side of a thing takes the colour of the part of the film it faces. As it sinks, the desk stands before the film. */
-.cap-film, .slot-film, .knob-film { background: linear-gradient(90deg, var(--w), transparent 46% 54%, var(--e)), linear-gradient(var(--n), transparent 60%), linear-gradient(transparent 40%, var(--s)); }
+.cap-film, .slot-film, .knob-film { background: linear-gradient(90deg, var(--console-w), transparent 46% 54%, var(--console-e)), linear-gradient(var(--console-n), transparent 60%), linear-gradient(transparent 40%, var(--console-s)); }
 .cap-film { z-index: -1; border: 0; -webkit-mask-box-image: var(--of-pale-film) 25% fill / 12px / 0 repeat; opacity: calc(1 - .72 * var(--d)); }
 @supports not (-webkit-mask-box-image: none) { .cap-film, .slot-film, .knob-film { display: none; } }
 
