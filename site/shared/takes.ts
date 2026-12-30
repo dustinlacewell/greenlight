@@ -13,11 +13,15 @@ const ANY: readonly MediaKind[] = ['video', 'image', 'audio'];
 /** The kinds of file a thing may stand as. A shot is filmed; an element is one thing to look at or to listen to. */
 export const standsAs = (thing: object): readonly MediaKind[] => (isShot(thing) ? FILM : ANY);
 
-/** Those of its files that were shown to the owner and that it may stand as, newest first. What was made on the way to it, its `pieces`, is no version. */
+/** Did the owner have it before their eyes? Of an element also what they judged without its being sent, or what was picked for it: much of an element is older than the element. */
+const wasSeen = (thing: Filmed, m: Media): boolean => !!m.shownAt || (!isShot(thing) && (!!m.grade || m.path === thing.pick));
+const seenAt = (m: Media): number => m.shownAt ?? m.mtime;
+
+/** Those of its files that the owner has seen and that it may stand as, newest first. What was made on the way to it, its `pieces`, is no version. */
 export function takesOf(shot: Filmed): Media[] {
   const pieces = new Set((shot.pieces ?? []).flatMap((p) => p.media.map((m) => m.path)));
   const kinds = standsAs(shot);
-  return shot.media.filter((m) => kinds.includes(m.kind) && m.shownAt && !pieces.has(m.path)).sort((a, b) => b.shownAt! - a.shownAt!);
+  return shot.media.filter((m) => kinds.includes(m.kind) && wasSeen(shot, m) && !pieces.has(m.path)).sort((a, b) => seenAt(b) - seenAt(a));
 }
 
 /** May its best file be the current one though nobody chose it? Of an element, what was neither shown, picked nor liked is a test. */

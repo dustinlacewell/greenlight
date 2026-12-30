@@ -36,8 +36,8 @@
 .part-head > small { flex: none; padding-top: 6px; font-size: var(--t3); color: var(--faint); font-variant-numeric: tabular-nums; }
 .part-acts { flex: none; display: flex; align-items: center; gap: var(--s2); margin-left: auto; }
 .part-acts :is(select, input[type=search]) { width: 240px; height: 38px; min-width: 0; text-overflow: ellipsis; }
-.part-do { display: grid; place-items: center; height: 38px; padding: 0 var(--s4); border-radius: 10px; background: var(--grain), var(--raised); box-shadow: var(--stands); font-weight: 600; white-space: nowrap; }
-.part-do:hover { background: var(--grain), var(--high); }
+.part-do { display: grid; place-items: center; height: 38px; padding: 0 var(--s4); border-radius: 10px; background: var(--touch); font-weight: 600; white-space: nowrap; }
+.part-do:hover { background: var(--high); }
 .part-none { margin: 0; padding: 18vh var(--s4) 0; text-align: center; font-size: var(--t4); color: var(--faint); }
 .part-group + .part-group { margin-top: 34px; }
 .part-group > h2 { margin: 0 0 10px; font-size: 17px; font-weight: 700; }
