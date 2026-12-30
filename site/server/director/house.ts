@@ -34,6 +34,8 @@ export async function house(one: Director, { line, version, ended = () => {}, al
     if (what === 'stop') return one.stop();
     if (what === 'stopOne') return one.stopOne(given[0] as string);
     if (what === 'again') return one.again();
+    if (what === 'compactAt') return one.compactAt(given[0] as number | null);
+    if (what === 'compact') return one.compact();
     if (what === 'leave') { leaving = true; return undefined; }
     throw new Error(`the director's program does not know "${what as string}"`);
   }

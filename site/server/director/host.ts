@@ -16,6 +16,7 @@ import { lineOfProduction } from './link.ts';
 import { momentOf } from './moment.ts';
 import { settingsOf } from './settings.ts';
 import { versionOf } from './start.ts';
+import { tidySteps } from './steps-file.ts';
 import { instructions } from './who.ts';
 
 const { root, patron, model, asks, reads, readonly } = openProduction();
@@ -31,6 +32,7 @@ let stopHearing = () => {};
 try {
   const here = await house(one, { line: lineOfProduction(root), version: process.argv[2] ?? versionOf(settingsOf(root)), ended: () => { stopHearing(); say('ends: nothing was in hand'); process.exit(0); } });
   for (const end of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(end, () => here.end());
+  tidySteps(root);
   writeWhole(hostFile(root), `${JSON.stringify({ pid: process.pid, folder: join(import.meta.dirname, '..', '..', '..'), since: clockText(new Date()) } satisfies Host)}\n`);
   say('begins');
   one.wake();

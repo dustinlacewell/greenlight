@@ -1,5 +1,5 @@
 /** What runs the director, seen from this side: words go in, news come out. claude.ts is the true one; tests have their own. */
-import type { AtWork } from '../../shared/director.ts';
+import type { AtWork, Size } from '../../shared/director.ts';
 
 export interface Order {
   folder: string;
@@ -11,6 +11,8 @@ export interface Order {
   model?: string;
   /** nobody is asked whether it may: a safety check of Claude Code decides, and what does not pass is not done */
   neverAsks?: boolean;
+  /** the talk's memory is made shorter by itself at so many tokens; missing: where the program would do it */
+  compactAt?: number;
 }
 
 export type Heard =
@@ -21,7 +23,13 @@ export type Heard =
   /** it writes: to the patron, or, with `tool`, what that step will need. A long page takes minutes */
   | { is: 'writes'; tool?: string }
   | { is: 'says'; words: string }
-  | { is: 'does'; tool: string; input: Record<string, unknown> }
+  | { is: 'does'; id: string; tool: string; input: Record<string, unknown> }
+  /** a step brought something back. `beside`: it goes on in the background, and the same `id` comes once more at its end */
+  | { is: 'did'; id: string; wrong: boolean; text: string; beside?: boolean }
+  /** the memory of the talk is being made shorter, or no more; `failed`: why it could not be, or empty */
+  | { is: 'compacting'; on: boolean; failed?: string }
+  /** in tokens */
+  | { is: 'compacted'; from: number; to?: number }
   | { is: 'atWork'; list: AtWork[] }
   /** It waits until `answer` is called, or until the same `id` is withdrawn. */
   | { is: 'asks'; id: string; tool: string; input: Record<string, unknown>; maker: boolean; outside?: string;
@@ -43,6 +51,12 @@ export interface Session {
   stopOne(id: string): Promise<void>;
   /** does not wait any longer for the step that runs now: it goes on beside the talk, and tells when it is done */
   letGo(): Promise<void>;
+  /** how full its memory is */
+  size(): Promise<Omit<Size, 'chosen' | 'compacting'> | undefined>;
+  /** `null`: where the program would do it */
+  compactAt(tokens: number | null): Promise<void>;
+  /** makes the memory shorter, once what it has in hand is done */
+  compact(): void;
   end(): void;
 }
 /** Fails when the program itself is not here. */

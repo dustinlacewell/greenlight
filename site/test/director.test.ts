@@ -22,7 +22,7 @@ function player(fails?: () => Error | undefined) {
     if (wrong) throw wrong;
     const one = { order, sent: [] as string[], hear, stopped: 0, letGo: 0, ended: false };
     starts.push(one);
-    return { send: (w) => { one.sent.push(w); }, async stop() { one.stopped++; }, async stopOne() {}, async letGo() { one.letGo++; }, end() { one.ended = true; } };
+    return { send: (w) => { one.sent.push(w); }, async stop() { one.stopped++; }, async stopOne() {}, async letGo() { one.letGo++; }, async size() { return undefined; }, async compactAt() {}, compact() {}, end() { one.ended = true; } };
   };
   return { runner, starts, get last() { return starts[starts.length - 1]; } };
 }
@@ -68,7 +68,7 @@ describe('the talk', () => {
     one.say('Three', { id: id(3) });
     await soon(() => expect(play.last.sent.at(-1)).toMatch(/^Three\n\n\[The site: they wrote this while you work/));
     const told = (h: Heard) => { play.last.hear(h); return now().doing; };
-    expect([told({ is: 'does', tool: 'Bash', input: {} }), told({ is: 'thinks' }), told({ is: 'writes', tool: 'Write' }), told({ is: 'writes' })]).toEqual(['Runs a command', undefined, 'Writes a file', 'Writes to you']);
+    expect([told({ is: 'does', id: 's1', tool: 'Bash', input: {} }), told({ is: 'thinks' }), told({ is: 'writes', tool: 'Write' }), told({ is: 'writes' })]).toEqual(['Runs a command', undefined, 'Writes a file', 'Writes to you']);
     expect(play.starts).toHaveLength(1);
     expect(one.read()).toHaveLength(3);
     one.end();
@@ -78,7 +78,7 @@ describe('the talk', () => {
     const { one } = open(play);
     one.say('Go', { id: id(1) });
     await soon(() => expect(play.last?.sent).toHaveLength(1));
-    play.last.hear({ is: 'does', tool: 'Bash', input: {} });
+    play.last.hear({ is: 'does', id: 's1', tool: 'Bash', input: {} });
     one.say('Are you there?', { id: id(2) });
     await soon(() => expect(play.last.sent).toHaveLength(2));
     // What it thought about already is no sign that it has their words.
@@ -326,6 +326,23 @@ describe('at the door', () => {
     expect(said.status).toBe(200);
     await soon(() => expect(play.last?.sent[0]).toContain('`cache/frame-2.5.jpg`'));
     expect(readFileSync(join(own.root, talkFile()), 'utf8')).toContain('"second":2.5');
+  });
+  it('a step comes in small with its message, and whole when it is opened', async () => {
+    play.last.hear({ is: 'does', id: 'toolu_1', tool: 'Bash', input: { command: 'count the gulls' } });
+    play.last.hear({ is: 'did', id: 'toolu_1', wrong: false, text: 'seven' });
+    const { steps } = JSON.parse((await ask('events')).body.slice(6)) as News;
+    expect(steps).toMatchObject([{ id: 'toolu_1', after: id(1), words: 'Runs a command' }]);
+    expect(JSON.stringify(steps)).not.toContain('gulls');
+    expect(JSON.parse((await ask('earlier')).body).steps).toEqual(steps);
+    const whole = await ask('steps/toolu_1');
+    expect([whole.status, JSON.parse(whole.body)]).toMatchObject([200, { step: { asked: 'count the gulls', said: 'seven' } }]);
+    expect([(await ask('steps/toolu_2')).status, (await ask('steps/..%2Fa')).status, (await ask('steps/toolu_1', { 'sec-fetch-site': 'same-site' })).status]).toEqual([404, 404, 403]);
+  });
+  it('the memory is made shorter only by the page of this site, at a size it can have', async () => {
+    const status = async (what: string, post: object, headers = {}) => (await ask(what, headers, post)).status;
+    expect([await status('compact', {}, { [TOKEN_HEADER]: '' }), await status('compact-at', { tokens: 150_000 }, { [TOKEN_HEADER]: '' })]).toEqual([403, 403]);
+    expect([await status('compact-at', {}), await status('compact-at', { tokens: 99_999 }), await status('compact-at', { tokens: '150000' }), await status('compact-at', { tokens: 2_000_000 })]).toEqual([400, 400, 400, 400]);
+    expect([await status('compact-at', { tokens: 150_000 }), await status('compact-at', { tokens: null }), await status('compact', {})]).toEqual([200, 200, 200]);
   });
 });
 

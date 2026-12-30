@@ -4,7 +4,7 @@
  * is read, and what the program writes to its error line stays unwritten.
  */
 import type { CanUseTool, SDKMessage, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
-import type { AtWork } from '../../shared/director.ts';
+import type { AtWork, Size } from '../../shared/director.ts';
 import { directorsEnv } from './env.ts';
 import { forGood } from './for-good.ts';
 import { mailbox } from './mailbox.ts';
@@ -22,21 +22,50 @@ const message = (words: string): SDKUserMessage => ({ type: 'user', message: { r
  */
 const spoken = (part: { type: string; text?: string; thinking?: string }): string => ((part.type === 'text' ? part.text : part.type === 'thinking' ? part.thinking : '') ?? '').trim();
 
-/** One message of the program, as news. `held`: what is remembered from one message to the next. */
-export function told(m: SDKMessage, held: { until?: number; error?: string; stopping: boolean; steps: Set<string> }): Heard[] {
+/** What is remembered from one message to the next. */
+export interface Held {
+  until?: number;
+  error?: string;
+  stopping: boolean;
+  /** the steps that are waited for, and those that go on in the background */
+  steps: Set<string>;
+  beside: Set<string>;
+  /** "/compact" was sent: the program's own words about it are not the director's */
+  compacts?: boolean;
+}
+export const nothingHeld = (): Held => ({ stopping: false, steps: new Set(), beside: new Set() });
+
+interface Part { type: string; text?: string }
+const textOf = (content: unknown): string => (typeof content === 'string' ? content
+  : Array.isArray(content) ? (content as Part[]).map((p) => (p.type === 'text' ? p.text ?? '' : p.type === 'image' ? '(a picture)' : '')).filter(Boolean).join('\n') : '');
+/** The program did not wait for it: the step's end comes later, as news of a task. */
+function goesOn(result: unknown): boolean {
+  const r = result as { backgroundTaskId?: unknown; status?: unknown; detachedToolCall?: unknown } | null | undefined;
+  return !!r && typeof r === 'object' && (!!r.backgroundTaskId || r.status === 'async_launched');
+}
+
+/** One message of the program, as news. */
+export function told(m: SDKMessage, held: Held): Heard[] {
   if (m.type === 'assistant') {
     if (m.parent_tool_use_id) return [];
     // An error stands in the talk of the session as if the director had said it. It is no answer.
     if (m.error) { held.error = m.error; return []; }
+    if (held.compacts && m.message.model === '<synthetic>') return [];
     for (const part of m.message.content) if (part.type === 'tool_use') held.steps.add(part.id);
     return [{ is: 'works' }, ...m.message.content.flatMap((part): Heard[] =>
       spoken(part) ? [{ is: 'says', words: spoken(part) }]
-        : part.type === 'tool_use' ? [{ is: 'does', tool: part.name, input: (part.input ?? {}) as Record<string, unknown> }] : [])];
+        : part.type === 'tool_use' ? [{ is: 'does', id: part.id, tool: part.name, input: (part.input ?? {}) as Record<string, unknown> }] : [])];
   }
   if (m.type === 'user') {
     const parts = m.parent_tool_use_id || typeof m.message.content === 'string' ? [] : m.message.content;
-    for (const part of parts) if (part.type === 'tool_result') held.steps.delete(part.tool_use_id);
-    return [];
+    return parts.flatMap((part): Heard[] => {
+      if (part.type !== 'tool_result') return [];
+      const id = part.tool_use_id;
+      held.steps.delete(id);
+      const beside = goesOn(m.tool_use_result);
+      if (beside) held.beside.add(id);
+      return [{ is: 'did', id, wrong: !!part.is_error, text: textOf(part.content), ...(beside ? { beside } : {}) }];
+    });
   }
   if (m.type === 'stream_event') {
     if (m.parent_tool_use_id) return [];
@@ -55,6 +84,7 @@ export function told(m: SDKMessage, held: { until?: number; error?: string; stop
     held.error = undefined;
     held.stopping = false;
     held.steps.clear();
+    held.compacts = false;
     if (stopping || (m.subtype === 'success' && !m.is_error)) return [{ is: 'rests' }];
     const text = m.subtype === 'success' ? m.result : m.errors.join('\n');
     return [{ is: 'trouble', error: error ?? '', text, until: held.until }];
@@ -62,11 +92,27 @@ export function told(m: SDKMessage, held: { until?: number; error?: string; stop
   if (m.type !== 'system') return [];
   if (m.subtype === 'init') return [{ is: 'session', id: m.session_id }];
   if (m.subtype === 'api_retry') return [{ is: 'retries', error: m.error, text: m.error_status === null ? 'connection error' : '' }];
+  if (m.subtype === 'status') {
+    if (m.status === 'compacting') return [{ is: 'compacting', on: true }];
+    return m.compact_result === 'failed' ? [{ is: 'compacting', on: false, failed: m.compact_error ?? '' }] : [];
+  }
+  if (m.subtype === 'compact_boundary') return [{ is: 'compacted', from: m.compact_metadata.pre_tokens, to: m.compact_metadata.post_tokens }];
+  if (m.subtype === 'task_notification') {
+    const id = m.tool_use_id;
+    return id && held.beside.delete(id) ? [{ is: 'did', id, wrong: m.status === 'failed', text: m.summary }] : [];
+  }
   if (m.subtype === 'background_tasks_changed') {
     return [{ is: 'atWork', list: m.tasks.filter((t) => !t.ambient).map((t): AtWork => ({ id: t.task_id, what: t.description, maker: /agent/.test(t.task_type) })) }];
   }
   return [];
 }
+
+type Usage = Awaited<ReturnType<Awaited<ReturnType<typeof import('@anthropic-ai/claude-agent-sdk')['query']>>['getContextUsage']>>;
+/** Pure. */
+export const sizeIn = (u: Pick<Usage, 'totalTokens' | 'rawMaxTokens' | 'autoCompactThreshold' | 'isAutoCompactEnabled' | 'model'>, effort?: string): Size => ({
+  used: u.totalTokens, ...(u.isAutoCompactEnabled && u.autoCompactThreshold ? { window: u.autoCompactThreshold } : {}),
+  ...(u.rawMaxTokens ? { most: u.rawMaxTokens } : {}), ...(u.model ? { model: u.model } : {}), ...(effort ? { effort } : {}),
+});
 
 /** Every question goes to the patron. Nobody answers in their place, and no time runs out. */
 const asker = (hear: Hear): CanUseTool => (tool, input, { signal, toolUseID, agentID, blockedPath, suggestions, suppressAlwaysAllowRule }) => new Promise((done) => {
@@ -90,23 +136,27 @@ export const nobodyAsked: CanUseTool = async () => ({
   message: 'The safety check did not let this through, and the patron is not asked on this page. Do not try to reach the same in another way. Go on with something else. If the work cannot do without it, tell them in one sentence what is needed.',
 });
 
-export const claude: Runner = async ({ folder, instructions, resume, model, neverAsks }, hear) => {
+export const claude: Runner = async ({ folder, instructions, resume, model, neverAsks, compactAt }, hear) => {
   const { query } = await import('@anthropic-ai/claude-agent-sdk');
   const words = mailbox<SDKUserMessage>();
   const session = query({
     prompt: words.all,
     options: {
-      cwd: folder, resume, ...(model ? { model } : {}), env: directorsEnv(process.env),
+      cwd: folder, resume, ...(model ? { model } : {}), ...(compactAt ? { settings: { autoCompactWindow: compactAt } } : {}), env: directorsEnv(process.env),
       permissionMode: neverAsks ? 'auto' : 'default', canUseTool: neverAsks ? nobodyAsked : asker(hear), disallowedTools: NOT_HERE, includePartialMessages: true,
       systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions },
     },
   });
-  const held: Parameters<typeof told>[1] = { stopping: false, steps: new Set() };
+  const held = nothingHeld();
+  let effort: string | undefined;
   let over = false;
   const end = (text: string) => { if (!over) hear({ is: 'ended', text }); over = true; };
   void (async () => {
     try {
-      for await (const m of session) for (const heard of told(m, held)) if (!over) hear(heard);
+      for await (const m of session) {
+        if (m.type === 'system' && m.subtype === 'init' && m.effort) effort = m.effort;
+        for (const heard of told(m, held)) if (!over) hear(heard);
+      }
       end('');
     } catch (e) { end((e as Error).message); }
   })();
@@ -116,6 +166,9 @@ export const claude: Runner = async ({ folder, instructions, resume, model, neve
     stopOne: (id) => session.stopTask(id),
     // Each by its name: without one, the steps of its makers would be let go of too.
     async letGo() { for (const id of [...held.steps]) await session.backgroundTasks(id); },
+    async size() { return sizeIn(await session.getContextUsage({ detail: 'summary' }), effort); },
+    compactAt: (tokens) => session.applyFlagSettings({ autoCompactWindow: tokens }),
+    compact() { held.compacts = true; words.put(message('/compact')); },
     end() { over = true; words.close(); session.close(); },
   };
 };

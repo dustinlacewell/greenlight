@@ -2,13 +2,15 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { MOST_WORDS, TOKEN_HEADER, type News, type Point } from '../../shared/director.ts';
+import { MOST_WORDS, TOKEN_HEADER, type News, type Point, type Standing } from '../../shared/director.ts';
 import { ID } from '../../shared/folders.ts';
 import { farDirector } from '../director/far.ts';
 import { talkIn } from '../director/keep.ts';
 import type { Talker } from '../director/link.ts';
 import { mayNot } from '../director/may.ts';
 import { wayTo } from '../director/start.ts';
+import { isWindow } from '../director/size.ts';
+import { stepsIn, stepsOf } from '../director/steps-file.ts';
 import { pageOf } from '../director/talk.ts';
 import { production } from '../production.ts';
 import { clockText } from '../write/notes.ts';
@@ -45,11 +47,19 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
   const token = randomBytes(32).toString('hex');
   const lines = new Set<ServerResponse>();
   const talk = talkIn(root);
+  const steps = stepsIn(root);
+  const now = (): Standing => { const { standing, stop } = one.listen(() => {}); stop(); return standing; };
+  /** Messages, and what was done under each of them. */
+  function pageWith(before?: string): Pick<News, 'said' | 'earlier' | 'steps'> {
+    const page = pageOf(talk.read(), PAGE, before);
+    const theirs = stepsOf(steps.all(), page.said, !page.earlier);
+    return { ...page, ...(theirs.length ? { steps: theirs } : {}) };
+  }
   let watch: ReturnType<typeof setInterval> | undefined;
 
   function listen(res: ServerResponse): void {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' });
-    const put = (news: News) => void res.write(`data: ${JSON.stringify(news.whole ? { token, ...news, ...pageOf(talk.read(), PAGE) } : news)}\n\n`);
+    const put = (news: News) => void res.write(`data: ${JSON.stringify(news.whole ? { token, ...news, ...pageWith() } : news)}\n\n`);
     const { standing, stop } = one.listen(put);
     put({ standing, whole: true });
     const beat = setInterval(() => res.write(': still here\n\n'), BEAT);
@@ -76,6 +86,11 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
     if (what === 'stop') await one.stop();
     else if (what === 'stop-one') await one.stopOne(String(data.id ?? ''));
     else if (what === 'again') await one.again();
+    else if (what === 'compact') await one.compact();
+    else if (what === 'compact-at') {
+      if (!isWindow(data.tokens, now().size?.most)) throw new Refused('that is not a size the memory can have');
+      await one.compactAt(data.tokens);
+    }
     else throw new Refused('no such door');
     return {};
   }
@@ -96,7 +111,11 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
       try {
         if (writes) return void send.json(req, res, await change(what, await body(req, 200_000)));
         if (what === 'events') return listen(res);
-        if (what === 'earlier') return void send.json(req, res, pageOf(talk.read(), PAGE, url.searchParams.get('before') ?? undefined));
+        if (what === 'earlier') return void send.json(req, res, pageWith(url.searchParams.get('before') ?? undefined));
+        if (/^steps\/[\w-]{1,100}$/.test(what)) {
+          const step = steps.whole(what.slice('steps/'.length));
+          return void send.json(req, res, step ? { step } : { error: 'this step is not kept any more' }, step ? 200 : 404);
+        }
         send.json(req, res, { error: 'no such door' }, 404);
       } catch (e) {
         const refused = e instanceof Refused;

@@ -32,6 +32,8 @@ export interface Size {
   used: number;
   /** where it is made shorter by itself; missing where that is switched off */
   window?: number;
+  /** the window the patron chose; missing: as the program would do it */
+  chosen?: number;
   /** the limit of the model itself, where it is known */
   most?: number;
   model?: string;

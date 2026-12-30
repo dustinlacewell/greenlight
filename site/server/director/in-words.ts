@@ -1,5 +1,6 @@
 /** What the director does, or wants to do, in the words of somebody who never saw its tools. Pure. */
 import type { Asked } from '../../shared/director.ts';
+import type { StepKind } from '../../shared/steps.ts';
 
 type Input = Record<string, unknown>;
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -28,8 +29,18 @@ export function doing(tool: string, input: Input, root: string): string {
   if (tool === 'Glob' || tool === 'Grep') return 'Looks through the files';
   if (tool === 'WebSearch') return `Searches the web: ${short(text(input['query']))}`;
   if (tool === 'WebFetch') return `Reads a web page: ${short(text(input['url']))}`;
+  if (tool === 'Skill') return `Opens the instructions for ${short(text(input['skill']), 50)}`;
+  if (tool === 'SendMessage') return 'Writes to a maker';
+  if (tool === 'TaskStop' || tool === 'KillShell') return 'Stops what goes on in the background';
+  if (tool === 'TaskOutput' || tool === 'BashOutput' || tool === 'Monitor') return 'Looks at what goes on in the background';
   return 'Works';
 }
+
+const KINDS: Record<string, StepKind> = { Read: 'read', Write: 'write', Edit: 'write', NotebookEdit: 'write', Glob: 'look', Grep: 'look', WebSearch: 'web', WebFetch: 'web' };
+export const kindOf = (tool: string): StepKind => (isShell(tool) ? 'command' : isMaker(tool) ? 'maker' : KINDS[tool] ?? 'other');
+
+/** While the talk's memory is made shorter. */
+export const SHORTENS = 'Makes its memory shorter';
 
 /** While it still writes what a step needs; what the step is for is known only at its end. Without a tool it writes to the patron. */
 export function writing(tool?: string): string {
@@ -54,6 +65,9 @@ function wish(tool: string, i: Input, root: string): { words: string; detail?: s
   if (tool === 'WebSearch') return { words: 'search the web', detail: text(i['query']) };
   return { words: `use ${short(tool, 60)}`, detail: JSON.stringify(i, null, 1) };
 }
+
+/** All of a step: the command, the change to the file, the maker's order. */
+export const whole = (tool: string, input: Input, root: string): string => wish(tool, input, root).detail ?? '';
 
 export interface Wish { tool: string; input: Input; root: string; maker?: boolean; /** a path outside of what it may reach */ outside?: string }
 /** The question as it stands on the page. Nothing of what will be done is cut off in `detail`. */

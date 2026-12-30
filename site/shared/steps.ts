@@ -9,13 +9,13 @@ export interface Step {
   at: string;
   /** in epoch milliseconds */
   began: number;
-  /** in milliseconds; missing while it runs */
+  /** in milliseconds; missing while it runs, also in the background */
   took?: number;
   kind: StepKind;
   /** one plain line: "Reads studio/vision/the-work.md" */
   words: string;
   wrong?: boolean;
-  /** the director did not wait for its end: it goes on in the background, and `took` is only how long it was waited for */
+  /** the director did not wait for its end: it went on in the background */
   beside?: boolean;
 }
 /** One step with all that is kept of it: fetched when it is opened. */
@@ -57,11 +57,11 @@ export function lasted(ms: number): string {
   return `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
 }
 
-/** "14 steps in 3 min: 9 commands, 4 files read, 1 maker"; "9 commands in 3 min" where all are of one kind. `now`: up to where one that still runs is counted. */
+/** "14 steps in 3 min: 9 commands, 4 files read, 1 maker"; "9 commands in 3 min" where all are of one kind. `now`: up to where one that still runs is counted. Nobody waits for what goes on in the background, so its time is not counted. */
 export function summed(steps: Step[], now?: number): string {
   if (!steps.length) return '';
   const from = Math.min(...steps.map((s) => s.began));
-  const to = Math.max(...steps.map((s) => s.began + (s.took ?? Math.max(0, (now ?? s.began) - s.began))));
+  const to = Math.max(...steps.map((s) => s.beside ? s.began : s.began + (s.took ?? Math.max(0, (now ?? s.began) - s.began))));
   const kinds = (Object.keys(NAMES) as StepKind[]).map((kind) => ({ kind, n: steps.filter((s) => s.kind === kind).length })).filter(({ n }) => n).sort((a, b) => b.n - a.n);
   const each = kinds.map(({ kind, n }) => counted(n, NAMES[kind]));
   const time = ` in ${lasted(to - from)}`;

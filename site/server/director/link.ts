@@ -22,6 +22,9 @@ export interface Talker {
   stop(): Soon<void>;
   stopOne(id: string): Soon<void>;
   again(): Soon<void>;
+  /** in tokens; `null`: where the program would do it by itself */
+  compactAt(tokens: number | null): Soon<void>;
+  compact(): Soon<void>;
   wake(): void;
   listen(page: (news: News) => void): { standing: Standing; stop(): void };
   /** the site ends; the director goes on */
@@ -29,7 +32,7 @@ export interface Talker {
 }
 
 /** `leave`: end as soon as nothing is in hand; a newer one waits to take its place. */
-export type Doing = 'say' | 'answer' | 'stop' | 'stopOne' | 'again' | 'leave';
+export type Doing = 'say' | 'answer' | 'stop' | 'stopOne' | 'again' | 'compactAt' | 'compact' | 'leave';
 export interface Ask { n: number; do: Doing; with: unknown[] }
 export type Tell = { hello: { version: string; standing: Standing } } | { news: News } | { n: number; done?: unknown; error?: string };
 

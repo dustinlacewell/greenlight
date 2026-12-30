@@ -1,9 +1,9 @@
 /** What the director's program sends, as news for the page: nothing that was meant for the patron may fall away. */
 import type { SDKMessage } from '@anthropic-ai/claude-agent-sdk';
 import { describe, expect, it } from 'vitest';
-import { told } from '../server/director/claude.ts';
+import { nothingHeld, told } from '../server/director/claude.ts';
 
-const from = (content: object[], more: object = {}) => told({ type: 'assistant', parent_tool_use_id: null, message: { content }, ...more } as unknown as SDKMessage, { stopping: false, steps: new Set() });
+const from = (content: object[], more: object = {}) => told({ type: 'assistant', parent_tool_use_id: null, message: { content }, ...more } as unknown as SDKMessage, nothingHeld());
 const step = { type: 'tool_use', id: 't1', name: 'Read', input: { file_path: 'a.md' } };
 
 describe('words of the director', () => {

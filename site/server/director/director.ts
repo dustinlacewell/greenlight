@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import type { Asked, News, Said, Standing, TroubleKind } from '../../shared/director.ts';
 import { clockText } from '../write/notes.ts';
 import { afterCut, firstWords, handed } from './hand.ts';
-import { asking, doing, openSigns, writing } from './in-words.ts';
+import { asking, doing, openSigns, SHORTENS, writing } from './in-words.ts';
 import { QUIET } from './hour.ts';
 import { cutOff, type Keeper, type Kept, type Talk } from './keep.ts';
 import { masked } from './mask.ts';
@@ -15,6 +15,9 @@ import type { MomentOf } from './moment.ts';
 import type { SayMore } from './link.ts';
 import { reach } from './reach.ts';
 import type { Heard, Runner, Session } from './runner.ts';
+import { chosenIn, sizes } from './size.ts';
+import { addStep } from './steps-file.ts';
+import { stepper } from './steps.ts';
 import { unanswered } from './talk.ts';
 import { isLostSession, kindOfError, troubleOf } from './trouble.ts';
 
@@ -49,6 +52,9 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   // Where a step cannot be let go of, their words wait for its end, as they always did.
   const reaching = reach(() => { session?.letGo().catch(() => reaching.heard()); });
 
+  /** the last line of the talk: what is done now stands under it */
+  let lastSaid = talk.read().at(-1)?.id;
+
   const tell = (news: News) => { for (const page of pages) page(news); };
   const keep = (change: Kept) => kept.write({ ...kept.read(), ...change });
   function stand(change: Partial<Standing>): void {
@@ -63,9 +69,13 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     const { id = newId(), who, words, ...more } = one;
     const said: Said = { id, at: clockText(now()), who, words: who === 'patron' ? words : masked(words), ...more };
     talk.add(said);
+    lastSaid = said.id;
     tell({ said: [said] });
     return said;
   }
+  const steps = stepper({ root, now, keep: (step) => addStep(root, step), tell: (step) => tell({ steps: [step] }) });
+  const chosen = chosenIn(root);
+  const size = sizes({ chosen, session: () => session, show: (now) => stand({ size: now }), say: (words) => { write({ who: 'site', words }); }, now: () => now().getTime() });
   const inTrouble = (kind: TroubleKind, more: Parameters<typeof troubleOf>[1] = {}) => stand({ trouble: troubleOf(kind, { now: now(), ...more }) });
 
   /** A request that is sent again by itself is no end. Only what the patron can mend, or has to wait for, is told. */
@@ -96,6 +106,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   function gone(): void {
     session = undefined;
     reaching.heard();
+    steps.over(true);
+    size.gone();
     open.clear();
     stand({ state: 'asleep', atWork: [], asked: [] });
   }
@@ -110,19 +122,24 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   function hear(h: Heard): void {
     if (h.is === 'rests' || h.is === 'trouble' || h.is === 'ended') turnEnds?.();
     if ((h.is === 'thinks' && h.anew) || h.is === 'rests' || h.is === 'trouble') reaching.heard();
+    if (h.is === 'rests' || h.is === 'trouble') steps.over();
+    if (h.is === 'session' || h.is === 'thinks' || h.is === 'did') size.works();
     if (h.is === 'session') keep({ session: h.id });
     else if (h.is === 'works') stand({ state: 'working', trouble: undefined });
     else if (h.is === 'thinks') stand({ state: 'working', doing: undefined, trouble: undefined });
     else if (h.is === 'writes') stand({ state: 'working', doing: writing(h.tool) });
     else if (h.is === 'says') { const words = h.words.replace(QUIET, '').trim(); if (words) write({ who: 'director', words }); }
-    else if (h.is === 'does') stand({ state: 'working', doing: masked(doing(h.tool, h.input, root)) });
+    else if (h.is === 'does') { steps.does(h, lastSaid); stand({ state: 'working', doing: masked(doing(h.tool, h.input, root)) }); }
+    else if (h.is === 'did') steps.did(h);
+    else if (h.is === 'compacting') { size.hear(h); if (h.on) stand({ state: 'working', doing: SHORTENS }); }
+    else if (h.is === 'compacted') size.done(h);
     else if (h.is === 'atWork') { stand({ atWork: h.list }); keep({ makers: h.list.filter((t) => t.maker).map((t) => t.what) }); }
     else if (h.is === 'asks') ask(h);
     else if (h.is === 'withdrawn') withdraw(h.id);
     else if (h.is === 'retries') triesAgain(h);
-    else if (h.is === 'rests') { keep({ busy: false }); stand({ state: 'resting', trouble: undefined }); }
+    else if (h.is === 'rests') { keep({ busy: false }); stand(size.rests() ? { state: 'working', doing: SHORTENS, trouble: undefined } : { state: 'resting', trouble: undefined }); }
     else if (isLostSession(h.text)) beginAnew();
-    else if (h.is === 'trouble') { keep({ busy: false }); stand({ state: 'resting' }); stops(h); }
+    else if (h.is === 'trouble') { keep({ busy: false }); size.rests(false); stand({ state: 'resting' }); stops(h); }
     else {
       // What went wrong before it ended says more than that it ended.
       const known = standing.trouble;
@@ -140,7 +157,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     let mine: Session | undefined;
     const early: Heard[] = [];
     try {
-      mine = await runner({ folder: root, instructions: instructions(), resume, model, neverAsks }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
+      mine = await runner({ folder: root, instructions: instructions(), resume, model, neverAsks, compactAt: chosen.read() }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
     } catch (e) {
       stand({ state: 'asleep' });
       inTrouble(kindOfError('', `${(e as NodeJS.ErrnoException).code ?? ''} ${(e as Error).message}`));
@@ -208,9 +225,17 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
         await Promise.race([ends, new Promise((r) => { late = setTimeout(r, STOP_WAITS); })]);
       } finally { clearTimeout(late); turnEnds = undefined; }
       write({ who: 'site', words: 'You stopped the director.' });
-      if (session !== mine) return;
+      if (session !== mine || size.runs()) return;
       keep({ busy: false });
       stand({ state: 'resting' });
+    },
+    compactAt: (tokens: number | null): Promise<void> => size.choose(tokens),
+    /** At rest it goes at once, in the middle of a turn when that turn ends. A talk that never began has nothing to make shorter. */
+    compact(): void {
+      if (standing.state === 'working') return size.ask(true);
+      if (!session && !kept.read().session) return;
+      stand({ state: 'working', doing: SHORTENS });
+      inLine(async () => { if (await running()) size.ask(false); });
     },
     async stopOne(id: string): Promise<void> { await session?.stopOne(id); },
     /** What the site itself has to tell the director. It wakes it, and does not stand in the talk. */
@@ -224,6 +249,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
       if (!session) return;
       session.end();
       session = undefined;
+      steps.over(true);
       reaching.heard();
     },
     read: () => talk.read(),
