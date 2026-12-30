@@ -16,15 +16,21 @@ const NOT_HERE = ['AskUserQuestion', 'EnterPlanMode', 'ExitPlanMode'];
 type Hear = (heard: Heard) => void;
 const message = (words: string): SDKUserMessage => ({ type: 'user', message: { role: 'user', content: words }, parent_tool_use_id: null });
 
+/**
+ * What a part says to the patron. Words written just before a step can come as thinking, in short: thinking that carries words
+ * is meant to be seen, and all other thinking comes empty.
+ */
+const spoken = (part: { type: string; text?: string; thinking?: string }): string => ((part.type === 'text' ? part.text : part.type === 'thinking' ? part.thinking : '') ?? '').trim();
+
 /** One message of the program, as news. `held`: what is remembered from one message to the next. */
-function told(m: SDKMessage, held: { until?: number; error?: string; stopping: boolean; steps: Set<string> }): Heard[] {
+export function told(m: SDKMessage, held: { until?: number; error?: string; stopping: boolean; steps: Set<string> }): Heard[] {
   if (m.type === 'assistant') {
     if (m.parent_tool_use_id) return [];
     // An error stands in the talk of the session as if the director had said it. It is no answer.
     if (m.error) { held.error = m.error; return []; }
     for (const part of m.message.content) if (part.type === 'tool_use') held.steps.add(part.id);
     return [{ is: 'works' }, ...m.message.content.flatMap((part): Heard[] =>
-      part.type === 'text' && part.text.trim() ? [{ is: 'says', words: part.text.trim() }]
+      spoken(part) ? [{ is: 'says', words: spoken(part) }]
         : part.type === 'tool_use' ? [{ is: 'does', tool: part.name, input: (part.input ?? {}) as Record<string, unknown> }] : [])];
   }
   if (m.type === 'user') {
