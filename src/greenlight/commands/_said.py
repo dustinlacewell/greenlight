@@ -17,7 +17,7 @@ def verdicts_on(production, where):
 
 def verdict(v):
     more = (f'\n  shown with it: {v.pictures}' if v.pictures else '') + (f'\n  what came of it: {v.came_of_it}' if v.came_of_it else '')
-    return f'- {v.grade}: "{v.words}" ({v.at}, {v.file})' + more
+    return f'- {v.grade}: "{v.words}" ({v.at}, {v.work})' + more
 
 
 def notes_on(production, where):

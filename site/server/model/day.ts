@@ -1,9 +1,9 @@
 /** What waits for the patron. Pure. */
 import type { Choice, Entry, Section, Waiting } from '../../shared/types.ts';
-import { inWords } from '../../shared/choice-words.ts';
+import { decides, inWords, TOOK } from '../../shared/choice-words.ts';
 import { byDrawing } from '../../shared/drawn.ts';
 import { kindOf } from '../media/kinds.ts';
-import { replaced } from './choice.ts';
+import { offeredThen, replaced } from './choice.ts';
 import type { Sources } from './sources.ts';
 
 /** A showing this much later, of the same kind and of the same thing, takes the place of an earlier one. */
@@ -45,14 +45,31 @@ function wentOn({ thing, ts, options }: Choice, entries: Entry[]): boolean {
   return entries.some((e) => !!e.grade && later.has(e.file) && e.links.includes(thing));
 }
 
+/**
+ * The files they answered in a note, and when last. On a film or a picture any word of theirs is an answer, wherever on
+ * the site they wrote it. A frame they drew on is not: they may mark more of them, and judge the film after that. A
+ * drawing sent as the answer to its card is. The answer to a choice answers every option it names, and every option the
+ * shot had then (a note from before it named them). Pure.
+ */
+function answeredInNotes(src: Sources, takenBack: ReadonlySet<string>): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const n of src.notes) {
+    if (n.words.startsWith(TOOK) || takenBack.has(n.words) || (n.marked && !byDrawing(n.words))) continue;
+    const files = n.file ? [n.file] : decides(n.words) || inWords(n.words) ? [...(n.files ?? [])] : [];
+    if (decides(n.words)) files.push(...offeredThen(src.timeline, src.sent, n.id, n.ts));
+    for (const file of files) out.set(file, Math.max(n.ts, out.get(file) ?? 0));
+  }
+  return out;
+}
+
 /** Choices without an answer, showings without a verdict, and concepts without a green light. A shot that is only planned asks nothing. */
 export function waiting(src: Sources, sections: Section[], entries: Entry[], choices: Choice[] = []): Waiting[] {
   // A card answered in words, with nothing picked, is answered.
-  const taken = new Set(src.notes.flatMap((n) => (n.words.startsWith('Took back: ') ? [n.words.slice('Took back: '.length)] : [])));
+  const taken = new Set(src.notes.flatMap((n) => (n.words.startsWith(TOOK) ? [n.words.slice(TOOK.length)] : [])));
   const worded = src.notes.filter((n) => inWords(n.words) && !taken.has(n.words));
-  // On a film or a picture any word of theirs is an answer, wherever on the site they wrote it. A frame they drew on is
-  // not: they may mark more of them, and judge the film after that. A drawing sent as the answer to its card is.
-  const said = src.notes.filter((n) => n.file && (!n.marked || byDrawing(n.words)) && !n.words.startsWith('Took back: ') && !taken.has(n.words));
+  const said = answeredInNotes(src, taken);
+  // A heart is an answer too: the file as they loved it is not asked about again.
+  const loved = new Set(src.sent.filter((s) => s.mark && src.loved.has(s.mark)).map((s) => `${s.ts}|${s.file}`));
   const judged = new Set(src.verdicts.flatMap((v) => (v.file ? [v.file] : [])));
   const out: Waiting[] = [];
   // What is asked about in a choice, or was replaced in one, is never a row of its own.
@@ -75,7 +92,7 @@ export function waiting(src: Sources, sections: Section[], entries: Entry[], cho
   const shots = new Set(sections.flatMap((s) => s.scenes).flatMap((c) => c.shots.map((s) => s.id)));
   for (const e of standingShowings(entries, shots)) {
     const file = e.file!;
-    if (inChoice.has(file) || judged.has(file) || said.some((n) => n.file === file && n.ts >= e.ts)) continue;
+    if (inChoice.has(file) || judged.has(file) || loved.has(`${e.ts}|${file}`) || (said.get(file) ?? -1) >= e.ts) continue;
     const title = file.slice(file.lastIndexOf('/') + 1);
     out.push({ type: 'showing', title, detail: e.body, file, thing: e.links[0], ts: e.ts });
   }

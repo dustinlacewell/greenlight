@@ -1,0 +1,73 @@
+{
+ "sections": [
+  {
+   "id": "water",
+   "name": "Water",
+   "scenes": [
+    {
+     "id": "harbour",
+     "name": "The harbour",
+     "domain": "harbour",
+     "shots": [
+      {
+       "id": "boat",
+       "name": "The boat",
+       "seconds": 10,
+       "state": "shown",
+       "line": "The boat",
+       "where": [
+        "studio/areas/harbour/boat",
+        "studio/output/harbour/boat"
+       ]
+      },
+      {
+       "id": "quay-gate",
+       "name": "The quay gate",
+       "seconds": 10,
+       "state": "shown",
+       "line": "The quay gate",
+       "where": [
+        "studio/areas/harbour/quay-gate",
+        "studio/output/harbour/quay-gate"
+       ]
+      },
+      {
+       "id": "lamp",
+       "name": "The lamp",
+       "seconds": 10,
+       "state": "shown",
+       "line": "The lamp",
+       "where": [
+        "studio/areas/harbour/lamp",
+        "studio/output/harbour/lamp"
+       ]
+      },
+      {
+       "id": "rope",
+       "name": "The rope",
+       "seconds": 10,
+       "state": "shown",
+       "line": "The rope",
+       "where": [
+        "studio/areas/harbour/rope",
+        "studio/output/harbour/rope"
+       ]
+      },
+      {
+       "id": "net",
+       "name": "The net",
+       "seconds": 10,
+       "state": "shown",
+       "line": "The net",
+       "where": [
+        "studio/areas/harbour/net",
+        "studio/output/harbour/net"
+       ],
+       "pick": "studio/output/harbour/net/net-a.mp4"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

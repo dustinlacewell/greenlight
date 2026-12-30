@@ -65,7 +65,21 @@ def append_line(path, line):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     data = (line if line.endswith('\n') else line + '\n').encode('utf-8')
+    if _patiently(lambda: _cut_off(path)):
+        data = b'\n' + data
     _patiently(lambda: _append(path, data))
+
+
+def _cut_off(path):
+    """Does the page end in the middle of a line?"""
+    try:
+        with open(path, 'rb') as page:
+            if not page.seek(0, os.SEEK_END):
+                return False
+            page.seek(-1, os.SEEK_END)
+            return page.read(1) != b'\n'
+    except FileNotFoundError:
+        return False
 
 
 if os.name == 'nt':

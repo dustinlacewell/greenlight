@@ -61,7 +61,7 @@ def spoken(production):
     out = [f'note, {n.about}: {n.words} ({n.at})' for n in notes.notes(read(production.notes))]
     out += comments(production)
     out += [f'answer to "{asked}": {answer}' for _, asked, answer in notes.questions(read(production.questions)) if answer]
-    out += [f'verdict, {v.grade}: "{v.words}" {v.file} ({v.at})' + (f' {v.pictures}' if v.pictures else '') for _, v in all_verdicts(production)]
+    out += [f'verdict, {v.grade}: "{v.words}" {v.work} ({v.at})' + (f' {v.pictures}' if v.pictures else '') for _, v in all_verdicts(production)]
     out += [f'heart: {h.get("file")} ({h.get("at")})' for h in hearts(production)]
     return out + [f'file: {production.shown(p)} ' + (production.what(p) if p.suffix == '.md' else f'({p.stat().st_size / 1e6:.1f} MB)') for p in production.brought()]
 

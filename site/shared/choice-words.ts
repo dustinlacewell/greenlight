@@ -21,7 +21,7 @@ const SEVERAL = /^Picked options /;
 const NONE = /^None of the [1-9]\b/;
 const JUDGED = /^Judged [1-9] options: /;
 const ABOUT = /^About the [1-9] options: /;
-const TOOK = 'Took back: ';
+export const TOOK = 'Took back: ';
 const withWhy = (head: string, why: string) => (why.trim() ? `${head}: ${why.trim()}` : head);
 
 export const pickedLine = (n: number, of: number, why: string) => withWhy(`Picked option ${n} of ${of}`, why);

@@ -1,0 +1,15 @@
+{
+ "why": "the options of a shot are one question: it waits whole until it is answered; a card judged option by option answers it, also an old one that names no file; an answer to a question does not",
+ "waiting": [
+  "studio/output/harbour/boat/boat-a.mp4",
+  "studio/output/harbour/boat/boat-b.mp4",
+  "studio/output/harbour/boat/boat-c.mp4",
+  "studio/output/harbour/rope/rope-a.mp4",
+  "studio/output/harbour/rope/rope-b.mp4"
+ ],
+ "answered": [
+  "lamp",
+  "net",
+  "quay-gate"
+ ]
+}

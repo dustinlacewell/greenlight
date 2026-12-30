@@ -63,10 +63,6 @@ class Verdicts(unittest.TestCase):
         page = verdicts.with_answer(page, verdicts.blocks(page)[1], 'slower now', '2027-03-03 09:00')
         self.assertEqual([bool(v.came_of_it) for v in verdicts.verdicts(page)], [False, True])
 
-    def test_what_still_waits(self):
-        shown = [verdicts.Sent('t', f, m, '') for f, m in (('a', '1'), ('b', '2'), ('c', '3'), ('d', '4'))]
-        self.assertEqual([s.file for s in verdicts.waiting(shown, {'a'}, {'2'}, {'c'})], ['d'])
-
     def test_a_piece_follows_from_the_folder(self):
         self.assertEqual(verdicts.piece_of('out/harbour/boat/x.mp4', 'out'), 'harbour/boat')
         self.assertEqual(verdicts.piece_of('out/harbour/x.mp4', 'out'), 'harbour')

@@ -75,4 +75,4 @@ def give_heart(production, path, name):
 def show(production):
     for _, v in all_verdicts(production):
         if not v.came_of_it:
-            print(f'{v.at}  {v.grade}: "{v.words}"  {v.file}')
+            print(f'{v.at}  {v.grade}: "{v.words}"  {v.work}')

@@ -23,4 +23,5 @@ from: written by greenlight board
 - `who`: the name of the job. It is the same name in `begin`, `want`, the look-back and the review gate, and it is never used twice.
 - `minutes`: how long it may take. A running job over its minutes is late.
 - A cell never holds `|`; it is written as `/`.
-- A row is a job if it has six cells and the fourth is a time. All other lines are kept as they are.
+- A row is a job if it has six cells and the fourth is a time. Where its minutes are no number, it has none. All other lines are kept as they are.
+- The line under the table's head is the one whose cells are all dashes. A row whose place alone is `-` is a job.

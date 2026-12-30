@@ -59,3 +59,9 @@ def pieces_above(where):
     """`a/b/c` -> a/b, a/b/c: a place below a piece belongs to the piece"""
     parts = where.split('/')
     return ['/'.join(parts[:k]) for k in range(2, len(parts) + 1)]
+
+
+def plain_name(folder):
+    """What a piece is called where no page names it: `02-first-boat` -> `First boat`"""
+    words = re.sub(r'[-_]+', ' ', re.sub(r'^[\d-]+(?=[-_ ])', '', folder)).strip() or folder
+    return words[:1].upper() + words[1:]

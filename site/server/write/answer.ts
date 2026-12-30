@@ -13,8 +13,11 @@ import { readLines } from '../../shared/strokes.ts';
 import type { Drawn, DrawnFrame, Grade, Reply } from '../../shared/types.ts';
 import { GREEN_WORDS } from '../../src/ui/green.ts';
 import { kindOf } from '../media/kinds.ts';
+import { offeredThen } from '../model/choice.ts';
+import { filmTree } from '../read/film-tree.ts';
 import { readNotes } from '../read/notes.ts';
 import { readQuestions, withAnswer } from '../read/questions.ts';
+import { readSent } from '../read/sent.ts';
 import { flat, unix } from '../read/text.ts';
 import { readVerdictPage } from '../read/verdicts.ts';
 import { locked, writeWhole } from './atomic.ts';
@@ -136,6 +139,12 @@ const text = (root: string, rel: string): string => {
 /** `a`: the answer, whose pictures go with the line. */
 const note = (root: string, a: Pick<Reply, 'pictures'>, thing: string, words: string, about?: string, second?: number) =>
   addNote(root, { id: thing, words, file: about, named: !!about, second, pictures: a.pictures });
+/** The options of this shot's choice, as it stood when they tapped. */
+const optionsOf = (root: string, shot: string, at: number) =>
+  offeredThen(filmTree(root), readSent(text(root, pages.sent)).items, shot, at);
+/** The note that answers a choice: it names the files of all its options, so that each reader knows them answered. */
+const answerNote = (root: string, a: Pick<Reply, 'pictures'>, shot: string, words: string, files: string[]) =>
+  addNote(root, { id: shot, words, files, pictures: a.pictures }, new Date(), true);
 const why = (head: string, words: string) => (words ? `${head}: ${words}` : head);
 const EARLIER = 'Answered earlier on the phone';
 
@@ -176,7 +185,8 @@ function choose(root: string, a: Extract<Reply, { kind: 'pick' | 'none' }>) {
   const work = a.kind === 'pick' ? a.file : undefined;
   if (decidedSince(root, a.shot, a.at)) return note(root, a, a.shot, `${EARLIER}: ${line}`, work);
   if (a.kind === 'pick' && hasTimeline(root)) changeTimeline(root, { op: 'pick', id: a.shot, path: a.file });
-  return note(root, a, a.shot, line, work);
+  // The picked one first: a reader that shows one file of a note shows that one.
+  return answerNote(root, a, a.shot, line, [...(work ? [work] : []), ...optionsOf(root, a.shot, a.at)]);
 }
 
 /** The verdict that stands on a film: the newest on the page of its place or of the whole film. */
@@ -205,7 +215,7 @@ async function card(root: string, a: Extract<Reply, { kind: 'marks' }>) {
   for (const d of drawn) await drew(root, { at: a.at, words: d.words, pictures: d.pictures }, d, a.shot, onOptionLine(d.n!, d.words));
   if (decidedSince(root, a.shot, a.at)) return note(root, a, a.shot, `${EARLIER}: ${line}`);
   for (const m of a.marks) await mark(root, a, m);
-  return note(root, a, a.shot, line);
+  return answerNote(root, a, a.shot, line, [...optionsOf(root, a.shot, a.at), ...a.marks.map((m) => m.file)]);
 }
 
 function green(root: string, a: Extract<Reply, { kind: 'green' }>) {

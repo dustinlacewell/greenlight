@@ -31,7 +31,7 @@
 
 ## For writers
 
-- Add a line in one write to a file opened only for appending. No line may be lost when many write at once.
+- Add a line in one write to a file opened only for appending. No line may be lost when many write at once. Where the page ends in the middle of a line, the missing line end goes first in the same write, so that a cut-off line never takes the next one with it.
 - Before you look for the next free `id`, take the lock `CACHE/greenlight/feed/WHO.json.lock`, and keep it until the line is written ([page heads](page-heads.md) says how a lock works).
 
 ## Who is told of what

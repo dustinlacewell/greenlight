@@ -1,0 +1,6 @@
+[
+ {"why": "a verdict that names a file", "page": "## The boat\n- **the work:** `studio/output/harbour/boat/a.mp4`\n- **words:** \"It has weight.\" (2027-03-02 14:05; said to the director)\n- **verdict:** loved\n- **about:** motion\n", "read": [{"title": "The boat", "file": "studio/output/harbour/boat/a.mp4", "grade": "loved", "words": "It has weight."}]},
+ {"why": "a verdict that names no file is a verdict", "page": "## The first try\n- **the work:** the file is not known\n- **words:** \"Too clean.\" (2027-03-02 14:05; said to the director)\n- **verdict:** refused\n- **about:** motion\n", "read": [{"title": "The first try", "file": "", "grade": "refused", "words": "Too clean."}]},
+ {"why": "also when nothing at all stands for the work", "page": "## The rope\n- **words:** \"Yes.\" (2027-03-02 14:05; typed in the site)\n- **verdict:** liked\n", "read": [{"title": "The rope", "file": "", "grade": "liked", "words": "Yes."}]},
+ {"why": "a title with neither words nor grade is none", "page": "## A heading of somebody\nSome lines below it.\n", "read": []}
+]

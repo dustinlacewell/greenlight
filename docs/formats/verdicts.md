@@ -31,7 +31,7 @@ from: written by greenlight as it happened
 | line | needed | what stands there |
 |---|---|---|
 | `## ` | yes | A title in plain words, or the name of the file. |
-| `the work` | yes | The file, in back quotes. |
+| `the work` | where it is known | The file, in back quotes. A verdict that names no file is a verdict all the same. |
 | `words` | yes | Their words whole, in straight double quotes. After them in brackets the time, a semicolon, and where they said it. `""` means: they pressed a grade and said nothing. Double quotes inside their words become single ones. |
 | `pictures` | no | Pictures they sent with it, each `{picture PATH}`. |
 | `verdict` | yes | `loved`, `liked`, `mixed` or `refused`. |
@@ -42,5 +42,6 @@ Rules:
 
 - Their words are never shortened, corrected or joined.
 - The same file may have several entries. Each stands alone.
+- A `## ` block is an entry if it names a file or has a line of `words` or of `verdict`.
 - Lines with other names (`- **also:**`, `- what is in it:`) may follow. Readers ignore what they do not know.
 - A line of the form `- reading, not theirs: ...` is the director's reading. Never show it as the patron's.

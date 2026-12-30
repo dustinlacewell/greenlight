@@ -28,15 +28,19 @@ const exact = (second: number) => second.toFixed(3).replace(/0{1,2}$/, '');
 const two = (n: number) => String(n).padStart(2, '0');
 export const clockText = (d: Date) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
 
-/** "- [ ] <date time> | <id> | @12.4s (x,y) words [on `file`] {of a try} {marked its picture} {picture one they sent}". A marked frame or a picture may stand without words. */
-export function noteLine(n: NoteRequest, at: Date, pictures: string[] = []): string {
+/**
+ * "- [ ] <date time> | <id> | @12.4s (x,y) words [on `file`] {of a try} {marked its picture} {picture one they sent}". A
+ * marked frame or a picture may stand without words. `every`: each of the files is named, also where they are many.
+ */
+export function noteLine(n: NoteRequest, at: Date, pictures: string[] = [], every = false): string {
   const words = arrowless(flat(n.words));
   if (!words && !n.marked && !pictures.length) throw new Refused('the note is empty');
   if (!ID.test(n.id)) throw new Refused('that is not the name of a thing');
   const second = Number.isFinite(n.second) ? `@${n.marked ? exact(n.second!) : n.second!.toFixed(1)}s ` : '';
   const at01 = (v: number) => Math.max(0, Math.min(1, v)).toFixed(3);
   const point = Number.isFinite(n.x) && Number.isFinite(n.y) ? `${second ? '' : '@'}(${at01(n.x!)},${at01(n.y!)}) ` : '';
-  const several = !n.file && Array.isArray(n.files) ? namedFiles(n.files.map(String)) : [];
+  const listed = !n.file && Array.isArray(n.files) ? n.files.map(String) : [];
+  const several = every ? [...new Set(listed)] : namedFiles(listed);
   const file = onFiles(n.file && (second || point || n.named) ? [n.file] : several);
   const said = `${second}${point}${words}`.trimEnd();
   return `- [ ] ${clockText(at)} | ${n.id} | ${writeMarks({ rest: `${said}${file}`, marked: n.marked, pictures })}`;
@@ -70,9 +74,9 @@ export function noteMarked(root: string, marked: string): Again | undefined {
 }
 
 /** The line it wrote, as it can be gone on with. */
-export function addNote(root: string, note: NoteRequest, at = new Date()): Again {
+export function addNote(root: string, note: NoteRequest, at = new Date(), every = false): Again {
   // The pictures first and the line last, so that a line never names what is not there.
-  const line = noteLine(note, at, layPictures(root, note.id, clockText(at), note.pictures));
+  const line = noteLine(note, at, layPictures(root, note.id, clockText(at), note.pictures), every);
   const path = join(root, pages.notes);
   locked(path, () => {
     const old = existsSync(path) ? unix(readFileSync(path, 'utf8')) : HEAD;

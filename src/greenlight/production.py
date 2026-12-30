@@ -180,6 +180,8 @@ class Production:
     @property
     def cut(self): return self.vision / 'cut.json'
     @property
+    def timeline(self): return self.vision / 'timeline.json'
+    @property
     def hearts(self): return self.vision / 'hearts.json'
     @property
     def the_work(self): return self.vision / 'the-work.md'

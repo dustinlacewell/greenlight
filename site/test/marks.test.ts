@@ -14,6 +14,8 @@ import { fixture } from './fixture.ts';
 
 const DIR = 'studio/output/opening/quay-gate';
 const [A, B, C] = ['a', 'b', 'c'].map((x) => `${DIR}/${x}.mp4`);
+/** An answer to the card names the files of all its options. */
+const ON = ` [on \`${A}\`, \`${B}\`, \`${C}\`]`;
 let f: ReturnType<typeof fixture>;
 const made: ReturnType<typeof fixture>[] = [];
 afterAll(() => made.forEach((x) => x.remove()));
@@ -39,7 +41,7 @@ describe('a card sent', () => {
   it('with some marked: a verdict on each of those, one note that names all, and the card is gone', async () => {
     expect(waits()).toBe(1);
     await takeAnswer(f.root, card('some', [[3, C, 'loved'], [1, A, 'liked']], [2], 'the third one'));
-    expect(notes().at(-1)).toBe('Judged 3 options: 1 liked, 2 not judged, 3 loved: the third one');
+    expect(notes().at(-1)).toBe(`Judged 3 options: 1 liked, 2 not judged, 3 loved: the third one${ON}`);
     expect([count(A), count(B), count(C)]).toEqual([1, 0, 1]);
     // their words are in the note alone: each verdict is a grade with nothing said
     expect(verdicts()).not.toContain('the third one');
@@ -50,16 +52,24 @@ describe('a card sent', () => {
     expect(state.choices[0]).toMatchObject({ marked: true, refused: false });
     expect(state.choices[0].options.map((o) => o.media.grade)).toEqual(['liked', undefined, 'loved']);
   });
+  it('names each option, also where they are more than a note names by one', async () => {
+    const D = `${DIR}/d.mp4`;
+    f.put(D, '01');
+    const sent = join(f.root, 'studio/verdicts/sent.md');
+    writeFileSync(sent, `${readFileSync(sent, 'utf8')}- 2026-12-26 19:30 | \`${D}\` | 0b5cfa | Option 4: door 4\n`);
+    await takeAnswer(f.root, card('four', [[1, A, 'liked']], [2, 3, 4]));
+    expect(notes().at(-1)).toContain(` [on \`${A}\`, \`${B}\`, \`${C}\`, \`${D}\`]`);
+  });
   it('with all refused reads like "none of these"; with one left alone it does not', async () => {
     await takeAnswer(f.root, card('all', [[1, A, 'refused'], [2, B, 'refused'], [3, C, 'refused']], []));
-    expect(notes().at(-1)).toBe('Judged 3 options: 1 refused, 2 refused, 3 refused');
+    expect(notes().at(-1)).toBe(`Judged 3 options: 1 refused, 2 refused, 3 refused${ON}`);
     expect(assemble(f.root).choices[0].refused).toBe(true);
     expect(refused([judgedLine([{ n: 1, grade: 'refused' }], [2], '')])).toBe(false);
     expect(refused([judgedLine([{ n: 1, grade: 'refused' }], [2], 'all refused')])).toBe(false);
   });
   it('with no mark and a word: the word alone, no verdict, and the card is gone', async () => {
     await takeAnswer(f.root, card('word', [], [1, 2, 3], 'too dark: all of it'));
-    expect(notes()).toEqual(expect.arrayContaining(['About the 3 options: too dark: all of it']));
+    expect(notes()).toEqual(expect.arrayContaining([`About the 3 options: too dark: all of it${ON}`]));
     expect([count(A), count(B), count(C)]).toEqual([0, 0, 0]);
     expect(waits()).toBe(0);
   });
@@ -83,7 +93,7 @@ describe('a card sent', () => {
     await takeAnswer(f.root, { ...card('late', [[1, A, 'refused'], [2, B, 'liked']], [3]), at: tapped });
     expect([count(A), count(B)]).toEqual([1, 1]);
     expect(notes()).toContain(`Answered earlier on the phone: refused [on \`${A}\`]`);
-    expect(notes().at(-1)).toBe('Judged 3 options: 1 refused, 2 liked, 3 not judged');
+    expect(notes().at(-1)).toBe(`Judged 3 options: 1 refused, 2 liked, 3 not judged${ON}`);
   });
   it('a card answered elsewhere since the tap changes nothing', async () => {
     const tapped = Date.now() - 3 * 60_000;
@@ -94,7 +104,7 @@ describe('a card sent', () => {
   });
   it('the old "none" from a phone\'s outbox is still written', async () => {
     await takeAnswer(f.root, { id: 'reply-none', at: Date.now(), card: 'c', title: 't', words: 'no', kind: 'none', shot: 'quay-gate', of: 3 });
-    expect(notes().at(-1)).toBe('None of the 3: no');
+    expect(notes().at(-1)).toBe(`None of the 3: no${ON}`);
     expect(waits()).toBe(0);
   });
   it('is refused when it is not in its shape', () => {

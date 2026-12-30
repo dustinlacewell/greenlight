@@ -1,0 +1,12 @@
+{
+ "why": "a choice is over when each option has its verdict, or when something later of the same shot was judged",
+ "waiting": [
+  "studio/output/harbour/lamp/final.mp4",
+  "studio/output/harbour/lamp/lamp-a.mp4",
+  "studio/output/harbour/lamp/lamp-b.mp4"
+ ],
+ "answered": [
+  "boat",
+  "quay-gate"
+ ]
+}

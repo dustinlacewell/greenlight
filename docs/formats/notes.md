@@ -29,5 +29,6 @@ A line: `- [ ] TIME | ABOUT | WORDS`, and once it is answered `- [x] TIME | ABOU
   6. `{marked PATH}` a frame they drew on, see [marks](marks.md)
   7. `{picture PATH}` a picture they sent, once for each
 - `ANSWER`: what came of it, in plain words for the patron. The first ` -> ` after the time and the name divides the words from the answer; the site writes a ` -> ` in their own words as `→`. The time at its end says when the answer came; old answers have none.
+- **An answer to a choice** ([the sent list](sent-list.md)) begins with `Picked option`, `Picked options`, `None of the N`, `Judged N options: ` or `About the N options: `, or says `in words, picked nothing` or `with a picture, picked nothing` after `Answered `. It names the files of all the options, however many, not a folder they share. `Took back: LINE` takes such a line back.
 - A note that answers an earlier one begins with `Reply to TIME "FIRST WORDS": `, the time and the first words of what it answers. The site shows it beneath that one.
 - `[ ]` with no answer waits for the director. `greenlight clock` names it.

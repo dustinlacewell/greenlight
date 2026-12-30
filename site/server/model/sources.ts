@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { readBoard } from '../read/board.ts';
 import { readNow } from '../read/now.ts';
 import { readGates } from '../read/gates.ts';
+import { parseHearts } from '../read/hearts.ts';
 import { readLookBack } from '../read/lookback.ts';
 import { readNotes } from '../read/notes.ts';
 import { readQuestions } from '../read/questions.ts';
@@ -33,6 +34,11 @@ export function reader(root: string) {
 }
 export type Reader = ReturnType<typeof reader>;
 
+/** The marks of what they love. A broken page of hearts holds none; the hearts' own part of the page says that. */
+function lovedMarks(text: string): ReadonlySet<string> {
+  try { return new Set(parseHearts(text).map((h) => h.hash)); } catch { return new Set(); }
+}
+
 export function sources(root: string, r: Reader, now: Date) {
   const timeline = filmTree(root);
   const sent = readSent(r.text(at.sent));
@@ -51,7 +57,7 @@ export function sources(root: string, r: Reader, now: Date) {
   r.unread.push(...timeline.bad, ...sent.bad, ...verdicts.flatMap((v) => v.bad), ...gates.bad, ...board.bad, ...notes.bad, ...questions.bad);
   return {
     timeline, sent: sent.items, verdicts: verdicts.flatMap((v) => v.items), gates: gates.items,
-    board, now: inHand, notes: notes.items, questions: questions.items, lookbacks,
+    board, now: inHand, notes: notes.items, questions: questions.items, lookbacks, loved: lovedMarks(r.text(at.hearts)),
   };
 }
 export type Sources = ReturnType<typeof sources>;

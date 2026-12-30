@@ -2,6 +2,8 @@
 import re
 from dataclasses import dataclass
 
+from greenlight.core import answers
+
 NOTE = re.compile(r'^- \[( |x)\] (\S+ \S+) \| ([^|]+?) \| (.*)$')
 # when the answer came; older answers have no time
 ANSWERED_AT = re.compile(r' \(\d{4}-\d\d-\d\d \d\d:\d\d\)$')
@@ -21,8 +23,23 @@ class Note:
         return re.findall(r'`([^`]+)`', m[1]) if m else []
 
     @property
+    def marked(self):
+        """A frame they drew on goes with it."""
+        return '{marked ' in self.words
+
+    @property
     def is_choice(self):
-        return bool(re.match(r'(Picked options? |None of the )', self.words))
+        """It answers a choice between options."""
+        said = self.spoken
+        return answers.decides(said) or answers.in_words(said)
+
+    @property
+    def spoken(self):
+        """The line as the site wrote it, without the second, the point, the files and the pictures."""
+        said = re.sub(r' \{answered before: .*\}$', '', self.words)
+        said = re.sub(r'(?: ?\{(?:of|marked|picture|finished|still)\b[^{}]*\})+$', '', said)
+        said = re.sub(r'(?:^| )\[on `[^`]+`(?:, `[^`]+`)*\]$', '', said)
+        return re.sub(r'^(?:@[\d.]+s\s*|@(?=\())?(?:\([\d.]+,\s*[\d.]+\)\s*)?', '', said).strip()
 
 
 def notes(page):

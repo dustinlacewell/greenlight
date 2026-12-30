@@ -1,0 +1,39 @@
+{
+ "sections": [
+  {
+   "id": "water",
+   "name": "Water",
+   "scenes": [
+    {
+     "id": "harbour",
+     "name": "The harbour",
+     "domain": "harbour",
+     "shots": [
+      {
+       "id": "boat",
+       "name": "The boat",
+       "seconds": 10,
+       "state": "shown",
+       "line": "The boat",
+       "where": [
+        "studio/areas/harbour/boat",
+        "studio/output/harbour/boat"
+       ]
+      },
+      {
+       "id": "quay-gate",
+       "name": "The quay gate",
+       "seconds": 10,
+       "state": "shown",
+       "line": "The quay gate",
+       "where": [
+        "studio/areas/harbour/quay-gate",
+        "studio/output/harbour/quay-gate"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

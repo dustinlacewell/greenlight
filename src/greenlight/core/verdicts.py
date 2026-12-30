@@ -18,6 +18,11 @@ class Verdict:
     came_of_it: str = ''
     pictures: str = ''     # what they drew on or sent with it, as `{marked PATH} {picture PATH}`
 
+    @property
+    def work(self):
+        """What it was said of: the file, or where none is known the title."""
+        return self.file or f'on "{self.title}"'
+
 
 @dataclass
 class Sent:
@@ -54,12 +59,12 @@ def _line(block, name):
 
 
 def parse(block):
-    """One entry, or None when it is not one."""
+    """One entry, or None when it is not one: it has their words, a grade or a file. A verdict may name no file."""
     said = WORDS.search(block)
     file = re.search(r'`([^`]+)`', _line(block, 'the work'))
-    if not file:
+    if not (file or _line(block, 'words') or _line(block, 'verdict')):
         return None
-    return Verdict(title=block.split('\n', 1)[0][3:].strip(), file=file[1],
+    return Verdict(title=block.split('\n', 1)[0][3:].strip(), file=file[1] if file else '',
                    words=said[1] if said else '', at=said[2].strip() if said else '',
                    where=(said[3] or '').strip() if said else '',
                    grade=(_line(block, 'verdict').split() or [''])[0].strip('.,;'),
@@ -101,16 +106,10 @@ def piece_of(file, output):
 
 def lies_in(file, output, where):
     """Does this file belong to an area, a piece, or a folder below a piece?"""
-    return file.startswith(f'{output}/{where}/') or piece_of(file, output) == where
+    return bool(file) and (file.startswith(f'{output}/{where}/') or piece_of(file, output) == where)
 
 
 def option(note):
     """`Option 2: Fog. ...` -> 2"""
     m = re.match(r'Option (\d+):', note)
     return int(m[1]) if m else None
-
-
-def waiting(shown, judged, hearts, answered):
-    """What still waits for the patron: no verdict, no heart, not in a choice that was answered.
-    judged: files; hearts: marks; answered: [(piece, day)] of choices they picked from"""
-    return [s for s in shown if s.file not in judged and s.mark not in hearts and s.file not in answered]

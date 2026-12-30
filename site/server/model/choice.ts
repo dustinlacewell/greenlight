@@ -58,3 +58,7 @@ export function offered(timeline: Timeline, sent: Sent[]): Offered[] {
   }
   return [...newest.values()].sort((a, b) => b.ts - a.ts);
 }
+
+/** The files of the choice this shot had at that time, by their numbers; none where it had none. */
+export const offeredThen = (timeline: Timeline, sent: Sent[], shot: string, ts: number): string[] =>
+  offered(timeline, sent.filter((s) => s.ts <= ts)).find((c) => c.shot === shot)?.options.map((o) => o.file) ?? [];

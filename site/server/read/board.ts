@@ -4,6 +4,10 @@ import type { BoardRow } from '../../shared/types.ts';
 export interface Board { rows: BoardRow[]; inHand: string; dailies: string; after: string[]; bad: string[] }
 const CLOSED = ['taken', 'dropped', 'waits', 'parked'];
 
+const TIME = /^(?:\d{4}-)?\d\d-\d\d \d\d:\d\d$/;
+/** The head of the table and the line under it: told by all their cells, for `-` is also a place. */
+const heading = (c: string[]): boolean => c.every((x) => /^:?-+:?$/.test(x)) || (['scene', 'place'].includes(c[0]) && !TIME.test(c[3] ?? ''));
+
 const plain = (s: string) => s.replace(/[*`]/g, '').trim();
 
 /** What the board's prose says comes later: after the line of the scene in hand, and the line "After it …". */
@@ -19,13 +23,13 @@ export function readBoard(text: string, now = new Date()): Board {
   for (const line of unix(text).split('\n')) {
     if (!line.startsWith('|')) continue;
     const c = line.trim().replace(/^\||\|$/g, '').split('|').map((x) => x.trim());
-    if (['scene', 'place'].includes(c[0]) || /^-+$/.test(c[0])) continue;
-    if (c.length !== 6 || !/^(?:\d{4}-)?\d\d-\d\d \d\d:\d\d$/.test(c[3]) || !/^\d+$/.test(c[4])) {
+    if (heading(c)) continue;
+    if (c.length !== 6 || !TIME.test(c[3])) {
       rows.bad.push(`board.md: a row is not in its shape: ${line.slice(0, 60)}`);
       continue;
     }
     const [scene, stage, who, began, limit, due] = c;
-    rows.items.push({ scene, stage, who, began: stamp(began, now), limit: +limit, due, closed: CLOSED.includes(stage) });
+    rows.items.push({ scene, stage, who, began: stamp(began, now), limit: Number(/^\d*/.exec(limit)![0]), due, closed: CLOSED.includes(stage) });
   }
   return {
     rows: rows.items,
