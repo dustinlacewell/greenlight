@@ -33,6 +33,11 @@ export function leaks(text: string, names: Iterable<string>, said: Iterable<stri
   return [...once.values()].sort((a, b) => a.line - b.line || byName(a.what, b.what) || byName(a.words, b.words));
 }
 
+const COMMON = new Set(['film', 'the film', 'the patron', 'patron', 'opening', 'end', 'title', 'titles', 'trailer', 'intro', 'outro']);
+/** Which names of a film would give it away: not the short and the common ones, and not those of departments, which every film has. */
+export const telling = (names: Iterable<string>, departments: readonly string[]): string[] =>
+  [...new Set(names)].filter((name) => [...name].length > 3 && !COMMON.has(name.toLowerCase()) && !departments.includes(name)).sort(byName);
+
 /** Letters and single spaces only, with the place each letter came from: quotes hide behind commas and line ends. */
 function flatOf(text: string): { flat: string; places: number[] } {
   let [flat, gap]: [string, boolean] = ['', false];
