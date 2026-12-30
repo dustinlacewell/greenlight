@@ -7,7 +7,7 @@ import { plain } from '../../ui/words.ts';
 import type { Subject } from './subject.ts';
 
 export interface Shown {
-  /** the shot, the scene or 'film' */
+  /** the shot, the element, the scene or 'film' */
   thing: string;
   name: string;
   /** the page of the thing */
@@ -24,11 +24,11 @@ type Place = Pick<Shown, 'thing' | 'name' | 'to' | 'scene'>;
 
 /** `own`: what it is called where no page has it. */
 function placeOf(thing: string, own: string, index: Index, file?: string): Place {
-  const shot = index.shot(thing);
+  const made = index.versioned(thing);
   const scene = index.sceneOf(thing) ?? index.scene(thing);
-  if (!shot) return scene ? { thing, name: scene.name, to: index.href(scene.id) } : { thing, name: own };
-  const at = file && shot.media.some((m) => m.path === file) ? `?v=${encodeURIComponent(file)}` : '';
-  return { thing, name: shot.name, to: `${index.href(thing)}${at}`, scene: scene && { name: scene.name, to: index.href(scene.id) } };
+  if (!made) return scene ? { thing, name: scene.name, to: index.href(scene.id) } : { thing, name: own };
+  const at = file && made.media.some((m) => m.path === file) ? `?v=${encodeURIComponent(file)}` : '';
+  return { thing, name: made.name, to: `${index.href(thing)}${at}`, scene: scene && { name: scene.name, to: index.href(scene.id) } };
 }
 const screenOf = (media: Media, title: string) => ({ media, name: title, title });
 

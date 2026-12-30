@@ -28,13 +28,13 @@ export function subjectOfCard(card: Extract<Card, { type: 'film' | 'picture' | '
 }
 
 export function subjectOfFile(file: string, index: Index, shownNote = '', link?: string): Subject {
-  const shot = index.shotWithFile(file);
-  const scene = shot ? index.sceneOf(shot.id) : link ? index.scene(link) : index.scenes.find((c) => c.shelf.some((m) => m.path === file));
-  const media = shot?.media.find((m) => m.path === file) ?? scene?.shelf.find((m) => m.path === file)
+  const made = index.versionedWithFile(file);
+  const scene = made ? index.sceneOf(made.id) : link ? index.scene(link) : index.scenes.find((c) => c.shelf.some((m) => m.path === file));
+  const media = made?.media.find((m) => m.path === file) ?? scene?.shelf.find((m) => m.path === file)
     ?? { path: file, kind: kindOfPath(file), mtime: 0, size: 0 };
-  const thing = shot?.id ?? link ?? scene?.id ?? 'film';
+  const thing = made?.id ?? link ?? scene?.id ?? 'film';
   return {
     card: `again:${file}`, file, media, thing, place: scene?.domain ?? 'whole', name: thing === 'film' ? titleOf(file, index) : index.nameOf(thing),
-    scene: scene?.name, verdictTitle: shot ? `${shot.name}: ${base(file)}` : base(file), note: media.shownNote ?? shownNote,
+    scene: scene?.name, verdictTitle: made ? `${made.name}: ${base(file)}` : base(file), note: media.shownNote ?? shownNote,
   };
 }

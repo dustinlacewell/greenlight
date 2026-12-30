@@ -18,11 +18,11 @@ export const optionTiles = (options: Options, wears: (Grade | undefined)[]): Lyi
 export const waitingTiles = (cards: Card[]): Lying[] => cards.map((c) =>
   ({ id: c.key, media: c.type === 'choice' ? c.options[0]?.media : c.media, name: c.title, title: c.title, line: lineOf(c, cards), ...(c.type === 'idea' || c.type === 'question' ? { wears: null } : {}) }));
 
-/** By the subject it tries, else by its shot: a scene holds too many for its name to tell them apart. */
+/** By the subject it tries, else by its shot or element: a scene holds too many for its name to tell them apart. */
 function called({ file, thing }: Judged, index: Index): string {
-  const shot = index.shotWithFile(file);
-  const subject = shot?.pieces?.find((p) => p.media.some((m) => m.path === file));
-  return subject?.name ?? shot?.name ?? (thing === 'film' ? titleOf(file, index) : index.nameOf(thing));
+  const made = index.versionedWithFile(file);
+  const subject = made?.pieces?.find((p) => p.media.some((m) => m.path === file));
+  return subject?.name ?? made?.name ?? (thing === 'film' ? titleOf(file, index) : index.nameOf(thing));
 }
 
 export const judgedTiles = (rows: Judged[], index: Index): Lying[] => rows.map((row) => {

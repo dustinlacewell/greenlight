@@ -18,27 +18,28 @@ export type Card = Common & (
 export const inLine = (name: string) => name.replace(/^The /, 'the ');
 
 const mediaOf = (path: string, ts: number, index: Index): Media =>
-  index.shotWithFile(path)?.media.find((m) => m.path === path)
+  index.versionedWithFile(path)?.media.find((m) => m.path === path)
   ?? index.scenes.flatMap((c) => c.shelf).find((m) => m.path === path)
   ?? { path, kind: kindOfPath(path), mtime: ts, size: 0 };
 
 /** The card of a choice, whether it waits or was answered. */
 export function choiceOf({ thing, ts, options }: Choice, index: Index): Card | undefined {
   const scene = index.sceneOf(thing);
-  return scene && options.length ? { key: waitKey({ type: 'choice', thing, ts }), type: 'choice', thing, title: choiceTitle(thing, scene), place: scene.domain,
+  const title = scene ? choiceTitle(thing, scene) : index.element(thing)?.name;
+  return title && options.length ? { key: waitKey({ type: 'choice', thing, ts }), type: 'choice', thing, title, place: scene?.domain ?? 'whole',
     options: options.map(({ n, note, media }) => ({ n, note, name: optionName(note), media })) } : undefined;
 }
 
 function shownCard(w: Waiting, index: Index): Card {
   const file = w.file!;
   const media = mediaOf(file, w.ts, index);
-  const shot = index.shotWithFile(file);
-  const thing = shot?.id ?? w.thing ?? 'film';
-  const scene = shot ? index.sceneOf(shot.id) : index.scene(thing) ?? index.sceneOf(thing);
+  const made = index.versionedWithFile(file);
+  const thing = made?.id ?? w.thing ?? 'film';
+  const scene = made ? index.sceneOf(made.id) : index.scene(thing) ?? index.sceneOf(thing);
   return {
     key: waitKey(w), type: media.kind === 'video' ? 'film' : media.kind === 'audio' ? 'sound' : 'picture',
     thing, title: thing === 'film' ? titleOf(file, index) : index.nameOf(thing), media, file, scene: scene?.name,
-    place: scene?.domain ?? 'whole', verdictTitle: shot ? `${shot.name}: ${base(file)}` : base(file), note: w.detail,
+    place: scene?.domain ?? 'whole', verdictTitle: made ? `${made.name}: ${base(file)}` : base(file), note: w.detail,
   };
 }
 

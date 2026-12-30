@@ -19,12 +19,12 @@ export function ownWords(path: string): string {
 }
 
 export function titleOf(path: string, index: Index): string {
-  const shot = index.shotWithFile(path);
-  const linked = shot ? undefined : index.talk('film').find((e) => e.file === path)?.links[0];
-  const scene = shot ? index.sceneOf(shot.id) : index.scenes.find((c) => c.shelf.some((m) => m.path === path));
-  const place = shot ? [scene?.name, shot.name] : [linked ? index.nameOf(linked) : scene?.name];
+  const made = index.versionedWithFile(path);
+  const linked = made ? undefined : index.talk('film').find((e) => e.file === path)?.links[0];
+  const scene = made ? index.sceneOf(made.id) : index.scenes.find((c) => c.shelf.some((m) => m.path === path));
+  const place = made ? [scene?.name, made.name] : [linked ? index.nameOf(linked) : scene?.name];
   const film = /\.(mp4|webm|mov)$/i.test(path);
-  const job = jobOf(path, shot?.id ?? '');
-  const words = [...place, film || PLAIN.has(job) || job === shot?.id ? undefined : binName(LOOSE.has(job) ? stem(path) : job)].filter(Boolean);
+  const job = jobOf(path, made?.id ?? '');
+  const words = [...place, film || PLAIN.has(job) || job === made?.id ? undefined : binName(LOOSE.has(job) ? stem(path) : job)].filter(Boolean);
   return words.length ? words.join(' · ') : film ? 'A film' : /\.(wav|mp3|ogg|flac)$/i.test(path) ? 'A sound' : 'A picture';
 }

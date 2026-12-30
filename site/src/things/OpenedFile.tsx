@@ -29,12 +29,12 @@ export function OpenedFile({ facts, head, playback, mark, onUnmark, cell, tall, 
   const nameless = facts.name === titleOf(media.path, index);
   const name = head?.name ?? (nameless ? madeFor(around) ?? facts.name : facts.name);
   const answer = useToCard(useWaits(media.path));
-  const page = index.shot(thing) || index.scene(thing) ? index.href(thing) : undefined;
+  const page = index.versioned(thing) || index.scene(thing) ? index.href(thing) : undefined;
   return (
     <Frame name={name} place={page && !name.includes(index.nameOf(thing)) && index.nameOf(thing)}
       acts={<>
         {answer && <button className="opened-answer" title="Its card in Judge, where the marks are" onClick={answer}>Give your answer</button>}
-        {page && <Link className="button" to={index.shot(thing) && !cell ? `${page}?v=${encodeURIComponent(media.path)}` : page}>Open its page</Link>}
+        {page && <Link className="button" to={index.versioned(thing) && !cell ? `${page}?v=${encodeURIComponent(media.path)}` : page}>Open its page</Link>}
       </>}>
       <div className={`opened-stage${tall ? ' fills' : ''}`} style={tall ? { '--tall': tall } as CSSProperties : undefined}>{children}</div>
       <div className="opened-side is-talk">

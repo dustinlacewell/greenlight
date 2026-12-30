@@ -16,7 +16,7 @@ const LONG = 60;
 export interface FileFacts {
   media: Media;
   name: string;
-  /** the shot, or the scene where no shot holds it, or the film */
+  /** the shot or the element, or the scene where neither holds it, or the film */
   thing: string;
   shown?: Entry;
   /** what they said of it, newest first */
@@ -26,7 +26,7 @@ export interface FileFacts {
 }
 
 export function mediaOf(file: string, index: Index, ts = 0): Media {
-  return index.shotWithFile(file)?.media.find((m) => m.path === file)
+  return index.versionedWithFile(file)?.media.find((m) => m.path === file)
     ?? index.scenes.flatMap((c) => c.shelf).find((m) => m.path === file)
     ?? { path: file, kind: kindOfPath(file), mtime: ts, size: 0 };
 }
@@ -93,7 +93,7 @@ export function factsOf(file: string, film: State, index: Index, called?: string
   const talk = index.talk('film');
   const shown = showingOf(file, index);
   const linked = shown?.links[0] ?? talk.find((e) => e.file === file)?.links[0];
-  const thing = index.shotWithFile(file)?.id ?? linked ?? index.scenes.find((c) => c.shelf.some((m) => m.path === file))?.id ?? 'film';
+  const thing = index.versionedWithFile(file)?.id ?? linked ?? index.scenes.find((c) => c.shelf.some((m) => m.path === file))?.id ?? 'film';
   const said = talk.filter((e) => e.kind === 'patron' && saidSomething(e) && spokenOf(e, index, film.choices).includes(file)).sort((a, b) => b.ts - a.ts);
   const media = mediaOf(file, index, shown?.ts);
   const grade = media.grade ?? said.find((e) => e.grade && e.file === file)?.grade;

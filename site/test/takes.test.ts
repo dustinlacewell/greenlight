@@ -17,7 +17,7 @@ describe('which job made a version', () => {
 
 describe('what a file is called', () => {
   const index = {
-    shotWithFile: () => ({ id: 'quay-gate', name: 'The quay gate' }), sceneOf: () => ({ name: 'The opening' }),
+    versionedWithFile: () => ({ id: 'quay-gate', name: 'The quay gate' }), sceneOf: () => ({ name: 'The opening' }),
   } as unknown as Index;
   it('a film never ends in the folder it lies in', () =>
     expect(titleOf(`${root}/stone/doors.mp4`, index)).toBe('The opening · The quay gate'));

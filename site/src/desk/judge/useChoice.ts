@@ -47,7 +47,7 @@ export function useChoice(card: string, offer: Choice | undefined, index: Index,
     const answer = answerOf(options, kept.marks);
     const pictures = pics.take();
     set({ ...kept, sent: true });
-    sendCard({ id: newId(), at: Date.now(), card, title: index.nameOf(shot), words: kept.words.trim(), pictures, kind: 'marks', shot, place: index.sceneOf(shot)!.domain, ...answer, ...takeOptions(options) });
+    sendCard({ id: newId(), at: Date.now(), card, title: index.nameOf(shot), words: kept.words.trim(), pictures, kind: 'marks', shot, place: index.sceneOf(shot)?.domain ?? 'whole', ...answer, ...takeOptions(options) });
     for (const m of answer.marks) giveMark(m.file, shot, m.grade);
     steering.remember(async () => {
       if (box.held()?.card !== card) throw new Error('That one is written. Mark it again to change it.');
