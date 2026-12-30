@@ -6,7 +6,7 @@ Greenlight runs a video production made by a team of AI agents, with one person 
 
 It is for somebody who has a film in their head, a coding agent on their computer (Claude Code, Codex or any other that can run commands and start further agents), and more ideas than hands. It does not make pictures. Your agents do that, with whatever renderer, model or camera you use. Greenlight gives them what a studio has:
 
-- **departments** with their own craft: camera, light, sound, motion and nine more, each with a short handbook, checks and an exam
+- **departments** with their own craft: camera, light, sound, motion and ten more, each with a short handbook, checks and an exam
 - **a room for each piece,** in which all departments talk and everybody hears everything
 - **gates:** lists of questions that are answered in writing, and that can say no
 - **strangers:** fresh agents who are told nothing and say what they see, before you have to
