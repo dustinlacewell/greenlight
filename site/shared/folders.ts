@@ -3,7 +3,7 @@
  * One process serves one production: `useFolders` is called once, before anything is read. Everything that needs a
  * path takes it from here at the moment it needs it, never from a constant of its own.
  */
-import { FOLDERS, pagesOf, type Folders, type Pages } from '../../core/formats/folders.ts';
+import { FOLDERS, ID, pagesOf, type Folders, type Pages } from '../../core/formats/folders.ts';
 
 export const DIR: Folders = { ...FOLDERS };
 
@@ -87,7 +87,6 @@ export function inAnyArea(path: string): string | undefined {
 /** That, or the path as it is where it lies elsewhere. */
 export const areaPart = (path: string): string => inAreas(path) ?? path;
 
-/** A piece's id is its area and its own name: "harbour/first-boat". A shot that a timeline names may have one word. */
-export const ID = /^[\w-]+(?:\/[\w-]+)?$/;
+export { ID };
 /** The same in the name of a folder or a file. */
 export const asFolder = (id: string): string => id.replaceAll('/', '-');

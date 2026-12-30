@@ -1,13 +1,11 @@
 /** The crew's pages, from text to data: front matter, a charter, a work list, a recorded talk. Pure. */
-import type { StudioTurn } from '../../shared/studio-types.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
 
 export interface Front { what?: string; body: string }
-/** The body comes with plain line ends: many pages here are written on Windows. */
+/** A page's `what` line and what stands below its head (core/formats/pages.ts). */
 export function front(written: string): Front {
-  const text = written.replace(/\r\n?/g, '\n');
-  const m = /^\uFEFF?---\n([\s\S]*?)\n---\n?/.exec(text);
-  if (!m) return { body: text };
-  return { what: /^what:[ \t]*(.+)$/m.exec(m[1])?.[1].trim(), body: text.slice(m[0].length) };
+  const { head, body } = frontMatter(written);
+  return { what: head['what'], body };
 }
 export const heading = (body: string): string | undefined => /^# +(.+)$/m.exec(body)?.[1].replace(/[`*]/g, '').trim();
 
@@ -24,14 +22,6 @@ export function workRows(text: string): { path: string; words: string }[] {
   return [...front(text).body.matchAll(/^- +([\w./-]+) *\| *(.+)$/gm)]
     .filter((m) => !m[1].includes('..'))
     .map((m) => ({ path: m[1].replace(/\/+$/, ''), words: m[2].trim() }));
-}
-
-/** A talk's page: `## 19:17 The director` starts a turn. Headings inside what was said stay words. */
-export function turns(body: string): StudioTurn[] {
-  const cut = body.split(/^## (\d\d:\d\d) The (director|maker)[ \t]*$/m);
-  const out: StudioTurn[] = [];
-  for (let i = 1; i + 2 < cut.length; i += 3) out.push({ hour: cut[i], who: cut[i + 1] as StudioTurn['who'], text: cut[i + 2].trim() });
-  return out;
 }
 
 /** The piece of a text around the words searched for. */

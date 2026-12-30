@@ -4,7 +4,7 @@ import type { OpResult, TimelineOp } from '../../shared/types.ts';
 import { Refused } from '../../../core/refused.ts';
 import { place as spotFor, type Spot } from '../../shared/place.ts';
 import { flat, slug } from '../../../core/formats/text.ts';
-import { STATES } from '../../../core/formats/timeline.ts';
+import { GREENS, STATES } from '../../../core/formats/timeline.ts';
 
 type Loose = Record<string, any>;
 
@@ -121,7 +121,7 @@ export function applyOp(j: Loose, op: TimelineOp): OpResult {
   }
   if (op.op === 'green') {
     const { shot } = place(j, op.id);
-    if (op.value !== null && !['yes', 'later', 'no'].includes(op.value)) throw new Refused('green is yes, later or no');
+    if (op.value !== null && !GREENS.includes(op.value)) throw new Refused('green is yes, later or no');
     const before = shot.green ?? null;
     put(shot, 'green', op.value);
     return { id: op.id, inverse: { op: 'green', id: op.id, value: before } };

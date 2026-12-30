@@ -5,7 +5,8 @@ import { theses } from './studio-know.ts';
 import { shelf } from './studio-shelf.ts';
 import { warm } from './studio-warm.ts';
 import { mtime, read, servable } from './studio-disk.ts';
-import { front, heading, turns } from './studio-parse.ts';
+import { front, heading } from './studio-parse.ts';
+import { pageTurns } from '../../../core/formats/record.ts';
 import { search, talksOf, withCame } from './studio-record.ts';
 import { owned, part } from './studio-stock.ts';
 
@@ -34,7 +35,7 @@ export function page(root: string, rel: string) {
     // The title stands at the head already: its own line is not said twice.
     text: body.replace(/^\s*# .*(\n|$)/, ''),
     title: talk?.title ?? heading(body) ?? plainName(rel.slice(rel.lastIndexOf('/') + 1)),
-    ...(talk ? { turns: turns(body), talk } : {}),
+    ...(talk ? { turns: pageTurns(body), talk } : {}),
   };
 }
 

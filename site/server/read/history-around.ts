@@ -11,7 +11,7 @@ import type { TalkRow } from '../model/studio-talks.ts';
 import { rowOfMessage, toldOfRoom } from './history-message.ts';
 import { namedIn } from './history-rooms.ts';
 import { learnedAbout } from './history-learned.ts';
-import { turns } from './studio-parse.ts';
+import { pageTurns } from '../../../core/formats/record.ts';
 import { pageText } from './talk-page.ts';
 
 const NEAR = 10 * 60_000;
@@ -24,14 +24,14 @@ function makersTalk(root: string, facts: HistoryFacts, path: string, made: numbe
   const found = facts.talks.filter((t) => {
     const text = pageText(root, t.page);
     if (!text.includes(names.stem)) return false;
-    return turns(text).some((x) => x.who === 'maker' && (x.text.includes(spoken) || (names.telling && names.whole.test(x.text))));
+    return pageTurns(text).some((x) => x.who === 'maker' && (x.text.includes(spoken) || (names.telling && names.whole.test(x.text))));
   }).map((talk) => ({ talk, ordered: at(talk.start) - NEAR <= made && made <= at(talk.last) + NEAR }))
     .sort((a, b) => +b.ordered - +a.ordered || a.talk.start.localeCompare(b.talk.start));
   return found[0];
 }
 
 export function messagesOfTalk(root: string, t: TalkRow, ts: number): Message[] {
-  return turns(pageText(root, t.page)).flatMap((turn) => {
+  return pageTurns(pageText(root, t.page)).flatMap((turn) => {
     const text = plainly(turn.text);
     return text ? [{ who: turn.who === 'director' ? 'Director' : 'Maker', ...(turn.who === 'director' ? { director: true as const } : {}), hour: turn.hour, text, named: namedIn(root, turn.text, ts) }] : [];
   });

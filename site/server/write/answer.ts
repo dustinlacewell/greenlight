@@ -12,11 +12,11 @@ import { markLine, onOptionLine } from '../../shared/drawn.ts';
 import type { Again } from '../../shared/said.ts';
 import { readLines } from '../../shared/strokes.ts';
 import type { Drawn, DrawnFrame, Reply } from '../../shared/types.ts';
-import type { Grade } from '../../../core/formats/verdicts.ts';
+import { GRADES, type Grade } from '../../../core/formats/verdicts.ts';
 import { GREEN_WORDS } from '../../shared/green.ts';
 import { kindOf } from '../../../core/formats/kinds.ts';
 import { offeredThen } from '../../../core/rules/choices.ts';
-import { shotsOf } from '../../../core/formats/timeline.ts';
+import { GREENS, shotsOf } from '../../../core/formats/timeline.ts';
 import { sent as sentOf } from '../../../core/formats/sent.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { readNotes } from '../read/notes.ts';
@@ -41,7 +41,7 @@ const file = (v: unknown) => (typeof v === 'string' && kindOf(v) && !v.includes(
   ? v : no('that is not a picture, a film or a sound of this film'));
 const one = <T>(v: unknown, of: readonly T[]) => (of.includes(v as T) ? (v as T) : no('no such answer'));
 const count = (v: unknown) => one(v, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-const grade = (v: unknown) => one(v, ['loved', 'liked', 'mixed', 'refused'] as const);
+const grade = (v: unknown) => one(v, GRADES);
 const place = (v: unknown) => (typeof v === 'string' && /^[\w-]+$/.test(v) ? v : 'film');
 const list = (v: unknown): any[] => (Array.isArray(v) && v.length <= 9 ? v : no('that is not a list of options'));
 
@@ -121,7 +121,7 @@ export function readAnswer(data: any, now = Date.now()): Reply {
     }
     case 'pick': return { ...base, kind: 'pick', shot: id(data.shot), file: file(data.file), n: count(data.n), of: count(data.of) };
     case 'none': return { ...base, kind: 'none', shot: id(data.shot), of: count(data.of) };
-    case 'green': return { ...base, kind: 'green', shot: id(data.shot), ...picked('value', data.value, (v) => one(v, ['yes', 'later', 'no'] as const), said) };
+    case 'green': return { ...base, kind: 'green', shot: id(data.shot), ...picked('value', data.value, (v) => one(v, GREENS), said) };
     case 'question': {
       const drawn = drawnOn(data, data.drawn?.[0]?.file);
       return { ...base, ...its(drawn), kind: 'question', question: id(data.question),

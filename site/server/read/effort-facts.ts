@@ -25,7 +25,8 @@ import { rightNow } from './right-now.ts';
 import { looked } from './looked.ts';
 import { shotAt } from './shot-at.ts';
 import { read } from './studio-disk.ts';
-import { came, front, turns } from './studio-parse.ts';
+import { came, front } from './studio-parse.ts';
+import { pageTurns } from '../../../core/formats/record.ts';
 import { rows } from './studio-record.ts';
 import { readTalk } from './talk.ts';
 import { readTimeline } from '../../../core/formats/timeline.ts';
@@ -77,7 +78,7 @@ export const forget = (root: string): void => { held.delete(root); };
 const stampOf = (s: string) => Date.parse(s.replace(' ', 'T')) || 0;
 function lineOf(root: string, t: TalkRow): TalkLine {
   const path = `${DIR.record}/${t.page}`;
-  const back = turns(front(read(root, path) ?? '').body).filter((x) => x.who === 'maker').pop();
+  const back = pageTurns(front(read(root, path) ?? '').body).filter((x) => x.who === 'maker').pop();
   return { path, title: t.title, came: back && came(back.text), start: stampOf(t.start), last: stampOf(t.last), turns: t.turns };
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -121,6 +122,6 @@ function talkAnswer(root: string, path: string): Part | undefined {
   if (!recorded && !(isIn(path, DIR.areas) && path.endsWith('/talk.md'))) return;
   const text = read(root, path);
   if (text === undefined) return;
-  const all: TalkTurn[] = recorded ? chat(turns(front(text).body)) : among(readTalk(text));
+  const all: TalkTurn[] = recorded ? chat(pageTurns(front(text).body)) : among(readTalk(text));
   return part({ turns: all });
 }

@@ -3,7 +3,8 @@ import { DIR, long, pages, workName } from '../../shared/folders.ts';
 import { talkFacts, type TalkRow } from '../model/studio-talks.ts';
 import type { StudioTalk } from '../../shared/studio-types.ts';
 import { isFolder, list, read } from './studio-disk.ts';
-import { came, front, snippet, turns } from './studio-parse.ts';
+import { came, front, snippet } from './studio-parse.ts';
+import { pageTurns } from '../../../core/formats/record.ts';
 
 export function rows(root: string): TalkRow[] {
   try {
@@ -21,7 +22,7 @@ const body = (root: string, path: string) => front(read(root, path) ?? '').body;
 
 /** The talks with how each ended. Apart from talksOf, which is also asked only to count. */
 export const withCame = (root: string, talks: StudioTalk[]): StudioTalk[] => talks.map((t) => {
-  const handBack = turns(body(root, t.path)).filter((turn) => turn.who === 'maker').pop();
+  const handBack = pageTurns(body(root, t.path)).filter((turn) => turn.who === 'maker').pop();
   return { ...t, handedBack: !!handBack, came: handBack && came(handBack.text) };
 });
 

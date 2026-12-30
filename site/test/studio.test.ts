@@ -7,7 +7,8 @@ import { context, serve } from '../server/http/app.ts';
 import { belongs, placeOf, talkFacts, type TalkRow } from '../server/model/studio-talks.ts';
 import { plainName, plainPlace } from '../server/model/studio-words.ts';
 import { studioAnswer } from '../server/read/studio.ts';
-import { came, charter, front, turns, workRows } from '../server/read/studio-parse.ts';
+import { came, charter, front, workRows } from '../server/read/studio-parse.ts';
+import { pageTurns } from '../../core/formats/record.ts';
 import { names } from '../server/read/studio-stock.ts';
 import { lead } from '../src/desk/studio/fold.ts';
 import { stamp, unanswered } from '../src/desk/studio/talk-facts.ts';
@@ -46,10 +47,11 @@ describe('the pages, read', () => {
     expect(workRows('- areas/a | one\n- ../x | no\n- stock/b/ | two\n')).toEqual([{ path: 'areas/a', words: 'one' }, { path: 'stock/b', words: 'two' }]);
   });
   it('a talk is cut at its turns and nowhere else', () => {
-    expect(turns('## 19:00 The director\n\nA.\n\n## Not a turn\n\nB.\n\n## 19:20 The maker\n\nC.\n')).toEqual(
+    expect(pageTurns('## 19:00 The director\n\nA.\n\n## Not a turn\n\nB.\n\n## 19:20 The maker\n\nC.\n')).toEqual(
       [{ hour: '19:00', who: 'director', text: 'A.\n\n## Not a turn\n\nB.' }, { hour: '19:20', who: 'maker', text: 'C.' }]);
   });
   it('a page from Windows has plain line ends', () => expect(front('---\r\nwhat: w\r\n---\r\n- a\r\n')).toEqual({ what: 'w', body: '- a\n' }));
+  it('a byte order mark before a page without a head is no part of it', () => expect(front('\uFEFF# Light\r\n')).toEqual({ body: '# Light\n' }));
   it('names in plain words', () => {
     expect([plainName('0658-outline_of-it.md'), plainName('rule54'), plainName('a-long-way.md')]).toEqual(['Outline of it', 'Rule54', 'A long way']);
     expect(plainPlace('studio/areas/opening/quay-gate')).toBe('Opening · Quay gate');

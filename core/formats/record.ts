@@ -61,6 +61,16 @@ export function talks(lines: Iterable<unknown>): Talk[] {
 }
 
 const time = (at: Date) => clockText(at).slice(11);
+/** One turn as a talk's page has it, its time of day alone. */
+export interface PageTurn { hour: string; who: Turn['who']; text: string }
+/** A talk's page read again: `## 19:17 The director` starts a turn. Headings inside what was said stay words. `body`: the page below its head. */
+export function pageTurns(body: string): PageTurn[] {
+  const cut = body.split(/^## (\d\d:\d\d) The (director|maker)[ \t]*$/m);
+  const out: PageTurn[] = [];
+  for (let i = 1; i + 2 < cut.length; i += 3) out.push({ hour: cut[i], who: cut[i + 1] as PageTurn['who'], text: cut[i + 2].trim() });
+  return out;
+}
+
 export function pageName({ title, said: [first] }: Talk): string {
   const slug = masked(title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'a-job';
   return `${dayText(first.at)}/${time(first.at).replace(':', '')}-${slug}.md`;

@@ -9,6 +9,7 @@ import { ON_FILES, pictureMarks, picturesIn, readMarks, writeMarks } from '../..
 import { joinSaid, splitSaid, type Again } from '../../shared/said.ts';
 import { TYPED } from '../read/verdicts.ts';
 import { readNotes } from '../read/notes.ts';
+import { NOTE, SPOT } from '../../../core/formats/notes.ts';
 import { flat } from '../../../core/formats/text.ts';
 import { changePage, TEXT } from '../../../core/store/page.ts';
 import { clockText } from '../../../core/formats/times.ts';
@@ -24,7 +25,8 @@ const hourOf = (at: Date, when: string) => clockText(at).replace(`${when.slice(0
 export function finishNote(text: string, ref: Again, go: Going): string | undefined {
   const lines = text.split('\n');
   for (let i = lines.length - 1; i >= 0; i--) {
-    const m = /^- \[( |x|X)\] (\d{4}-\d\d-\d\d \d\d:\d\d) \| ([\w-]+(?:\/[\w-]+)?) \| (.*?)(\r?)$/.exec(lines[i]);
+    const end = lines[i].endsWith('\r') ? '\r' : '';
+    const m = NOTE.exec(lines[i].slice(0, lines[i].length - end.length));
     if (!m || m[2] !== ref.when || m[3] !== ref.key) continue;
     const words = readNotes(lines[i]).items[0]?.words;
     if (words === undefined) continue;
@@ -37,7 +39,7 @@ export function finishNote(text: string, ref: Again, go: Going): string | undefi
     if (arrow >= 0) [body, answer] = [body.slice(0, arrow), body.slice(arrow + 4).trim()];
     const marked = readMarks(body);
     const file = ON_FILES.exec(marked.rest)?.[0] ?? '';
-    const front = /^(@[\d.]+s\s*)?@?(\([\d.]+,\s*[\d.]+\)\s*)?/.exec(marked.rest)![0];
+    const front = SPOT.exec(marked.rest)![0];
     const pictures = allPictures(marked.pictures, go.pictures);
     const changed = go.said !== said || pictures?.length !== marked.pictures?.length;
     const open = !done || changed;
@@ -46,7 +48,7 @@ export function finishNote(text: string, ref: Again, go: Going): string | undefi
       rest: `${front}${joinSaid(head, go.said)}${file}`, before, writing: go.writing, marked: marked.marked, pictures,
       finished: changed && !go.writing ? hourOf(go.at, m[2]) : marked.finished,
     });
-    lines[i] = `- [${open ? ' ' : m[1]}] ${m[2]} | ${m[3]} | ${rest}${!open && answer !== undefined ? ` -> ${answer}` : ''}${m[5]}`;
+    lines[i] = `- [${open ? ' ' : m[1]}] ${m[2]} | ${m[3]} | ${rest}${!open && answer !== undefined ? ` -> ${answer}` : ''}${end}`;
     return lines.join('\n');
   }
   return undefined;

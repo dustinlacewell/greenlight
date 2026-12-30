@@ -25,7 +25,8 @@ import { looked } from './looked.ts';
 import { part, type Part } from './part.ts';
 import { shotAt } from './shot-at.ts';
 import { isFolder, list, read } from './studio-disk.ts';
-import { came, front, turns } from './studio-parse.ts';
+import { came, front } from './studio-parse.ts';
+import { pageTurns } from '../../../core/formats/record.ts';
 import { rows as talkRows } from './studio-record.ts';
 import { readTimeline } from '../../../core/formats/timeline.ts';
 import { readVerdictPage } from './verdicts.ts';
@@ -79,7 +80,7 @@ function kept(root: string, film: State | undefined): Promise<Kept> {
 }
 export const forgetHistory = (root: string): void => { held.delete(root); };
 
-const pageOf = (root: string, t: TalkRow) => turns(front(read(root, `${DIR.record}/${t.page}`) ?? '').body);
+const pageOf = (root: string, t: TalkRow) => pageTurns(front(read(root, `${DIR.record}/${t.page}`) ?? '').body);
 function cameOf(root: string, t: TalkRow): string | undefined {
   const back = pageOf(root, t).filter((x) => x.who === 'maker').pop();
   return back && came(back.text);

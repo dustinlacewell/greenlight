@@ -12,6 +12,7 @@ export interface RawScene { id: string; name: string; seconds: number; domain: s
 export interface RawSection { id: string; name: string; scenes: RawScene[] }
 export interface Timeline { title: string; minutes: number; sections: RawSection[]; next: string[]; bad: string[]; /** it is kept in a timeline.json, which the site may change */ editable?: boolean }
 
+export const GREENS: readonly Green[] = ['yes', 'later', 'no'];
 export const STATES: ShotState[] = ['planned', 'concept', 'test', 'shown', 'loved', 'done', 'dropped'];
 type Loose = Record<string, unknown>;
 const str = (v: unknown, or = '') => (typeof v === 'string' ? v : or);
@@ -30,7 +31,7 @@ function shot(s: Loose, bad: string[]): RawShot[] {
     return [];
   }
   const state = STATES.includes(s.state as ShotState) ? (s.state as ShotState) : 'planned';
-  const green = ['yes', 'later', 'no'].includes(s.green as string) ? (s.green as Green) : undefined;
+  const green = GREENS.includes(s.green as Green) ? (s.green as Green) : undefined;
   const m = (s.moved ?? {}) as Loose;
   const moved = str(m.from) ? { from: str(m.from), place: num(m.place), at: num(m.at) || undefined } : undefined;
   return [{

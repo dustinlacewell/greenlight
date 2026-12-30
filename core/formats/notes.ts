@@ -28,7 +28,10 @@ export interface Note {
   line: string;
 }
 
-const NOTE = /^- \[( |x|X)\] (\d{4}-\d\d-\d\d \d\d:\d\d) \| ([\w-]+(?:\/[\w-]+)?) \| ([^\n]*)$/;
+/** A line of the page: its box, its time, what it is about, and the rest. */
+export const NOTE = /^- \[( |x|X)\] (\d{4}-\d\d-\d\d \d\d:\d\d) \| ([\w-]+(?:\/[\w-]+)?) \| ([^\n]*)$/;
+/** The second and the point in front of the words: `@12.4s (0.412,0.700) `, or `@(0.412,0.700) ` without a second. */
+export const SPOT = /^(?:@([\d.]+)s\s*|@(?=\())?(?:\(([\d.]+),\s*([\d.]+)\)\s*)?/;
 
 /** "- [ ] <date time> | <thing> | @12.4s (x,y) words [on `file`] {marked its picture} {picture one they sent} -> answer (<date time>)". */
 export function readNotes(page: string): Read<Note> {
@@ -51,7 +54,7 @@ function noteOf(line: string, [, box, at, about, rest]: RegExpExecArray): Note {
   const timed = came && /^([^\n]*?) \((\d{4}-\d\d-\d\d \d\d:\d\d)\)$/.exec(came);
   const { rest: marksOff, ...marks } = readMarks(words);
   const { rest: filesOff, files } = takeOnFiles(marksOff);
-  const m = /^(?:@([\d.]+)s\s*|@(?=\())?(?:\(([\d.]+),\s*([\d.]+)\)\s*)?/.exec(filesOff)!;
+  const m = SPOT.exec(filesOff)!;
   const number = (text?: string) => (text === undefined ? undefined : Number(text));
   return {
     at, about, done, words, spoken: filesOff.slice(m[0].length).trim(), files, second: number(m[1]), x: number(m[2]), y: number(m[3]), ...marks,

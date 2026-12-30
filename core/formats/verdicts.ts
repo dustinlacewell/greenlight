@@ -61,6 +61,13 @@ export function putOnTop(page: string, entry: string): string {
   return `${above.replace(/\n+$/, '')}\n\n${entry.replace(/\n+$/, '')}\n${rest && `\n${rest}`}`;
 }
 
+/** "words (2027-03-02 14:40)": what came of an entry, and when. One written by hand may have no time. Nothing without words. */
+export function cameOf(line: string): { words: string; at?: string } | undefined {
+  const m = /^(.*?)\s*\((\d{4}-\d\d-\d\d \d\d:\d\d)\)$/.exec(line.trim());
+  const words = (m ? m[1] : line).trim();
+  return words ? { words, ...(m ? { at: m[2] } : {}) } : undefined;
+}
+
 /** The same page, with what came of this entry written into it. */
 export function withCame(page: string, block: string, came: string, at: string): string {
   const old = `${block.replace(/\n+$/, '')}\n`;

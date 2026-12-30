@@ -7,11 +7,12 @@ import type { MadeFrame, MadePic, MadeSaid, MadeStep, MadeStrand, MadeTalkAt } f
 import type { TalkRow } from '../model/studio-talks.ts';
 import type { StudioTurn } from '../../shared/studio-types.ts';
 import { read } from './studio-disk.ts';
-import { front, turns } from './studio-parse.ts';
+import { front } from './studio-parse.ts';
+import { pageTurns } from '../../../core/formats/record.ts';
 import { size, stillIfKnown, stills } from './made-disk.ts';
 
 export const talkPath = (row: TalkRow): string => `${DIR.record}/${row.page}`;
-export const talkTurns = (root: string, row: TalkRow): StudioTurn[] => turns(front(read(root, talkPath(row)) ?? '').body);
+export const talkTurns = (root: string, row: TalkRow): StudioTurn[] => pageTurns(front(read(root, talkPath(row)) ?? '').body);
 
 export type Dated = Review & { at: number; talk: MadeTalkAt };
 export const dated = (root: string, rows: TalkRow[]): Dated[] => rows.flatMap((row) => reviews(talkTurns(root, row))

@@ -20,6 +20,9 @@ export const FOLDERS: Folders = {
   verdicts: 'studio/verdicts', output: 'studio/output', shared_output: '', intake: 'intake', cache: 'cache', efforts: 'studio/efforts',
 };
 
+/** A thing that words and pictures are tied to: the film, an area, or `AREA/PIECE`. Old productions may use a bare name of a shot. */
+export const ID = /^[\w-]+(?:\/[\w-]+)?$/;
+
 /** The path as it is written everywhere, or nothing where it is no path inside the production. */
 export function insidePath(v: unknown): string | undefined {
   if (typeof v !== 'string' || /^([/\\]|[a-z]:)/i.test(v)) return undefined;
