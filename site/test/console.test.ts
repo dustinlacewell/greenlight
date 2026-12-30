@@ -6,7 +6,7 @@ import { stepIn } from '../src/console/chooser.ts';
 import { shareOf, stepped, valueAt } from '../src/console/fader.ts';
 import { readyTo, reelOf } from '../src/console/film/reel.ts';
 import { Key } from '../src/console/Key.tsx';
-import { litOf } from '../src/console/meter.ts';
+import { linesOf, placeOf, tipOf } from '../src/console/tip/tip.ts';
 import { aside, fallOn } from '../src/console/room/fall.ts';
 import { after, atFloor, LATCHED, OVER, resistance, rests, type Motion, type Push } from '../src/console/switch/travel.ts';
 import { nearer } from '../src/ui/table/nearer.ts';
@@ -105,9 +105,14 @@ describe('the other parts', () => {
     expect(shareOf(5, 0)).toBe(0);
     expect([stepped('ArrowLeft', 3, 40, 5), stepped('End', 3, 40, 5), stepped('a', 3, 40, 5)]).toEqual([0, 40, undefined]);
   });
-  it('a meter lights as many lamps as are used', () => {
-    expect(litOf(64, 10)).toEqual([1, 1, 1, 1, 1, 1, .4, 0, 0, 0]);
-    expect([litOf(0, 3), litOf(130, 3)]).toEqual([[0, 0, 0], [1, 1, 1]]);
+  it('reads a tip line by line, a value apart from its name', () => {
+    expect(linesOf(tipOf('The week', ['Used', '43 %'], undefined, 'Not known'))).toEqual([{ words: 'The week' }, { words: 'Used', value: '43 %' }, { words: 'Not known' }]);
+  });
+  it('puts a tip over its thing, under it where there is no room, and never past the edge', () => {
+    const [tip, page] = [{ width: 200, height: 60 }, { width: 390, height: 800 }];
+    expect(placeOf({ left: 150, top: 500, width: 40, height: 28 }, tip, page)).toEqual({ left: 70, top: 433 });
+    expect(placeOf({ left: 0, top: 10, width: 40, height: 28 }, tip, page)).toEqual({ left: 8, top: 45 });
+    expect(placeOf({ left: 380, top: 500, width: 10, height: 28 }, tip, page).left).toBe(182);
   });
   it('a chooser goes to the next that begins so', () => {
     const tides = ['High tide', 'Low tide', 'Half tide'];

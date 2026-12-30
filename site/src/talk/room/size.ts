@@ -1,5 +1,6 @@
 /** How full the talk with the director is, and where it may be made shorter by itself. Pure. */
 import { LEAST_WINDOW, type Size } from '../../../shared/director.ts';
+import { tipOf } from '../../console/tip/tip.ts';
 import type { Gauge } from '../../allowance/gauges.ts';
 
 /** "840", "76k", "1M", "1.2M" */
@@ -10,17 +11,14 @@ export function tokens(n: number): string {
 }
 /** From here on it is soon made shorter. */
 const SOON = .85;
-/** Behind the mark the meter goes on a little: a model may hold five times as much, and then nothing could be seen in it. */
-const BEYOND = 1.25;
 
-export function ofTalk({ used, window, most, compacting }: Size): Gauge {
-  const end = window ? Math.min(window * BEYOND, most ?? Infinity) : most;
+export function ofTalk(size?: Size): Gauge {
+  if (!size) return { name: 'Chat', warns: false, tip: tipOf('This talk', 'Not known while the director sleeps') };
+  const { used, window, most, compacting } = size;
   const limit = window ?? most;
-  const by = window ? ` It is made shorter by itself at ${tokens(window)}.` : '';
   return {
-    name: 'Chat', value: tokens(used), used: end ? used / end * 100 : 0, warns: !compacting && !!limit && used >= limit * SOON,
-    ...(window && end ? { mark: window / end * 100 } : {}),
-    title: `The talk holds ${tokens(used)} tokens.${by}`,
+    name: 'Chat', ...(limit ? { used: Math.min(100, used / limit * 100) } : {}), warns: !compacting && !!limit && used >= limit * SOON,
+    tip: tipOf('This talk', ['Holds', `${tokens(used)} tokens`], window ? ['Compacts by itself at', tokens(window)] : undefined, most ? ['The model holds', tokens(most)] : undefined, compacting ? 'It is made shorter now' : 'Press to choose the size, or to compact now'),
   };
 }
 

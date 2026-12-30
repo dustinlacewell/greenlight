@@ -45,11 +45,11 @@ describe('the boxes of steps', () => {
 
 describe('the meters above the writing box', () => {
   it('writes tokens short', () => expect([840, 76_400, 999_600, 1_000_000, 1_240_000].map(tokens)).toEqual(['840', '76k', '1M', '1M', '1.2M']));
-  it('puts the mark of the talk where it is made shorter, and warns before it', () => {
-    expect(ofTalk({ used: 75_000, window: 150_000, most: 1_000_000 })).toMatchObject({ used: 40, mark: 80, value: '75k', warns: false });
+  it('is full where the talk is made shorter by itself, and warns before it', () => {
+    expect(ofTalk({ used: 75_000, window: 150_000, most: 1_000_000 })).toMatchObject({ used: 50, warns: false, tip: expect.stringContaining('Compacts by itself at\t150k') });
     expect(ofTalk({ used: 130_000, window: 150_000, most: 1_000_000 }).warns).toBe(true);
     expect(ofTalk({ used: 50_000, most: 200_000 })).toMatchObject({ used: 25, warns: false });
-    expect(ofTalk({ used: 50_000 })).toMatchObject({ used: 0, warns: false });
+    expect(ofTalk({ used: 50_000 }).used).toBeUndefined();
   });
   it('offers no size above what the model holds, and as the last all of it', () => {
     expect(windows(200_000)).toEqual([100_000, 150_000, 200_000]);
@@ -65,16 +65,16 @@ describe('the meters above the writing box', () => {
     expect(beginsWords({ used: 1 }, 150_000)).toBe('');
   });
   const [H, NOW] = [3600_000, new Date(2027, 2, 2, 15, 0).getTime()];
-  it('says when the five hours are over, or that they are full before', () => {
-    expect(ofFive({ used: 30, resets: NOW + 1.35 * H }, NOW)).toMatchObject({ value: '1h 21m', warns: false });
-    expect(ofFive({ used: 80, resets: NOW + 2.5 * H }, NOW)).toMatchObject({ warns: true, mark: 50, value: 'Full at 3:38\u00a0PM' });
-    expect(ofFive({ used: 100, resets: NOW + H }, NOW)?.value).toBe('Full until 4:00\u00a0PM');
-    expect(ofFive({ used: 80, resets: NOW - H }, NOW)).toBeUndefined();
-    expect(ofFive(undefined, NOW)).toBeUndefined();
+  it('says of the five hours what is used, and warns when they are full before the reset', () => {
+    expect(ofFive({ used: 30, resets: NOW + 1.35 * H }, NOW)).toMatchObject({ used: 30, warns: false, tip: 'Five hours\nUsed\t30 %\nEven pace\t73 %\nResets\t4:21\u00a0PM, in 1 h 21' });
+    expect(ofFive({ used: 80, resets: NOW + 2.5 * H }, NOW)).toMatchObject({ warns: true, tip: expect.stringContaining('Full at this pace\t3:38\u00a0PM') });
+    expect(ofFive({ used: 100, resets: NOW + H }, NOW).tip).toContain('Full\tuntil 4:00\u00a0PM');
   });
-  it('says the day of the week, and on the last day the hour', () => {
-    expect(ofWeek({ used: 40, resets: NOW + 72 * H }, NOW)?.value).toBe('Fri');
-    expect(ofWeek({ used: 40, resets: NOW + 5 * H }, NOW)?.value).toBe('8:00\u00a0PM');
+  it('is dark where nothing is known', () => {
+    for (const g of [ofFive({ used: 80, resets: NOW - H }, NOW), ofFive(undefined, NOW), ofWeek(undefined, NOW), ofTalk()]) expect(g.used).toBeUndefined();
+  });
+  it('names the day on which the week begins anew', () => {
+    expect(ofWeek({ used: 40, resets: NOW + 72 * H }, NOW).tip).toContain('Resets\tFriday 3:00\u00a0PM, in 3 d 0 h');
   });
 });
 

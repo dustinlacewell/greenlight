@@ -12,7 +12,7 @@ import { browser } from '../screen/browser.ts';
 import { lens } from './lens.ts';
 import { png } from './png.ts';
 import { smaller } from './smaller.ts';
-import { GROUND, LAMPS, SHEETS, type Light, type Take } from './sheets.ts';
+import { GROUND, lamp, LAMPS, SHEETS, type Light, type Take } from './sheets.ts';
 import { takeOf, type Order } from './worker.ts';
 
 const args = process.argv.slice(2);
@@ -77,7 +77,7 @@ const plain = all.get(nameOf(takeOf({ sheet: -1, take: 0 })))!;
 const bareDots = plain.dots.length / K;
 const mean = LAMPS.map((_, l) => { let sum = 0; for (let d = 0; d < bareDots; d++) sum += plain.dots[d * K + l]; return sum / bareDots; });
 /** the light on the bare desk becomes the ground colour of the page */
-const strength = GROUND / (mean[0] + mean[1]);
+const strength = GROUND / lamp(mean);
 const bare = mean.map((v) => v * strength);
 
 const files = chosen.map(({ s, i }) => {

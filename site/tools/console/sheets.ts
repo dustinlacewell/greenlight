@@ -12,7 +12,7 @@ export const KEY = 2 * CORNER + PERIOD;
 
 export const BLACK: Skin = { albedo: .022, rough: .50, cut: .30, shine: .045 };
 /** the keys are moulded a shade lighter than the desk */
-export const MOULD: Skin = { albedo: .052, rough: .47, cut: .27, shine: .055 };
+export const MOULD: Skin = { albedo: .1, rough: .46, cut: .25, shine: .075 };
 export const PALE: Skin = { albedo: .62, rough: .50, cut: .30, shine: .045 }
 /** the floor of a slot: soft, and takes nearly all light */
 const FELT: Skin = { albedo: .008, rough: .8, cut: .8, shine: .012 };
@@ -24,17 +24,19 @@ const ASIDE: Lamp = { round: -72, above: 30, wide: 8, power: .7 };
 const ROOM_AIR: Lamp = { round: 0, above: 46, wide: 180, high: 44, power: .16 };
 /** the film stands at the edge of the desk, on any side of a key: north, east, south, west of it */
 const FILM: Lamp[] = [0, 90, 180, 270].map((round) => ({ round, above: 21, wide: 34, high: 14, power: 2.6 }));
-export const LAMPS: Lamp[] = [LAMP, ROOM_AIR, ASIDE, ...FILM];
+/** a pale wall far behind the one who sits there, to the left: the front of a key and its near edge are seen by it */
+const WALL: Lamp = { round: 208, above: 27, wide: 24, high: 9, power: 1.5 };
+export const LAMPS: Lamp[] = [LAMP, ROOM_AIR, ASIDE, ...FILM, WALL];
 /** what one place gets of each lamp, in that order */
 export type Light = ArrayLike<number>;
-const lamp = (l: Light) => l[0] + l[1];
+export const lamp = (l: Light) => l[0] + l[1] + l[7];
 const film = (l: Light) => Math.max(l[3], l[4], l[5], l[6]);
 
-const [GAP, LEAN, EDGE] = [.8, .16, 1.15];
+const [GAP, LEAN, EDGE] = [1.3, .09, .8];
 /** half the depth of the hole on the desk, so that key and hole together are `high` px on the page */
 const deep = (high: number) => (high - UP * SIN + (GAP + LEAN * UP) * COS) / (2 * COS);
-const hole = (wide: number, high: number): Hole => ({ hx: wide / 2, hy: deep(high), corner: 5, floor: -9, lip: .5 });
-const cap = (wide: number, high: number, depth: number): Cap => ({ hx: wide / 2 - GAP, hy: deep(high) - GAP, corner: 4.4, top: topAt(depth), lean: LEAN, edge: EDGE });
+const hole = (wide: number, high: number): Hole => ({ hx: wide / 2, hy: deep(high), corner: 3.6, floor: -9, lip: .4 });
+const cap = (wide: number, high: number, depth: number): Cap => ({ hx: wide / 2 - GAP, hy: deep(high) - GAP, corner: 2.7, top: topAt(depth), lean: LEAN, edge: EDGE });
 
 /** A sheet: what is looked at, through which window, and how its light becomes colour and share. */
 export interface Take { scene: Scene; seen: Seen; skin: Skin; /** left, top, width, height in px of the page */ window: [number, number, number, number] }
@@ -47,12 +49,12 @@ const key = (depth: number, skin: Skin): Take => ({ scene: { cap: cap(KEY, KEY, 
 const well = (depth: number): Take => ({ scene: { cap: cap(KEY, KEY, depth), hole: hole(KEY, KEY), grain: GRAIN }, seen: 'plate', skin: BLACK, window: window(0, ROOM) });
 
 const [SLOT_ROOM, FLOOR] = [4, -2.6];
-const slot: Take = { scene: { hole: { hx: KEY / 2, hy: KEY / 2 / COS, corner: 4.6, floor: FLOOR, lip: .7 }, grain: GRAIN, deep: FELT }, seen: 'plate', skin: BLACK, window: [-KEY / 2 - SLOT_ROOM, -KEY / 2 - SLOT_ROOM, KEY + 2 * SLOT_ROOM, KEY + 2 * SLOT_ROOM] };
+const slot: Take = { scene: { hole: { hx: KEY / 2, hy: KEY / 2 / COS, corner: 3.4, floor: FLOOR, lip: .7 }, grain: GRAIN, deep: FELT }, seen: 'plate', skin: BLACK, window: [-KEY / 2 - SLOT_ROOM, -KEY / 2 - SLOT_ROOM, KEY + 2 * SLOT_ROOM, KEY + 2 * SLOT_ROOM] };
 
 /** The knob of a fader: a small cap with a line cut across it, that rides over a groove. */
 export const KNOB = { wide: 12, high: 20, room: 8 };
 const kDeep = (KNOB.high - UP * SIN) / (2 * COS);
-const knobScene: Scene = { cap: { hx: KNOB.wide / 2, hy: kDeep, corner: 2.6, top: UP, lean: .2, edge: 1, groove: true }, grain: GRAIN };
+const knobScene: Scene = { cap: { hx: KNOB.wide / 2, hy: kDeep, corner: 1.8, top: UP, lean: .14, edge: .6, groove: true }, grain: GRAIN };
 const kw: Take['window'] = [-KNOB.wide / 2 - KNOB.room, kDeep * COS - KNOB.high - KNOB.room, KNOB.wide + 2 * KNOB.room, KNOB.high + 2 * KNOB.room];
 /** the pale key is held brighter than the lamp alone would make it: it is the one that has to be found */
 const HELD = 6;

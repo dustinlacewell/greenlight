@@ -1,0 +1,20 @@
+.d-page { box-sizing: border-box; display: grid; gap: 26px; width: 1500px; padding: 30px 36px 40px; background: var(--grain), var(--main); font-size: 14px; }
+.d-page h1 { margin: 0; font-size: 24px; } .d-page header p { margin: 4px 0 0; font-size: 16px; color: var(--dim); }
+.d-page h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--dim); }
+.d-page h2:not(:first-child) { margin-top: 24px; }
+.d-card { min-width: 0; } .d-say { max-width: 60ch; margin: 12px 0 0; color: var(--dim); }
+.d-map { display: grid; grid-template: 250px 74px / 74px minmax(0, 1fr); gap: 4px; font-size: 13px; color: var(--dim); text-align: center; }
+.d-map > div { display: grid; border-radius: 3px; background: var(--tray); box-shadow: var(--sunk); padding: 8px; }
+.d-rail { grid-row: 1 / 3; align-content: space-between; } .d-talk { align-content: space-between; justify-items: center; }
+.d-strip { width: 870px; padding: 13px; border-radius: 4px; background: var(--high); box-shadow: var(--lay); color: var(--text); }
+.d-map > .d-dock { width: 900px; box-sizing: border-box; justify-self: center; place-content: center; }
+.d-plate { position: relative; width: 900px; }
+.d-pin { position: absolute; font: 600 11px/1 inherit; font-size: 11px; font-style: normal; color: var(--here); }
+.d-page table { border-collapse: collapse; } .d-page :is(td, th) { padding: 5px 34px 5px 0; text-align: left; border-bottom: 1px solid var(--line); } .d-page th { color: var(--here); font-weight: 600; } .d-page td:not(:nth-child(2)) { color: var(--dim); }
+.d-three { display: grid; grid-template-columns: 400px 440px 440px; gap: 50px; } .d-two { display: grid; grid-template-columns: 392px 1fr; gap: 58px; }
+.dt-pairs.d-open { width: max-content; }
+.d-keys .d-held { min-width: 92px !important; }
+.d-plate { margin-top: 18px; }
+.d-open { position: static !important; display: block; } .d-work.d-work { box-sizing: border-box; width: 440px; height: 500px; padding: 0; } .d-work.d-work > .dt-work { height: 100%; }
+.d-page iframe { border: 0; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
+.d-keys { zoom: 3; display: flex; gap: 5px; padding: 6px 1px; } .d-near .cap::before { filter: brightness(1.42); } .d-near.key.key.key.key { color: var(--bright); }

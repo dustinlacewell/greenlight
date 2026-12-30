@@ -5,12 +5,12 @@
 export type V = [number, number, number];
 
 /** We look down on the desk from in front of it, so far from upright. */
-export const TILT = 28 * Math.PI / 180;
+export const TILT = 32 * Math.PI / 180;
 export const [SIN, COS] = [Math.sin(TILT), Math.cos(TILT)];
 
 /** a cap stands so high when nobody presses it, and so low at the bottom of its travel */
-export const UP = 4.6;
-export const DOWN = -1.4;
+export const UP = 5.4;
+export const DOWN = -1.6;
 export const topAt = (depth: number): number => UP + (DOWN - UP) * depth;
 /** what the eye sees of the travel, in px */
 export const SEEN_TRAVEL = (UP - DOWN) * SIN;

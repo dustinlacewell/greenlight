@@ -16,9 +16,6 @@
 .pace-lamps { display: grid; gap: 7px; min-width: 0; padding: 0 1px; white-space: nowrap; cursor: default; }
 .key-rail .pace-lamps p, .place-top .pace-lamps p { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin: 0; font-size: 11px; line-height: 12px; letter-spacing: -.01em; color: var(--dim); text-align: left; }
 .pace-lamps b { font-weight: 600; }
-.pace-lamps span:last-child { white-space: normal; font-variant-numeric: tabular-nums; }
-.pace-lamps .warns { --run: var(--needs); }
-.pace-lamps .warns span:last-child { color: var(--needs); }
 /* The panel of the bell stands beside the rail and covers nothing of it. */
 .key-rail .bell-box { position: static; display: grid; }
 .key-rail .bell-panel { top: auto; bottom: var(--s3); border-radius: 6px; }
@@ -28,8 +25,6 @@
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .key-tabs.key-tabs { display: grid; grid-auto-columns: minmax(0, 1fr); justify-content: stretch; gap: 1px; padding: 4px 4px calc(6px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .key-tabs .key.key.key.key.is-tall { height: 48px; min-width: 0; font-size: 11px; }
-  .place-top .pace-lamps { flex: none; grid-auto-flow: column; grid-auto-columns: minmax(58px, auto); align-items: start; gap: 12px; margin-right: 10px; }
+  .place-top .pace-lamps { flex: none; grid-auto-flow: column; grid-auto-columns: 50px; align-items: start; gap: 12px; margin-right: 10px; }
   .place-top .pace-lamps b { flex: none; font-size: 11px; color: var(--dim); }
-  .place-top .pace-lamps span:last-child { white-space: nowrap; }
-  .place-top .pace-lamps p:not(.warns) > span:last-child:not(.meter) { display: none; }
 }

@@ -5,6 +5,7 @@ import { Signal } from '../console/Badge.tsx';
 import { Key } from '../console/Key.tsx';
 import { span } from '../ui/format.ts';
 import { useNow } from '../ui/useNow.ts';
+import '../styles/dock.css';
 import { Room } from './room/Room.tsx';
 import { busy, nowWords, workWords } from '../director/rows.ts';
 
@@ -31,7 +32,7 @@ export function NowLine({ standing, lost, onStop, onStopOne, onWindow, onCompact
           <span>{lost ? 'The site does not answer. Trying again' : !standing ? 'Opening the talk' : stopping ? 'Stopping' : busy(standing) ? 'At work' : nowWords(standing)}</span>
           {working && minutes > 0 && <time>{span(minutes)}</time>}
         </p>
-        <Room size={standing?.size} now={now} working={working} lost={lost} onWindow={onWindow} onCompact={onCompact} />
+        <div className="dt-gauges" style={{ width: 330 }}><Room size={standing?.size} now={now} working={working} lost={lost} onWindow={onWindow} onCompact={onCompact} /></div>
         {atWork.length > 0 && <Key className="dt-makers" on={open} aria-pressed={undefined} aria-expanded={open} onClick={() => setOpen(!open)}>{workWords(atWork)}</Key>}
         {working && <Key kind="danger" className="dt-stop" busy={stopping} disabled={stopping || lost} onClick={() => { setStopping(true); onStop(); }}>Stop</Key>}
       </div>

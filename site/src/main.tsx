@@ -24,5 +24,7 @@ import './styles/pictures.css';
 import './styles/away.css';
 import './console/console.css';
 import './console/film/film.css';
+import { startTips } from './console/tip/tips.ts';
 
+startTips();
 createRoot(document.getElementById('root')!).render(<App />);

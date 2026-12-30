@@ -1,14 +1,10 @@
-/** The week and the five hours as two short meters, for the menu and the head of a phone. What is not known is not drawn. */
-import { Meter } from '../console/Meter.tsx';
+/** The week and the five hours as two plain bars, for the menu and the head of a phone. What they know is in their tip. */
+import { Bar } from '../console/Bar.tsx';
 import { ofFive, ofWeek, type Gauge } from './gauges.ts';
 import { useAllowance } from './useAllowance.ts';
 
-/** `more`: its value too, beneath */
-const Lamps = ({ of, more }: { of: Gauge; more?: boolean }) => (
-  <p className={of.warns ? 'warns' : ''} title={of.title}><b>{of.name}</b><Meter used={of.used} mark={of.mark} many={8} label={of.title} />{(more || of.warns) && <span aria-hidden="true">{of.value}</span>}</p>
-);
+const Lamp = ({ of }: { of: Gauge }) => <p data-tip={of.tip} tabIndex={0}><b>{of.name}</b><Bar used={of.used} warns={of.warns} label={of.name} /></p>;
 export function PaceLamps() {
   const { allowance, at } = useAllowance();
-  const [week, five] = [ofWeek(allowance, at), ofFive(allowance?.five, at)];
-  return week || five ? <div className="pace-lamps">{week && <Lamps of={week} />}{five && <Lamps of={five} more />}</div> : null;
+  return <div className="pace-lamps"><Lamp of={ofWeek(allowance, at)} /><Lamp of={ofFive(allowance?.five, at)} /></div>;
 }

@@ -9,7 +9,7 @@ import { Bank, Choice } from '../../src/console/Bank.tsx';
 import { Chooser } from '../../src/console/Chooser.tsx';
 import { Fader } from '../../src/console/Fader.tsx';
 import { Key } from '../../src/console/Key.tsx';
-import { Meter } from '../../src/console/Meter.tsx';
+import { Bar } from '../../src/console/Bar.tsx';
 import { Field } from '../../src/console/Slot.tsx';
 import { YesNo } from '../../src/console/YesNo.tsx';
 import { Table } from '../../src/ui/table/Table.tsx';
@@ -51,7 +51,7 @@ function Gallery() {
         </div>
         <div style={row}><Choice label="Verdict" of={VERDICTS} chosen={verdict as 'liked'} onChoose={setVerdict} /><Key kind="main" sign="send">Send</Key><Bank><Key sign="folder" aria-label="Folder" /><Key sign="heart" aria-label="Heart" /><Key sign="full" aria-label="Large" /></Bank></div>
         <div style={{ ...row, gridTemplateColumns: '220px 180px auto auto' }}><Field placeholder="Find a boat" /><Field wrong defaultValue="gull" /><Chooser label="Tide" of={[{ is: 'a', words: 'High tide' }, { is: 'b', words: 'Low tide' }, { is: 'c', words: 'Slack water' }]} chosen={pick} onChoose={setPick} /><YesNo checked={yes} onChange={(e) => setYes(e.target.checked)}>Follow the tide</YesNo></div>
-        <div style={{ ...row, gridTemplateColumns: '360px 90px 60px auto auto auto' }}><Fader label="Time" value={time} most={100} step={1} words={(v) => `${v}`} onMove={setTime} /><Fader label="Loudness" value={70} most={100} step={5} words={(v) => `${v}`} onMove={() => {}} /><Meter used={64} mark={78} label="64 %" /><Badge count={3} /><Signal /><Signal waits /></div>
+        <div style={{ ...row, gridTemplateColumns: '360px 90px 60px auto auto auto' }}><Fader label="Time" value={time} most={100} step={1} words={(v) => `${v}`} onMove={setTime} /><Fader label="Loudness" value={70} most={100} step={5} words={(v) => `${v}`} onMove={() => {}} /><Bar used={64} label="64 %" /><Badge count={3} /><Signal /><Signal waits /></div>
       </div>
     </>
   );
