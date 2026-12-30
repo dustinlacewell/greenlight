@@ -5,6 +5,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import type { Asked, News, Said, Standing, TroubleKind } from '../../shared/director.ts';
+import type { Pair } from '../../shared/models.ts';
 import { clockText } from '../write/notes.ts';
 import { afterCut, firstWords, handed } from './hand.ts';
 import { asking, doing, openSigns, SHORTENS, writing } from './in-words.ts';
@@ -12,6 +13,7 @@ import { QUIET } from './hour.ts';
 import { cutOff, type Keeper, type Kept, type Talk } from './keep.ts';
 import { masked } from './mask.ts';
 import type { MomentOf } from './moment.ts';
+import { pairFile, pairs } from './pair.ts';
 import type { SayMore } from './link.ts';
 import { reach } from './reach.ts';
 import type { Heard, Runner, Session } from './runner.ts';
@@ -59,6 +61,11 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
 
   const tell = (news: News) => { for (const page of pages) page(news); };
   const keep = (change: Kept) => kept.write({ ...kept.read(), ...change });
+  /** What a maker does changes every few seconds; who they are, seldom. */
+  function keepMakers(list: Standing['atWork']): void {
+    const makers = list.filter((t) => t.maker).map((t) => t.what);
+    if (makers.join('\n') !== (kept.read().makers ?? []).join('\n')) keep({ makers });
+  }
   function stand(change: Partial<Standing>): void {
     const next = { ...standing, ...change };
     if (next.state === 'working') next.since = standing.state === 'working' ? standing.since : now().getTime();
@@ -78,6 +85,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   const steps = stepper({ root, now, keep: (step) => addStep(root, step), tell: (step) => tell({ steps: [step] }) });
   const chosen = chosenIn(root);
   const size = sizes({ chosen, session: () => session, show: (now) => stand({ size: now }), say: (words) => { write({ who: 'site', words }); }, now: () => now().getTime() });
+  const pair = pairs({ file: pairFile(root), show: (now) => stand({ model: now }), say: (words) => { write({ who: 'site', words }); } });
+  pair.tell();
   const inTrouble = (kind: TroubleKind, more: Parameters<typeof troubleOf>[1] = {}) => stand({ trouble: troubleOf(kind, { now: now(), ...more }) });
 
   /** A request that is sent again by itself is no end. Only what the patron can mend, or has to wait for, is told. */
@@ -132,6 +141,15 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
       if (await running()) size.look();
     });
   }
+  /** The model they chose, at the end of a turn. Words that come meanwhile wait for it. */
+  function settle(): void {
+    if (!session || !pair.waits() || standing.state !== 'resting') return;
+    inLine(async () => {
+      if (!session || standing.state !== 'resting') return;
+      await pair.settle(session);
+      size.look();
+    });
+  }
   function hear(h: Heard): void {
     if (h.is === 'rests' || h.is === 'trouble' || h.is === 'ended') turnEnds?.();
     if ((h.is === 'thinks' && h.anew) || h.is === 'rests' || h.is === 'trouble') reaching.heard();
@@ -146,13 +164,13 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     else if (h.is === 'did') steps.did(h);
     else if (h.is === 'compacting') { size.hear(h); if (h.on) stand({ state: 'working', doing: SHORTENS }); }
     else if (h.is === 'compacted') size.done(h);
-    else if (h.is === 'atWork') { stand({ atWork: h.list }); keep({ makers: h.list.filter((t) => t.maker).map((t) => t.what) }); renew(); }
+    else if (h.is === 'atWork') { stand({ atWork: h.list }); keepMakers(h.list); renew(); }
     else if (h.is === 'asks') ask(h);
     else if (h.is === 'withdrawn') withdraw(h.id);
     else if (h.is === 'retries') triesAgain(h);
-    else if (h.is === 'rests') { keep({ busy: false }); stand(size.rests() ? { state: 'working', doing: SHORTENS, trouble: undefined } : { state: 'resting', trouble: undefined }); renew(); }
+    else if (h.is === 'rests') { keep({ busy: false }); stand(size.rests() ? { state: 'working', doing: SHORTENS, trouble: undefined } : { state: 'resting', trouble: undefined }); settle(); renew(); }
     else if (isLostSession(h.text)) beginAnew();
-    else if (h.is === 'trouble') { keep({ busy: false }); size.rests(false); stand({ state: 'resting' }); stops(h); }
+    else if (h.is === 'trouble') { keep({ busy: false }); size.rests(false); stand({ state: 'resting' }); stops(h); settle(); }
     else {
       // What went wrong before it ended says more than that it ended.
       const known = standing.trouble;
@@ -171,7 +189,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     let mine: Session | undefined;
     const early: Heard[] = [];
     try {
-      mine = await runner({ folder: root, instructions: instructions(), resume, model, neverAsks, compactAt: chosen.read() }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
+      const first = pair.first(!!resume);
+      mine = await runner({ folder: root, instructions: instructions(), resume, model: first?.model ?? model, effort: first?.effort, neverAsks, compactAt: chosen.read() }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
     } catch (e) {
       stand({ state: 'asleep' });
       inTrouble(kindOfError('', `${(e as NodeJS.ErrnoException).code ?? ''} ${(e as Error).message}`));
@@ -179,6 +198,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     }
     session = mine;
     for (const h of early) hear(h);
+    if (session) await pair.settle(session);
     return session;
   }
   function running(): Promise<Session | undefined> {
@@ -242,8 +262,11 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
       if (session !== mine || size.runs()) return;
       keep({ busy: false });
       stand({ state: 'resting' });
+      settle();
     },
     compactAt(tokens: number | null): void { size.choose(tokens); otherWindow = !!session; renew(); },
+    /** At rest it holds at once, else from the end of the turn. A director who sleeps is not woken for it. */
+    choose(chosen: Pair): void { pair.choose(chosen); settle(); },
     /** At rest it goes at once, in the middle of a turn when that turn ends. A talk that never began has nothing to make shorter. */
     compact(): void {
       if (standing.state === 'working') return size.ask(true);

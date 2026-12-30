@@ -4,6 +4,7 @@
  */
 import { chmodSync, rmSync } from 'node:fs';
 import { connect, createServer, type Server, type Socket } from 'node:net';
+import type { Pair } from '../../shared/models.ts';
 import type { Director } from './director.ts';
 import { wire, type Ask, type SayMore, type Tell } from './link.ts';
 
@@ -36,6 +37,7 @@ export async function house(one: Director, { line, version, ended = () => {}, al
     if (what === 'again') return one.again();
     if (what === 'compactAt') return one.compactAt(given[0] as number | null);
     if (what === 'compact') return one.compact();
+    if (what === 'choose') return one.choose(given[0] as Pair);
     if (what === 'leave') { leaving = true; return undefined; }
     throw new Error(`the director's program does not know "${what as string}"`);
   }

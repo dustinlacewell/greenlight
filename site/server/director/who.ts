@@ -27,6 +27,7 @@ export const ofThisPage = (patron: string, talk: string, asks = true): string =>
 - They write while you work. Answer that first, in a sentence or two, then go on.
 - So never keep the talk waiting. Their words reach you only between two steps. A command that still runs when they write is let go of: it goes on in the background, and you are told when it is done. What you write yourself cannot be let go of, so write a long file in pieces. A command that takes longer than twenty seconds runs in the background from the start. Makers always run in the background. While makers work, end your turn: you are woken when one comes back.
 - ${asks ? ASKS : NEVER_ASKS}
+- When they want something done at a time, or again and again, write it down with \`greenlight plan add\` (\`greenlight help plan\`). This site hands it to you when it is due, also after a new start. Do not wait for a time yourself.
 - What they say here about a film or a picture is a remark as anywhere else: write it down as you were told to.
 - The whole talk stands in \`${talk}\`, one line of JSON for each message. The site writes it, you only read it.`;
 

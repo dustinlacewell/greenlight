@@ -3,12 +3,13 @@
  * the first words are sent. Login, model and permissions are Claude Code's own: nothing is allowed here beforehand, no key
  * is read, and what the program writes to its error line stays unwritten.
  */
-import type { CanUseTool, SDKMessage, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
-import type { AtWork, Size } from '../../shared/director.ts';
+import type { CanUseTool, EffortLevel, SDKMessage, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
+import type { Size } from '../../shared/director.ts';
 import { directorsEnv } from './env.ts';
 import { forGood } from './for-good.ts';
 import { mailbox } from './mailbox.ts';
 import type { Heard, Runner } from './runner.ts';
+import { tasks, type Tasks } from './tasks.ts';
 
 /** Without a terminal these have no place: the director asks in words instead. */
 const NOT_HERE = ['AskUserQuestion', 'EnterPlanMode', 'ExitPlanMode'];
@@ -32,8 +33,9 @@ export interface Held {
   beside: Set<string>;
   /** "/compact" was sent: the program's own words about it are not the director's */
   compacts?: boolean;
+  tasks: Tasks;
 }
-export const nothingHeld = (): Held => ({ stopping: false, steps: new Set(), beside: new Set() });
+export const nothingHeld = (): Held => ({ stopping: false, steps: new Set(), beside: new Set(), tasks: tasks() });
 
 interface Part { type: string; text?: string }
 const textOf = (content: unknown): string => (typeof content === 'string' ? content
@@ -101,8 +103,10 @@ export function told(m: SDKMessage, held: Held): Heard[] {
     const id = m.tool_use_id;
     return id && held.beside.delete(id) ? [{ is: 'did', id, wrong: m.status === 'failed', text: m.summary }] : [];
   }
-  if (m.subtype === 'background_tasks_changed') {
-    return [{ is: 'atWork', list: m.tasks.filter((t) => !t.ambient).map((t): AtWork => ({ id: t.task_id, what: t.description, maker: /agent/.test(t.task_type) })) }];
+  if (m.subtype === 'background_tasks_changed') return [{ is: 'atWork', list: held.tasks.are(m.tasks) }];
+  if (m.subtype === 'task_progress') {
+    const list = held.tasks.does(m);
+    return list ? [{ is: 'atWork', list }] : [];
   }
   return [];
 }
@@ -147,13 +151,13 @@ export const nobodyAsked: CanUseTool = async () => ({
   message: 'The safety check did not let this through, and the patron is not asked on this page. Do not try to reach the same in another way. Go on with something else. If the work cannot do without it, tell them in one sentence what is needed.',
 });
 
-export const claude: Runner = async ({ folder, instructions, resume, model, neverAsks, compactAt }, hear) => {
+export const claude: Runner = async ({ folder, instructions, resume, model, effort, neverAsks, compactAt }, hear) => {
   const { query } = await import('@anthropic-ai/claude-agent-sdk');
   const words = mailbox<SDKUserMessage>();
   const session = query({
     prompt: words.all,
     options: {
-      cwd: folder, resume, ...(model ? { model } : {}), ...(compactAt ? { settings: { autoCompactWindow: compactAt } } : {}), env: directorsEnv(process.env),
+      cwd: folder, resume, ...(model ? { model } : {}), ...(effort ? { effort: effort as EffortLevel } : {}), ...(compactAt ? { settings: { autoCompactWindow: compactAt } } : {}), env: directorsEnv(process.env),
       permissionMode: neverAsks ? 'auto' : 'default', canUseTool: neverAsks ? nobodyAsked : asker(hear), disallowedTools: NOT_HERE, includePartialMessages: true,
       systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions },
     },
@@ -179,6 +183,10 @@ export const claude: Runner = async ({ folder, instructions, resume, model, neve
     async size() {
       const [usage, effort] = await Promise.all([session.getContextUsage({ detail: 'summary' }), effortOf(session)]);
       return sizeIn(usage, { effort, most: limits.get(usage.model) });
+    },
+    async use({ model, effort }) {
+      await session.setModel(model);
+      await session.applyFlagSettings({ effortLevel: (effort as EffortLevel | undefined) ?? null });
     },
     compact() { held.compacts = true; words.put(message('/compact')); },
     end() { over = true; words.close(); session.close(); },

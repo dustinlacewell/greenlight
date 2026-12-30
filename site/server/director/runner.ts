@@ -1,5 +1,6 @@
 /** What runs the director, seen from this side: words go in, news come out. claude.ts is the true one; tests have their own. */
 import type { AtWork, Size } from '../../shared/director.ts';
+import type { Pair } from '../../shared/models.ts';
 
 export interface Order {
   folder: string;
@@ -9,6 +10,8 @@ export interface Order {
   resume?: string;
   /** empty: Claude Code's own choice */
   model?: string;
+  /** missing: the program's own choice */
+  effort?: string;
   /** nobody is asked whether it may: a safety check of Claude Code decides, and what does not pass is not done */
   neverAsks?: boolean;
   /** the window of the talk's memory, in tokens: near its end it is made shorter by itself. Missing: the program's own choice. A session keeps the one it was started with */
@@ -53,6 +56,8 @@ export interface Session {
   letGo(): Promise<void>;
   /** how full its memory is */
   size(): Promise<Omit<Size, 'chosen' | 'compacting'> | undefined>;
+  /** another model and effort for what it answers from now on; the talk goes on. Without an effort: the one the model has by itself */
+  use(pair: Pair): Promise<void>;
   /** makes the memory shorter, once what it has in hand is done */
   compact(): void;
   end(): void;

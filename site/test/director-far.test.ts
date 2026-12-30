@@ -30,7 +30,7 @@ function program(version = 'v1') {
   const all: { one: Director; here?: House; sent: string[]; hear: (h: Heard) => void; ended: boolean }[] = [];
   const start = async (its = version) => {
     const mine: (typeof all)[number] = { one: undefined!, sent: [], hear: () => {}, ended: false };
-    const runner: Runner = async (_, hear) => { mine.hear = hear; return { send: (w) => { mine.sent.push(w); }, async stop() {}, async stopOne() {}, async letGo() {}, async size() { return undefined; }, compact() {}, end() {} }; };
+    const runner: Runner = async (_, hear) => { mine.hear = hear; return { send: (w) => { mine.sent.push(w); }, async stop() {}, async stopOne() {}, async use() {}, async letGo() {}, async size() { return undefined; }, compact() {}, end() {} }; };
     mine.one = director({ root: f.root, runner, talk: talkIn(f.root), kept: keptIn(f.root), model: '', file: talkFile(), instructions: () => '' });
     all.push(mine);
     mine.here = await house(mine.one, { line, version: its, ended: () => { mine.ended = true; }, alone: 400, calm: 60, look: 20 });

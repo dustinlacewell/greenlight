@@ -25,7 +25,7 @@ function open() {
     runner: async (order, h) => {
       hear = h;
       orders.push(order);
-      return { send: () => { did.push('words'); }, async stop() {}, async stopOne() {}, async letGo() {}, end() { did.push('end'); }, compact: () => { did.push('compact'); },
+      return { send: () => { did.push('words'); }, async stop() {}, async stopOne() {}, async use() {}, async letGo() {}, end() { did.push('end'); }, compact: () => { did.push('compact'); },
         async size() { did.push('size'); if (used instanceof Error) throw used; return { used, most: 200_000, window: 180_000 }; } };
     } });
   ends.push(one.end);

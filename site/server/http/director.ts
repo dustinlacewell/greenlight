@@ -4,21 +4,26 @@ import { existsSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { MOST_WORDS, TOKEN_HEADER, type News, type Point, type Standing } from '../../shared/director.ts';
 import { ID } from '../../shared/folders.ts';
+import { modelsWith, type Models } from '../../shared/models.ts';
+import { askModels } from '../director/ask-models.ts';
+import { pairIn } from '../director/grid.ts';
+import { modelList } from '../director/models.ts';
+import { pairFile } from '../director/pair.ts';
 import { farDirector } from '../director/far.ts';
 import { talkIn } from '../director/keep.ts';
 import type { Talker } from '../director/link.ts';
 import { mayNot } from '../director/may.ts';
 import { wayTo } from '../director/start.ts';
-import { isWindow } from '../director/size.ts';
+import { chosenIn, isWindow } from '../director/size.ts';
 import { stepsIn, stepsOf } from '../director/steps-file.ts';
 import { pageOf } from '../director/talk.ts';
+import { atWorkIn } from '../at-work/now.ts';
+import { changePlans, plansCan } from '../planned/store.ts';
 import { production } from '../production.ts';
 import { clockText } from '../write/notes.ts';
 import { Refused } from '../write/ops.ts';
 import { layPictures } from '../write/pictures.ts';
 import { body } from './api.ts';
-import { atWorkIn } from '../at-work/now.ts';
-import { changePlans, plansCan } from '../planned/store.ts';
 import { inside } from './safe.ts';
 import * as send from './send.ts';
 
@@ -51,20 +56,24 @@ export async function newer(asked: void | Promise<void>): Promise<void> {
   }
 }
 
-export function directorDoor(root: string, one: Talker = farDirector(wayTo(root))) {
+interface Asks { models: typeof askModels }
+export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)), asks: Asks = { models: askModels }) {
   /** One for each start of the site: a page that has it was given it by this very server. */
   const token = randomBytes(32).toString('hex');
   const lines = new Set<ServerResponse>();
   const talk = talkIn(root);
   const steps = stepsIn(root);
+  const panel = atWorkIn(root, steps);
   const now = (): Standing => { const { standing, stop } = one.listen(() => {}); stop(); return standing; };
   /** Messages, and what was done under each of them. */
   function pageWith(before?: string): Pick<News, 'said' | 'earlier' | 'steps'> {
     const page = pageOf(talk.read(), PAGE, before);
     const theirs = stepsOf(steps.all(), page.said, !page.earlier);
     return { ...page, ...(theirs.length ? { steps: theirs } : {}) };
-  const panel = atWorkIn(root, steps);
   }
+  const list = modelList({ root, ask: (window) => asks.models(root, window), window: chosenIn(root).read });
+  /** What was chosen stands on this disk, also where nobody is there to tell it. */
+  const models = async (): Promise<Models> => modelsWith({ ...(production.readonly ? { models: [], efforts: [] } : await list()), chosen: pairFile(root).read().chosen }, now());
   let watch: ReturnType<typeof setInterval> | undefined;
 
   function listen(res: ServerResponse): void {
@@ -88,16 +97,22 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
   }
   async function change(what: string, data: any): Promise<object> {
     if (what === 'say') return say(data);
+    if (what.startsWith('plan-') && plansCan(what.slice(5))) return { planned: changePlans(root, what.slice(5), data) };
     if (what === 'answer') {
       if (!isName(data.id) || typeof data.yes !== 'boolean' || (data.forGood !== undefined && typeof data.forGood !== 'boolean')) throw new Refused('that is not an answer');
       if (!await one.answer(data.id, data.yes, data.forGood)) throw new Refused('this question is not open any more');
       return {};
     }
+    if (what === 'model') {
+      const pair = pairIn(await models(), data, now().size?.used);
+      if ('no' in pair) throw new Refused(pair.no);
+      await newer(one.choose(pair));
+      return models();
+    }
     if (what === 'stop') await one.stop();
     else if (what === 'stop-one') await one.stopOne(String(data.id ?? ''));
     else if (what === 'again') await one.again();
     else if (what === 'compact') await newer(one.compact());
-    if (what.startsWith('plan-') && plansCan(what.slice(5))) return { planned: changePlans(root, what.slice(5), data) };
     else if (what === 'compact-at') {
       if (!isWindow(data.tokens, now().size?.most)) throw new Refused('that is not a size the memory can have');
       await newer(one.compactAt(data.tokens));
@@ -124,7 +139,10 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
       try {
         if (writes) return void send.json(req, res, await change(what, await body(req, 200_000)));
         if (what === 'events') return listen(res);
+        if (what === 'models') return void send.json(req, res, await models());
         if (what === 'earlier') return void send.json(req, res, pageWith(url.searchParams.get('before') ?? undefined));
+        if (what === 'at-work') return void send.json(req, res, panel.now(now()));
+        if (what === 'at-work/output') return void send.json(req, res, panel.output(now(), url.searchParams.get('id') ?? ''));
         if (/^steps\/[\w-]{1,100}$/.test(what)) {
           const step = steps.whole(what.slice('steps/'.length));
           return void send.json(req, res, step ? { step } : { error: 'this step is not kept any more' }, step ? 200 : 404);
@@ -139,5 +157,3 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
   };
 }
 export type DirectorDoor = ReturnType<typeof directorDoor>;
-        if (what === 'at-work') return void send.json(req, res, panel.now(now()));
-        if (what === 'at-work/output') return void send.json(req, res, panel.output(now(), url.searchParams.get('id') ?? ''));

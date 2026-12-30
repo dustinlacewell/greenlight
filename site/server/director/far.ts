@@ -123,6 +123,7 @@ export function farDirector({ line, version, start, owed, patience = 20_000, bri
     again: () => ask<void>('again'),
     compactAt: (tokens) => ask<void>('compactAt', tokens),
     compact: () => ask<void>('compact'),
+    choose: (pair) => ask<void>('choose', pair),
     wake: () => { void link(owed()); },
     listen(page) {
       pages.add(page);
