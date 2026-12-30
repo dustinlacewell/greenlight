@@ -23,12 +23,12 @@ export function allowanceIn(told: unknown): Allowance | undefined {
   return week && { ...week, ...(five ? { five } : {}) };
 }
 
-export async function askClaude(root: string): Promise<Allowance | undefined> {
+export async function askClaude(root: string, account?: string): Promise<Allowance | undefined> {
   const { query } = await import('@anthropic-ai/claude-agent-sdk');
   const words = mailbox<SDKUserMessage>();
   const session = query({
     prompt: words.all,
-    options: { cwd: root, env: directorsEnv(process.env), persistSession: false, settings: { disableAllHooks: true }, strictMcpConfig: true, mcpServers: {} },
+    options: { cwd: root, env: directorsEnv(process.env, account), persistSession: false, settings: { disableAllHooks: true }, strictMcpConfig: true, mcpServers: {} },
   });
   let late: ReturnType<typeof setTimeout> | undefined;
   const tooLate = new Promise<never>((_, fail) => { late = setTimeout(() => fail(new Error('no answer')), PATIENCE); });

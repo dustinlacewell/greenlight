@@ -5,6 +5,11 @@
  */
 import { randomBytes } from 'node:crypto';
 import type { Asked, News, Said, Standing, TroubleKind } from '../../shared/director.ts';
+import { readInUse, writeInUse, type InUse } from '../accounts/file.ts';
+import { askAccount, type Told } from '../accounts/ask.ts';
+import { carrySession } from '../accounts/carry.ts';
+import { standardFolder } from '../accounts/places.ts';
+import { homedir } from 'node:os';
 import type { Pair } from '../../shared/models.ts';
 import { clockText } from '../write/notes.ts';
 import { afterCut, firstWords, handed } from './hand.ts';
@@ -21,6 +26,7 @@ import { chosenIn, sizes } from './size.ts';
 import { addStep } from './steps-file.ts';
 import { stepper } from './steps.ts';
 import { unanswered } from './talk.ts';
+import { arrivedWords, stayedWords, winding, type Laid } from './winding.ts';
 import { isLostSession, kindOfError, troubleOf } from './trouble.ts';
 
 export interface Parts {
@@ -35,13 +41,18 @@ export interface Parts {
   instructions(): string;
   moment?: MomentOf;
   now?: () => Date;
+  /** how an account is asked, how the talk is taken along to it, and how long makers get; tests have their own */
+  moves?: Partial<Moves>;
 }
+interface Moves { ask(folder: string | undefined): Promise<Told>; carry(session: string, from: string, to: string): Promise<void>; patience: number; calm: number; look: number }
+/** so long the program may take to say how long the talk is, after a move */
+const MOVED = 60_000;
 type Asks = Extract<Heard, { is: 'asks' }>;
 /** the program answers a stop at once, and what he had said by then comes a moment later */
 const STOP_WAITS = 5000;
 const newId = () => `m-${randomBytes(6).toString('hex')}`;
 
-export function director({ root, runner, talk, kept, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date() }: Parts) {
+export function director({ root, runner, talk, kept, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date(), moves = {} }: Parts) {
   const pages = new Set<(news: News) => void>();
   const open = new Map<string, Asks & { asked: Asked }>();
   let standing: Standing = { state: 'asleep', atWork: [], asked: [] };
@@ -51,6 +62,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   let turnEnds: (() => void) | undefined;
   /** what the next session must be told before their words */
   let before = '';
+  /** what the site has to tell of a move to another account; it goes with the next words */
+  let moved = '';
   /** they chose another size for its memory than this session was started with */
   let otherWindow = false;
   // Where a step cannot be let go of, their words wait for its end, as they always did.
@@ -150,7 +163,84 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
       size.look();
     });
   }
+  /** Where each account keeps its talks. */
+  const folderOf = (one: InUse) => one.folder ?? standardFolder(process.env, homedir());
+  const wanted = new Map<string, InUse>();
+  /** the talk is being opened on another account: what goes wrong now belongs to the move */
+  let opening = false;
+  /** the account before, until the new one has answered once */
+  let proving: { from: InUse; makers: Laid[] } | undefined;
+  const wind = winding({
+    uses: () => readInUse(root).id, standing: () => standing, inHand: () => inHand > 0 || !!starting, now: () => now().getTime(), ...moves,
+    async hinders(id) { return (await (moves.ask ?? ((folder) => askAccount(root, folder)))(wanted.get(id)?.folder)).state === 'signed-out' ? 'this account is not signed in' : undefined; },
+    tell: (words) => inLine(() => handOver(undefined, words)), stopOne: async (id) => { await session?.stopOne(id); },
+    show: (news) => stand({ account: news }),
+    move: (id, makers) => new Promise((done) => inLine(async () => done(await moveTo(wanted.get(id) ?? { id }, makers).catch((e: Error) => masked(e.message))))),
+  });
+  wind.news();
+  /** Opens the same talk on this account. Fails where it does not open whole. */
+  async function openOn(one: InUse): Promise<void> {
+    session?.end();
+    session = undefined;
+    steps.over(true);
+    stand({ atWork: [], asked: [] });
+    writeInUse(root, one);
+    const here = await running();
+    let late: ReturnType<typeof setTimeout> | undefined;
+    const size = await Promise.race([here?.size(), new Promise<undefined>((r) => { late = setTimeout(r, MOVED, undefined); })]).catch(() => undefined).finally(() => clearTimeout(late));
+    if (!here || !size) throw new Error('the talk could not be opened there');
+  }
+  async function moveTo(to: InUse, makers: Laid[]): Promise<string | undefined> {
+    const from = readInUse(root);
+    const { session: talk } = kept.read();
+    const ran = !!session;
+    if (!talk) { session?.end(); session = undefined; writeInUse(root, to); if (ran) stand({ state: 'asleep' }); return undefined; }
+    try {
+      await (moves.carry ?? carrySession)(talk, folderOf(from), folderOf(to));
+      if (!ran) { writeInUse(root, to); moved = arrivedWords([]); return undefined; }
+      opening = true;
+      await openOn(to);
+      opening = false;
+    } catch (e) {
+      const why = masked((e as Error).message).replace(/\.$/, '');
+      await goBack(from, makers, why, ran);
+      return why;
+    }
+    stand({ state: 'resting', trouble: undefined });
+    size.look();
+    proving = { from, makers };
+    moved = arrivedWords(makers);
+    if (makers.length) await handOver();
+    return undefined;
+  }
+  /** The old account has its talk as it was: nothing was taken away there. */
+  async function goBack(from: InUse, makers: Laid[], why: string, ran: boolean): Promise<void> {
+    opening = false;
+    proving = undefined;
+    moved = '';
+    if (readInUse(root).id !== from.id || (ran && !session)) { session?.end(); session = undefined; writeInUse(root, from); if (ran) await running(); }
+    stand({ state: session ? 'resting' : 'asleep', trouble: session ? undefined : standing.trouble });
+    if (!makers.length && !(ran && unanswered(talk.read()).length)) return;
+    moved = stayedWords(makers, why);
+    await handOver();
+  }
+  /** The first turn there shows whether the login is taken. */
+  function proves(h: Heard): boolean {
+    if (opening && (h.is === 'ended' || h.is === 'trouble')) return false;
+    if (!proving) return true;
+    if (h.is === 'trouble' && ['login', 'limit'].includes(kindOfError(h.error, h.text))) {
+      const { from, makers } = proving;
+      const why = kindOfError(h.error, h.text) === 'login' ? 'Claude did not take its login' : 'its plan is used up too';
+      proving = undefined;
+      keep({ busy: false });
+      inLine(async () => { await goBack(from, makers, why, true); wind.failed(why); });
+      return false;
+    }
+    if (h.is === 'thinks' || h.is === 'says' || h.is === 'does') proving = undefined;
+    return true;
+  }
   function hear(h: Heard): void {
+    if (!proves(h)) return;
     if (h.is === 'rests' || h.is === 'trouble' || h.is === 'ended') turnEnds?.();
     if ((h.is === 'thinks' && h.anew) || h.is === 'rests' || h.is === 'trouble') reaching.heard();
     if (h.is === 'rests' || h.is === 'trouble') steps.over();
@@ -190,7 +280,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     const early: Heard[] = [];
     try {
       const first = pair.first(!!resume);
-      mine = await runner({ folder: root, instructions: instructions(), resume, model: first?.model ?? model, effort: first?.effort, neverAsks, compactAt: chosen.read() }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
+      mine = await runner({ folder: root, instructions: instructions(), resume, model: first?.model ?? model, effort: first?.effort, neverAsks, account: readInUse(root).folder, compactAt: chosen.read() }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
     } catch (e) {
       stand({ state: 'asleep' });
       inTrouble(kindOfError('', `${(e as NodeJS.ErrnoException).code ?? ''} ${(e as Error).message}`));
@@ -215,8 +305,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     // A film that cannot be read keeps no words back.
     const theirs = await Promise.all((!ran || !(one || aside) ? unanswered(talk.read()) : one ? [one] : []).map(async (s) => handed(s, s.on && await moment(s.on).catch(() => undefined), atIt)));
     if (session !== here) return;
-    const words = [before, aside, ...theirs].filter(Boolean).join('\n\n');
-    before = '';
+    const words = [before, moved, aside, ...theirs].filter(Boolean).join('\n\n');
+    before = moved = '';
     if (!words) return stand({ state: 'resting' });
     keep({ busy: true, makers: standing.atWork.filter((t) => t.maker).map((t) => t.what) });
     here.send(words);
@@ -267,6 +357,9 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     compactAt(tokens: number | null): void { size.choose(tokens); otherWindow = !!session; renew(); },
     /** At rest it holds at once, else from the end of the turn. A director who sleeps is not woken for it. */
     choose(chosen: Pair): void { pair.choose(chosen); settle(); },
+    /** The makers save and end first; then the talk moves over. False: it is moving already. */
+    useAccount(id: string, folder?: string): boolean { wanted.set(id, { id, ...(folder ? { folder } : {}) }); return wind.use(id); },
+    stayOnAccount: (): boolean => wind.stay(),
     /** At rest it goes at once, in the middle of a turn when that turn ends. A talk that never began has nothing to make shorter. */
     compact(): void {
       if (standing.state === 'working') return size.ask(true);
@@ -281,8 +374,9 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     /** With the start of its program: work that was cut off goes on; else nothing is started before they write. */
     wake(): void { if (cutOff(kept.read(), talk.read())) inLine(() => handOver()); },
     /** Nothing is lost if its program ends now: no turn, no maker, no program it left running, no question, no words on the way. */
-    idle: (): boolean => !inHand && !starting && !open.size && standing.state !== 'working' && !standing.atWork.length,
+    idle: (): boolean => !wind.going() && !inHand && !starting && !open.size && standing.state !== 'working' && !standing.atWork.length,
     end(): void {
+      wind.end();
       if (!session) return;
       session.end();
       session = undefined;

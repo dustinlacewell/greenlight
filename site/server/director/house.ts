@@ -38,6 +38,8 @@ export async function house(one: Director, { line, version, ended = () => {}, al
     if (what === 'compactAt') return one.compactAt(given[0] as number | null);
     if (what === 'compact') return one.compact();
     if (what === 'choose') return one.choose(given[0] as Pair);
+    if (what === 'useAccount') return one.useAccount(given[0] as string, (given[1] as string | null | undefined) ?? undefined);
+    if (what === 'stayOnAccount') return one.stayOnAccount();
     if (what === 'leave') { leaving = true; return undefined; }
     throw new Error(`the director's program does not know "${what as string}"`);
   }

@@ -130,7 +130,7 @@ describe('a choice', () => {
     t.hear({ is: 'rests' });
     t.one.end();
     const later = open();
-    expect(later.now()).toEqual({ state: 'asleep', atWork: [], asked: [], model: { chosen: MID } });
+    expect(later.now()).toEqual({ state: 'asleep', atWork: [], asked: [], model: { chosen: MID }, account: { id: 'standard' } });
     later.one.say('Again', { id: 'm-0000000000aa' });
     await soon(() => expect(later.did).toHaveLength(1));
     expect(later.orders[0]).toMatchObject({ resume: 's-1', ...MID });

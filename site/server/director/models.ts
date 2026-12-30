@@ -17,9 +17,11 @@ export interface Lister {
   root: string;
   ask(window: number | undefined): Promise<Asked>;
   window(): number | undefined;
+  /** the account in use: another plan can have other models */
+  account?(): string;
   now?: () => number;
 }
-export function modelList({ root, ask, window, now = Date.now }: Lister) {
+export function modelList({ root, ask, window, account = () => '', now = Date.now }: Lister) {
   const path = ownFile(root, 'models.json');
   let known: KeptGrid | undefined;
   let going: { of: string; done: Promise<void> } | undefined;
@@ -35,7 +37,7 @@ export function modelList({ root, ask, window, now = Date.now }: Lister) {
   }
   /** Waits only where nothing is known, or what is known was measured for something else. */
   return async (): Promise<Grid> => {
-    const of = String(window() ?? '');
+    const of = `${account()} ${window() ?? ''}`.trim();
     const right = known?.of === of;
     if ((!right || now() - known!.at >= FRESH) && now() - failed >= AGAIN) {
       if (going?.of !== of) { const mine = { of, done: look(of).finally(() => { if (going === mine) going = undefined; }) }; going = mine; }

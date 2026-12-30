@@ -14,6 +14,8 @@ export interface Order {
   effort?: string;
   /** nobody is asked whether it may: a safety check of Claude Code decides, and what does not pass is not done */
   neverAsks?: boolean;
+  /** the folder of the account it runs on; missing: the login Claude Code finds by itself */
+  account?: string;
   /** the window of the talk's memory, in tokens: near its end it is made shorter by itself. Missing: the program's own choice. A session keeps the one it was started with */
   compactAt?: number;
 }

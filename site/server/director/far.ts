@@ -124,6 +124,8 @@ export function farDirector({ line, version, start, owed, patience = 20_000, bri
     compactAt: (tokens) => ask<void>('compactAt', tokens),
     compact: () => ask<void>('compact'),
     choose: (pair) => ask<void>('choose', pair),
+    useAccount: (id, folder) => ask<boolean>('useAccount', id, folder),
+    stayOnAccount: () => ask<boolean>('stayOnAccount'),
     wake: () => { void link(owed()); },
     listen(page) {
       pages.add(page);

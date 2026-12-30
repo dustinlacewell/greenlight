@@ -8,12 +8,12 @@ const PATIENCE = 45_000;
 export interface Asked { told: Told[]; holds: Map<string, number> }
 
 /** `window`: the size they chose for the memory of the talk. How long a talk may be with a model hangs on it. */
-export async function askModels(root: string, window?: number): Promise<Asked> {
+export async function askModels(root: string, window?: number, account?: string): Promise<Asked> {
   const { query } = await import('@anthropic-ai/claude-agent-sdk');
   const words = mailbox<SDKUserMessage>();
   const session = query({
     prompt: words.all,
-    options: { cwd: root, env: directorsEnv(process.env), persistSession: false, settings: { disableAllHooks: true, ...(window ? { autoCompactWindow: window } : {}) }, strictMcpConfig: true, mcpServers: {} },
+    options: { cwd: root, env: directorsEnv(process.env, account), persistSession: false, settings: { disableAllHooks: true, ...(window ? { autoCompactWindow: window } : {}) }, strictMcpConfig: true, mcpServers: {} },
   });
   let late: ReturnType<typeof setTimeout> | undefined;
   const tooLate = new Promise<never>((_, fail) => { late = setTimeout(() => fail(new Error('no answer')), PATIENCE); });

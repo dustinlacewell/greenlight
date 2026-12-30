@@ -11,6 +11,7 @@ import { loudness } from '../media/loudness.ts';
 import { scrubs } from '../media/scrub.ts';
 import { sounds } from '../media/sound.ts';
 import { showInFolder } from '../media/folder.ts';
+import { readInUse } from '../accounts/file.ts';
 import { allowance } from '../allowance/allowance.ts';
 import { askClaude } from '../allowance/ask.ts';
 import { keepAllowance } from '../allowance/file.ts';
@@ -39,7 +40,7 @@ export function context(root: string, folder = showInFolder, leads = () => true)
   const [film, small] = [live(root), pictures(root)];
   film.follow((news) => { if ('ahead' in news && leads()) small.beforehand(news.ahead); });
   const [still, heard] = [frames(root), sounds()];
-  return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), allowance: allowance(() => askClaude(root), Date.now, (known) => keepAllowance(root, known)), folder, live: film, answers: answers(root, film), director: directorDoor(root, farDirector(wayTo(root, leads))) };
+  return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), allowance: allowance(() => askClaude(root, readInUse(root).folder), Date.now, (known) => keepAllowance(root, known), () => readInUse(root).id), folder, live: film, answers: answers(root, film), director: directorDoor(root, farDirector(wayTo(root, leads))) };
 }
 
 export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx, door: Door, page?: string): Promise<boolean> {

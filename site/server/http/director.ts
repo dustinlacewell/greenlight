@@ -3,7 +3,11 @@ import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { MOST_WORDS, TOKEN_HEADER, type News, type Point, type Standing } from '../../shared/director.ts';
+import type { Accounts } from '../../shared/accounts.ts';
 import { ID } from '../../shared/folders.ts';
+import { accountsOf } from '../accounts/accounts.ts';
+import { askAccount } from '../accounts/ask.ts';
+import { readInUse } from '../accounts/file.ts';
 import { modelsWith, type Models } from '../../shared/models.ts';
 import { askModels } from '../director/ask-models.ts';
 import { pairIn } from '../director/grid.ts';
@@ -56,8 +60,8 @@ export async function newer(asked: void | Promise<void>): Promise<void> {
   }
 }
 
-interface Asks { models: typeof askModels }
-export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)), asks: Asks = { models: askModels }) {
+interface Asks { models: typeof askModels; account: typeof askAccount }
+export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)), { models: askThem = askModels, account: askOne = askAccount }: Partial<Asks> = {}) {
   /** One for each start of the site: a page that has it was given it by this very server. */
   const token = randomBytes(32).toString('hex');
   const lines = new Set<ServerResponse>();
@@ -71,9 +75,28 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
     const theirs = stepsOf(steps.all(), page.said, !page.earlier);
     return { ...page, ...(theirs.length ? { steps: theirs } : {}) };
   }
-  const list = modelList({ root, ask: (window) => asks.models(root, window), window: chosenIn(root).read });
+  const list = modelList({ root, ask: (window) => askThem(root, window, readInUse(root).folder), window: chosenIn(root).read, account: () => readInUse(root).id });
+  const accounts = accountsOf({ root, ask: (folder) => askOne(root, folder) });
   /** What was chosen stands on this disk, also where nobody is there to tell it. */
   const models = async (): Promise<Models> => modelsWith({ ...(production.readonly ? { models: [], efforts: [] } : await list()), chosen: pairFile(root).read().chosen }, now());
+  async function changeAccounts(what: string, data: any): Promise<Accounts | object> {
+    if (production.readonly) throw new Refused('nothing may be changed here');
+    if (what === 'check') return accounts.check(data.folder);
+    if (what === 'add') accounts.add(data.name, data.folder);
+    else if (what === 'rename') accounts.rename(data.id, data.name);
+    else if (what === 'remove') accounts.remove(data.id, now());
+    else if (what === 'use') {
+      const { id, folder } = accounts.ready(data.id);
+      let goes = true;
+      await newer((async () => { goes = await one.useAccount(id, folder); })());
+      if (!goes) throw new Refused('the talk is moving already');
+    } else if (what === 'stay') {
+      let stays = true;
+      await newer((async () => { stays = await one.stayOnAccount(); })());
+      if (!stays) throw new Refused('the talk is moving already, it is too late');
+    } else throw new Refused('no such door');
+    return accounts.all(now());
+  }
   let watch: ReturnType<typeof setInterval> | undefined;
 
   function listen(res: ServerResponse): void {
@@ -103,6 +126,7 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
       if (!await one.answer(data.id, data.yes, data.forGood)) throw new Refused('this question is not open any more');
       return {};
     }
+    if (what.startsWith('account-')) return changeAccounts(what.slice(8), data);
     if (what === 'model') {
       const pair = pairIn(await models(), data, now().size?.used);
       if ('no' in pair) throw new Refused(pair.no);
@@ -139,6 +163,7 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
       try {
         if (writes) return void send.json(req, res, await change(what, await body(req, 200_000)));
         if (what === 'events') return listen(res);
+        if (what === 'accounts') return void send.json(req, res, { ...accounts.all(now(), !production.readonly), token });
         if (what === 'models') return void send.json(req, res, await models());
         if (what === 'earlier') return void send.json(req, res, pageWith(url.searchParams.get('before') ?? undefined));
         if (what === 'at-work') return void send.json(req, res, panel.now(now()));
