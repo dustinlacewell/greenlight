@@ -1,61 +1,55 @@
 # The line for one graphics card
 
-One job at a time may work on the card. Two at once, or a job cut off in the middle of a launch, can hang the driver. So one program, the **broker**, decides who works, and everybody else asks it. What it decides stands in one pure function that is tried in every state a small line can reach. `greenlight card --help` says what a maker sees.
+One job at a time may work on the card. Two at once, or a job cut off in the middle of a launch, can hang the driver. `greenlight card --help` says what a maker sees.
 
-## Who is who
+**A turn is an address.** Whoever listens at it has the turn. The system gives an address to one program only and takes it back when that program ends, however it ends. So nobody has to decide who works, and nobody has to clean up after the dead. The address is made from the folder of the line: `\\.\pipe\greenlight-SHA1` on Windows, a socket without a file on Linux. `card` and any other `--line NAME` have one each.
 
-    greenlight card run/send ─┐                                 ┌─ keeper.ts ── the job
-                              ├── named pipe ── broker.ts ──────┤      (writes into files; the command reads them along)
-    greenlight_card.py ───────┘                  │              └─ pages.ts: turn.json, loaded.json, log.txt
-                                                 └─ core/rules/turns.ts: step(state, event) -> { state, effects }
+**The holder answers one question.** Whoever connects gets one line of JSON: `who`, `what`, `class`, `since` when, its `ticket` and its `programs`. The connection stays open, so all who wait hear at once when the holder lets go or dies.
 
-- **The broker** is started by the first who needs it, as nobody's child, and ends after half a minute in which nobody did. The system allows one listener at one address, and the address is made from the folder of the line.
-- **The keeper** starts one job and stays until it ends, whatever becomes of the command and the broker. If the job leaves programs running, even with exit code 0, the command says so and returns, but the turn goes on until they have ended too. Windows finds them by a job object, the others by the process group. On Windows the job, and all that it started, ends with its keeper.
-- **The command** may be stopped at any time. A job that has begun goes on, and the line stays shut until it has ended.
-- **`client/greenlight_card.py`** is for renderers in Python that take their turns themselves. `client/on_start` notes which living code a frozen job reads all the same.
+**The line is a folder of tickets**, `cache/greenlight/queue/NAME/tickets/`. A ticket is called `CLASS-CAME-PROCESS-BEGAN-N.json` and holds `who`, `what`, `class`, `came`, `process`. On Windows the system deletes it with its program; elsewhere `BEGAN` tells whether its program still lives. First is the oldest living ticket of the highest class: quick (`--quick`, 30 seconds at most), ordinary, behind (`--behind`). An ordinary one that has waited ten minutes stands with the quick ones. Only the first tries to take the address. If it sleeps for 20 seconds while nobody has the turn, the next one may take it.
 
-## The one rule
+**Giving way** is for programs that take their turns themselves. Between two launches the holder looks into the folder. If a higher class waits, or its own class does and two minutes are over, it gives the address back, lays a new ticket and waits. A job of the command keeps its turn until it ends.
 
-A turn is written down, with the number of each program in it and the time that program began, **before** anybody is told `yours`. So whoever reads `turn.json` knows who may be at work, whatever has died since. A turn ends in two ways only: its program says `done`, or the system says that every program in it is gone. When nobody can tell, the line stays shut and says so. The same holds for a page that can't be read.
+## The files
 
-A new broker reads that page and lets the turn stand. It lets nobody new in for 3 seconds, so that those who waited come back and the order is kept.
+| file | what it does |
+|---|---|
+| `../core/rules/line.ts` | the order of the tickets, on plain data |
+| `line.ts` | the address, the tickets, a turn, a seat, the page and the log |
+| `keeper.ts` | waits for one job, starts it, and stays until all that it started has ended |
+| `send.ts`, `job.ts` | the command's side: sends the keeper off and reads along; the job's folder in `jobs/` |
+| `system.ts`, `windows.ps1` | which programs run, and what a job has left running |
+| `command.ts`, `place.ts`, `settings.ts`, `which.ts`, `bytes.ts` | what was typed, where the line lies, `queue.*` of `greenlight.json`, finding a program |
+| `health.ts` | `greenlight card watch` |
+| `freeze.ts`, `frozen.ts`, `client/on_start` | the frozen copy of `greenlight card send` |
+| `client/greenlight_card.py` | one file for renderers in Python: the same line, a warm program's hand on it, and the rest for the person at the screen |
 
-## The messages
+**Seats** are the same thing several times: `queue.seats` addresses that end in `-seat-0` and so on, with tickets in `seats/`. A program that loads beside the line has one. The last is kept for quick turns. **Memory** has no account: a renderer asks the driver how much is free before it loads, lets go of the card if that is too little, and after three minutes tries all the same.
 
-One line of JSON each way. A connection begins with `{"hello": PROCESS, "sender": {…}}`. The answer says who we are to the broker.
+## Who dies, and what happens
 
-| `ask` | with | answer |
-|---|---|---|
-| `turn` | `ticket who what behind came gave said inside` | every half second `{turn: wait, say?}`, then `{turn: yours, inside, since}`, or `over`: nobody wants it any more |
-| `send` | the same, `warm` | the broker starts the job: `began`, then `{turn: ended, end}`, or `failed` |
-| `seat` | the same | `{seat: true}` |
-| `mine` | `ticket` | after a new broker: `yours` or `no` |
-| `wonder` | `ticket after` | `{ours, give, waits, over}`: may I go on? |
-| `done` | `ticket end last` | `{done: true}` |
-| `name` | `ticket process` | `{noted: true}`: the keeper names its job, before the job begins (Windows: just after) |
-| `room` | `bytes` | `{room}`: is there memory on the card for so much in all? |
-| `share` | | `{free, rest, worth, longest}`: how a renderer rests for the person at the screen |
-| `trouble` | `words` | nobody starts warm until somebody has looked |
-| `above`, `status` | | who started me; who works and who waits |
+The holder writes a page, `holder`, with every program that may use the card in its turn. A new holder reads the page of the one before. If it wasn't emptied, that one died, and the new one waits until all programs on it are gone. It also waits for programs that began inside that turn, which have tickets of the class `inside`.
 
-After a lost connection the same is said again to the next broker. The names of the tickets are chosen by those who ask, so asking twice is asking once.
+- **The command:** nothing happens to the job, whether it runs or waits. Only Ctrl-C while it waits withdraws it.
+- **The keeper, while it waits:** its ticket goes, and the command says that the job was ended from outside.
+- **The keeper, while the job runs:** on Windows the system ends the job and all that it started, and then the next one begins. Elsewhere they go on, and the next one waits until they have ended.
+- **The job:** its turn ends when all that it started has ended.
+- **A program that takes its own turns:** the address is free at once.
+- **One that waits:** its ticket no longer counts.
+- **A holder that hangs but lives** keeps its turn. A person must look.
 
-## The files of a line: `cache/greenlight/queue/NAME/`
+## Why it is longer than 700 lines
 
-`turn.json` and `loaded.json` (seats, memory) are the truth. `holder` and `tickets/` are written for readers only: the site shows them. `log.txt` has one line of JSON for each turn, and the length of the next one is guessed from it. `jobs/` keeps what each job wrote. `broker.txt` says why a broker ended by an error.
-
-The line that `src/greenlight/queue` keeps in Python must be empty before this one takes its place. On Windows each sees the other in `holder` and waits, so they don't draw at once, but neither knows the order of the other.
+Without the three files of the frozen copy it has about 1,300. The line itself is in there twice, because renderers in Python must hold the address in their own process, and may not need a program of Node beside each. Besides that: what only Windows can tell of a job's children (100, `system.ts` with its helper), Linux and macOS (about 50), the senses that tell whether a person is at the screen, and the rest for them (about 110), the hand of a warm program (75), and finding and starting programs as a shell on Windows does (30).
 
 ## What is proved, and what isn't
 
-`site/test/card/every-state.test.ts` walks through every state of small lines: a program that keeps its turn, one that gives way to all, a job whose command is stopped, a program started inside a turn. Brokers and programs die at any step, also between two effects, and messages cross. In each state: never two on the card; the turn of a dead program ends; the turn of a living one never ends without its word; whoever waits can still get there. Three mistakes put into a copy of `step` are each found, with the shortest way to them.
+`rule.test.ts` goes over all orders of up to three tickets of every class and age, and holds the Python to the same sums. `crowd.test.ts` lets programs in Node and Python take turns while one after another is killed, in its turn and on the way there, and the folder is read without a pause: never two, and all come to their turns. `line.test.ts` and `client.test.ts` kill commands, keepers and renderers, also with grandchildren that go on. All in temporary folders and without a card, on Windows; once by hand on Linux, too.
 
-`line.test.ts`, `client.test.ts`, `freeze.test.ts` and `command.test.ts` do the same with real processes, in temporary folders and without a card. The sums of `core/rules/` are compared with the Python on thousands of random inputs.
-
-Not proved:
-- that the shell does what `step` says. The tests above only try it;
-- more than three programs at once, other than by the twenty of `line.test.ts`;
-- that a program which was told `yours` is well-behaved: one that draws without asking can't be stopped from here;
-- a program that a job starts and that leaves its group: with a session of its own on Linux and macOS, by `CREATE_BREAKAWAY_FROM_JOB` on Windows. Nor what a renderer that takes its own turns leaves running between them: it has its seat, not the card;
-- a driver that goes on working for a program that has ended. The system says the program is gone, and we believe it;
-- macOS: the address there is a file with a lock before it, and that has never run.
+Not proved, or known:
+- macOS has never run. The address there is a file, and a lock on another file goes before it.
+- A program that draws without asking can't be stopped from here. Nor one that leaves its group: by a session of its own on Linux and macOS, by `CREATE_BREAKAWAY_FROM_JOB` on Windows.
+- What a renderer with its own turns starts itself isn't seen after it lets go, unless that asks for its turn, too.
+- Two that ask the driver for room in the same moment may both hear yes. The driver then refuses one of them.
+- A turn given `--behind` may wait for ever while others come. That is what the word means.
+- If a program has ended, we believe that the driver has ended its work, too.

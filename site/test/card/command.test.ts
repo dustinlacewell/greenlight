@@ -1,14 +1,12 @@
 /** What `greenlight card` makes of its words, and what others read of the line. */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { asWords } from '../../../card/command.ts';
 import { troubleIn } from '../../../card/health.ts';
 import { startOf, which } from '../../../card/which.ts';
 import { cardLine } from '../../server/read/card-line.ts';
 import { PYTHON } from './both.ts';
-import { pause, TestLine, until } from './line.ts';
+import { TestLine, until } from './line.ts';
 
 describe('the words of a command', () => {
   it('are parted as a shell parts them', () => {
@@ -24,11 +22,12 @@ describe('the card', () => {
   });
 });
 
+const LONG = 90_000;
 describe('with a line', () => {
   let line: TestLine;
-  afterEach(() => line.end(), 60_000);
+  afterEach(() => line.end(), LONG);
   const begin = () => (line = new TestLine());
-  const HOLDS = 'import time,os\nopen("works","w").close()\nwhile not os.path.exists("go"): time.sleep(.05)';
+  const HOLDS = 'import time,os\nopen("works","w").write("yes")\nwhile not os.path.exists("go"): time.sleep(.05)';
 
   it.runIf(process.platform === 'win32')('a batch file gets its arguments as they were typed', () => {
     begin();
@@ -44,61 +43,36 @@ describe('with a line', () => {
     const said = async (args: object) => (await line.card({ command: [], ...args } as never).ended);
     expect(await said({ does: 'run', who: 'light' })).toEqual({ code: 1, out: '', err: 'greenlight card run WHO "what" -- COMMAND\n' });
     expect((await said({ does: 'send', who: 'light', what: 'x' })).err).toBe('greenlight card send WHO "what" PROGRAM [FOLDER ...] -- [arguments of the program]\n');
-  }, 60_000);
+  }, LONG);
 
-  it('the site sees who works and who waits', async () => {
+  it('the seconds that a maker says: `--quick`, or GREENLIGHT_QUICK where it can not be typed', async () => {
     begin();
     const first = line.job('first', HOLDS);
-    await until(() => line.read('works') || line.turn.programs?.length === 2, 'the first works');
-    const second = line.job('second', 'pass', { behind: true });
-    await until(() => second.said().err.includes('waiting for first'), 'the second waits');
-    expect(cardLine(line.top, Date.now() / 1000)).toMatchObject([{ who: 'first', what: 'a still', since: expect.any(Number) }, { who: 'second', what: 'a still' }]);
+    await until(() => line.read('works'), 'the first works');
+    const [slow, quick] = [line.job('slow', 'pass', { quick: '100' }), line.job('quick', 'pass', {}, { GREENLIGHT_QUICK: '10' })];
+    await until(() => line.waiting.length === 2, 'both wait');
+    expect(cardLine(line.top, Date.now()).map((t) => [t.who, t.class])).toEqual([['first', 'ordinary'], ['quick', 'quick'], ['slow', 'ordinary']]);
     line.write('go', '');
-    await Promise.all([first.ended, second.ended]);
-    expect(cardLine(line.top, Date.now() / 1000)).toEqual([]);
-  }, 60_000);
+    await Promise.all([first.ended, slow.ended, quick.ended]);
+  }, LONG);
 
-  it.runIf(process.platform === 'win32')('the command is ended with everything it started: the job goes on', async () => {
+  it('the first in the line sleeps: it is stepped over', async () => {
     begin();
-    const first = line.job('first', `${HOLDS}\nopen("over","w").write("yes")`);
-    await until(() => line.turn.programs?.length === 2, 'the job is named');
-    spawnSync('taskkill', ['/T', '/F', '/PID', String(first.program.pid)], { windowsHide: true });
-    await first.ended;
-    await pause(500);
-    expect((await line.status()).turn.who).toBe('first');
-    line.write('go', '');
-    await until(() => line.read('over'), 'the job came to its end');
-    await until(async () => !(await line.status()).turn, 'the line is free');
-  }, 60_000);
+    const sleeps = line.python(`import time\nfrom greenlight_card import line, _Ticket\nt=_Ticket(line().tickets,"quick",dict(who="sleeps",what="x",came=time.time()))\ntime.sleep(600)`);
+    await until(() => line.waiting.includes('sleeps'), 'it stands there');
+    expect((await line.job('next', 'pass').ended).code).toBe(0);
+    expect(line.waiting).toEqual(['sleeps']);
+    sleeps.program.kill('SIGKILL');
+    await until(() => !line.waiting.length, 'nobody waits');
+  }, LONG);
 
-  describe.runIf(process.platform === 'win32')('and the older one, in Python, in one folder', () => {
-    const OLD = { PYTHONPATH: join(import.meta.dirname, '../../../src'), PYTHONDONTWRITEBYTECODE: '1' };
-    const old = (text: string) => line.start(PYTHON, ['-c', `import time,os\nfrom pathlib import Path\nfrom greenlight.queue.line import Line\nold=Line(Path(${JSON.stringify(line.place.folder)}))\n${text}`], OLD);
-
-    it('the older one works: ours waits', async () => {
-      begin();
-      const theirs = old('with old.turn("old","x"):\n open("works","w").close()\n while not os.path.exists("go"): time.sleep(.05)\n open("order","a").write("old ")\n');
-      await until(() => line.rows && spawnSync(process.execPath, ['-e', 'process.exit(require("fs").existsSync("works")?0:1)'], { cwd: line.top, windowsHide: true }).status === 0, 'the older one works');
-      const ours = line.job('new', 'open("order","a").write("new ")');
-      await until(() => ours.said().err.includes('the older line still works here'), 'ours waits');
-      await pause(1000);
-      line.write('go', '');
-      expect([(await theirs.ended).code, (await ours.ended).code]).toEqual([0, 0]);
-      expect(line.read('order')).toBe('old new ');
-    }, 60_000);
-
-    it('ours works: the older one waits', async () => {
-      begin();
-      mkdirSync(line.place.folder, { recursive: true });
-      const ours = line.job('new', `${HOLDS}\nopen("order","a").write("new ")`);
-      await until(() => line.turn.programs?.length === 2, 'ours works');
-      const theirs = old('with old.turn("old","x"): open("order","a").write("old ")\n');
-      await pause(2500);
-      expect(line.read('order')).toBe('');
-      line.write('go', '');
-      expect((await ours.ended).code).toBe(0);
-      expect((await theirs.ended).code).toBe(0);
-      expect(line.read('order')).toBe('new old ');
-    }, 60_000);
-  });
+  it('a page and a ticket of the older line, whose program still runs: ours waits until it has ended', async () => {
+    begin();
+    const old = line.start(process.execPath, ['-e', 'setInterval(()=>{},1000)']);
+    line.write('cache/greenlight/queue/card/holder', JSON.stringify({ who: 'old', what: 'x', came: 1, since: 2, process: old.program.pid, guess: 45 }).padEnd(1500));
+    const ours = line.job('new', 'pass');
+    await until(() => ours.said().err.includes('the turn of old is over, but not all that it started has ended'), 'ours waits');
+    old.program.kill('SIGKILL');
+    expect((await ours.ended).code).toBe(0);
+  }, LONG);
 });

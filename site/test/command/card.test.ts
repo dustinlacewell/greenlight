@@ -8,11 +8,11 @@ it('tells the last thirty turns', async () => {
   expect(await call('card', 'log')).toEqual({ code: 0, out: '', err: '' });
   const began = +new Date('2026-12-02T15:00:00') / 1000;
   const row = (who: string, more: object = {}) => JSON.stringify({ who, what: 'a still', began, waited: 2.5, held: 61, ...more });
-  put(LOG, [...Array.from({ length: 30 }, (_, k) => row(`maker-${k}`)), row('light', { said: 5, broken: true, end: 'failed' })].join('\n'));
+  put(LOG, [...Array.from({ length: 30 }, (_, k) => row(`maker-${k}`)), row('light', { end: 'failed' })].join('\n'));
   const { out } = await call('card', 'log');
   expect(out.split('\n')).toHaveLength(30);
   expect(out).toMatch(/^02 Dec 15:00 {2}maker-1, a still: waited 2 s, held 61 s, done\n/);
-  expect(out).toMatch(/light, a still: waited 2 s, held 61 s, failed; said 5 s and held far longer$/);
+  expect(out).toMatch(/light, a still: waited 2 s, held 61 s, failed$/);
 });
 
 it('refuses a call that lacks something before anybody is asked', async () => {

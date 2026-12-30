@@ -2,12 +2,10 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import type { CardArgs } from '../../../card/command.ts';
-import { Line } from '../../../card/connect.ts';
-import { logged } from '../../../card/pages.ts';
+import { holderOf, logged, type Page, waiting } from '../../../card/line.ts';
 import { type Place, placeOf } from '../../../card/place.ts';
-import { answers } from '../../../card/system.ts';
 import { openProduction } from '../../../core/production.ts';
 import { PYTHON } from './both.ts';
 
@@ -15,10 +13,11 @@ export interface Ended { code: number | null; out: string; err: string }
 export interface Going { program: ChildProcess; said(): { out: string; err: string }; ended: Promise<Ended> }
 const clean = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(GREENLIGHT_|PYTHONPATH|VITEST|NODE_OPTIONS)/.test(name)));
 for (const name of Object.keys(process.env)) if (name.startsWith('GREENLIGHT_')) delete process.env[name]; // a real production must not be found from here
+export const CLIENT = { PYTHONPATH: resolve(import.meta.dirname, '../../../card/client'), PYTHONDONTWRITEBYTECODE: '1' };
 export const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 /** A release runs all tests at once, and then a first program can take half a minute to begin. */
-export async function until<T>(look: () => T | Promise<T>, what = 'it', ms = 45_000): Promise<NonNullable<T>> {
+export async function until<T>(look: () => T | Promise<T>, what = 'it', ms = 60_000): Promise<NonNullable<T>> {
   for (const end = Date.now() + ms; ; await pause(25)) {
     const found = await look();
     if (found) return found as NonNullable<T>;
@@ -33,7 +32,7 @@ export class TestLine {
 
   constructor(queue: object = {}) {
     this.write('greenlight.json', JSON.stringify({ name: 'Low tide', queue: { share: 0, ...queue } }));
-    this.place = { ...placeOf(openProduction(this.top)), linger: 2 };
+    this.place = placeOf(openProduction(this.top));
   }
 
   write(path: string, text: string): string {
@@ -44,12 +43,14 @@ export class TestLine {
   }
   read(path: string): string { try { return readFileSync(join(this.top, path), 'utf8'); } catch { return ''; } }
   json(path: string): any { const text = this.read(path).trim(); return text ? JSON.parse(text) : {}; }
-  get rows() { return logged(this.place.folder); }
-  /** What stands on the page of the turn. */
-  get turn(): any { return JSON.parse(readOf(join(this.place.folder, 'turn.json')) || '{}'); }
+  get rows() { return logged(this.place); }
+  /** What stands in `holder`. */
+  get page(): Partial<Page> { return this.json('cache/greenlight/queue/card/holder'); }
+  holder(): Promise<Page | undefined> { return holderOf(this.place); }
+  get waiting(): string[] { return waiting(this.place).map((t) => t.who); }
 
   start(program: string, args: string[], env: NodeJS.ProcessEnv = {}): Going {
-    const child = spawn(program, args, { cwd: this.top, env: { ...clean(), GREENLIGHT_LINGER: '2', ...env }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    const child = spawn(program, args, { cwd: this.top, env: { ...clean(), ...env }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     this.#started.push(child);
     let [out, err] = ['', ''];
     child.stdout.on('data', (part) => { out += part; });
@@ -61,22 +62,25 @@ export class TestLine {
   job(who: string, text: string, more: Partial<CardArgs> = {}, env: NodeJS.ProcessEnv = {}): Going {
     return this.card({ does: 'run', who, what: 'a still', command: [PYTHON, '-c', text], ...more }, env);
   }
-  async status(): Promise<any> {
-    const line = new Line(this.place);
-    try { return await line.say(() => ({ ask: 'status' }), (a) => a); } finally { line.close(); }
-  }
+  python(text: string): Going { return this.start(PYTHON, ['-c', text], CLIENT); }
 
-  /** Everything that was started ends by itself or by its number, then the folder goes. */
+  /** The commands are ended; the jobs hear it from `go` and `end`, or are ended by the number that stands in the page. Then the folder goes. */
   async end(): Promise<void> {
-    for (const child of this.#started) if (child.exitCode === null && child.signalCode === null) child.kill();
-    const { seats = [] } = JSON.parse(readOf(join(this.place.folder, 'loaded.json')) || '{}');
-    for (const { process: number } of [this.turn, ...seats].flatMap((t) => t.programs ?? [])) if (answers(number)) try { process.kill(number); } catch { /* it has just ended */ }
-    await until(() => pipeIsGone(this), 'the broker ends', 30_000).catch(() => {});
+    for (const child of this.#started) if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+    for (const file of ['go', 'end']) this.write(file, '');
     await until(() => { try { rmSync(this.top, { recursive: true, force: true }); return true; } catch { return false; } }, `nobody uses ${this.top}`);
   }
 }
-const readOf = (path: string): string => { try { return readFileSync(path, 'utf8'); } catch { return ''; } };
-async function pipeIsGone({ place }: TestLine): Promise<boolean> {
-  const { connect } = await import('node:net');
-  return new Promise((done) => { const s = connect(place.address); s.once('connect', () => { s.destroy(); done(false); }); s.once('error', () => done(true)); });
+
+/** Programs write rows `NAME TIME` into `beats.txt` again and again while they are at work. */
+export const BEATS = `import os,sys,time,subprocess
+def beat(name): open("beats.txt","a").write(f"{name} {time.time()}\\n")
+def works(name,until="go",least=0):
+    end=time.time()+least
+    while beat(name) or time.time()<end or (until and not os.path.exists(until)): time.sleep(.01)
+`;
+/** The spans of work, in the order they began. A name that comes back begins a new one. */
+export function spans(line: TestLine): string[] {
+  const names = line.read('beats.txt').split('\n').filter(Boolean).map((row) => row.split(' ')).sort((a, b) => Number(a[1]) - Number(b[1])).map(([name]) => name);
+  return names.filter((name, i) => name !== names[i - 1]);
 }

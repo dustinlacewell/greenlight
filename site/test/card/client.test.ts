@@ -1,157 +1,162 @@
 /** The client for renderers in Python (card/client/greenlight_card.py), with real programs that only pretend to draw. */
-import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { Presence } from '../../../card/presence.ts';
-import { PYTHON } from './both.ts';
-import { pause, TestLine, until } from './line.ts';
+import { cardLine } from '../../server/read/card-line.ts';
+import { BEATS, pause, spans, TestLine, until } from './line.ts';
 
+const LONG = 90_000;
 let line: TestLine;
 const begin = (queue: object = {}): TestLine => (line = new TestLine(queue));
-afterEach(() => line?.end(), 60_000);
-
-const CLIENT = { PYTHONPATH: resolve(import.meta.dirname, '../../../card/client') };
-/** `launch(name, seconds)` writes down when it began and ended. */
-const LAUNCH = 'import time,os\ndef launch(name,s):\n b=time.time(); time.sleep(s); open("times.txt","a").write(f"{name} {b} {time.time()}\\n")\n';
-const launches = (): { name: string; from: number; to: number }[] => line.read('times.txt').trim().split('\n').filter(Boolean)
-  .map((row) => row.split(' ')).map(([name, from, to]) => ({ name, from: Number(from), to: Number(to) })).sort((a, b) => a.from - b.from);
-const overlaps = (): boolean => launches().some(({ from }, i, all) => i > 0 && from < all[i - 1].to);
-const python = (text: string) => line.start(PYTHON, ['-c', LAUNCH + text], CLIENT);
-/** Draws until `go` lies there. `idle`: seconds between the launches. */
-const DRAWS = (name: string, idle = 0.02) => `from greenlight_card import hand\nHAND=hand(lambda: None)\nwhile not os.path.exists("go"):\n with HAND: launch("${name}",.05)\n time.sleep(${idle})\nprint("over",flush=True)\n`;
+afterEach(() => line.end(), LONG);
+const beats = (name: string): number => line.read('beats.txt').split('\n').filter((row) => row.startsWith(`${name} `)).length;
+const isAtWork = (name: string) => until(() => beats(name), `${name} is at work`);
+const waits = (who: string) => until(() => line.waiting.includes(who), `${who} waits`);
+const TURN = (name: string, does: string, more = '') => `${BEATS}from greenlight_card import line\nwith line().turn("${name}","x"${more}) as t: ${does}`;
+const HAND = `${BEATS}from greenlight_card import hand\nHAND=hand(lambda: print("settled",flush=True))\n`;
 
 describe('a program that takes its own turns', () => {
-  it('gives way between two launches, and comes back', async () => {
+  it('lets others in between two pictures, and comes back; a job of the command waits for it, and it for the job', async () => {
     begin();
-    const works = (name: string, after: number) => `from greenlight_card import line\nwith line().turn("${name}","x",behind=${name === 'long' ? 'True' : 'False'}) as t:\n for i in range(${name === 'long' ? 30 : 2}):\n  launch("${name}",.1); t.step_aside(${after})\n`;
-    const long = python(works('long', 1));
-    await until(() => launches().length > 0, 'the first launch');
-    const short = python(works('short', 120));
-    expect([(await short.ended).code, (await long.ended).code]).toEqual([0, 0]);
-    expect(overlaps()).toBe(false);
-    const names = launches().map((l) => l.name);
-    expect(names.slice(names.indexOf('short'), names.indexOf('short') + 2)).toEqual(['short', 'short']);
-    expect(names.at(-1)).toBe('long');
-    expect(line.rows.map((r) => [r.who, r.end])).toEqual([['long', 'done'], ['short', 'done'], ['long', 'done']]);
-  }, 120_000);
+    const long = line.python(TURN('long', '\n while not os.path.exists("go"): beat("long"); time.sleep(.01); t.step_aside(1)'));
+    await isAtWork('long');
+    const job = line.job('job', `${BEATS}works("job","",1)`);
+    expect((await job.ended).code).toBe(0);
+    const before = beats('long');
+    await until(() => beats('long') > before, 'the long one goes on');
+    line.write('go', '');
+    expect(await long.ended).toMatchObject({ code: 0 });
+    expect(spans(line)).toEqual(['long', 'job', 'long']);
+    expect(line.rows.map((r) => [r.who, r.end])).toEqual([['long', 'done'], ['job', 'done'], ['long', 'done']]);
+  }, LONG);
 
-  it('a warm one takes the card at its first launch, and is off it soon after its last when somebody waits', async () => {
+  it('lets a quick one in at once, and one behind not at all', async () => {
     begin();
-    const warm = line.job('warm', `${LAUNCH}from greenlight_card import hand\nHAND=hand(lambda: print("settled",flush=True))\nwith HAND: launch("warm",.1)\nwhile not os.path.exists("go"): time.sleep(.05)\nwith HAND: launch("warm",.1)\nprint(HAND.waited>=0, HAND.mine()>0)\n`, { ownTurns: true });
-    await until(() => launches().length === 1, 'the first launch');
+    const long = line.python(TURN('long', '\n while not os.path.exists("go"): beat("long"); time.sleep(.01); t.step_aside()'));
+    await isAtWork('long');
+    const behind = line.python(TURN('behind', 'works("behind","")', ',behind=True'));
+    await waits('behind');
+    expect((await line.python(TURN('quick', 'works("quick","",.05)', ',said=5')).ended).code).toBe(0);
+    await until(() => spans(line).length === 3, 'the long one goes on');
+    line.write('go', '');
+    await Promise.all([long.ended, behind.ended]);
+    expect(spans(line)).toEqual(['long', 'quick', 'long', 'behind']);
+  }, LONG);
+
+  it('is ended in its turn: the next one comes at once, and the site sees each', async () => {
+    begin();
+    const one = line.python(TURN('one', 'works("one")'));
+    await isAtWork('one');
+    const two = line.python(TURN('two', 'works("two")', ',behind=True'));
+    await waits('two');
+    const seen = () => cardLine(line.top, Date.now()).map((t) => [t.who, t.class, !!t.since]);
+    expect(seen()).toEqual([['one', 'ordinary', true], ['two', 'behind', false]]);
+    one.program.kill('SIGKILL');
+    await isAtWork('two');
+    expect(seen()).toEqual([['two', 'behind', true]]);
+    line.write('go', '');
+    await two.ended;
+    expect(seen()).toEqual([]);
+    expect(line.rows.map((r) => [r.who, r.end])).toEqual([['one', 'died'], ['two', 'done']]);
+  }, LONG);
+
+  it('a program that works inside a turn keeps the line shut when that turn is over', async () => {
+    begin();
+    const inner = JSON.stringify(TURN('inner', 'works("inner")'));
+    const outer = line.python(TURN('outer', `\n subprocess.Popen([sys.executable,"-c",${inner}])\n while not os.path.exists("beats.txt"): time.sleep(.01)`));
+    await isAtWork('inner');
+    const next = line.python(TURN('next', 'works("next","")'));
+    await until(() => next.said().err.includes('a program still works inside the turn of'), 'the next one waits');
+    await pause(1000);
+    line.write('go', '');
+    await Promise.all([outer.ended, next.ended]);
+    expect(spans(line)).toEqual(['inner', 'next']);
+  }, LONG);
+
+  it('who gives up is forgotten', async () => {
+    begin();
+    const holds = line.python(TURN('one', 'works("one")'));
+    await isAtWork('one');
+    const { out } = await line.python('from greenlight_card import line\ntry: line().turn("two","x",patience=1).begin()\nexcept TimeoutError as e: print(e)').ended;
+    expect([out, line.waiting]).toEqual(['It was not our turn within 1 seconds.\n', []]);
+    line.write('go', '');
+    await holds.ended;
+  }, LONG);
+});
+
+describe('a warm program', () => {
+  it('keeps the card while nobody waits, and is off it soon after its last launch when somebody does', async () => {
+    begin();
+    const warm = line.job('warm', `${HAND}with HAND: beat("warm")\nwhile not os.path.exists("go"): time.sleep(.01)\nwith HAND: beat("warm"); time.sleep(.1)\nprint(HAND.waited>=0, HAND.mine()>0)`, { ownTurns: true });
+    await isAtWork('warm');
     await pause(3000);
-    expect((await line.status()).turn.who).toBe('warm'); // nobody waits, so it stays
-    expect((await line.job('other', `${LAUNCH}launch("other",.1)`).ended).code).toBe(0);
+    expect((await line.holder())?.who).toBe('warm');
+    expect((await line.job('other', `${BEATS}beat("other")`).ended).code).toBe(0);
     line.write('go', '');
     expect(await warm.ended).toEqual({ code: 0, out: 'settled\nTrue True\nsettled\n', err: '' });
-    expect(launches().map((l) => l.name)).toEqual(['warm', 'other', 'warm']);
-  }, 60_000);
+    expect(spans(line)).toEqual(['warm', 'other', 'warm']);
+    expect(line.rows[0].held).toBeLessThan(2); // it counts only until the last launch
+  }, LONG);
 
-  it('its broker is ended: the launch goes on, the next waits for the word of a new one, and nobody comes between', async () => {
+  it('finds no room: it lets go of the card and waits', async () => {
     begin();
-    const warm = line.job('warm', LAUNCH + DRAWS('warm'), { ownTurns: true });
-    await until(() => launches().length > 5, 'it draws');
-    const { broker } = await line.status();
-    process.kill(broker, 'SIGKILL');
-    const other = line.job('other', `${LAUNCH}launch("other",.1)`);
-    await until(() => other.said().err.includes('waiting for warm'), 'the other waits');
-    const before = launches().length;
-    await pause(4500);
-    expect(launches().length).toBeGreaterThan(before + 10);
-    expect(launches().some((l) => l.name === 'other')).toBe(false);
-    line.write('go', '');
-    expect(await warm.ended).toMatchObject({ code: 0, out: 'over\n' });
-    expect((await other.ended).code).toBe(0);
-    expect(overlaps()).toBe(false);
-    expect(line.rows.map((r) => r.who)).toEqual(['warm', 'other']);
-  }, 60_000);
-
-  it('the command that sent it is stopped: it ends by itself between two launches', async () => {
-    begin();
-    const warm = line.job('warm', LAUNCH + DRAWS('warm'), { ownTurns: true });
-    await until(() => launches().length > 2, 'it draws');
-    warm.program.kill('SIGKILL');
-    await until(async () => { const s = await line.status(); return !s.turn; }, 'the line is free');
-    const last = launches().at(-1)!;
-    await pause(700);
-    expect(launches().at(-1)).toEqual(last);
-    expect(line.rows.map((r) => [r.who, r.end])).toEqual([['warm', 'done']]);
-  }, 60_000);
-
-  it('is ended in its turn: the next one comes within seconds', async () => {
-    begin();
-    const one = python('from greenlight_card import line\nwith line().turn("one","x"): launch("one",60)\n');
-    await until(async () => (await line.status()).turn?.who === 'one', 'it has its turn');
-    const two = python('from greenlight_card import line\nwith line().turn("two","x"): launch("two",.1)\n');
-    await pause(1000);
-    const at = Date.now();
-    one.program.kill('SIGKILL');
-    expect((await two.ended).code).toBe(0);
-    expect(Date.now() - at).toBeLessThan(4000);
-    expect(line.rows.map((r) => [r.who, r.end])).toEqual([['one', 'died'], ['two', 'done']]);
-  }, 60_000);
+    const warm = line.job('warm', `${HAND}HAND.free=lambda: int(open("free").read())\nwith HAND: beat("warm")\nHAND.room(100)\nwith HAND: beat("warm")`, { ownTurns: true });
+    line.write('free', '50');
+    await isAtWork('warm');
+    await until(async () => !(await line.holder()), 'it is off the card');
+    expect((await line.job('other', `${BEATS}beat("other")`).ended).code).toBe(0);
+    line.write('free', '100');
+    expect((await warm.ended).code).toBe(0);
+    expect(spans(line)).toEqual(['warm', 'other', 'warm']);
+  }, LONG);
 
   it('an error of the driver stops the warm start for all', async () => {
     begin();
-    expect((await line.job('warm', 'from greenlight_card import hand\nHAND=hand(lambda: None)\nHAND.trouble("launch: 700")\n', { ownTurns: true }).ended).code).toBe(0);
-    const { err } = await line.job('warm', 'pass', { ownTurns: true }).ended;
-    expect(err).toContain('An ordinary turn: the warm start is stopped for all since an error of the driver: launch: 700. Look, tell the director, then delete ');
-  }, 60_000);
+    expect((await line.job('warm', `${HAND}HAND.trouble("launch: 700")\nHAND.trouble("its echo")`, { ownTurns: true }).ended).code).toBe(0);
+    const { err } = await line.job('warm', 'import os\nassert "GREENLIGHT_HOLDS" in os.environ', { ownTurns: true }).ended;
+    expect(err).toMatch(/^An ordinary turn: the warm start is stopped for all since an error of the driver: launch: 700\. Look, tell the director, then delete .*\n$/);
+  }, LONG);
 
-  it('who gives up in the line is forgotten there', async () => {
-    begin();
-    const holds = python('from greenlight_card import line\nwith line().turn("one","x"):\n while not os.path.exists("go"): time.sleep(.05)\n');
-    await until(async () => (await line.status()).turn, 'it has its turn');
-    const { out } = await python('from greenlight_card import line\ntry:\n line().turn("two","x",patience=1).__enter__()\nexcept TimeoutError as e: print(e)\n').ended;
-    expect(out).toBe('It was not our turn within 1 seconds.\n');
-    await until(async () => !(await line.status()).waiting.length, 'nobody waits');
-    line.write('go', '');
-    await holds.ended;
-  }, 60_000);
-});
-
-describe('beside the line', () => {
-  it('memory: who finds no room waits until another has given some back', async () => {
-    begin({ memory: { soft: 1, hard: 1 } });
-    const room = (name: string, more: string) => line.job(name, `import time,os\nfrom greenlight_card import hand\nHAND=hand(lambda: None)\nHAND.room(${600 << 20})\nopen("${name}","w").write(str(time.time()))\n${more}`, { ownTurns: true });
-    const one = room('one', 'while not os.path.exists("go"): time.sleep(.05)\nopen("back","w").write(str(time.time()))\nHAND.room(-(1<<29))\ntime.sleep(3)');
-    await until(() => line.read('one'), 'the first has room');
-    const two = room('two', '');
-    await pause(2500);
-    expect(line.read('two')).toBe('');
-    line.write('go', '');
-    await Promise.all([one.ended, two.ended]);
-    expect(Number(line.read('two'))).toBeGreaterThan(Number(line.read('back')));
-  }, 60_000);
-
-  it('seats: so many programs are loaded at once, and the last seat is for short turns', async () => {
+  it('so many are loaded at once, and the last seat is for quick ones; an ended one leaves its seat', async () => {
     begin({ seats: 2 });
-    const SITS = 'import time,os\nopen("sits-"+os.environ["GREENLIGHT_WHO"],"w").close()\nwhile not os.path.exists("go"): time.sleep(.05)';
-    const [one, two] = [line.job('one', SITS, { ownTurns: true }), await until(() => line.json('cache/greenlight/queue/card/loaded.json').seats?.length === 1, 'the first sits').then(() => line.job('two', SITS, { ownTurns: true }))];
+    const SITS = 'import time,os\nopen("sits-"+os.environ["GREENLIGHT_WHO"],"w").write("yes")\nwhile not os.path.exists("go"): time.sleep(.01)';
+    const sit = (who: string, more = {}) => line.job(who, SITS, { ownTurns: true, ...more }), sits = (who: string) => until(() => line.read(`sits-${who}`), `${who} sits`);
+    const one = line.python('import os,time\nfrom greenlight_card import line\nwith line().seat("one"): open("sits-one","w").write("yes"); time.sleep(600)');
+    await sits('one');
+    const two = sit('two');
     await until(() => two.said().err.includes('waiting for one of 2 seats'), 'the second waits');
-    const short = line.job('short', SITS, { ownTurns: true, quick: '5' });
-    await until(() => line.json('cache/greenlight/queue/card/loaded.json').seats?.length === 2, 'the short one sits');
-    expect(two.said().out).toBe('');
+    const quick = sit('quick', { quick: '5' });
+    await sits('quick');
+    expect(line.read('sits-two')).toBe('');
+    one.program.kill('SIGKILL');
+    await sits('two');
     line.write('go', '');
-    expect((await Promise.all([one.ended, two.ended, short.ended])).map((e) => e.code)).toEqual([0, 0, 0]);
-  }, 60_000);
-
-  it('the share of the screen', async () => {
-    begin();
-    const { out } = await python('from greenlight_card import Share\ns=Share()\nn=[]\nwith s.work(): time.sleep(.05)\nfor i in range(8): s.rest(lambda: n.append(1))\nprint(s.free(), len(n))\n').ended;
-    expect(out).toBe('0 2\n');
-  }, 60_000);
+    expect((await Promise.all([two.ended, quick.ended])).map((e) => e.code)).toEqual([0, 0]);
+  }, LONG);
 });
 
-it('whether somebody is there: yes until we know better, and yes whenever it can not be told', async () => {
-  let said: unknown = { untouched: 5000, loudness: 0, heat: 40 }, asked = 0;
-  const presence = new Presence({ ask: async () => { asked++; return said; }, end: () => {} }), now = Date.now() / 1000;
-  expect(presence.free(0, now)).toBe(0);
-  expect(asked).toBe(0);
-  expect(presence.free(25, now)).toBe(25);
-  await pause(5);
-  expect(presence.free(25, now)).toBe(0);
-  said = { untouched: null, loudness: 0, heat: 40 };
-  presence.free(25, now + 2);
-  await pause(5);
-  expect(presence.free(25, now + 2)).toBe(25);
-});
+it('the share of the person at the screen: whenever they may be there, or nobody can tell', async () => {
+  begin({ share: 25 });
+  const { out, err } = await line.python(`
+import json
+from greenlight_card import Share, line
+said=dict(untouched=5000., loudness=0., heat=40)
+def sense(name):
+    def ask():
+        if said[name] is None: raise OSError
+        return said[name]
+    return ask
+card=line()
+def part(now, share=None, **more):
+    said.update(untouched=5000., loudness=0., heat=40); said.update(more)
+    s=share or Share(card, tuple(map(sense, said)))
+    return s.somebody(now), s
+print(*[part(0., **m)[0] for m in [{}, dict(untouched=599.), dict(untouched=None), dict(loudness=.1), dict(loudness=None), dict(heat=80)]])
+_, s = part(0., loudness=.1, heat=80)
+print(*[part(t, s)[0] for t in [59., 119., 121.]])
+said.update(untouched=1.); s.looked=-9e9; print(s.free())
+settled=[]; s.rest(lambda: settled.append(1)); print(len(settled))
+said.update(untouched=5000.); s.looked=s.heard=s.hot_until=-9e9
+for _ in range(8): s.rest(lambda: settled.append(1))
+print(s.free(), len(settled))
+open("greenlight.json","w").write(json.dumps(dict(queue=dict(share=0)))); said.update(untouched=1.); s.looked=-9e9; print(s.free())`).ended;
+  expect({ out, err }).toEqual({ out: 'False True True True True True\nTrue True False\n25\n1\n0 3\n0\n', err: '' });
+}, LONG);

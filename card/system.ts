@@ -1,37 +1,17 @@
-/** What the system knows of programs: when one began, whether it still lives, who started it. Everything here only looks. */
-import { execFileSync } from 'node:child_process';
+/** What the system knows of programs: which still run, and what a job has left running. On Windows only windows.ps1 can tell. */
+import { execFileSync, spawn } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
-import type { Program } from '../core/rules/turns.ts';
-import { Helper } from './helper.ts';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline';
 
+export const WINDOWS = process.platform === 'win32';
+/** `began`: when the system started it, so that a number used again is not mistaken. Not there: nobody could tell. */
+export interface Program { process: number; began?: string }
+/** What a keeper needs. `us`: as long as one of these runs, something of our job may. */
 export interface System {
-  /** The program of this number, with the time it was started, if anybody can tell. */
-  known(process: number): Promise<Program>;
-  /** Nothing: nobody can tell. */
-  lives(program: Program): Promise<boolean | undefined>;
-  /** The names of the programs that started this one, the next one first. Empty where nobody can tell. */
-  above(process: number): Promise<string[]>;
-  /** From now on all that this program starts belongs together under this name, and all that those start. False: that can't be had here. */
-  gather(process: number, name: string): Promise<boolean>;
-  /** What belongs together under this name, or was started by this program, and still runs. The one who gathered is among them. Nothing: nobody can tell. */
-  left(name: string, process: number): Promise<number[] | undefined>;
-  end(): void;
-}
-
-/** `stays`: it is going to gather, and keeps that until the end. */
-export function thisSystem(stays = false): System {
-  const { beganOf, ...rest } = process.platform === 'win32' ? onWindows(stays) : process.platform === 'linux' ? ON_LINUX : ELSEWHERE;
-  return {
-    ...rest,
-    known: async (number) => ({ process: number, began: await beganOf(number) }),
-    async lives(program) {
-      if (!answers(program.process)) return false;
-      const began = await beganOf(program.process);
-      if (began === OVER) return false;
-      if (program.began && began) return program.began === began;
-      return answers(program.process) ? undefined : false;
-    },
-  };
+  us: Program[];
+  /** Which of these still run. `group`: the job's, elsewhere than on Windows. */ running(programs: Program[], group?: number): Promise<number[]>;
+  /** All that this job of ours started, however far down, and that still runs. */ left(job: number): Promise<number[]>;
 }
 
 /** Does any program have this number? */
@@ -39,55 +19,49 @@ export function answers(number: number): boolean {
   try { process.kill(number, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code !== 'ESRCH'; }
 }
 
-type Knows = Omit<System, 'known' | 'lives'> & { beganOf(process: number): Promise<string | undefined> };
-
-function onWindows(stays: boolean): Knows {
-  const helper = new Helper(stays);
-  return {
-    beganOf: async (number) => { const said = await helper.ask(`began ${number}`); return typeof said === 'string' ? said : undefined; },
-    above: async (number) => listed(await helper.ask(`above ${number}`)) as string[],
-    gather: async (number, name) => await helper.ask(`gather ${number} ${name}`) === true,
-    left: async (name) => { const said = await helper.ask(`in ${name}`); return Array.isArray(said) ? said as number[] : undefined; },
-    end: () => helper.end(),
-  };
+/** From now on, all that we start belongs together. Nothing: that can't be had here. */
+export async function gathered(): Promise<System | undefined> {
+  if (!WINDOWS) return { us: [{ process: process.pid, began: beganOf(process.pid) }], running: async (programs, group) => stillRun(programs, group), left: async (job) => groupOf(job) };
+  const ask = helper(), said = await ask(`gather ${process.pid}`) as { us: Program[] } | null;
+  return said ? {
+    ...said,
+    async running(programs) {
+      const all = await Promise.all(programs.map(async (p) => answers(p.process) && (!p.began || await ask(`began ${p.process}`) === p.began)));
+      return programs.filter((_, i) => all[i]).map((p) => p.process);
+    },
+    left: async () => (await ask('left') as number[]).filter((one) => one !== process.pid),
+  } : undefined;
 }
-const listed = (said: unknown): unknown[] => (Array.isArray(said) ? said : []);
 
-/** man7.org/linux/man-pages/man5/proc_pid_stat.5.html: the name stands in brackets; then state (0), parent (1), group (2), start (19). */
-function stat(number: number): { name: string; rest: string[] } | undefined {
-  try {
-    const text = readFileSync(`/proc/${number}/stat`, 'utf8'), end = text.lastIndexOf(')');
-    return { name: text.slice(text.indexOf('(') + 1, end), rest: text.slice(end + 2).split(' ') };
-  } catch { return undefined; }
+/** windows.ps1, hidden: a line is a question, a line is its answer. It has no time limit, for it ends with us, and our job with it. */
+function helper(): (question: string) => Promise<unknown> {
+  const shell = join(process.env['SystemRoot'] ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'), asked: ((answer: unknown) => void)[] = [];
+  const program = spawn(shell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', join(import.meta.dirname, 'windows.ps1')], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+  const gone = () => { for (const answer of asked.splice(0)) answer(null); };
+  program.on('error', gone).on('exit', gone);
+  program.stdin.on('error', gone);
+  createInterface(program.stdout).on('line', (line) => asked.shift()?.(JSON.parse(line)));
+  return (question) => new Promise((done) => { asked.push(done); program.stdin.write(`${question}\n`); });
 }
-/** It has ended, and only waits for its parent to fetch its code. */
-const OVER = 'over';
-const isOver = (state: string): boolean => 'ZXx'.includes(state);
-/** A job has a group of its own, so there nothing has to be gathered. */
-const BY_GROUP = { gather: async () => true, end: () => {} };
-const ON_LINUX: Knows = {
-  ...BY_GROUP,
-  /** Ticks since the start of the computer, and which start that was. */
-  beganOf: async (number) => { const s = stat(number); return s && (isOver(s.rest[0]) ? OVER : `${s.rest[19]} ${readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim()}`); },
-  above: async (number) => {
-    const names: string[] = [];
-    for (let s = stat(number); s && names.length < 40;) { s = stat(Number(s.rest[1])); if (s) names.push(s.name); }
-    return names;
-  },
-  left: async (_, number) => readdirSync('/proc').map(Number).filter((n) => { const s = n > 0 && n !== number && stat(n); return s && s.rest[2] === String(number) && !isOver(s.rest[0]); }),
-};
 
-const ps = (...args: string[]): string => { try { return execFileSync('ps', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LC_ALL: 'C' } }).trim(); } catch { return ''; } };
-const ELSEWHERE: Knows = {
-  ...BY_GROUP,
-  beganOf: async (number) => { const [state, ...began] = ps('-o', 'stat=,lstart=', '-p', String(number)).split(/\s+/); return began.length ? (isOver(state[0]) ? OVER : began.join(' ')) : undefined; },
-  above: async (number) => {
-    const names: string[] = [];
-    for (let at = number; at > 1 && names.length < 40;) {
-      at = Number(ps('-o', 'ppid=', '-p', String(at)));
-      if (at > 0) names.push(ps('-o', 'comm=', '-p', String(at)).split('/').at(-1)!);
-    }
-    return names;
-  },
-  left: async (_, number) => ps('-axo', 'pid=,pgid=,stat=').split('\n').map((row) => row.trim().split(/\s+/)).filter(([one, group, state]) => group === String(number) && one !== group && !isOver(state[0])).map(([one]) => Number(one)),
-};
+// ---- elsewhere than on Windows: /proc, or `ps` where there is none
+interface Row { process: number; group: number; began: string }
+/** What runs, or this one program. One that has ended and only waits for its parent to fetch its code does not run. */
+function rows(only?: number): Row[] {
+  if (process.platform === 'linux') return (only ? [only] : readdirSync('/proc').map(Number).filter((n) => n > 0)).flatMap((number) => {
+    try {
+      const text = readFileSync(`/proc/${number}/stat`, 'utf8'), rest = text.slice(text.lastIndexOf(')') + 2).split(' '); // man7.org/linux/man-pages/man5/proc_pid_stat.5.html
+      return 'ZXx'.includes(rest[0]) ? [] : [{ process: number, group: Number(rest[2]), began: rest[19] }];
+    } catch { return []; }
+  });
+  let out = '';
+  try { out = execFileSync('ps', [...(only ? ['-p', String(only)] : ['-ax']), '-o', 'pid=,pgid=,stat=,lstart='], { encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } }); } catch { /* nobody has this number */ }
+  return out.trim().split('\n').map((row) => row.trim().split(/\s+/)).filter(([, , state]) => state && state[0] !== 'Z').map(([number, group, , ...began]) => ({ process: Number(number), group: Number(group), began: began.join('').replaceAll(':', '') }));
+}
+export const beganOf = (number: number): string | undefined => rows(number)[0]?.began;
+const groupOf = (leader: number): number[] => rows().filter((r) => r.group === leader && r.process !== leader).map((r) => r.process);
+function stillRun(programs: Program[], group?: number): number[] {
+  const here = programs.filter((p) => { const began = beganOf(p.process); return began && (!p.began || p.began === began); }).map((p) => p.process);
+  const isAnother = group && !here.includes(group) && beganOf(group); // the number of our group was given to somebody else, so nobody is left in ours
+  return [...here, ...(group && !isAnother ? groupOf(group).filter((one) => !here.includes(one)) : [])];
+}

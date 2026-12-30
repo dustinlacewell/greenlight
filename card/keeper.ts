@@ -1,79 +1,77 @@
 /**
- * Starts one job and stays with it until its end, whatever becomes of the command and of the broker.
+ * Waits in the line for one job, starts it, and stays until all that it started has ended, whatever becomes of the command.
  *
- *     node keeper.ts PLACE TICKET              the broker has started us: the turn, or the seat, is ours once we have said `mine`
- *     node keeper.ts PLACE TICKET INSIDE       in the turn of somebody who has it already
- *     node keeper.ts PLACE TICKET -            neither turn nor seat: whoever started us sits on one
+ *     node keeper.ts FOLDER apart     starts the keeper as nobody's child, and is gone: `taskkill /T`, and the `timeout` and `kill` of
+ *                                     Git for Windows, end a program with all its children, found by the number of the parent
+ *     node keeper.ts FOLDER           the keeper. FOLDER: the job's (job.ts)
  *
- * The job writes into files, so nobody has to be there to read. On Windows the system ends it with us, if ever somebody ends us,
- * and all that it has started (nodejs.org/api/child_process.html); elsewhere it only begins once the broker knows its number.
- * What the job leaves running may still draw. So the turn, or the seat, stays ours until that has ended too.
+ * On Windows the job, and all that it started, ends with its keeper. Elsewhere it goes on, and the next holder waits for its group.
  */
 import { type ChildProcess, spawn } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { constants } from 'node:os';
+import { constants, getPriority, setPriority } from 'node:os';
 import { appendLine } from '../core/store/append.ts';
-import { Line } from './connect.ts';
-import { type Job, JobFolder } from './jobs.ts';
-import { LINE, type Place } from './place.ts';
-import { liftMyself } from './priority.ts';
-import { thisSystem } from './system.ts';
+import { JobFolder, type Start, type Task } from './job.ts';
+import { goInside, pause, sit, takeTurn } from './line.ts';
+import { HOLDS, SITS } from './place.ts';
+import { beganOf, gathered, type System, WINDOWS } from './system.ts';
 
-const WINDOWS = process.platform === 'win32';
-const [placed, ticket, inside] = process.argv.slice(2);
-const place = JSON.parse(placed) as Place;
-const [line, files, system, isFree] = [new Line(place, Infinity), new JobFolder(place.folder, ticket), thisSystem(true), inside === '-'];
-const A_MOMENT = 1000, LOOK_AGAIN = 500;
+/** A shell that waits for a word from us, and then becomes the job. If we are gone, it never does. */
+const GATE = ['-c', 'read -r go <&3 && exec 3<&- && exec "$@"', 'job'];
+const A_MOMENT = 1000, LOOK_AGAIN = 200;
+const files = new JobFolder(process.argv[2]), say = (words: string) => appendLine(files.err, words);
+
+if (process.argv[3]) spawn(process.execPath, [import.meta.filename, files.folder], { cwd: files.folder, stdio: 'ignore', windowsHide: true, detached: true }).unref();
+else await keep().catch((e: Error) => { say(e.message); files.code ??= 1; }).finally(() => process.exit()); // the helper, and an address we may have, would keep us alive
 
 async function keep(): Promise<void> {
-  process.env[LINE] ??= placed; // from here on we are part of the job
-  const canWatch = isFree || await system.gather(process.pid, ticket); // before the job begins, so that nobody escapes
-  if (!isFree && !await isOurs()) return;
-  const job = files.take();
-  files.begins();
-  if (!canWatch) appendLine(files.err, 'Windows does not let us see what a job leaves running, so it was not started.');
-  const { code, number } = job && canWatch ? await run(job) : { code: 1 };
-  if (number && !isFree) await untilNothingIsLeft(number, () => files.ends(code));
-  else files.ends(code);
-  if (!isFree) await line.say(() => ({ ask: 'done', ticket, end: code ? 'failed' : 'done' }), (answer) => answer['done']);
+  files.keeper = process.pid;
+  if (WINDOWS && getPriority() > constants.priority.PRIORITY_NORMAL) setPriority(constants.priority.PRIORITY_NORMAL); // or a full computer lets the job sit on the card with nothing drawn
+  const task = files.task, system = await gathered(); // before the job begins, so that nobody escapes, and before we wait, for it takes a moment
+  if (!system) throw new Error('Windows does not let us see what a job leaves running, so it was not started.');
+  const place = await itsPlace(task, system);
+  const code = files.take() ? await run({ ...task.start, env: { ...task.start.env, ...place.env } }, system, place) : 1;
+  await place.end(code ? 'failed' : 'done');
 }
 
-function isOurs(): Promise<boolean> {
-  const wish = { ticket, who: 'a job', what: '', inside };
-  return line.say(() => (inside ? { ask: 'turn', ...wish } : { ask: 'mine', ticket }), ({ turn }) => (turn === 'yours' ? true : turn === 'no' || turn === 'over' ? false : undefined));
+/** Where the job stands, once it is its time: what it must know of that, and what gives it back. */
+interface Stands { env: Start['env']; names?(child: number): void; end(how: 'done' | 'failed'): Promise<void> | void }
+async function itsPlace({ place, words, way }: Task, system: System): Promise<Stands> {
+  const sits = { [SITS]: place.folder, [HOLDS]: undefined };
+  if ('free' in way) return { env: {}, end() {} };
+  if ('seat' in way) return { env: sits, end: await sit(place, words, say) };
+  const leave = 'inside' in way && await goInside(place, words, way.inside);
+  if (leave) return { env: {}, end: leave };
+  const turn = await takeTurn(place, words, system, say);
+  return { env: { [HOLDS]: `${place.folder}|${turn.ticket}` }, names: (child) => turn.names({ process: child, began: WINDOWS ? undefined : beganOf(child) }, WINDOWS ? undefined : child), end: turn.end };
 }
 
-/** Its exit code, and the number it had. */
-async function run(job: Job): Promise<{ code: number; number?: number }> {
-  const child = begin(job), ended = endOf(child);
-  if (child.pid) {
-    files.begins(child.pid);
-    await name(child.pid);
-    letGo(child);
-  }
-  return { code: await ended, number: child.pid };
+/** Its exit code, when nothing of it runs any more. */
+async function run(start: Start, system: System, { names }: Stands): Promise<number> {
+  const child = begin(start), ended = endOf(child);
+  if (!child.pid) return (files.code = await ended);
+  names?.(child.pid);
+  letGo(child);
+  const code = await ended;
+  await untilNothingIsLeft(() => system.left(child.pid!), code);
+  return code;
 }
-const name = async (number: number): Promise<void> => {
-  if (!isFree) await line.say(() => ({ ask: 'name', ticket, process: number }), (answer) => answer['noted']);
-};
 
-/** Until all that the job started has ended. `tell`: the command may go; if there is more than a moment to wait, it hears why, and goes before that. */
-async function untilNothingIsLeft(number: number, tell: () => void): Promise<void> {
+/** What the job leaves running may still draw. The command may go before that: if there is more than a moment to wait, it hears why. */
+async function untilNothingIsLeft(left: () => Promise<number[]>, code: number): Promise<void> {
   const since = Date.now();
-  for (let isTold = false; ; await pause(isTold ? LOOK_AGAIN : 50)) {
-    const left = (await system.left(ticket, number))?.filter((one) => one !== process.pid);
-    if (left && !left.length) return isTold ? undefined : tell();
-    if (isTold || Date.now() - since < A_MOMENT) continue;
-    appendLine(files.err, `The job has ended, but not all that it started${left ? ` (process ${left.join(', ')})` : ''}; the line stays shut until then.`);
-    tell();
-    isTold = true;
+  for (let still = await left(); still.length; still = await left()) {
+    if (files.code === undefined && Date.now() - since > A_MOMENT) {
+      say(`The job has ended, but not all that it started (process ${still.join(', ')}); the line stays shut until then.`);
+      files.code = code;
+    }
+    await pause(LOOK_AGAIN);
   }
+  files.code ??= code;
 }
-const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** Elsewhere than on Windows a shell waits for a word from us, and then becomes the job; if we are gone, it ends. */
-const GATE = ['-c', 'read -r go <&3 && exec 3<&- && exec "$@"', 'job'];
-function begin({ program, args, verbatim, folder, env }: Job): ChildProcess {
+/** Elsewhere than on Windows it waits in GATE until the page of the turn names it. */
+function begin({ program, args, verbatim, folder, env }: Start): ChildProcess {
   const [out, err] = [openSync(files.out, 'a'), openSync(files.err, 'a')];
   try {
     return WINDOWS
@@ -83,18 +81,11 @@ function begin({ program, args, verbatim, folder, env }: Job): ChildProcess {
 }
 function letGo(child: ChildProcess): void {
   const gate = child.stdio[3];
-  if (gate && 'end' in gate) { gate.on('error', () => {}); gate.end('go\n'); }
+  if (gate && 'end' in gate) gate.on('error', () => {}).end('go\n');
 }
-
 function endOf(child: ChildProcess): Promise<number> {
   return new Promise((done) => {
-    child.on('error', (e) => { appendLine(files.err, String(e.message)); done(1); });
-    child.on('exit', (code, signal) => done(code ?? (signal ? -signalNumber(signal) & 255 : 1)));
+    child.on('error', (e) => { say(e.message); done(1); });
+    child.on('exit', (code, signal) => done(code ?? (signal ? -(constants.signals[signal] ?? 1) & 255 : 1)));
   });
 }
-const signalNumber = (name_: NodeJS.Signals): number => constants.signals[name_] ?? 1;
-
-liftMyself();
-await keep();
-line.close();
-system.end();

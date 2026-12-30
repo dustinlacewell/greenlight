@@ -1,8 +1,7 @@
-"""The card's line for renderers in Python: one file, only the standard library, Python 3.10 or newer. It decides nothing. It asks the
-broker (card/broker.ts), one line of JSON at a time, and starts one if there is none.
+"""The card's line for renderers in Python that take their turns themselves (card/README.md): one file, only the standard library, Python 3.10 or newer.
 
     HAND = hand(settle)            # settle(): waits until the card has done all we gave it. Called from another thread, too
-    HAND.room(bytes)               # before each table on the card; HAND.room(-bytes) after it is freed
+    HAND.room(bytes)               # before each table on the card
     with HAND: launch(...)         # the card is ours, and nobody lets go of it while we stand in here
     HAND.touch()                   # after everything else that uses the card, like fetching a table
     HAND.trouble('launch: 700')    # an error of the driver: nobody starts warm any more until somebody has looked
@@ -14,260 +13,354 @@ broker (card/broker.ts), one line of JSON at a time, and starts one if there is 
             turn.step_aside()      # lets others in if it is time, and comes back. turn.wanted() only asks
 
     share = Share()                # leaves queue.share of the card to the person at the screen
-    with share.work(): draw()      # then the card rests for its part; or share.rest(settle) after each small launch
-
-The broker is asked at most every half second, and never within a launch. If it goes away while the card is ours, the launch in hand goes
-on, and the next one waits until a new broker has said that the turn is still ours."""
-import atexit
-import contextlib
-import itertools
-import json
-import os
-import socket
-import subprocess
-import sys
-import threading
-import time
+    with share.work(): draw()      # then the card rests for its part; or share.rest(settle) after each small launch"""
+import asyncio, atexit, concurrent.futures, contextlib, ctypes, itertools, json, math, os, re, subprocess, sys, threading, time, uuid
 from pathlib import Path
 
-LONGEST_TURN, GIVE_AFTER = 121., 120.      # seconds a warm program, and any other, may stay while somebody waits
-ROOM_PATIENCE = 180.                       # so long we wait for room; then we ask the driver itself, which says no without harm
-LOOK, SHARE_LOOK, START_AGAIN, NO_BROKER = .5, 1., 5., 120.
+QUICK, PATIENCE = 30., 600.                # as in core/rules/line.ts
+LOOK, SOON, A_SLEEPER = .5, .02, 20.       # as in card/line.ts, in seconds
+GIVE_AFTER, LONGEST_TURN = 120., 121.      # seconds a turn, and that of a warm program, may last while others of its class wait
 IDLE = 2.                                  # seconds without a launch, then a warm program is off the card if somebody waits
-AT_MOST_AHEAD = 4                          # launches at full speed before we wait for the card, so that the rest can be back at once
-OPEN = Path(__file__).resolve().parent.parent / 'open.ts'
-HIDDEN = dict(creationflags=subprocess.CREATE_NO_WINDOW) if os.name == 'nt' else {}
+ROOM_PATIENCE = 180.                       # so long we wait for room; then we ask the driver itself, which says no without harm
+NT = os.name == 'nt'
 _count = itertools.count()
-
 
 def to_stderr(words):
     print(words, file=sys.stderr, flush=True)
 
+# ---- who comes next: the twin of core/rules/line.ts. A ticket: (class, came, key)
+def class_of(said, behind=False):
+    try:
+        return 'behind' if behind else 'quick' if 0 < float(said or 0) <= QUICK else 'ordinary'
+    except ValueError:
+        return 'ordinary'
 
-class _Link:
-    """One talk with the broker. After a lost connection the same is said again to the next one."""
+def rank(kind, waited):
+    return 2 if kind == 'behind' else 0 if kind == 'quick' or waited >= PATIENCE else 1
 
-    def __init__(self, place):
-        self.place, self.pipe, self.owner = place, None, None
+def in_order(tickets, now):
+    return sorted(tickets, key=lambda t: (rank(t[0], now - t[1]), t[1], t[2]))
 
-    def say(self, word, take, after_a_loss=None):
-        """`word`: what to say; `take`: gives something else than None for the answer we wait for. `after_a_loss`: said to a new broker first"""
-        answer = None
-        while True:
-            try:
-                if self.pipe is None or self.owner != os.getpid():
-                    self._open()
-                    if after_a_loss:
-                        after_a_loss()
-                    answer = None
-                if answer is None:
-                    self._write(word)
-                answer = self._read()
-            except OSError:
-                self.close()
-                continue
-            if (found := take(answer)) is not None:
-                return found
+def must_give(held, mine, waiting, now, after=GIVE_AFTER):
+    """A higher class waits, or our own does and our time is up. `mine`: our rank when our turn began"""
+    first = min((rank(kind, now - came) for kind, came, _ in waiting), default=3)
+    return first < mine or first == mine and held >= after
 
-    def close(self):
-        pipe, self.pipe = self.pipe, None
+# ---- which programs run, as card/system.ts knows it
+if NT:
+    _k = ctypes.WinDLL('kernel32', use_last_error=True)
+    _k.CreateFileW.restype = _k.OpenProcess.restype = ctypes.c_void_p
+
+def _began(number):
+    """When the system started this program; None: it does not run any more"""
+    if not NT:
+        return next((began for _, _, began in _rows(number)), None)
+    h, t = ctypes.c_void_p(_k.OpenProcess(0x1000, False, number)), (ctypes.c_uint64 * 4)()       # PROCESS_QUERY_LIMITED_INFORMATION
+    if h:
+        _k.GetProcessTimes(h, *(ctypes.byref(t, 8 * i) for i in range(4)))
+        _k.CloseHandle(h)
+    return str(t[0]) if t[0] and not t[1] else None
+
+def _rows(only=None):
+    """Elsewhere than on Windows: number, group and beginning of each"""
+    if not sys.platform.startswith('linux'):
+        said = subprocess.run(['ps', *(['-p', str(only)] if only else ['-ax']), '-o', 'pid=,pgid=,stat=,lstart='], capture_output=True, text=True, env={**os.environ, 'LC_ALL': 'C'}).stdout
+        return [(int(n), int(group), ''.join(began).replace(':', '')) for n, group, state, *began in map(str.split, said.splitlines()) if state[0] != 'Z']
+    out = []
+    for n in [only] if only else [int(n) for n in os.listdir('/proc') if n.isdigit()]:
         with contextlib.suppress(OSError):
-            if pipe:
-                pipe.close()
+            rest = Path(f'/proc/{n}/stat').read_text(errors='replace').rpartition(')')[2].split()
+            out += [] if rest[0] in 'ZXx' else [(n, int(rest[2]), rest[19])]
+    return out
 
-    def _open(self):
-        self.close()
-        began, started = time.monotonic(), -START_AGAIN
-        while True:
+def _running(page):
+    """What still runs of the one who had the address before us"""
+    group, programs = page.get('group'), page.get('programs') or [dict(process=page['process'])] if 'process' in page else []
+    here = [p['process'] for p in programs if (began := _began(p['process'])) and p.get('began', began) == began]
+    return here + [n for n, g, _ in (_rows() if group and (group in here or not _began(group)) else []) if g == group and n not in here]
+
+# ---- the address: what listens and what connects lives in one thread of ours, so that it answers while we draw
+_loop = asyncio.ProactorEventLoop() if NT else asyncio.new_event_loop()
+_thread = threading.Thread(target=_loop.run_forever, daemon=True)
+
+def _do(work):
+    if not _thread.is_alive():
+        _thread.start()
+    done = asyncio.run_coroutine_threadsafe(work, _loop)
+    try:
+        while not done.done():
+            concurrent.futures.wait([done], LOOK)      # in pieces, so that Ctrl-C is heard
+        return done.result()
+    except BaseException:
+        done.cancel()
+        raise
+
+class _Door(asyncio.Protocol):
+    def __init__(self, answer, there):
+        self.answer, self.there = answer, there
+        there.add(self)      # already here: until connection_made() the pipe is open, and would keep the address if we let go now
+        self.talk, self.is_shut = None, False
+    def connection_made(self, talk):
+        self.talk = talk
+        talk.abort() if self.is_shut else talk.write(self.answer())
+    def connection_lost(self, _):
+        self.there.discard(self)
+    def shut(self):
+        self.is_shut = True
+        if self.talk:
+            self.talk.abort()
+
+async def _listen(name, answer=bytes):
+    """None: somebody else has it. Else what gives it back. Windows lets nobody have a pipe that somebody has already (FILE_FLAG_FIRST_PIPE_INSTANCE, set by asyncio)"""
+    there, lock = set(), None
+    try:
+        if not NT and not name.startswith('\0'):       # a file that stays behind: the system's lock on another one goes before it
+            lock = os.open(name + '.lock', os.O_RDWR | os.O_CREAT | os.O_NONBLOCK | os.O_EXLOCK)
+        server = (await _loop.start_serving_pipe(lambda: _Door(answer, there), name))[0] if NT else await _loop.create_unix_server(lambda: _Door(answer, there), name)
+    except OSError:
+        return None
+
+    async def leave():
+        server.close()
+        for door in list(there):
+            door.shut()
+        if lock:
+            os.close(lock)
+    return leave
+
+class _Holder(asyncio.Protocol):
+    """Who has the address now: tells who it is, and at once when it lets go or dies"""
+    def __init__(self, name):
+        self.name, self.talk, self.text, self.page, self.news = name, None, b'', None, asyncio.Event()
+    def connection_made(self, talk):
+        self.talk, self.text = talk, b''
+    def data_received(self, part):
+        self.text += part
+        if self.text.endswith(b'\n'):
+            self.page = json.loads(self.text)
+            self.news.set()
+    def connection_lost(self, _):
+        self.talk = None
+        self.news.set()
+    async def rest(self):
+        """Until something has changed, but not for long. False: nobody is there, so somebody will soon be"""
+        self.news.clear()
+        if not self.talk:
             try:
-                self.pipe, self.owner = self._reach(), os.getpid()
-                self._write(dict(hello=os.getpid(), sender=json.loads(os.environ.get('GREENLIGHT_SENDER') or 'null')))
-                return self._read()
+                await asyncio.wait_for((_loop.create_pipe_connection if NT else _loop.create_unix_connection)(lambda: self, self.name), LOOK)
+            except asyncio.TimeoutError:      # somebody has it, but is busy
+                return True
             except OSError:
-                self.close()
-            now = time.monotonic()
-            if now - began > NO_BROKER:
-                raise RuntimeError(f'The broker of this line does not answer. What went wrong stands in {self.place["folder"]}, broker.txt.')
-            if now - started > START_AGAIN:
-                started = now
-                _node(self.place, self.place['name'], json.dumps(self.place))
-            time.sleep(.05)
+                await asyncio.sleep(SOON)
+                return False
+        with contextlib.suppress(asyncio.TimeoutError):
+            await asyncio.wait_for(self.news.wait(), LOOK)
+        return bool(self.talk)
+    async def ask(self):
+        while await self.rest() and not self.page:
+            pass
+        self.close()
+        return self.page or {}
+    def close(self):
+        if self.talk:
+            self.talk.abort()
 
-    def _reach(self):
-        if os.name == 'nt':
-            return open(self.place['address'], 'r+b', buffering=0)
-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        try:
-            s.connect(self.place['address'])
-            return s.makefile('rwb', buffering=0)
-        finally:
-            s.close()           # the file keeps the connection
+# ---- the tickets, as in card/line.ts
+class _Ticket:
+    def __init__(self, folder, kind, words):
+        self.key = f'{kind}-{round(words["came"] * 1e6):017d}000-{os.getpid()}-{0 if NT else _began(os.getpid())}-{next(_count)}.json'
+        self.path = folder / self.key
+        self.file = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_RDWR | getattr(os, 'O_TEMPORARY', 0))      # Windows deletes it when we end
+        os.write(self.file, json.dumps({**{name: words[name] for name in ('who', 'what', 'came')}, 'class': kind, 'process': os.getpid()}).encode())
+    def close(self):
+        os.close(self.file)
+        if not NT:
+            self.path.unlink(missing_ok=True)
 
-    def _write(self, words):
-        left = json.dumps(words).encode() + b'\n'
-        while left:
-            left = left[self.pipe.write(left):]
+def _living(folder, inside=False):
+    return [(m[1], int(m[2]) / 1e9, m[0]) for m in map(re.compile(r'(\w+)-(\d+)-(\d+)-(\w+)-\d+\.json').fullmatch, os.listdir(folder)) if m and (m[1] == 'inside') == inside and _lives(folder / m[0], int(m[3]), m[4])]
 
-    def _read(self):
-        row = self.pipe.readline()
-        if not row.endswith(b'\n'):
-            raise ConnectionError('the broker is gone')
-        answer = json.loads(row)
-        if 'refused' in answer:
-            raise ValueError(answer['refused'])
-        return answer
+def _lives(path, number, began):
+    if NT:
+        h = ctypes.c_void_p(_k.CreateFileW(str(path), 0x80010000, 0, None, 3, 0x4000000, None))      # GENERIC_READ and DELETE, alone, FILE_FLAG_DELETE_ON_CLOSE: only if nobody has it open
+        is_open = h.value == ctypes.c_void_p(-1).value
+        return ctypes.get_last_error() != 2 if is_open else not _k.CloseHandle(h)
+    return _began(number) == began or path.unlink(missing_ok=True)
 
+async def _in_the_line(folder, kind, words, take, rest):
+    """Until take() gives something. Only the first in the line tries, unless it sleeps. rest(): until something may have changed; False: nobody has it"""
+    ticket, held_at = _Ticket(folder, kind, words), time.monotonic()
+    try:
+        while True:
+            keys = [key for _, _, key in in_order(_living(folder), time.time())]
+            before = keys.index(ticket.key) if ticket.key in keys else 0
+            if (not before or time.monotonic() - held_at > A_SLEEPER) and (got := await take()):
+                return ticket.key, got
+            if await rest(before):
+                held_at = time.monotonic()
+    finally:
+        ticket.close()
 
-def _node(place, *words):
-    node = place.get('node') or 'node'
-    return subprocess.run([node, place.get('open') or str(OPEN), *words], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, check=True, **HIDDEN).stdout
+def _differs(say):
+    last = []
+    def tell(words):
+        if last != [words]:
+            last[:] = [words]
+            say(words)
+    return tell
 
-
+# ---- the line
 def line(name='card'):
     """The line of the production we stand in"""
-    given = json.loads(os.environ.get('GREENLIGHT_LINE') or '{}')
-    return Line(given if given.get('name') == name else {**json.loads(_node({}, name)), 'open': str(OPEN)})
-
+    place = json.loads(os.environ.get('GREENLIGHT_LINE') or '{}')
+    if place.get('name') != name:
+        place = json.loads(subprocess.run(['node', str(Path(__file__).resolve().parent.parent / 'place.ts'), name], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, check=True, creationflags=0x08000000 if NT else 0).stdout)
+    return Line(place)
 
 class Line:
     def __init__(self, place):
-        self.place, self.folder = place, place['folder']
-
-    def ask(self, **word):
-        """One question, one answer"""
-        link = _Link(self.place)
-        try:
-            return link.say(word, lambda answer: answer)
-        finally:
-            link.close()
+        self.place, self.address, self.folder, self.tickets = place, place['address'], Path(place['folder']), Path(place['folder'], 'tickets')
 
     def turn(self, who, what, behind=False, say=to_stderr, said=None, came=None, patience=None):
         """behind: gives way to everybody. said: the seconds its maker says it takes. came: since when it counts as waiting. patience: a TimeoutError after so many seconds"""
-        return Turn(self, dict(who=who, what=what, behind=bool(behind), said=said), say, came, patience)
+        return Turn(self, dict(who=who, what=what), class_of(said, behind), say, came, patience)
 
     @contextlib.contextmanager
     def seat(self, who, what='', say=to_stderr, said=None):
         """At most so many programs are loaded at once (queue.seats). Who sits already, or is inside a turn, needs none"""
-        if os.environ.get('GREENLIGHT_SEAT') == self.folder or os.environ.get('GREENLIGHT_HOLDS'):
+        if os.environ.get('GREENLIGHT_SEAT') == str(self.folder) or os.environ.get('GREENLIGHT_HOLDS'):
             yield
             return
-        link, word = _Link(self.place), dict(ask='seat', ticket=_ticket(), who=who, what=what, said=said, came=time.time())
-        link.say(word, lambda a: say(a['say']) if a.get('say') else a.get('seat'))
-        os.environ['GREENLIGHT_SEAT'] = self.folder
+        kind, count, tell = class_of(said), self.place['seats'], _differs(say)
+        async def take():
+            for k in range(count if kind == 'quick' else max(1, count - 1)):      # the last one is kept for quick turns
+                if leave := await _listen(f'{self.address}-seat-{k}'):
+                    return leave
+        async def rest(_):
+            tell(f'waiting for one of {count} seats')
+            await asyncio.sleep(LOOK)
+            return True
+        _, leave = _do(_in_the_line(self.folder / 'seats', kind, dict(who=who, what=what, came=time.time()), take, rest))
+        os.environ['GREENLIGHT_SEAT'] = str(self.folder)
         try:
             yield
         finally:
             del os.environ['GREENLIGHT_SEAT']
-            link.say(dict(ask='done', ticket=word['ticket']), lambda a: a.get('done'))
-            link.close()
+            _do(leave())
 
+    def write(self, page):
+        """`holder`, for the next one and for the site: in one step, over what stands there"""
+        file = os.open(self.folder / 'holder', os.O_RDWR | os.O_CREAT | getattr(os, 'O_BINARY', 0))
+        os.write(file, json.dumps(page).encode().ljust(os.fstat(file).st_size))
+        os.close(file)
 
-def _ticket():
-    return f'{time.time_ns():020d}-{os.getpid()}-{next(_count)}.json'
-
+    def note(self, page, end, held):
+        row = dict(who=page['who'], what=page['what'], began=round(page['since']), waited=round(max(0, page['since'] - page['came']), 1), held=round(max(0, held), 1), end=end)
+        with open(self.folder / 'log.txt', 'ab') as f:
+            f.write(json.dumps(row, ensure_ascii=False).encode() + b'\n')
 
 class Turn:
-    def __init__(self, line_, words, say, came, patience):
-        self.line, self.words, self.tell, self.came, self.patience = line_, words, say, came, patience
-        self.link, self.alone = _Link(line_.place), threading.RLock()
-        self.ticket, self.inside, self.since, self.looked = None, False, 0., 0.
+    def __init__(self, line_, words, kind, say, came, patience):
+        self.line, self.words, self.kind, self.tell, self.came, self.patience = line_, words, kind, _differs(say), came, patience
+        self.leave = self.inside = None           # what gives the address back; the ticket of one who works in somebody else's turn
         self.end, self.last = 'done', None        # last: when we truly worked for the last time, if that is not now
 
     def __enter__(self):
-        with self.alone:
-            self._begin(self.came, [])
+        self.begin()
         return self
-
     def __exit__(self, kind=None, error=None, trace=None):
-        with self.alone:
-            if kind and not (kind is SystemExit and not error.code):
-                self.end = 'failed'
-            if self.ticket:
-                self._finish()
-            self.link.close()
+        if kind and not (kind is SystemExit and not error.code):
+            self.end = 'failed'
+        self.finish()
 
     def wanted(self, after=GIVE_AFTER):
-        """Is it time to save and let somebody else in?"""
-        with self.alone:
-            return bool(self._look(after))
-
+        """Is it time to save and let somebody else in? Looks at most every half second"""
+        if time.monotonic() - self.looked < LOOK:
+            return False
+        self.looked = time.monotonic()
+        if self.inside and _do(_Holder(self.line.address).ask()).get('ticket') != self.outer:      # the turn of the program that started us is over
+            self.finish()
+            self.begin()
+        return not self.inside and must_give(time.time() - self.page['since'], self.rank, self.waiting(), time.time(), after)
     def step_aside(self, after=GIVE_AFTER):
         """Between two pictures: lets others in if it is time, and comes back. True: we were away"""
-        with self.alone:
-            others = self._look(after)
-            if others:
-                self._finish()
-                self._begin(None, others)
-            return bool(others)
+        if not self.wanted(after):
+            return False
+        self.finish()
+        self.begin()
+        return True
+    def waiting(self):
+        return _living(self.line.tickets)
 
-    def ask(self, after=GIVE_AFTER):
-        """What the broker says of our turn: ours, give (for these it is time), waits (does anybody), over (nobody wants us any more)"""
-        self.looked = time.monotonic()
-        return self.link.say(dict(ask='wonder', ticket=self.ticket, after=after), lambda a: a if 'ours' in a else None, self._still_mine)
-
-    def _look(self, after):
-        if time.monotonic() - self.looked < LOOK:
-            return []
-        answer = self.ask(after)
-        if not answer['ours'] and not self.inside:      # it was lost with a broker: nothing more is drawn before we have another
-            self._finish()
-            self._begin(None, [])
-        return answer['give'] if answer['ours'] and not self.inside else []
-
-    def _still_mine(self):
-        self.link._write(dict(ask='mine', ticket=self.ticket))
-        while self.link._read().get('turn') not in ('yours', 'no'):
-            pass
-
-    def _begin(self, came, gave):
-        folder, _, inside = os.environ.get('GREENLIGHT_HOLDS', '').rpartition('|')
-        began, ticket = time.monotonic(), _ticket()
-        word = dict(self.words, ask='turn', ticket=ticket, came=came or time.time(), gave=gave, inside=inside if folder == self.line.folder else None)
-
-        def heard(answer):
-            if answer.get('say'):
-                self.tell(answer['say'])
-            if answer.get('turn') == 'over':
-                raise SystemExit('Nobody wants this any more, so it ends here, in the line.')
-            if answer.get('turn') == 'yours':
-                return answer
-            if self.patience is not None and time.monotonic() - began > self.patience:
-                raise TimeoutError(f'It was not our turn within {self.patience:g} seconds.')
-        try:
-            answer = self.link.say(word, heard)
-        except BaseException:
-            self.link.close()       # who is gone from the line is forgotten there
-            raise
-        self.ticket, self.inside, self.since, self.looked = ticket, answer['inside'], time.time(), time.monotonic()
+    def begin(self):
+        came, self.came = self.came or time.time(), None
+        self.page = {**self.words, 'class': self.kind, 'came': came, 'ticket': '', 'since': time.time(), 'process': os.getpid(), 'programs': [dict(process=os.getpid(), began=_began(os.getpid()))]}
+        folder, _, self.outer = os.environ.get('GREENLIGHT_HOLDS', '').rpartition('|')
+        if folder == str(self.line.folder):
+            self.inside = _Ticket(self.line.tickets, 'inside', self.page)      # before the question: who takes the address after the answer sees it
+            if _do(_Holder(self.line.address).ask()).get('ticket') != self.outer:
+                self.finish()
         if not self.inside:
-            os.environ['GREENLIGHT_HOLDS'] = f'{self.line.folder}|{ticket}'
+            _do(self._take())
+            self.rank = rank(self.kind, time.time() - came)
+            os.environ['GREENLIGHT_HOLDS'] = f'{self.line.folder}|{self.page["ticket"]}'
+        self.looked = time.monotonic()
 
-    def _finish(self):
-        if os.environ.get('GREENLIGHT_HOLDS') == f'{self.line.folder}|{self.ticket}':
-            del os.environ['GREENLIGHT_HOLDS']
-        self.link.say(dict(ask='done', ticket=self.ticket, end=self.end, last=self.last), lambda a: a.get('done'))
-        self.ticket = None
+    async def _take(self):
+        page, other, end = self.page, _Holder(self.line.address), time.monotonic() + (math.inf if self.patience is None else self.patience)
+        async def rest(before):
+            if time.monotonic() > end:
+                raise TimeoutError(f'It was not our turn within {self.patience:g} seconds.')
+            if before or other.page:
+                self.tell(f'waiting, {before} before us in the line' if before else f'waiting for {other.page["who"]}: {other.page["what"]}')
+            return await other.rest()
+        try:
+            page['ticket'], self.leave = await _in_the_line(self.line.tickets, self.kind, page, lambda: _listen(self.line.address, lambda: json.dumps(page).encode() + b'\n'), rest)
+        finally:
+            other.close()
+        await self._until_the_last_is_gone()
+        page['since'] = time.time()
+        self.line.write(page)
 
+    async def _until_the_last_is_gone(self):
+        """We have the address, but who had it before may have died, and what it had started may still draw. And so may who works inside a turn that has ended"""
+        holder = self.line.folder / 'holder'
+        last = json.loads(holder.exists() and holder.read_text('utf8').strip() or '{}')
+        while left := _running(last):
+            self.tell(f'waiting: the turn of {last["who"]} is over, but not all that it started has ended (process {", ".join(map(str, left))})')
+            await asyncio.sleep(SOON)
+        if last.get('since'):
+            self.line.note(last, 'died', 0)
+        while _living(self.line.tickets, inside=True):
+            self.tell(f'waiting: a program still works inside the turn of {last.get("who", "the one before us")}')
+            await asyncio.sleep(LOOK)
 
+    def finish(self):
+        inside, leave, self.inside, self.leave = self.inside, self.leave, None, None
+        if inside:
+            inside.close()
+        elif leave:
+            os.environ.pop('GREENLIGHT_HOLDS', None)
+            self.line.write({})
+            self.line.note(self.page, self.end, (self.last or time.time()) - self.page['since'])
+            _do(leave())
+
+# ---- a program that loads beside the line, and takes the card only for its launches
 def hand(settle, environment=os.environ):
     """The hand of this program, as `greenlight card run --own-turns` started it. In somebody's ordinary turn it simply works in that turn"""
     card, get = line(), lambda name: environment.get(f'GREENLIGHT_{name}')
-    came = [float(get('CAME') or 0) or None]      # only the first turn counts from the start of the program
-    return Hand(lambda: card.turn(get('WHO') or 'somebody', get('WHAT') or os.path.basename(os.getcwd()), get('BEHIND') == '1', said=get('QUICK'), came=came.pop() if came else None),
-                settle, card, bool(get('WHO')))
-
+    words, came = dict(who=get('WHO') or 'somebody', what=get('WHAT') or os.path.basename(os.getcwd())), [float(get('CAME') or 0) or None]      # only the first turn counts from the start of the program
+    return Hand(lambda: Turn(card, words, get('CLASS') or 'ordinary', to_stderr, came.pop() if came else None, None), settle, card, card_has if get('WHO') else None)
 
 class Hand:
-    def __init__(self, new_turn, settle, card, counts_room=True):
-        self.new_turn, self.settle, self.card = new_turn, settle, card
-        self.account = _Link(card.place) if counts_room else None
-        self.turn, self.alone = None, threading.RLock()
-        self.used = self.looked = self.began = self.waited = 0.
-        self.bytes, self.closed = 0, False
+    def __init__(self, new_turn, settle, card, free=None):
+        """free(): bytes that the card has left; without it nobody asks"""
+        self.new_turn, self.settle, self.card, self.free = new_turn, settle, card, free
+        self.turn, self.alone, self.closed = None, threading.RLock(), False
+        self.used = self.began = self.waited = 0.
         atexit.register(self.close)
         threading.Thread(target=self._let_go_when_idle, daemon=True).start()
 
-    # ---- around a launch
     def __enter__(self):
         self.alone.acquire()
         try:
@@ -276,7 +369,6 @@ class Hand:
             self.alone.release()
             raise
         return self
-
     def __exit__(self, *_):
         self.used = time.time()
         self.alone.release()
@@ -284,88 +376,145 @@ class Hand:
     def before(self):
         """After this the card is ours"""
         with self.alone:
-            if self.turn is None:
-                self._take()
-            elif time.time() - self.looked >= LOOK:
-                self.looked = time.time()
-                answer = self.turn.ask(LONGEST_TURN)
-                if answer['over']:
-                    self.close()
-                    raise SystemExit('The command that sent this job was stopped, so it ends here, between two launches.')
-                if not answer['ours'] or answer['give']:
-                    self._drop()
-                    self._take(answer['give'])
+            if self.turn and self.turn.wanted(LONGEST_TURN):
+                self._drop()
+            if not self.turn:
+                start, turn = time.time(), self.new_turn()
+                turn.begin()
+                self.turn, self.began = turn, time.time()
+                self.waited += self.began - start
             self.used = time.time()
-
     def touch(self):
         self.used = time.time()
+    def mine(self):
+        return time.time() - self.began if self.turn else 0.
 
     def room(self, more):
-        """No room: we let go of the card and wait, so that we hold nobody up"""
-        self.bytes += more
+        """The driver knows how much is free. Too little: we let go of the card and wait, so that we hold nobody up"""
         end = time.time() + ROOM_PATIENCE
-        while self.account and not self.account.say(dict(ask='room', bytes=self.bytes), lambda a: a.get('room')) and time.time() < end:
+        while self.free and self.free() < more and time.time() < end:
             with self.alone:
                 self._drop()
             time.sleep(.3)
-
     def trouble(self, words):
-        self.card.ask(ask='trouble', words=words)
-
-    def mine(self):
-        return time.time() - self.began if self.turn else 0.
+        """The first one stays: what comes after it is often only its echo"""
+        with contextlib.suppress(FileExistsError), open(self.card.folder / 'warm-start-stopped.txt', 'x', encoding='utf8') as f:
+            f.write(words + '\n')
 
     def close(self):
         self.closed = True
         with self.alone:
             self._drop()
-
-    # ---- taking it and letting go
-    def _take(self, gave=()):
-        turn, start = self.new_turn(), time.time()
-        turn._begin(turn.came, list(gave))
-        self.turn, self.began = turn, time.time()
-        self.looked, self.waited = self.began, self.waited + self.began - start
-
     def _drop(self):
         """If settle() fails, the card stays ours until the program ends: we can't know what still runs on it"""
-        if self.turn is None:
-            return
-        self.settle()
-        turn, self.turn = self.turn, None
-        turn.last = self.used       # a program that nobody waited for sits on after its last launch, and that breaks no word
-        turn.__exit__()
-
+        if self.turn:
+            self.settle()
+            turn, self.turn = self.turn, None
+            turn.last = self.used
+            turn.finish()
     def _let_go_when_idle(self):
         while not self.closed:
             time.sleep(LOOK)
-            if self.turn is None or time.time() - self.used < IDLE or not self.alone.acquire(blocking=False):
-                continue
-            try:
-                if self.turn and not self.turn.inside and time.time() - self.used >= IDLE and self.turn.ask()['waits']:
-                    self._drop()
-            finally:
-                self.alone.release()
+            if self.turn and time.time() - self.used >= IDLE and self.alone.acquire(blocking=False):
+                try:
+                    if self.turn and not self.turn.inside and time.time() - self.used >= IDLE and self.turn.waiting():
+                        self._drop()
+                finally:
+                    self.alone.release()
 
+# ---- what the driver of an NVIDIA card knows (docs.nvidia.com/deploy/nvml-api)
+_driver = []
+
+def _ask_the_driver(name, *given):
+    if not _driver:
+        nvml, card = ctypes.CDLL('nvml.dll' if NT else 'libnvidia-ml.so.1'), ctypes.c_void_p()
+        if nvml.nvmlInit_v2() or nvml.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(card)):
+            raise OSError('the driver does not answer')
+        _driver[:] = nvml, card
+    if getattr(_driver[0], name)(_driver[1], *given):
+        raise OSError('the driver does not say')
+
+def card_has():
+    memory = (ctypes.c_ulonglong * 3)()      # in all, free, used
+    try:
+        _ask_the_driver('nvmlDeviceGetMemoryInfo', memory)
+    except (OSError, AttributeError):
+        return math.inf
+    return memory[1]
+
+def _heat():
+    degrees = ctypes.c_uint()
+    _ask_the_driver('nvmlDeviceGetTemperature', 0, ctypes.byref(degrees))
+    return degrees.value
+
+# ---- the rest for the person at the screen
+def _untouched():
+    """Seconds since the last touch of mouse or keyboard. Never what was touched"""
+    info = (ctypes.c_uint * 2)(8)
+    if not ctypes.windll.user32.GetLastInputInfo(info):
+        raise OSError('Windows does not say')
+    since = (ctypes.windll.kernel32.GetTickCount() - info[1]) & 0xffffffff
+    return 0. if since > 0xf0000000 else since / 1000      # the tick of a touch may lie a little after now
+
+_meter = []
+
+def _loudness():
+    """Of the loudspeaker, 0 to 1. Never what is played. learn.microsoft.com: IMMDeviceEnumerator, IAudioMeterInformation.GetPeakValue"""
+    def guid(text):
+        return (ctypes.c_ubyte * 16).from_buffer_copy(uuid.UUID(text).bytes_le)
+    def call(thing, place, *given):
+        table = ctypes.cast(ctypes.cast(thing, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p))
+        ctypes.WINFUNCTYPE(ctypes.HRESULT, ctypes.c_void_p, *map(type, given))(table[place])(thing, *given)
+    if not _meter:
+        finder, device, meter, everywhere = ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_void_p(), ctypes.c_int(23)
+        ctypes.windll.ole32.CoInitializeEx(None, 0)
+        ctypes.OleDLL('ole32').CoCreateInstance(guid('BCDE0395-E52F-467C-8E3D-C4579291692E'), None, everywhere, guid('A95664D2-9614-4F35-A746-DE8DB63617E6'), ctypes.byref(finder))
+        call(finder, 4, ctypes.c_int(0), ctypes.c_int(1), ctypes.pointer(device))
+        call(device, 3, ctypes.pointer(guid('C02216F6-8C67-4B5B-9D00-D008E73E0064')), everywhere, ctypes.c_void_p(), ctypes.pointer(meter))
+        _meter.append(meter)
+    peak = ctypes.c_float()
+    call(_meter[0], 3, ctypes.pointer(peak))
+    return peak.value
 
 class Share:
-    def __init__(self, card=None):
-        self.card, self.link = card, None
-        self.looked, self.answer, self.worked, self.ahead = -SHARE_LOOK, dict(free=0), 0., 0
+    """The card runs at full speed only when we KNOW that nobody has touched anything for ten minutes, that nothing was played for one, and that the card is cool"""
+    QUIET, STILL_A_FILM, LOUD, HOT, COOL_FOR = 600., 60., 1e-4, 80, 120.
+    LOOK_EVERY, WORTH_A_REST, LONGEST = 1., .012, 1.      # shorter sleeps are not kept by the system
+    AT_MOST_AHEAD = 4                                     # launches at full speed before we wait for the card, so that the rest can be back at once
+
+    def __init__(self, card=None, senses=(_untouched, _loudness, _heat)):
+        self.card, self.senses = card, senses
+        self.looked, self.part, self.worked, self.ahead, self.heard, self.hot_until = -math.inf, 0, 0., 0, -math.inf, -math.inf
 
     def free(self):
         """Per cent of the card that is the screen's at this moment"""
-        if time.monotonic() - self.looked >= SHARE_LOOK:
-            self.link = self.link or _Link((self.card or line()).place)
-            self.answer, self.looked = self.link.say(dict(ask='share'), lambda a: a if 'free' in a else None), time.monotonic()
-        return self.answer['free']
+        now = time.monotonic()
+        if now - self.looked >= self.LOOK_EVERY:
+            self.card, self.looked = self.card or line(), now
+            part = self.card.place['share']
+            with contextlib.suppress(OSError, ValueError):      # somebody is just writing that page
+                part = json.loads(Path(self.card.place['config']).read_text('utf-8-sig')).get('queue', {}).get('share', part)
+            self.part = part if part and self.somebody(now) else 0
+        return self.part
+
+    def somebody(self, now):
+        untouched, loudness, heat = self.senses
+        try:
+            if untouched() < self.QUIET:
+                return True
+            if loudness() > self.LOUD:
+                self.heard = now
+            if heat() >= self.HOT:
+                self.hot_until = now + self.COOL_FOR
+            return now - self.heard < self.STILL_A_FILM or now < self.hot_until
+        except Exception:
+            return True
 
     @contextlib.contextmanager
     def work(self):
         start = time.perf_counter()
         yield
         self._rest_for(time.perf_counter() - start)
-
     def rest(self, settle):
         if self.free():
             start = time.perf_counter()
@@ -373,11 +522,11 @@ class Share:
             self._rest_for(time.perf_counter() - start)
             return
         self.worked, self.ahead = 0., self.ahead + 1
-        if self.ahead % AT_MOST_AHEAD == 0:
+        if self.ahead % self.AT_MOST_AHEAD == 0:
             settle()
-
     def _rest_for(self, worked):
-        self.worked = self.worked + worked if self.free() else 0.
-        if self.worked > self.answer['worth']:
-            time.sleep(min(self.answer['longest'], self.worked * self.answer['rest']))
+        part = min(80, self.free()) / 100
+        self.worked = self.worked + worked if part else 0.
+        if self.worked > self.WORTH_A_REST:
+            time.sleep(min(self.LONGEST, self.worked * part / (1 - part)))
             self.worked = 0.

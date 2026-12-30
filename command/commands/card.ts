@@ -8,9 +8,9 @@ const about = `    greenlight card run WHO "what" -- python render.py ...      w
     greenlight card log                                         the last thirty turns
     greenlight card watch                                       ends with a sentence when the card is gone or too hot (nvidia-smi)
 
-How long a turn will take is learned from the last ones like it. Three words change the order:
-    --quick 5        your word that this turn takes about 5 seconds, so it goes before long ones. Whoever holds the card
-                     three times as long isn't believed for the next seven turns
+Who came first goes first. Three words change that:
+    --quick 5        your word that this turn takes about 5 seconds. Turns of 30 seconds at most go before the others, and a
+                     program that takes its own turns lets them in at its next pause
     --behind         gives way to everybody else
     --own-turns      the program starts at once, loads and compiles beside the others, takes the card itself at its first launch
                      and is off it two seconds after its last one. For programs that draw through card/client/greenlight_card.py
@@ -22,17 +22,17 @@ to living code is refused. Results and caches may be named in full. After the tu
     --living-ok "why"      goes although the program names living code
     --through "COMMAND"    what starts the program, instead of \`python\`
 
-If this command is stopped while the job runs, the job goes on, and the line stays shut until it has ended by itself. One that
-draws through greenlight_card.py ends before its next launch. If a job leaves programs running, the line stays shut until they
-have ended too.
-Don't put a \`timeout\` round it, and don't kill a job that draws: that can take the driver with it.
+This command only reads along: who stops it stops nothing. The job goes on, also one that still waits for its turn, and the line
+stays shut until it has ended by itself. Only Ctrl-C while it waits takes it out of the line. So a \`timeout\` round it ends
+nothing either. If a job leaves programs running, the line stays shut until they have ended too.
+Don't kill a job that draws: that can take the driver with it.
 
 --line NAME keeps another line, for anything else there is only one of: an editor, a build.`;
 
 const LINE = { line: option('another line than that of the card', undefined, { shown: 'NAME' }) } satisfies Takes;
 const TURN = {
   ...LINE,
-  quick: option('about so long this turn holds the card', undefined, { shown: 'SECONDS' }),
+  quick: option('about so long this turn holds the card; 30 at most go before the others', undefined, { shown: 'SECONDS' }),
   behind: flag('gives way to everybody else'),
   ownTurns: flag('the program takes its turns itself'),
 } satisfies Takes;
