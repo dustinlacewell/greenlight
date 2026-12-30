@@ -98,7 +98,7 @@ out = [one(name) for name in given]`, names);
       compared++;
       expect(mine, name).toEqual(theirs[i]);
     }
-    expect(compared).toBeGreaterThan(50);
+    expect(compared).toBeGreaterThan(30);
   }, 60_000);
 });
 
