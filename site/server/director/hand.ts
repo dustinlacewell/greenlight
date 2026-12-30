@@ -37,6 +37,12 @@ export function firstWords(talk: Said[], file: string): string {
     : '[The site: this is the first talk. Begin as your instructions say a session begins, then answer.]';
 }
 
+/** To our own session, after somebody outside had the talk. `talk`: what was said since it left. */
+export function backWords(talk: Said[], file: string): string {
+  const end = endOf(talk);
+  return `[The site: you direct again. A director from outside had this film meanwhile, so pages have changed: look with \`greenlight clock\` before you go on.${end ? ` This is the end of what was said here since you left; the whole of it is in \`${file}\`.]\n\n${end}` : ' Nothing was said here since you left.]'}`;
+}
+
 /** To a session that was cut off. `makers`: what was at work then, and is gone. */
 export function afterCut(makers: string[], open: Said[]): string {
   return ['[The site: it was started again while you worked. What you were doing broke off.',

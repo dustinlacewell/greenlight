@@ -27,7 +27,7 @@ export function AccountRow({ account: a, going, onUse, onCancel, onOpen }: Props
   };
   return (
     <li className={`account is-${a.state}${a.inUse ? ' is-on' : ''}`}>
-      <div className="account-name" data-tip={tipOf(a.name, a.folder)}><b>{a.name}</b><span>{stateOf(a, going)}</span></div>
+      <div className="account-name" data-tip={tipOf(a.name, a.folder || a.outside?.journal)}><b>{a.name}</b><span>{stateOf(a, going)}</span></div>
       <div className="account-limits">
         {readingsOf(a, Date.now()).map((r) => <p key={r.name} data-tip={r.tip} tabIndex={0}><b className={r.pace && `pace-${r.pace}`}>{r.name}</b><Bar used={r.used} label={`${r.name}, ${a.name}`} /></p>)}
       </div>

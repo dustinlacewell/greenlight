@@ -5,6 +5,7 @@
  *   GET  /api/director/accounts                            -> Accounts   at once, with what is known; it begins to look where that is old
  *   POST /api/director/account-check    { folder }         -> Checked    some seconds
  *   POST /api/director/account-add      { name, folder }   -> Accounts
+ *   POST /api/director/account-add      { name, outside: { journal? } }   a director from outside; `journal`: a file
  *   POST /api/director/account-rename   { id, name }       -> Accounts
  *   POST /api/director/account-remove   { id }             -> Accounts   only leaves the list; its folder stays as it is
  *   POST /api/director/account-use      { id }             -> Accounts   answers at once; the makers are wound down first
@@ -20,13 +21,15 @@ import type { Standing } from './director.ts';
 export const STANDARD = 'standard';
 export const MOST_NAME = 40;
 
-/** `gone`: its folder is not there any more. `unknown`: not asked yet, or no answer came. */
-export type AccountState = 'signed-in' | 'signed-out' | 'gone' | 'unknown';
+/** `gone`: its folder is not there any more. `unknown`: not asked yet, or no answer came. `outside`: nobody can be asked. */
+export type AccountState = 'outside' | 'signed-in' | 'signed-out' | 'gone' | 'unknown';
 export interface Account {
   id: string;
   name: string;
-  /** as it is shown, "~" for the home folder */
+  /** as it is shown, "~" for the home folder; empty for one from outside */
   folder: string;
+  /** a director from outside: an agent in a program of its own (docs/formats/outside.md). `journal`: where that program writes down each call */
+  outside?: { journal?: string };
   /** it cannot be taken off the list */
   fixed?: true;
   inUse: boolean;

@@ -16,6 +16,8 @@ import { AgentsWindow } from './agents/AgentsWindow.tsx';
 import { Dock } from './dock/Dock.tsx';
 import { PairKey } from './dock/PairKey.tsx';
 import { useModels } from './dock/useModels.ts';
+import { Act } from '../console/Act.tsx';
+import { openSettings } from '../settings/address.ts';
 import { WORK, useWorkSide } from './panel/useWorkSide.ts';
 import { Work } from './panel/Work.tsx';
 import { WorkKey } from './panel/WorkKey.tsx';
@@ -69,8 +71,8 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
         <Questions asked={standing?.asked ?? []} onAnswer={deeds.answer} />
       </Strip>
       <Dock away={foot.away} onNewest={foot.go} stops={working && !lost} stopping={stopping} onStop={() => { setStopping(true); quietly(deeds.stop()); }}
-        pair={<PairKey of={models} told={standing?.size} disabled={lost} onChoose={choose} />}
-        gauges={<Room size={standing?.size} now={now} working={working} lost={lost} onWindow={deeds.compactAt} onCompact={deeds.compact} />}
+        pair={standing?.outside ? <Act className="dt-pair-key" title="Switch account" onClick={() => openSettings('accounts')}><b>{standing.outside.name}</b></Act> : <PairKey of={models} told={standing?.size} disabled={lost} onChoose={choose} />}
+        gauges={!standing?.outside && <Room size={standing?.size} now={now} working={working} lost={lost} onWindow={deeds.compactAt} onCompact={deeds.compact} />}
         work={<WorkKey {...work} side={side} />}
         writing={<WritingBox from={from} quote={quote} strip={place} onUnquote={() => reply()} onSend={(one) => { outbox.add(one); void deeds.send(one); }} />} />
       </div>

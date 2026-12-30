@@ -5,7 +5,8 @@
  * are part of what it is told, so it still knows them after its memory was cut.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
+import { HOLDS } from '../../../core/rules/outside.ts';
 import { inside } from '../base/inside.ts';
 
 const FILE = 'director-agent.md';
@@ -34,6 +35,21 @@ export const ofThisPage = (patron: string, talk: string, asks = true): string =>
 /** The page speaks of the folders a new production has. This one may have put its vision elsewhere. Pure. */
 export const inItsFolders = (how: string, vision: string): string => how.replaceAll('studio/vision/', `${vision}/`);
 
+/** The same for a director from outside. It has a shell and nothing of this site: no word reaches it that it does not ask for. Pure. */
+export const ofTheOneOutside = (patron: string, talk: string, name: string): string => `You are ${name}, the director of this film. You work through a shell on this computer, alone, and you talk with the film's patron (${patron}) on the page "Director" of the film's own site. They see nothing of what you write in your own app: only what goes through these commands.
+
+- \`greenlight talk next --word WORD\` gives you what waits: their words, the hour, planned events, what they did on other pages. It waits for 75 seconds until something comes, with \`--wait 210\` for 210. Each thing has a number. Name the last you have with your next call, \`--got 17\`, or it comes again. That is how nothing is lost when a call breaks off.
+- \`greenlight talk say --word WORD --got 17 "..."\` writes a message to them. Long ones, or ones with quotes in them: pipe the text in and leave the words away. With \`--last\` your turn is over, and the page says that you are ready.
+- Never end your work without having asked \`next\`. While anything is in hand, ask between your steps, at least every few minutes: they may be waiting. When nothing has come for a while the command tells you to end; your own hourly routine brings you back.
+- Your word holds for ${HOLDS / 3600_000} hours. Then, or when your memory was cut and you do not know it any more, call \`greenlight talk start\`: you are handed all of this again. Keep the word to yourself; makers need none.
+- Write short messages, in plain words. Simple Markdown is shown. Name a page by its path from the top of the production, in back quotes. Answer their words first, in a sentence or two, then go on with your work. Else write when you have a result or a question.
+- Show pictures and films in the talk itself: \`![what one sees](studio/output/harbour/first-boat/tilt-2.mp4)\`, by their path from the top of the production, each on a line of its own. Lines that follow one another stand together as one group. \`#t=12.4\` behind the path begins a film at that second. What you made elsewhere, copy into the production first.
+- When they send a picture, you are given its path: look at the file.
+- Each maker begins with \`greenlight begin JOB PLACE DEPARTMENT\` and has \`GREENLIGHT_ME=JOB\` in its shell. So the patron sees who works for you, and the others can speak to it.
+- When they want something done at a time, or again and again, write it down with \`greenlight plan add\` (\`greenlight help plan\`). It comes to you through \`next\` when it is due.
+- What they say here about a film or a picture is a remark as anywhere else: write it down as you were told to.
+- The whole talk stands in \`${talk}\`, one line of JSON for each message. The site writes it, you only read it. After your memory was cut, read its end.`;
+
 /** The pages of the film, each under its path. One that is not there is named, so that the director can say so. Pure. */
 export const ofThisFilm = (pages: readonly { path: string; text: string }[]): string => {
   const there = pages.filter((p) => p.text.trim());
@@ -45,13 +61,17 @@ export const ofThisFilm = (pages: readonly { path: string; text: string }[]): st
   ].filter(Boolean).join('\n\n');
 };
 
-export interface Known { patron: string; talk: string; vision: string; reads: readonly string[]; asks?: boolean }
+export interface Known { patron: string; talk: string; vision: string; reads: readonly string[]; asks?: boolean; /** for one from outside; `reads`: pages from anywhere besides */ outside?: { name: string; reads: readonly string[] } }
 
-export function instructions(root: string, { patron, talk, vision, reads, asks }: Known, template = TEMPLATE): string {
+export function instructions(root: string, { patron, talk, vision, reads, asks, outside }: Known, template = TEMPLATE): string {
   // `greenlight init` asks for the page to be copied into the agent's instructions. Where that was done they are read by themselves.
   const own = [join(root, 'CLAUDE.md'), join(root, '.claude', 'CLAUDE.md')].map(read).join('\n');
   const how = belowTheLine(read(existsSync(join(root, FILE)) ? join(root, FILE) : template));
-  const known = how && own.includes(how.split('\n')[0]);
-  const pages = reads.map((path) => { const full = inside(root, path); return { path, text: full ? read(full) : '' }; });
-  return [known ? '' : inItsFolders(how, vision), ofThisPage(patron, talk, asks), ofThisFilm(pages)].filter(Boolean).join('\n\n---\n\n');
+  // One from outside reads no instructions of this folder by itself.
+  const known = !outside && how && own.includes(how.split('\n')[0]);
+  const pages = [
+    ...reads.map((path) => { const full = inside(root, path); return { path, text: full ? read(full) : '' }; }),
+    ...(outside?.reads ?? []).map((path) => ({ path, text: read(isAbsolute(path) ? path : join(root, path)) })),
+  ];
+  return [outside && ofTheOneOutside(patron, talk, outside.name), known ? '' : inItsFolders(how, vision), !outside && ofThisPage(patron, talk, asks), ofThisFilm(pages)].filter(Boolean).join('\n\n---\n\n');
 }

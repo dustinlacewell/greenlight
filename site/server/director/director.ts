@@ -8,11 +8,13 @@ import type { Asked, News, Said, Standing, TroubleKind } from '../../shared/dire
 import { readInUse, writeInUse, type InUse } from '../accounts/file.ts';
 import { askAccount, type Told } from '../accounts/ask.ts';
 import { carrySession } from '../accounts/carry.ts';
-import { standardFolder } from '../accounts/places.ts';
+import { samePlace, standardFolder } from '../accounts/places.ts';
 import { homedir } from 'node:os';
 import type { Pair } from '../../shared/models.ts';
+import type { Outside } from '../../../core/formats/outside.ts';
 import { clockText } from '../../../core/formats/times.ts';
-import { afterCut, firstWords, handed } from './hand.ts';
+import { afterCut, backWords, firstWords, handed } from './hand.ts';
+import { emptyMailbox } from './outside.ts';
 import { asking, doing, openSigns, SHORTENS, writing } from './in-words.ts';
 import { openBox, type Box } from './inbox/box.ts';
 import type { Broke } from './inbox/inbox.ts';
@@ -29,19 +31,21 @@ import { chosenIn, sizes } from './size.ts';
 import { addStep } from './steps-file.ts';
 import { stepper } from './steps.ts';
 import { unanswered } from './talk.ts';
-import { arrivedWords, stayedWords, winding, type Laid } from './winding.ts';
+import { arrivedWords, leftWords, stayedWords, winding, type Laid } from './winding.ts';
 import { isLostSession, kindOfError, troubleOf, whyBroke } from './trouble.ts';
 
 export interface Parts {
   root: string;
   runner: Runner;
+  /** the one for an account that is a director from outside */
+  outside?: Runner;
   talk: Talk;
   kept: Keeper;
   model: string;
   neverAsks?: boolean;
   /** the talk's path from the top of the production */
   file: string;
-  instructions(): string;
+  instructions(outside?: Outside): string;
   moment?: MomentOf;
   now?: () => Date;
   /** what wakes it, beside their words (inbox/) */
@@ -57,9 +61,11 @@ const MOVED = 60_000;
 type Asks = Extract<Heard, { is: 'asks' }>;
 /** the program answers a stop at once, and what he had said by then comes a moment later */
 const STOP_WAITS = 5000;
+/** What was said behind this message; all of it where it is not there. */
+const after = (talk: Said[], id?: string): Said[] => talk.slice(talk.findIndex((s) => s.id === id) + 1);
 const newId = () => `m-${randomBytes(6).toString('hex')}`;
 
-export function director({ root, runner, talk, kept, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date(), box = openBox(root, () => now().getTime()), moves = {}, crew: crewOn }: Parts) {
+export function director({ root, runner, outside: outsider, talk, kept, model, neverAsks = false, file, instructions, moment = async () => undefined, now = () => new Date(), box = openBox(root, () => now().getTime()), moves = {}, crew: crewOn }: Parts) {
   const pages = new Set<(news: News) => void>();
   const open = new Map<string, Asks & { asked: Asked }>();
   let standing: Standing = { state: 'asleep', atWork: [], asked: [] };
@@ -67,6 +73,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   let starting: Promise<Session | undefined> | undefined;
   /** as the program names it, before those are marked that sleep */
   let listed: Standing['atWork'] = [];
+  const far = (): Outside | undefined => readInUse(root).outside;
   const crew = crewOn?.({ may: () => !wind.going(), changed: () => atWork(listed) });
   /** what is in hand beside the talk: one that sleeps is at rest */
   const inWork = () => standing.atWork.filter((t) => !t.asleep);
@@ -192,7 +199,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   /** A session keeps the window it was started with. At rest, with nothing beside it, the same one is opened anew with the other. */
   function renew(): void {
     const quiet = () => standing.state === 'resting' && !inWork().length && !open.size;
-    if (!otherWindow || !quiet() || !kept.read().session) return;
+    if (far() || !otherWindow || !quiet() || !kept.read().session) return;
     inLine(async () => {
       if (!otherWindow || !session || !quiet()) return;
       nobody();
@@ -203,7 +210,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   }
   /** The model they chose, at the end of a turn. Words that come meanwhile wait for it. */
   function settle(): void {
-    if (!session || !pair.waits() || standing.state !== 'resting') return;
+    if (far() || !session || !pair.waits() || standing.state !== 'resting') return;
     inLine(async () => {
       if (!session || standing.state !== 'resting') return;
       await pair.settle(session);
@@ -218,13 +225,17 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   /** the account before, until the new one has answered once */
   let proving: { from: InUse; makers: Laid[] } | undefined;
   const wind = winding({
-    uses: () => readInUse(root).id, standing: () => ({ ...standing, atWork: inWork() }), inHand: () => inHand > 0 || !!starting, now: () => now().getTime(), ...moves,
-    async hinders(id) { return (await (moves.ask ?? ((folder) => askAccount(root, folder)))(wanted.get(id)?.folder)).state === 'signed-out' ? 'this account is not signed in' : undefined; },
+    uses: () => readInUse(root).id, standing: (late) => leaving(late), across: (id) => !!(wanted.get(id)?.outside ?? far()), inHand: () => inHand > 0 || !!starting, now: () => now().getTime(), ...moves,
+    async hinders(id) { return wanted.get(id)?.outside ? undefined : (await (moves.ask ?? ((folder) => askAccount(root, folder)))(wanted.get(id)?.folder)).state === 'signed-out' ? 'this account is not signed in' : undefined; },
     tell: (words) => { moved = [moved, words].filter(Boolean).join('\n\n'); inLine(() => handOver(null)); }, stopOne: async (id) => { await session?.stopOne(id); },
     show: (news) => stand({ account: news }),
     move: (id, makers) => new Promise((done) => inLine(async () => done(await moveTo(wanted.get(id) ?? { id }, makers).catch((e: Error) => masked(e.message))))),
   });
   wind.news();
+  /** One from outside may be away, or not answer in time: nobody waits for it for ever. */
+  function leaving(late = false): Standing {
+    return far() && (late || standing.outside?.away) ? { ...standing, state: 'resting', atWork: [] } : { ...standing, atWork: inWork() };
+  }
   /** Opens the same talk on this account. Fails where it does not open whole. */
   async function openOn(one: InUse): Promise<void> {
     session?.end();
@@ -240,6 +251,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   }
   async function moveTo(to: InUse, makers: Laid[]): Promise<string | undefined> {
     const from = readInUse(root);
+    if (to.outside || from.outside) return moveAcross(from, to, makers);
     const { session: talk } = kept.read();
     const ran = !!session;
     if (!talk) { session?.end(); session = undefined; writeInUse(root, to); if (ran) stand({ state: 'asleep' }); return undefined; }
@@ -261,6 +273,26 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     proving = { from, makers };
     moved = arrivedWords(makers);
     if (makers.length) await handOver();
+    return undefined;
+  }
+  /** Between our own session and a director from outside. Our session stays where it is, and is gone on with when they come back to it. */
+  async function moveAcross(from: InUse, to: InUse, makers: Laid[]): Promise<string | undefined> {
+    const { session: ours, lent } = kept.read();
+    if (ours && !to.outside && lent && !samePlace(lent.lives, folderOf(to))) {
+      try { await (moves.carry ?? carrySession)(ours, lent.lives, folderOf(to)); } catch (e) { return masked((e as Error).message).replace(/\.$/, ''); }
+    }
+    if (standing.state === 'working') turnHad({ why: 'another director took over', lost: true });
+    session?.end();
+    gone();
+    stand({ trouble: undefined, outside: undefined });
+    const since = lent ? lent.since : talk.read().at(-1)?.id;
+    const lives = lent?.lives ?? folderOf(from);
+    keep({ busy: false, makers: [], lent: to.outside || lent ? { lives: to.outside ? lives : folderOf(to), ...(since ? { since } : {}) } : undefined });
+    if (to.outside) emptyMailbox(root);
+    writeInUse(root, to);
+    await box.hurry();
+    moved = leftWords(makers);
+    if (to.outside || unanswered(talk.read()).length || makers.length) await handOver();
     return undefined;
   }
   /** The old account has its talk as it was: nothing was taken away there. */
@@ -297,7 +329,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     if ((h.is === 'thinks' && h.anew) || h.is === 'rests' || h.is === 'trouble') reaching.heard();
     if (h.is === 'rests' || h.is === 'trouble') steps.over();
     if (h.is === 'session' || h.is === 'thinks' || h.is === 'did') size.works();
-    if (h.is === 'session') keep({ session: h.id });
+    if (h.is === 'outside') { const { is: _, ...how } = h; stand({ outside: { name: far()?.name ?? '', ...how } }); }
+    else if (h.is === 'session') keep({ session: h.id });
     else if (h.is === 'works') stand({ state: 'working', trouble: undefined });
     else if (h.is === 'thinks') stand({ state: 'working', doing: undefined, trouble: undefined });
     else if (h.is === 'writes') stand({ state: 'working', doing: writing(h.tool) });
@@ -322,17 +355,22 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
   }
 
   async function start(): Promise<Session | undefined> {
-    const { session: resume, busy, makers = [] } = kept.read();
+    const outside = far();
+    const { session: resume, busy, makers = [], lent } = kept.read();
     const all = talk.read();
     const open = unanswered(all);
-    before = !resume ? firstWords(all.filter((s) => !open.includes(s)), file) : busy || makers.length ? afterCut(makers, open) : '';
+    const old = all.filter((s) => !open.includes(s));
+    // The mailbox lies on the disk: one from outside is told only once who it is, and nothing broke off for it.
+    if (outside) before = lent?.given === undefined ? firstWords(old, file) : '';
+    else before = !resume ? firstWords(old, file) : lent ? backWords(after(old, lent.since), file) : busy || makers.length ? afterCut(makers, open) : '';
     otherWindow = false;
     // Only news of the session that runs now is heard.
     let mine: Session | undefined;
     const early: Heard[] = [];
     try {
-      const first = pair.first(!!resume);
-      mine = await runner({ folder: root, instructions: instructions(), resume, model: first?.model ?? model, effort: first?.effort, neverAsks, account: readInUse(root).folder, compactAt: chosen.read(), ...(crew ? { crew } : {}) }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
+      if (outside && !outsider) throw new Error('a director from outside cannot be reached here');
+      const first = outside ? undefined : pair.first(!!resume);
+      mine = await (outside ? outsider! : runner)({ folder: root, instructions: instructions(outside), ...(outside ? { anew: () => instructions(far()) } : {}), resume: outside ? undefined : resume, model: first?.model ?? model, effort: first?.effort, neverAsks, account: readInUse(root).folder, compactAt: chosen.read(), ...(crew ? { crew } : {}) }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
     } catch (e) {
       stand({ state: 'asleep' });
       inTrouble(kindOfError('', `${(e as NodeJS.ErrnoException).code ?? ''} ${(e as Error).message}`));
@@ -340,12 +378,18 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     }
     session = mine;
     for (const h of early) hear(h);
-    if (session) await pair.settle(session);
+    if (session && !outside) await pair.settle(session);
     return session;
   }
   function running(): Promise<Session | undefined> {
     if (session) return Promise.resolve(session);
     return starting ??= start().finally(() => { starting = undefined; });
+  }
+  /** Theirs that have no answer, and that do not lie in the mailbox of one outside already. */
+  function notGiven(): Said[] {
+    const [all, { lent }] = [talk.read(), kept.read()];
+    const open = unanswered(all);
+    return far() && lent?.given ? open.filter((s) => after(all, lent.given).includes(s)) : open;
   }
   /**
    * Hands over what the inbox holds that is due, and with it their words that have no answer yet. Where a session runs
@@ -357,8 +401,9 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     stand({ state: 'working', trouble: undefined });
     const here = await running();
     if (!here) return box.hold();
+    const theirsNow = !ran || one === undefined ? notGiven() : one ? [one] : [];
     // A film that cannot be read keeps no words back.
-    const theirs = await Promise.all((!ran || one === undefined ? unanswered(talk.read()) : one ? [one] : []).map(async (s) => handed(s, s.on && await moment(s.on).catch(() => undefined), atIt)));
+    const theirs = await Promise.all(theirsNow.map(async (s) => handed(s, s.on && await moment(s.on).catch(() => undefined), atIt)));
     if (session !== here) return;
     // Nor does an inbox that cannot be read.
     const mail = await box.take().catch((e: Error) => { console.error('the inbox:', e.message); return undefined; });
@@ -366,7 +411,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     const words = [before, moved, mail?.words, ...theirs].filter(Boolean).join('\n\n');
     before = moved = '';
     if (!words) return atIt ? undefined : stand({ state: 'resting' });
-    keep({ busy: true, makers: inWork().filter((t) => t.maker).map((t) => t.what) });
+    const { lent } = kept.read();
+    keep({ busy: true, makers: inWork().filter((t) => t.maker).map((t) => t.what), lent: far() ? { lives: folderOf({ id: '' }), ...lent, given: theirsNow.at(-1)?.id ?? lent?.given ?? '' } : undefined });
     if (atIt) for (const id of mail?.ids ?? []) unheard.add(id);
     here.send(words);
     if (atIt && one) reaching.sent();
@@ -409,6 +455,8 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     },
     async stop(): Promise<void> {
       if (!session || standing.state !== 'working' || turnEnds) return;
+      const outside = far();
+      if (outside) { await session.stop(); write({ who: 'site', words: `${outside.name} is told to stop with its next command.` }); return; }
       const [ends, mine] = [new Promise<void>((r) => { turnEnds = r; }), session];
       let late: ReturnType<typeof setTimeout> | undefined;
       try {
@@ -421,12 +469,12 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
       stand({ state: 'resting' });
       settle();
     },
-    compactAt(tokens: number | null): void { size.choose(tokens); otherWindow = !!session; renew(); },
+    compactAt(tokens: number | null): void { size.choose(tokens); otherWindow = !!session && !far(); renew(); },
     /** At rest it holds at once, else from the end of the turn. A director who sleeps is not woken for it. */
     choose(chosen: Pair): void { pair.choose(chosen); settle(); },
     /** The makers save and end first; then the talk moves over. False: it is moving already. */
-    useAccount(id: string, folder?: string): boolean {
-      wanted.set(id, { id, ...(folder ? { folder } : {}) });
+    useAccount(id: string, folder?: string, outside?: Outside): boolean {
+      wanted.set(id, { id, ...(folder ? { folder } : {}), ...(outside ? { outside } : {}) });
       const going = wind.use(id);
       // Who sleeps has nothing to save: it ends at once.
       if (wind.going()) crew?.release();
@@ -436,7 +484,7 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     /** At rest it goes at once, in the middle of a turn when that turn ends. A talk that never began has nothing to make shorter. */
     compact(): void {
       if (standing.state === 'working') return size.ask(true);
-      if (!session && !kept.read().session) return;
+      if (far() || (!session && !kept.read().session)) return;
       stand({ state: 'working', doing: SHORTENS });
       inLine(async () => { if (await running()) size.ask(false); });
     },
@@ -450,11 +498,13 @@ export function director({ root, runner, talk, kept, model, neverAsks = false, f
     },
     /** With the start of its program: work that was cut off goes on, and what waits is handed over; else nothing is started before they write. */
     wake(): void {
-      if (cutOff(kept.read(), talk.read())) inLine(() => handOver());
+      // One from outside may speak first: it is listened to from the start.
+      if (far()) { inLine(async () => { await running(); if (notGiven().length) await handOver(); }); look(); }
+      else if (cutOff(kept.read(), talk.read())) inLine(() => handOver());
       else look();
     },
-    /** Nothing is lost if its program ends now: no turn, no maker, no program it left running, no question, no words on the way. */
-    idle: (): boolean => !wind.going() && !inHand && !starting && !open.size && standing.state !== 'working' && !inWork().length,
+    /** Nothing is lost if its program ends now: no turn, no maker, no program it left running, no question, no words on the way. What one outside has in hand goes on without us, and its mailbox lies on the disk. */
+    idle: (): boolean => !wind.going() && !inHand && !starting && !open.size && (!!far() || (standing.state !== 'working' && !inWork().length)),
     end(): void {
       wind.end();
       crew?.release();

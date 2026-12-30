@@ -7,7 +7,7 @@ import type { Accounts } from '../../shared/accounts.ts';
 import { ID } from '../../shared/folders.ts';
 import { accountsOf } from '../accounts/accounts.ts';
 import { askAccount } from '../accounts/ask.ts';
-import { readInUse } from '../accounts/file.ts';
+import { inUseOf, readInUse } from '../accounts/file.ts';
 import { modelsWith, type Models } from '../../shared/models.ts';
 import { askModels } from '../director/ask-models.ts';
 import { pairIn } from '../director/grid.ts';
@@ -79,17 +79,18 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
   const list = modelList({ root, ask: (window) => askThem(root, window, readInUse(root).folder), window: chosenIn(root).read, account: () => readInUse(root).id });
   const accounts = accountsOf({ root, ask: (folder) => askOne(root, folder) });
   /** What was chosen stands on this disk, also where nobody is there to tell it. */
-  const models = async (): Promise<Models> => modelsWith({ ...(production.readonly ? { models: [], efforts: [] } : await list()), chosen: pairFile(root).read().chosen }, now());
+  const models = async (): Promise<Models> => modelsWith({ ...(production.readonly || readInUse(root).outside ? { models: [], efforts: [] } : await list()), chosen: pairFile(root).read().chosen }, now());
   async function changeAccounts(what: string, data: any): Promise<Accounts | object> {
     if (production.readonly) throw new Refused('nothing may be changed here');
     if (what === 'check') return accounts.check(data.folder);
-    if (what === 'add') accounts.add(data.name, data.folder);
+    if (what === 'add' && data.outside) accounts.addOutside(data.name, data.outside.journal);
+    else if (what === 'add') accounts.add(data.name, data.folder);
     else if (what === 'rename') accounts.rename(data.id, data.name);
     else if (what === 'remove') accounts.remove(data.id, now());
     else if (what === 'use') {
-      const { id, folder } = accounts.ready(data.id);
+      const { id, folder, outside } = inUseOf(accounts.ready(data.id));
       let goes = true;
-      await newer((async () => { goes = await one.useAccount(id, folder); })());
+      await newer((async () => { goes = await one.useAccount(id, folder, outside); })());
       if (!goes) throw new Refused('the talk is moving already');
     } else if (what === 'stay') {
       let stays = true;

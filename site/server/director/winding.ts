@@ -15,8 +15,9 @@ const LOOK = 1000;
 export interface Laid { id: string; what: string; stopped: boolean }
 
 /** The program has no way to speak to one maker from outside: the director hands the order on. */
-export const orderWords = (makers: AtWork[], minutes: number): string => [
-  '[The site: the patron moves you to another account. This talk goes on there, whole. The makers do not go along, so they wind down now. Do this before anything else:',
+export const orderWords = (makers: AtWork[], minutes: number, across = false): string => [
+  across ? '[The site: the patron hands this film to another director, who goes on from its pages and this talk. The makers do not go along, so they wind down now. Do this before anything else:'
+    : '[The site: the patron moves you to another account. This talk goes on there, whole. The makers do not go along, so they wind down now. Do this before anything else:',
   ...(makers.length ? ['1. Send each of these makers this message: "Save now. Commit what works. Write your next step into your take-over page. Do not finish the work. Start nothing new. Leave whatever is in the line of the graphics card as it is. Then end your turn, and name your take-over page in your last sentence."',
     ...makers.map((m) => `   - ${m.id}: ${m.what}`)] : []),
   `${makers.length ? '2. ' : ''}End the programs you left running yourself, but nothing that is in the line of the graphics card.`,
@@ -28,6 +29,9 @@ export const arrivedWords = (makers: Laid[]): string => [
   '[The site: you run on another account now, and this talk came with you. Your memory folder and the general instructions are those of this account: what you miss from them stands in the old one.',
   ...(makers.length ? ['These makers were wound down for it:', ...listed(makers), 'Wake each one with a message to its id. If that does not work, start a fresh one from its take-over page.'] : []),
   'This is not from the patron.]'].join('\n');
+/** Between our own session and a director from outside nothing goes along but the pages. */
+export const leftWords = (makers: Laid[]): string => (makers.length
+  ? ['[The site: these makers of the director before you were wound down:', ...listed(makers), 'You cannot wake them: start a fresh one from its take-over page. This is not from the patron.]'].join('\n') : '');
 export const stayedWords = (makers: Laid[], why: string): string => [
   `[The site: the move to the other account did not come about: ${why}. You go on where you were.`,
   ...(makers.length ? ['These makers were wound down for it:', ...listed(makers), 'Wake each one with a message to its id, or start a fresh one from its take-over page.'] : []),
@@ -36,7 +40,10 @@ const calledOffWords = '[The site: the patron took the move to the other account
 
 interface Parts {
   uses(): string;
-  standing(): Standing;
+  /** `late`: the time to save is over */
+  standing(late?: boolean): Standing;
+  /** another director takes over there: nothing but the pages goes along */
+  across(id: string): boolean;
   /** words are on their way, or something else is being done with the session */
   inHand(): boolean;
   /** why it cannot run there; nothing where it can */
@@ -49,7 +56,7 @@ interface Parts {
   now(): number;
   patience?: number; calm?: number; look?: number;
 }
-export function winding({ uses, standing, inHand, hinders, tell, stopOne, move, show, now, patience = WINDS_DOWN, calm = CALM, look = LOOK }: Parts) {
+export function winding({ uses, standing, across, inHand, hinders, tell, stopOne, move, show, now, patience = WINDS_DOWN, calm = CALM, look = LOOK }: Parts) {
   interface Going { to: string; until: number; step: Waiting['step']; checked: boolean; ordered: boolean; makers: Map<string, Laid>; stops: Set<string>; quiet?: number }
   let going: Going | undefined;
   let failed: string | undefined;
@@ -80,13 +87,13 @@ export function winding({ uses, standing, inHand, hinders, tell, stopOne, move, 
   function step(): void {
     const mine = going;
     if (!mine?.checked || mine.step === 'moving') return;
-    const { atWork, state, asked } = standing();
+    const late = now() >= mine.until;
+    const { atWork, state, asked } = standing(late);
     for (const { id, what, maker } of atWork) if (maker && !mine.makers.has(id)) mine.makers.set(id, { id, what, stopped: false });
     if (!mine.ordered && (state === 'working' || atWork.length)) {
       mine.ordered = true;
-      tell(orderWords(atWork.filter((t) => t.maker), Math.round(patience / 60_000)));
+      tell(orderWords(atWork.filter((t) => t.maker), Math.round(patience / 60_000), across(mine.to)));
     }
-    const late = now() >= mine.until;
     if (late) stopTheLast(mine);
     // Programs get the same time. What draws on the card runs apart from the session, and its end does not reach it.
     const quiet = state !== 'working' && !asked.length && !inHand() && !atWork.some((t) => t.maker || !late);

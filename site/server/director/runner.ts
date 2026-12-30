@@ -1,4 +1,4 @@
-/** What runs the director, seen from this side: words go in, news come out. claude.ts is the true one; tests have their own. */
+/** What runs the director, seen from this side: words go in, news come out. claude.ts is Claude Code, outside.ts an agent somewhere else; tests have their own. */
 import type { AtWork, Size } from '../../shared/director.ts';
 import type { Pair } from '../../shared/models.ts';
 import type { Crew } from '../news/crew.ts';
@@ -21,6 +21,8 @@ export interface Order {
   compactAt?: number;
   /** what reaches its makers between their steps, and holds those that sleep (docs/formats/news.md) */
   crew?: Crew;
+  /** what is said to it as it stands by now, for one whose memory is no session of ours */
+  anew?(): string;
 }
 
 export type Heard =
@@ -46,6 +48,8 @@ export type Heard =
   | { is: 'withdrawn'; id: string }
   /** the line to Claude is broken, and it tries again by itself */
   | { is: 'retries'; error: string; text: string; until?: number }
+  /** only from outside. `waits`: what was sent is not picked up yet. `away`: since when nothing was heard from it, in epoch milliseconds */
+  | { is: 'outside'; waits: boolean; away?: number }
   | { is: 'rests' }
   /** the turn broke off. `until`: when the plan is free again, in epoch milliseconds */
   | { is: 'trouble'; error: string; text: string; until?: number }

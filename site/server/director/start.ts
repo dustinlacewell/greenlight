@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { readInUse } from '../accounts/file.ts';
 import { loadedBy } from '../base/imports.ts';
 import type { Way } from './far.ts';
 import { readInbox } from './inbox/file.ts';
@@ -65,7 +66,7 @@ export function wayTo(root: string, leads = () => true): Way {
     line: () => lineOfProduction(root),
     version: () => (leads() ? version : undefined),
     start: () => { if (leads()) startHost(root, version); },
-    // Whoever is to be woken by the hour, by a planned event or by the pages must be there to be woken.
-    owed: () => leads() && (asked(root) || hasPlans(root) || mail(root) || cutOff(keptIn(root).read(), talkIn(root).read())),
+    // One from outside is heard only while the program runs. Whoever is to be woken by the hour, by a planned event or by the pages must be there to be woken.
+    owed: () => leads() && (!!readInUse(root).outside || asked(root) || hasPlans(root) || mail(root) || cutOff(keptIn(root).read(), talkIn(root).read())),
   };
 }

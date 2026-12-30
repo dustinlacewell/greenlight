@@ -7,7 +7,7 @@ const DOOR = '/api/director/';
 const [SOON, LATER] = [1500, 15_000];
 const NO_LINE = 'Site offline';
 
-interface Deeds { 'account-add': { name: string; folder: string }; 'account-rename': { id: string; name: string }; 'account-remove': { id: string }; 'account-use': { id: string }; 'account-stay': object }
+interface Deeds { 'account-add': { name: string; folder: string } | { name: string; outside: { journal?: string } }; 'account-rename': { id: string; name: string }; 'account-remove': { id: string }; 'account-use': { id: string }; 'account-stay': object }
 export interface Known {
   list?: Accounts;
   /** why there is no answer now */

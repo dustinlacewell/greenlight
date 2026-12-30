@@ -4,7 +4,7 @@ import { ofFive, ofWeek, type Gauge } from '../../allowance/gauges.ts';
 import { tipOf } from '../../console/tip/tip.ts';
 import { countOf } from '../../ui/format.ts';
 
-const STATE: Record<Account['state'], string> = { 'signed-in': 'Signed in', 'signed-out': 'Signed out', gone: 'Folder missing', unknown: 'Not checked' };
+const STATE: Record<Account['state'], string> = { 'signed-in': 'Signed in', 'signed-out': 'Signed out', gone: 'Folder missing', outside: 'Outside director', unknown: 'Not checked' };
 /** The line under the name. */
 export function stateOf(a: Account, going?: Waiting): string {
   if (going?.to === a.id && !a.inUse) {
@@ -37,7 +37,9 @@ export function deedOf(a: Account, going?: Waiting): Deed {
 }
 export const DEED: Record<Deed, string> = { 'in-use': 'In use', cancel: 'Cancel', moving: '', use: 'Use this account', 'sign-in': 'Sign in', gone: 'Use this account' };
 
-export function readingsOf({ limits }: Pick<Account, 'limits'>, now: number): Gauge[] {
+/** One from outside has none that we could know. */
+export function readingsOf({ limits, outside }: Pick<Account, 'limits' | 'outside'>, now: number): Gauge[] {
+  if (outside) return [];
   // The five hours begin with the first word said: while none run, nothing of them is used.
   const five = limits && !(limits.five && limits.five.resets > now) ? { name: '5 hours', used: 0, tip: tipOf('Five hours', 'Not started') } : ofFive(limits?.five, now);
   return [five, ofWeek(limits, now)];

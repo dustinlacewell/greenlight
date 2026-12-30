@@ -97,7 +97,7 @@ function Sending({ one, onAgain, onDrop }: { one: Outgoing; onAgain: () => void;
 }
 
 /** Where its next words will come. It changes all the time, so nobody is read each change aloud. */
-const Busy = ({ standing }: { standing: Standing }) => <p className="dt-talk-busy" aria-live="off"><Spinner /><span>{live(nowWords(standing))}</span></p>;
+const Busy = ({ standing }: { standing: Standing }) => <p className="dt-talk-busy" aria-live="off">{!standing.outside?.away && <Spinner />}<span>{live(nowWords(standing))}</span></p>;
 
 interface Props { /** the message one was sent to, and what is done when it is reached: only once, the next time the talk begins at its foot */ named: string; onNamed: () => void; said: Said[]; steps: Step[]; earlier: boolean; standing?: Standing; /** the site does not answer: nobody knows what it does now */ lost: boolean; sending: Outgoing[]; onOlder: () => Promise<void>; onReply: (quote: Quote) => void; onAgain: (one: Outgoing) => void; onDrop: (one: Outgoing) => void; /** whether the newest is out of sight, and the way there */ onAway: (away: boolean, toFoot: () => void) => void }
 

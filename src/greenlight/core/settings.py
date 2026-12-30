@@ -69,6 +69,7 @@ SHAPE = (
     ('director.asks', 'yes', 'true'),
     ('director.hour', 'path?', '"studio/departments/production/checks/the-hour.md"'),
     ('director.hears', 'yes', 'false'),
+    ('director.handover', 'texts', '["C:/notes/how-we-work.md"]'),
 )
 RIGHT = {
     'group': 'an object', 'name': 'text', 'text': 'text', 'texts': 'a list of texts', 'commands': 'an object of texts', 'yes': 'true or false',

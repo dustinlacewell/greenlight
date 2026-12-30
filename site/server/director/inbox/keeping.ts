@@ -1,5 +1,6 @@
 /** Asks each source in its time, and the director to look into the inbox. It runs in the director's program, of which a production has one, however many sites it has. */
 import { setTimeout as pause } from 'node:timers/promises';
+import { readInUse } from '../../accounts/file.ts';
 import type { Box } from './box.ts';
 import { fiveTurn } from './five.ts';
 import { HOUR, hourTurn } from './hour.ts';
@@ -61,7 +62,7 @@ export function keepInbox({ root, box, director, watch = greenlightWatch, now = 
   const sources: [string, () => unknown][] = [
     ['the settings', refusals(root, director.note)],
     ['the hour', () => hourTurn(root, box, now(), every)],
-    ['the five hours', () => fiveTurn(root, box, now())],
+    ['the five hours', async () => { if (!readInUse(root).outside) await fiveTurn(root, box, now()); }],
     ['the planned events', () => planTurn(root, box, now())],
     ['the sleepers', () => standTurn(root, box, now())],
   ];

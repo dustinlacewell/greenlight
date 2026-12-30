@@ -16,21 +16,22 @@ import { keepInbox } from './inbox/keeping.ts';
 import { hostFile, keptIn, talkFile, talkIn, type Host } from './keep.ts';
 import { lineOfProduction } from './link.ts';
 import { momentOf } from './moment.ts';
+import { outsideRunner } from './outside.ts';
 import { settingsOf } from './settings.ts';
 import { versionOf } from './start.ts';
 import { tidySteps } from './steps-file.ts';
 import { instructions } from './who.ts';
 
-const { root, patron, model, asks, reads, readonly } = openProduction();
+const { root, patron, model, asks, reads, handover, readonly } = openProduction();
 const say = (words: string) => console.log(`${clockText(new Date())} ${process.pid} ${words}`);
 if (readonly) throw new Error('nothing may be written into this production: the director is not here');
 
 const box = openBox(root);
 const one = director({
-  root, box, runner: claude, talk: talkIn(root), kept: keptIn(root), model, neverAsks: !asks, file: talkFile(),
+  root, box, runner: claude, outside: outsideRunner(), talk: talkIn(root), kept: keptIn(root), model, neverAsks: !asks, file: talkFile(),
   moment: momentOf(root, frames(root), sounds()),
   crew: (on) => crewOf({ disk: newsDisk(root), ...on }),
-  instructions: () => instructions(root, { patron, talk: talkFile(), vision: DIR.vision, reads, asks }),
+  instructions: (outside) => instructions(root, { patron, talk: talkFile(), vision: DIR.vision, reads, asks, ...(outside ? { outside: { name: outside.name, reads: handover } } : {}) }),
 });
 let stopInbox = () => {};
 try {

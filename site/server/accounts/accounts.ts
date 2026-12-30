@@ -6,7 +6,7 @@ import { MOST_NAME, STANDARD, accountsWith, type Account, type Accounts, type Ch
 import type { Standing } from '../../shared/director.ts';
 import { Refused } from '../../../core/refused.ts';
 import type { Told } from './ask.ts';
-import { readInUse, readList, writeList, type Listed } from './file.ts';
+import { readInUse, readList, writeInUse, writeList, type Listed } from './file.ts';
 import { cleaned, samePlace, shown, signInLine, standardFolder } from './places.ts';
 
 const FRESH = 5 * 60_000;
@@ -28,7 +28,8 @@ export interface Parts { root: string; ask(folder: string | undefined): Promise<
 export function accountsOf({ root, ask, now = Date.now, home = homedir(), env = process.env }: Parts) {
   const known = new Map<string, Known>();
   const standard = standardFolder(env, home);
-  const placeOf = (one: Listed) => one.folder ?? standard;
+  /** Nothing for one from outside. */
+  const placeOf = (one: Listed) => (one.outside ? undefined : one.folder ?? standard);
 
   function look(one: Listed): Promise<void> {
     const mine = known.get(one.id) ?? { at: -Infinity, tried: -Infinity };
@@ -46,14 +47,16 @@ export function accountsOf({ root, ask, now = Date.now, home = homedir(), env = 
   }
   function isDue(one: Listed): boolean {
     const mine = known.get(one.id);
-    return !mine || (!mine.going && now() - mine.tried >= (mine.told?.state === 'unknown' ? AGAIN : FRESH));
+    return !one.outside && (!mine || (!mine.going && now() - mine.tried >= (mine.told?.state === 'unknown' ? AGAIN : FRESH)));
   }
   function show(one: Listed): Account {
+    const place = placeOf(one);
+    if (place === undefined) return { id: one.id, name: one.name, folder: '', outside: one.outside, inUse: false, state: 'outside' };
     const { told, at = 0, going } = known.get(one.id) ?? {};
-    const state = isFolder(placeOf(one)) || !one.folder ? told?.state ?? 'unknown' : 'gone';
+    const state = isFolder(place) || !one.folder ? told?.state ?? 'unknown' : 'gone';
     const limits = state !== 'signed-out' && state !== 'gone' && told?.limits && now() - at < OLD ? told.limits : undefined;
     return {
-      id: one.id, name: one.name, folder: shown(placeOf(one), home), ...(one.id === STANDARD ? { fixed: true as const } : {}), inUse: false, state,
+      id: one.id, name: one.name, folder: shown(place, home), ...(one.id === STANDARD ? { fixed: true as const } : {}), inUse: false, state,
       ...(state === 'signed-out' ? { command: signInLine(one.folder) } : {}), ...(limits ? { limits, limitsAt: at } : {}), ...(going ? { looking: true as const } : {}),
     };
   }
@@ -75,7 +78,7 @@ export function accountsOf({ root, ask, now = Date.now, home = homedir(), env = 
   function atPlace(typed: unknown): { answer: Checked['answer']; folder: string; name?: string } {
     const folder = typeof typed === 'string' ? cleaned(typed, home) : undefined;
     if (!folder) throw new Refused('that is not a whole path to a folder');
-    const there = readList(root).find((a) => samePlace(placeOf(a), folder));
+    const there = readList(root).find((a) => { const place = placeOf(a); return place !== undefined && samePlace(place, folder); });
     if (there) return { answer: 'on-list', folder, name: there.name };
     return { answer: !isFolder(folder) ? 'missing' : claudes(folder) ? 'found' : 'not-claude', folder };
   }
@@ -97,10 +100,20 @@ export function accountsOf({ root, ask, now = Date.now, home = homedir(), env = 
       writeList(root, [...readList(root), fresh]);
       void look(fresh);
     },
+    /** `journal`: the file in which its own program writes down each call; without one the page shows none. It need not be there yet. */
+    addOutside(name: unknown, journal?: unknown): void {
+      const file = typeof journal === 'string' && journal.trim() ? cleaned(journal, home) : undefined;
+      if (journal && !file) throw new Refused('that is not a whole path to a file');
+      if (file && isFolder(file)) throw new Refused('that is a folder. Name the file of the journal');
+      writeList(root, [...readList(root), { id: `a-${randomBytes(4).toString('hex')}`, name: nameIn(name), outside: file ? { journal: file } : {} }]);
+    },
     rename(id: unknown, name: unknown): void {
       const { id: mine } = one(id);
       const right = nameIn(name, mine);
       writeList(root, readList(root).map((a) => (a.id === mine ? { ...a, name: right } : a)));
+      // Its name stands with the one in use too, for those who have no list.
+      const now = readInUse(root);
+      if (now.id === mine && now.outside) writeInUse(root, { ...now, outside: { ...now.outside, name: right } });
     },
     remove(id: unknown, standing: Pick<Standing, 'account'>): void {
       const { id: mine } = one(id);

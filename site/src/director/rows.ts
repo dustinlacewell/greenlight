@@ -1,6 +1,7 @@
 /** The talk as it stands on the page: days between the messages, and each question together with its answer. Pure. */
 import type { Said, Standing, Trouble } from '../../shared/director.ts';
 import { replyIn, type Quote } from '../../shared/reply.ts';
+import { when } from '../ui/format.ts';
 import { partsOf, type Part } from './parts.ts';
 
 export interface Answered { one: Said; /** missing: never decided */ answer?: Said }
@@ -72,7 +73,9 @@ export function renewed(here: Said[], came: Said[]): Said[] {
 export const busy = (standing?: Standing): standing is Standing => standing?.state === 'working' && !standing.asked.length;
 
 /** What it does now, or why it does nothing. */
-export function nowWords({ state, doing, asked, atWork, trouble }: Standing): string {
+export function nowWords({ state, doing, asked, atWork, trouble, outside }: Standing): string {
+  if (outside?.away) return `${outside.name} is away since ${when(outside.away)}${outside.waits ? '. Your words wait for it' : ''}`;
+  if (outside?.waits) return `Waiting for ${outside.name}`;
   if (asked.length) return 'Waiting for your answer';
   if (state === 'working') return doing ?? 'Thinking';
   const agents = atWork.filter((t) => t.maker).length;
@@ -81,7 +84,7 @@ export function nowWords({ state, doing, asked, atWork, trouble }: Standing): st
   return state === 'asleep' ? 'Asleep' : 'Ready';
 }
 /** What goes on this moment has three dots after it. */
-export const live = (words: string): string => (words.endsWith('…') || words === 'Ready' || words === 'Asleep' || words === 'Not running' ? words : `${words}…`);
+export const live = (words: string): string => (words.endsWith('…') || / is away\b/.test(words) || words === 'Ready' || words === 'Asleep' || words === 'Not running' ? words : `${words}…`);
 /** An error without a name is no end while something goes on: a request is sent again by itself, and a maker that comes back wakes the director. */
 export function troubleShown({ trouble, state, atWork }: Standing): Trouble | undefined {
   if (trouble?.kind !== 'other') return trouble;

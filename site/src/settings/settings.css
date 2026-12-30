@@ -43,6 +43,7 @@
 /* The answer, and the line to run, have their room before they come. */
 .account-answer { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: 9px; height: 18px; margin: -4px 0 0 88px; font-size: var(--t2); line-height: 18px; }
 .account-answer.is-wrong { color: var(--legend-red); }
+.account-kinds { display: flex; gap: 8px; }
 .account-command { height: 38px; margin: -6px 0 0 88px; }
 .command { width: 100%; }
 .command.command input { font-family: Consolas, ui-monospace, monospace; }

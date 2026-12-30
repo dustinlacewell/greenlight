@@ -1,0 +1,45 @@
+# A director from outside
+
+The page "Director" can belong to an agent that is not Claude Code and that this site cannot start: it runs in a program of its own, has a shell on this computer, and can only ask. It is an account: Settings, Accounts, "Add account", "A director from outside". It has a name and, if you want, the file of its journal; it has no login, no model and no plan that the site could show, and no limit ever moves the talk to it by itself.
+
+Everything that reaches the director reaches it: your words, the hour, planned events, what you did on other pages. It answers with `greenlight talk`.
+
+```
+greenlight talk start [PART]                                  the handover, in parts; the last one gives the word
+greenlight talk next --word WORD [--got N] [--wait SECONDS]   what waits; 75 seconds without --wait, 210 at most
+greenlight talk say --word WORD [--got N] [--last] ["..."]    a message on the page; without words it is read from what is piped in
+```
+
+`greenlight` must be the one written in TypeScript (`node command/main.ts`); the Python does not know `talk`.
+
+## The files
+
+In `cache/greenlight/director/`, of one computer; none of them is part of the production. Times are epoch milliseconds.
+
+| file | who writes it | what stands there |
+|---|---|---|
+| `account.json` | site | the account in use; `outside: {name, journal?}` with one from outside |
+| `outside/mail.jsonl` | site | a line for each thing that waits: `{"n": 17, "at": …, "words": "…", "stop": true}`; `stop`: you pressed Stop |
+| `outside/said.jsonl` | command | a line for each message: `{"id": "o-…", "at": …, "words": "…", "last": true}`; `last`: the turn is over |
+| `outside/sign.json` | command | `{"at", "out", "got", "idle", "quiet"?, "sent"?}`: when it was last heard from, the last number handed out, the last it named, whether it has nothing in hand, since when it asked and got nothing, whether it was told to end |
+| `outside/word.json` | command | `{"word", "until"}` |
+| `outside/handover.md` | site | what it has to know, whole; renewed each minute where a page changed |
+| `outside/handover.json` | command | the parts being handed out, so a page that changes between two of them moves nothing |
+| `outside/read.json` | site | `{"at", "makers"}`: how many bytes of `said.jsonl` are read, and how many work for it |
+
+- **For readers:** a line that is not whole is left out, a broken page counts as none.
+- **The folder is emptied** when the talk moves to one from outside: mail for another is not for it.
+
+## What holds
+
+- **Nothing is lost.** Mail is handed out again with every `next` until a call names it with `--got`. A number that was never handed out names nothing. A call that breaks off half way costs nothing.
+- **The word.** `next` and `say` ask for it. It holds four hours. Without it, or with an old one, nothing is done and the first part of the handover comes instead: an agent whose memory was cut learns there all it needs. A part has 28,000 signs at most and ends between two pages where that goes.
+- **A turn** begins when something is handed out or it speaks, and ends with `say --last`, or with a `next` when all is named. What came from [the inbox](inbox.md) counts as done then.
+- **Waiting costs.** Each call costs such an agent a turn with its whole memory. After a quarter of an hour with nothing, `next` tells it once to end its work until its own routine or a word of yours brings it back. While makers work for it, it is not told so.
+- **Away:** told to end, or not heard from for ten minutes. The page says so, and since when; your words wait in the mailbox.
+- **Pictures** stand in a message by their path, as in [the talk](directors-talk.md). A message that names one that is not there is refused.
+- **Stop** cannot reach into it. It is a line in the mailbox, and the next answer of `next` or `say` says it.
+
+## The change
+
+Only one directs. Who leaves ends its turn first; one from outside that is away, or does not end within the time every change has, is not waited for. The session of Claude Code stays where it is and is taken up when the talk comes back to it, with what was said meanwhile.

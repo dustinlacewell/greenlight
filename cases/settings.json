@@ -25,6 +25,8 @@
   {"why": "more of the card than may be left", "page": "{\"queue\": {\"share\": 90}}", "read": {"refused": "queue.share in greenlight.json must be a number from 0 to 80, like 25; it is 90."}},
   {"why": "a name that is a number", "page": "{\"name\": 7}", "read": {"refused": "name in greenlight.json must be text, like \"My film\"; it is 7."}},
   {"why": "yes written as a word", "page": "{\"director\": {\"asks\": \"no\"}}", "read": {"refused": "director.asks in greenlight.json must be true or false, like true; it is \"no\"."}},
+  {"why": "a director from outside may be handed pages from anywhere", "page": "{\"director\": {\"handover\": [\"C:/notes/a.md\", \"../b.md\"]}}", "read": {"settings": {"director": {"handover": ["C:/notes/a.md", "../b.md"]}}}},
+  {"why": "a page for a director from outside that is no text", "page": "{\"director\": {\"handover\": [7]}}", "read": {"refused": "director.handover in greenlight.json must be a list of texts, like [\"C:/notes/how-we-work.md\"]; it holds 7."}},
   {"why": "a page for the director from elsewhere", "page": "{\"director\": {\"read_whole\": [\"a/now.md\", \"../b.md\"]}}", "read": {"refused": "director.read_whole in greenlight.json must be a list of paths inside the production, like [\"studio/vision/the-work.md\"]; it holds \"../b.md\"."}},
   {"why": "a time that is a word", "page": "{\"since\": \"soon\"}", "read": {"refused": "since in greenlight.json must be a time, or empty, like \"2027-03-02 09:00\"; it is \"soon\"."}},
   {"why": "a day there is not", "page": "{\"week\": {\"ends\": \"2027-02-30 09:00\"}}", "read": {"refused": "week.ends in greenlight.json must be a time, or empty, like \"2027-03-08 09:00\"; it is \"2027-02-30 09:00\"."}},

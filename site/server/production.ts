@@ -25,6 +25,8 @@ export interface Production {
   model: string;
   /** pages the director is handed whole, each time it starts */
   reads: readonly string[];
+  /** pages a director from outside is handed whole besides them; they may lie anywhere */
+  handover: readonly string[];
   /** false: the director never stops to ask whether it may do something */
   asks: boolean;
   /** the page the director is woken with every hour; empty: it is not */
@@ -37,7 +39,7 @@ export interface Production {
   extras: Extras;
 }
 
-export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', reads: [], asks: true, hour: '', hears: false, notPieces: [], extras: {} };
+export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', reads: [], handover: [], asks: true, hour: '', hears: false, notPieces: [], extras: {} };
 
 type Env = Record<string, string | undefined>;
 
@@ -88,6 +90,7 @@ export function readSettings(text: string, root: string, env: Env = {}): { produ
       readonly: env['GREENLIGHT_READONLY'] === '1',
       model: director.model ?? '',
       reads: director.read_whole ?? [],
+      handover: director.handover ?? [],
       asks: director.asks ?? true,
       hour: director.hour ?? '',
       hears: director.hears ?? false,

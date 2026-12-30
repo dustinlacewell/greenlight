@@ -34,6 +34,7 @@ export const MOMENTS: Readonly<Record<string, Readonly<Record<string, string>>>>
   },
   'the hour': {
     clock: 'What needs the director now: words of the patron, late jobs, open requests, silent departments. Run it once an hour.',
+    talk: 'For a director from outside: what waits for it on the page "Director", and what it says there.',
     plan: 'Planned events: the site hands the director its own words at a time, once or again and again.',
     answer: 'Close an open line: a note of the patron, a verdict nobody answered, or a request of another department.',
     pace: "Is the token budget used evenly, the week's and that of the five hours that run?",

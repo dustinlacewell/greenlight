@@ -12,6 +12,7 @@ import type { Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { News, Point, Said, Standing } from '../../shared/director.ts';
+import type { Outside } from '../../../core/formats/outside.ts';
 import type { Pair } from '../../shared/models.ts';
 
 export interface SayMore { id: string; pictures?: string[]; on?: Point; /** the message it replies to */ to?: string }
@@ -29,7 +30,7 @@ export interface Talker {
   /** the model and effort of the director, from the next turn on */
   choose(pair: Pair): Soon<void>;
   /** the account it runs on. False: the talk is moving already */
-  useAccount(id: string, folder?: string): Soon<boolean>;
+  useAccount(id: string, folder?: string, outside?: Outside): Soon<boolean>;
   stayOnAccount(): Soon<boolean>;
   wake(): void;
   listen(page: (news: News) => void): { standing: Standing; stop(): void };
@@ -38,7 +39,7 @@ export interface Talker {
 }
 
 /** `leave`: end as soon as nothing is in hand; a newer one waits to take its place. */
-export type Doing = 'say' | 'answer' | 'stop' | 'stopOne' | 'again' | 'compactAt' | 'compact' | 'choose' | 'useAccount' | 'stayOnAccount' | 'leave';
+export type Doing = 'say' | 'answer' | 'stop' | 'stopOne' | 'again' | 'compactAt' | 'compact' | 'choose' | 'useAccount' | 'useOutside' | 'stayOnAccount' | 'leave';
 export interface Ask { n: number; do: Doing; with: unknown[] }
 export type Tell = { hello: { version: string; standing: Standing } } | { news: News } | { n: number; done?: unknown; error?: string };
 

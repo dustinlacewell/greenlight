@@ -1,5 +1,5 @@
 /** Adding an account: its folder, at once a plain answer about that folder, and a name. It asks for no password and no key. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MOST_NAME, type Checked } from '../../../shared/accounts.ts';
 import { Act } from '../../console/Act.tsx';
 import { SettingsPage, type Back } from '../SettingsPage.tsx';
@@ -9,9 +9,9 @@ import { answerOf, nameFrom } from './words.ts';
 
 /** a hand that types is not asked at each letter, in ms */
 const RESTS = 450;
-interface Props { known: Known; back: Back; onAdded: (name: string) => void }
+interface Props { known: Known; back: Back; kinds: ReactNode; onAdded: (name: string) => void }
 
-export function AddAccount({ known: { check, deed }, back, onAdded }: Props) {
+export function AddAccount({ known: { check, deed }, back, kinds, onAdded }: Props) {
   const [folder, setFolder] = useState('');
   const [own, setOwn] = useState<string>();
   const [checked, setChecked] = useState<Checked>();
@@ -45,6 +45,7 @@ export function AddAccount({ known: { check, deed }, back, onAdded }: Props) {
   return (
     <SettingsPage title="Add account" back={back} telling={wrong ? { words: wrong, wrong: true } : undefined}>
       <form className="account-form" onSubmit={(e) => { e.preventDefault(); if (ready) void add(); }}>
+        {kinds}
         <div ref={first} className="account-field"><label htmlFor="account-folder">Folder</label>
           <div className={`settings-well settings-field${bad ? ' is-wrong' : ''}`}><input id="account-folder" value={folder} placeholder="~/.claude-second" autoComplete="off" autoCapitalize="off" spellCheck={false} aria-invalid={bad || undefined} aria-describedby="account-answer" onChange={(e) => { setAgain(0); setFolder(e.target.value); }} /></div></div>
         <p id="account-answer" className={`account-answer${bad ? ' is-wrong' : ''}`} role="status">{asked && !wrong && (checking ? 'Checking…' : answer?.words)}</p>

@@ -25,7 +25,7 @@ export interface Whole {
 /** What is written there and was checked. A setting that is not written is not there. */
 export type Settings = { [K in keyof Whole]?: Whole[K] extends unknown[] | string | number ? Whole[K] : Partial<Whole[K]> } & {
   site?: { port?: number; youtube?: string; dailies?: string; older?: string[]; bets?: string };
-  director?: { model?: string; read_whole?: string[]; asks?: boolean; hour?: string; hears?: boolean };
+  director?: { model?: string; read_whole?: string[]; asks?: boolean; hour?: string; hears?: boolean; handover?: string[] };
 };
 export type Read = { settings: Settings } | { refused: string };
 
@@ -96,6 +96,7 @@ const SHAPE: readonly (readonly [string, Kind, string])[] = [
   ['director.asks', 'yes', 'true'],
   ['director.hour', 'path?', '"studio/departments/production/checks/the-hour.md"'],
   ['director.hears', 'yes', 'false'],
+  ['director.handover', 'texts', '["C:/notes/how-we-work.md"]'],
 ];
 
 /** The value as it is taken, or what was found instead; `holds`: it is one thing in a list or a group. */

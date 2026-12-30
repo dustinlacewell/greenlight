@@ -73,6 +73,8 @@ export interface Standing {
   model?: ModelNews;
   /** the account in use (shared/accounts.ts); missing from an older version */
   account?: AccountNews;
+  /** a director from outside runs it, under this name (docs/formats/outside.md). `waits`: what was sent is not picked up yet; `away`: since when nothing was heard from it, in epoch milliseconds */
+  outside?: { name: string; waits: boolean; away?: number };
 }
 
 /** What the page hears. The first of a line holds all of it; `token` goes with everything the page sends. */

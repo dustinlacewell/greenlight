@@ -37,7 +37,13 @@ export function talkIn(root: string): Talk {
 }
 
 /** `busy`: it had work in hand when this was written. `makers`: who was at work. */
-export interface Kept { session?: string; busy?: boolean; makers?: string[] }
+export interface Kept { session?: string; busy?: boolean; makers?: string[]; lent?: Lent }
+/**
+ * A director from outside has the talk, or had it and our own session was not told yet. `lives`: the folder of the account
+ * that has our session. `since`: the last message our session knows. `given`: the last of theirs that lies in the mailbox;
+ * missing: nothing was handed over yet.
+ */
+export interface Lent { lives: string; since?: string; given?: string }
 export interface Keeper { read(): Kept; write(kept: Kept): void }
 export function keptIn(root: string): Keeper {
   const path = ownFile(root, DIR.cache, 'session.json');
