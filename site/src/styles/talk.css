@@ -1,9 +1,14 @@
 /* The talk with the director. All of it is the table itself (ui/table), so the light of a film falls on what lies
-   around it. The talk scrolls in a shallow tray cut into it; the dock stands beneath. In both, one column. What is pressed, slots and lamps: console/console.css, console/film/film.css. */
+   around it. The talk scrolls in a shallow tray cut into it; the dock lies at its foot (on a phone beneath it). In both, one column. What is pressed, slots and lamps: console/console.css, console/film/film.css. */
 @layer pages {
 .dt-director-page { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: 100%; min-height: 0; }
 
 .dt-talk-region { position: relative; min-height: 0; margin: 6px 6px 0; border-radius: var(--r-body); background: var(--tray); box-shadow: var(--sunk); overflow: hidden; }
+/* On a desk the tray goes down to the edge of the page, and the dock lies in it under the talk. */
+@media (min-width: 800px) {
+  .dt-director-page:not(.not-here) { height: calc(100% - 6px); margin: 6px 6px 0; border-radius: var(--r-body); background: var(--tray); box-shadow: var(--sunk); }
+  .dt-director-page > .dt-talk-region { margin: 0; border-radius: var(--r-body) var(--r-body) 0 0; background: none; box-shadow: none; }
+}
 /* Words go out softly at both edges, they are never cut through. */
 .dt-talk-scroll { height: 100%; mask-image: linear-gradient(transparent, var(--well) 20px calc(100% - 14px), transparent); overflow-y: auto; scrollbar-gutter: stable both-edges; overscroll-behavior: contain; }
 .dt-talk-scroll:focus-visible { outline-offset: -2px; border-radius: 5px; }

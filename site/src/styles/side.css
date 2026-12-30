@@ -1,0 +1,8 @@
+/* The edge of a side that can be pulled (ui/side/SideEdge.tsx). It fills the gap beside its side; the page shows it where the side stands. */
+@layer base {
+.side-edge { display: none; position: absolute; z-index: 3; top: 0; bottom: 0; width: 14px; cursor: ew-resize; touch-action: none; outline: 0; }
+.side-edge.is-right { right: var(--side-wide); }
+.side-edge.is-left { left: var(--side-wide); }
+.side-edge::after { content: ''; position: absolute; left: 6px; top: calc(50% - 22px); width: 3px; height: 44px; border-radius: 2px; background: var(--hair); transition: background .15s; }
+.side-edge:is(:hover, :focus-visible)::after, .side-pulls > .side-edge::after { background: var(--text); }
+}

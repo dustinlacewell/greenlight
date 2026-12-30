@@ -1,6 +1,6 @@
 /**
  * Judge: what was handed in, one thing after another. It is the room of a shot's page (src/room): the picture, how it
- * runs, the strip, the shelf with what waits and what was judged, and at the right what is asked, the answer, and what
+ * runs, the strip, the shelf with what waits and what was judged (on a wide desk a side of its own at the left), and at the right what is asked, the answer, and what
  * the owner said before. After Send the next one comes.
  */
 import { useMemo, useRef, useState } from 'react';
@@ -24,7 +24,9 @@ import { mediaOf, nameOfFile } from '../../things/file-facts.ts';
 import { open as openOver } from '../../things/open.ts';
 import { fileThing } from '../../things/thing.ts';
 import { threadsAbout } from '../../threads/useThreads.ts';
-import { usePhone } from '../../ui/useNarrow.ts';
+import { SideEdge } from '../../ui/side/SideEdge.tsx';
+import type { SideOf } from '../../ui/side/side.ts';
+import { usePhone, useRoomy } from '../../ui/useNarrow.ts';
 import { cardAddress, fileAddress } from './address.ts';
 import { ChoiceAnswer } from './ChoiceAnswer.tsx';
 import { stepped } from './front.ts';
@@ -47,12 +49,15 @@ import '../../styles/shot-talk.css';
 import '../../styles/shot-page-phone.css';
 import '../../styles/judge.css';
 
+/** At the left of the picture, where the page is wide enough: what waits, and what was judged. */
+const CLIPS: SideOf = { id: 'judge', at: 'left', name: 'the clips', first: 272, least: 224, most: 0.35 };
 const NOTHING = 'Nothing waits for you';
 
 interface Props { film: State; index: Index; route: Route; steering: Steering }
 
 export function JudgePage({ film, index, route, steering }: Props) {
   const phone = usePhone();
+  const roomy = useRoomy();
   const root = useRef<HTMLDivElement>(null);
   const stage = useOwnStage();
   const [reached, setReached] = useState<Reached>();
@@ -96,16 +101,20 @@ export function JudgePage({ film, index, route, steering }: Props) {
   /** Out of the talk: the film in front goes to that second, any other opens over the page. */
   const fromTalk = (path: string, second?: number) => { if (path === media?.path && second !== undefined) stage.seek(second, false); else openOver(fileThing(path, { at: second })); };
 
+  const optionRow = tiles && { things: tiles, chosen: media?.path, onOpen: toOption };
+  const clips = { waiting: { things: waiting, chosen: card?.key, onOpen: toCard }, judged: { things: old, chosen: file, onOpen: toJudged } };
+
   if (!shown) return <div className="sp cutroom is-judge is-empty" ref={root}><Words>{NOTHING}</Words><div className="sp-write">{sent}</div></div>;
   return (
     <StageContext.Provider value={stage}>
-      <div className={`sp cutroom is-judge${media?.kind === 'video' ? '' : ' is-still'}`} ref={root}>
+      <div className={`sp cutroom is-judge${media?.kind === 'video' ? '' : ' is-still'}${roomy ? ' has-side' : ''}${tiles ? ' has-options' : ''}`} ref={root}>
+        {roomy && <Shelf {...clips} side />}
+        {roomy && <SideEdge side={CLIPS} />}
         <div className="sp-left">
           {screen ? <Picture thing={screen} /> : <Words>{shown.words!}</Words>}
           {media?.kind === 'video' && <Playback onStep={step} ends={[at > 0, at >= 0 && at < row.length - 1]} />}
           {media?.kind === 'video' && <Strip said={spokenAt(posts, media.path)} onReach={(to) => { stage.seek(to.second, false); setReached((was) => ({ thread: to.thread, n: (was?.n ?? 0) + 1 })); }} />}
-          <Shelf sideways={phone} options={tiles && { things: tiles, chosen: media?.path, onOpen: toOption }} waiting={{ things: waiting, chosen: card?.key, onOpen: toCard }}
-            judged={{ things: old, chosen: file, onOpen: toJudged }} />
+          {roomy ? optionRow && <Shelf options={optionRow} /> : <Shelf options={optionRow} {...clips} sideways={phone} />}
         </div>
         <aside className="sp-talk" aria-label="Your answer" data-help="Your verdict">
           <Head film={film} shown={shown} ask={ask} bet={offer && { shot: offer.thing, ts: offer.ts }} steering={steering} />

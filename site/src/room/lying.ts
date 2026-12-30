@@ -20,5 +20,5 @@ export interface Lying {
 }
 export const idOf = (one: Lying): string => one.id ?? one.media!.path;
 
-/** How many things a subject shows before all are asked for: two rows, and never a last one alone behind the button. */
-export const shownOf = (count: number, columns: number): number => (count <= columns * 2 + 1 ? count : columns * 2);
+/** How many things a subject shows before all are asked for: so many rows, and never a last one alone behind the button. */
+export const shownOf = (count: number, columns: number, rows = 2): number => (count <= columns * rows + 1 ? count : columns * rows);

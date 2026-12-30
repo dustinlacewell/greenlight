@@ -1,11 +1,14 @@
 import { expect, it } from 'vitest';
-import { LEAST, byKey, within } from '../src/editor/side.ts';
+import { byKey, within, type SideOf } from '../src/ui/side/side.ts';
 
-it('the library is never narrower than a card needs, and never more than half of the page', () => {
-  expect([within(100, 1600), within(420, 1600), within(2000, 1600)]).toEqual([LEAST, 420, 800]);
+const right: SideOf = { id: 'library', at: 'right', name: 'the library', first: 380, least: 280, most: 0.5 };
+const left: SideOf = { ...right, at: 'left' };
+
+it('a side is never narrower than its cards need, and never more than its share of the page', () => {
+  expect([within(right, 100, 1600), within(right, 420, 1600), within(right, 2000, 1600)]).toEqual([280, 420, 800]);
 });
 it('the edge goes where the arrow points', () => {
-  expect(byKey('ArrowLeft', 400)).toBeGreaterThan(400);
-  expect(byKey('ArrowRight', 400)).toBeLessThan(400);
-  expect([within(byKey('Home', 400)!, 1600), byKey('End', 400), byKey('a', 400)]).toEqual([800, LEAST, undefined]);
+  expect([byKey(right, 'ArrowLeft', 400)! > 400, byKey(right, 'ArrowRight', 400)! < 400]).toEqual([true, true]);
+  expect([byKey(left, 'ArrowLeft', 400)! < 400, byKey(left, 'ArrowRight', 400)! > 400]).toEqual([true, true]);
+  expect([within(right, byKey(right, 'Home', 400)!, 1600), byKey(right, 'End', 400), byKey(right, 'a', 400)]).toEqual([800, 280, undefined]);
 });

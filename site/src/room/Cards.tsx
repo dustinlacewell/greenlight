@@ -53,12 +53,12 @@ export function useColumns(sideways: boolean): { shelf: RefObject<HTMLElement | 
   return { shelf, columns: sideways ? Infinity : columns };
 }
 
-interface Props<T> { things: T[]; name: string; /** what stands on the screen */ chosen?: string; columns: number; onOpen: Open<T>; /** none is kept back */ whole?: boolean }
+interface Props<T> { things: T[]; name: string; /** what stands on the screen */ chosen?: string; columns: number; onOpen: Open<T>; /** none is kept back */ whole?: boolean; rows?: number }
 
-/** Two rows, and the rest once it is asked for or stands on the screen. */
-export function CardSet<T extends Lying>({ things, name, chosen, columns, onOpen, whole }: Props<T>) {
+/** Two rows if nothing else is said, and the rest once it is asked for or stands on the screen. */
+export function CardSet<T extends Lying>({ things, name, chosen, columns, onOpen, whole, rows }: Props<T>) {
   const row = useRef<HTMLDivElement>(null);
-  const few = whole ? Infinity : shownOf(things.length, columns);
+  const few = whole ? Infinity : shownOf(things.length, columns, rows);
   const [all, setAll] = useState(false);
   const beyond = things.findIndex((t) => idOf(t) === chosen) >= few;
   useEffect(() => { if (beyond) setAll(true); }, [beyond]);

@@ -31,5 +31,13 @@ const widened = (on: () => void) => {
 };
 /** A desk with room for a column beside the feed of Home. */
 export const useWide = () => useSyncExternalStore(widened, () => wide.matches);
-/** The same, asked once. */
+
+const roomy = window.matchMedia('(min-width: 1440px) and (min-height: 501px)');
+const grown = (on: () => void) => {
+  roomy.addEventListener('change', on);
+  return () => roomy.removeEventListener('change', on);
+};
+/** A desk with room for a side beside a large picture and its talk. */
+export const useRoomy = () => useSyncExternalStore(grown, () => roomy.matches);
+/** A phone, asked once. */
 export const isPhone = (): boolean => phone.matches;
