@@ -370,7 +370,7 @@ export function director({ root, runner, outside: outsider, talk, kept, model, n
     try {
       if (outside && !outsider) throw new Error('a director from outside cannot be reached here');
       const first = outside ? undefined : pair.first(!!resume);
-      mine = await (outside ? outsider! : runner)({ folder: root, instructions: instructions(outside), ...(outside ? { anew: () => instructions(far()) } : {}), resume: outside ? undefined : resume, model: first?.model ?? model, effort: first?.effort, neverAsks, account: readInUse(root).folder, compactAt: chosen.read(), ...(crew ? { crew } : {}) }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
+      mine = await (outside ? outsider! : runner)({ folder: root, instructions: instructions(outside), ...(outside ? { anew: () => instructions(far()), journal: outside.journal } : {}), resume: outside ? undefined : resume, model: first?.model ?? model, effort: first?.effort, neverAsks, account: readInUse(root).folder, compactAt: chosen.read(), ...(crew ? { crew } : {}) }, (h) => { if (!mine) early.push(h); else if (session === mine) hear(h); });
     } catch (e) {
       stand({ state: 'asleep' });
       inTrouble(kindOfError('', `${(e as NodeJS.ErrnoException).code ?? ''} ${(e as Error).message}`));

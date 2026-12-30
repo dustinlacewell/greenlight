@@ -37,7 +37,8 @@ export function signed(sign: Sign, { now, got = 0, out = 0, idle }: { now: numbe
   return { ...next, idle: rests, ...(rests && (idle || idle === undefined && sign.quiet !== undefined) ? { quiet: sign.sent ? now : sign.quiet ?? now } : {}) };
 }
 
-export const isAway = (sign: Sign, since: number, now: number): boolean => !!sign.sent || now - (sign.at || since) >= AWAY;
+/** `since`: when it was first listened for. `life`: when it was last seen alive in another way than by its sign. */
+export const isAway = (sign: Sign, since: number, now: number, life = 0): boolean => (!!sign.sent && life <= sign.at) || now - (Math.max(sign.at, life) || since) >= AWAY;
 
 /** Cut into parts of at most `most` signs: between pages where that goes; a page that is longer alone at a line, a line that is longer alone anywhere. The parts joined are the pages joined. */
 export function cut(pages: readonly string[], most: number): string[] {

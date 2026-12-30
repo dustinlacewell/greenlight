@@ -1,5 +1,5 @@
 /** A director from outside, played through the true commands and files: it is chosen as an account, hears all, says what it has, and may fall at any moment. */
-import { writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Outside } from '../../core/formats/outside.ts';
@@ -13,6 +13,8 @@ import { openBox } from '../server/director/inbox/box.ts';
 import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
 import { outsideRunner } from '../server/director/outside.ts';
 import type { Heard, Order, Runner } from '../server/director/runner.ts';
+import { wasAsked } from '../server/write/outside.ts';
+import { stepsIn } from '../server/director/steps-file.ts';
 import { nowWords } from '../src/director/rows.ts';
 import { studio } from './command/studio.ts';
 
@@ -36,6 +38,8 @@ function own() {
 function house(at = { now: Date.now() }) {
   const film = studio({ now: () => new Date(at.now), pause: async (s) => { at.now += s * 1000; await new Promise(setImmediate); } });
   const play = own();
+  const noted = join(film.root, 'its-log.jsonl');
+  const note = (v: object) => appendFileSync(noted, `${JSON.stringify({ at: new Date(at.now).toISOString(), ...v })}\n`);
   const carried: string[] = [];
   let standing!: Standing;
   const open = () => {
@@ -52,9 +56,13 @@ function house(at = { now: Date.now() }) {
   const list = accountsOf({ root: film.root, ask: async () => ({ state: 'signed-in' }) });
   const first = open();
   const words = () => first.one.read().map((s) => `${s.who}: ${s.words}`);
-  return { ...film, ...first, at, play, carried, list, open, words, now: () => standing,
+  /** As its bridge writes down a call. */
+  const begins = (id: string, summary: string, tool = 'run_command') => note({ phase: 'start', id, tool, summary });
+  const ends = (id: string, more: object = {}) => note({ phase: 'end', id, ok: true, ms: 5, ...more });
+  const steps = () => stepsIn(film.root).all().map((s) => `${s.words}${s.took === undefined ? ' ...' : s.wrong ? ' !' : ''}`);
+  return { ...film, ...first, noted, begins, ends, steps, at, play, carried, list, open, words, now: () => standing,
     async choose(name = 'Ada') {
-      if (!readList(film.root).some((a) => a.name === name)) list.addOutside(name);
+      if (!readList(film.root).some((a) => a.name === name)) list.addOutside(name, noted);
       const { id, outside } = inUseOf(readList(film.root).find((a) => a.name === name)!);
       first.one.useAccount(id, undefined, outside);
       await soon(() => { expect(readInUse(film.root).outside?.name).toBe(name); expect(standing.account?.waiting).toBeUndefined(); });
@@ -169,6 +177,100 @@ describe('the talk with one outside', () => {
     await soon(() => expect(nowWords(h.now())).toMatch(/^Ada is away since .*\. Your words wait for it$/));
     expect((await h.call('talk', 'next', '--word', w)).out).toContain('Are you there?');
     await soon(() => expect(h.now().outside).toEqual({ name: 'Ada', waits: false }));
+  });
+});
+
+describe('what it does', () => {
+  it('stands on the page in steps, but for its talk with us', async () => {
+    const h = house();
+    h.begins('old', 'git log');
+    h.ends('old');
+    await h.choose();
+    const w = await h.word();
+    h.one.say('Go', { id: id(1) });
+    await h.call('talk', 'next', '--word', w);
+    h.begins('a', 'node P:/x/command/main.ts board');
+    await soon(() => expect(nowWords(h.now())).toBe('Running: greenlight board'));
+    h.ends('a');
+    await soon(() => expect(nowWords(h.now())).toBe('Thinking'));
+    h.begins('b', join(h.root, 'studio/film/notes.md'), 'edit_file');
+    h.ends('b', { ok: false, error: 'no such file' });
+    h.begins('c', 'greenlight talk say --word abcd "Hello"');
+    h.begins('d', '12', 'read_notes');
+    h.begins('e', 'curl -H "Authorization: Bearer abcdefghijklmnopqrstuvwxyz"');
+    h.begins('f', `echo ${'x'.repeat(386)} ghp_abcdefgh`.slice(0, 400));
+    await soon(() => expect(h.steps()).toHaveLength(4));
+    expect(h.steps()).toEqual(['Running: greenlight board', 'Editing studio/film/notes.md !', 'Running: curl -H "Authorization: Bearer (a code)" ...', expect.stringMatching(/^Running: echo x+… \.\.\.$/)]);
+    const whole = stepsIn(h.root).whole('j-b')!;
+    expect([whole.after, whole.kind, whole.asked, whole.said]).toEqual([id(1), 'write', undefined, 'no such file']);
+    expect(readFileSync(join(h.root, 'cache/greenlight/director/steps.jsonl'), 'utf8')).not.toMatch(/ghp_|abcdefghijkl/);
+  });
+
+  it('after its last words is work, not rest, until nothing more comes', async () => {
+    const h = house();
+    await h.choose();
+    const w = await h.word();
+    h.one.say('Render it', { id: id(1) });
+    await h.call('talk', 'next', '--word', w);
+    await h.call('talk', 'say', '--word', w, '--got', '2', '--last', 'I am on it.');
+    await soon(() => expect(nowWords(h.now())).toBe('Ready'));
+    h.at.now += 5000;
+    // Looking after a command is no new work.
+    h.begins('p', 'c-1', 'read_command');
+    await later();
+    expect([nowWords(h.now()), h.steps()]).toEqual(['Ready', []]);
+    h.begins('a', 'python render.py');
+    await soon(() => expect(nowWords(h.now())).toBe('Running: python render.py'));
+    h.at.now += 60_000;
+    h.ends('a');
+    await soon(() => expect(nowWords(h.now())).toBe('Thinking'));
+    h.at.now += 60_000;
+    await later();
+    expect(nowWords(h.now())).toBe('Thinking');
+    h.at.now += 61_000;
+    await soon(() => expect(nowWords(h.now())).toBe('Ready'));
+  });
+
+  it('goes on where the file is cut, begun anew or not there, and where an end never comes', async () => {
+    const h = house();
+    await h.choose();
+    const w = await h.word();
+    await h.call('talk', 'next', '--word', w);
+    h.begins('a', 'one');
+    await soon(() => expect(h.steps()).toEqual(['Running: one ...']));
+    const line = readFileSync(h.noted, 'utf8');
+    h.at.now += 11 * 60_000;
+    h.begins('b', 'two');
+    await soon(() => expect(h.steps()).toEqual(['Running: one', 'Running: two ...']));
+    // Cut to its end: what was told is not told again.
+    writeFileSync(h.noted, line);
+    h.at.now += 1000;
+    await later();
+    h.begins('c', 'three');
+    await soon(() => expect(h.steps()).toHaveLength(3));
+    rmSync(h.noted);
+    await later();
+    h.at.now += 1000;
+    h.begins('d', 'four');
+    writeFileSync(h.noted, `${readFileSync(h.noted, 'utf8')}{"half`);
+    await soon(() => expect(h.steps().at(-1)).toBe('Running: four ...'));
+  });
+
+  it('and every line of it is a sign of life', async () => {
+    const h = house();
+    await h.choose();
+    const w = await h.word();
+    await h.call('talk', 'next', '--word', w);
+    h.at.now += 9 * 60_000;
+    h.begins('a', 'one');
+    await soon(() => expect(h.steps()).toHaveLength(1));
+    h.at.now += 9 * 60_000;
+    await later();
+    expect(h.now().outside?.away).toBeUndefined();
+    h.at.now += 2 * 60_000;
+    await soon(() => expect(h.now().outside?.away).toBe(h.at.now - 11 * 60_000));
+    wasAsked(h.root, h.at.now);
+    await soon(() => expect(h.now().outside?.away).toBeUndefined());
   });
 });
 

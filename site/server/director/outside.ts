@@ -3,14 +3,16 @@
  * and can only ask. Words for it go into a mailbox on the disk, and what it says is read from a second file, so both sides
  * may start again at any time and nothing is lost (docs/formats/outside.md). It hears nothing here of a model, a size or a login.
  */
-import { closeSync, fstatSync, openSync, readFileSync, readSync, rmSync, statSync } from 'node:fs';
+import { readFileSync, rmSync, statSync } from 'node:fs';
 import { appendLine } from '../../../core/store/append.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
-import { mailIn, OUTSIDE, readIn, signIn, spokenIn, type From, type Mail, type ReadSoFar, type Sign } from '../../../core/formats/outside.ts';
+import { askedIn, mailIn, OUTSIDE, readIn, signIn, spokenIn, type From, type Mail, type ReadSoFar, type Sign } from '../../../core/formats/outside.ts';
 import { mailboxIn } from '../../../core/outside.ts';
 import { isAway, latest } from '../../../core/rules/outside.ts';
+import { linesAfter } from '../base/lines-after.ts';
 import { ownFile } from '../base/own-file.ts';
 import { DIR } from '../../shared/folders.ts';
+import { journalAt } from './journal.ts';
 import type { Runner } from './runner.ts';
 
 /** ms */
@@ -22,20 +24,6 @@ const STOPS = '[The site: the patron pressed Stop. End what you do now and begin
 
 const text = (path: string): string => { try { return readFileSync(path, 'utf8'); } catch { return ''; } };
 const changed = (path: string): number => statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0;
-/** The whole lines behind `from`, and where they end. A file that is shorter now was begun anew. */
-export function linesAfter(path: string, from: number): { text: string; at: number } {
-  let file: number;
-  try { file = openSync(path, 'r'); } catch { return { text: '', at: 0 }; }
-  try {
-    const { size } = fstatSync(file);
-    const start = size < from ? 0 : from;
-    const piece = Buffer.alloc(size - start);
-    const read = piece.subarray(0, readSync(file, piece, 0, piece.length, start));
-    const end = read.lastIndexOf(10) + 1;
-    return { text: read.toString('utf8', 0, end), at: start + end };
-  } finally { closeSync(file); }
-}
-
 /** Another one takes over there: what lies in the mailbox was not for it, and its word is not that of the one before. Only the numbers go on: whoever looks for a higher one finds it. */
 export function emptyMailbox(root: string): void {
   const last = mailboxIn(ownFile(root, DIR.cache, '')).latest();
@@ -43,7 +31,7 @@ export function emptyMailbox(root: string): void {
   if (last) writeWhole(ownFile(root, DIR.cache, OUTSIDE.sign), `${JSON.stringify({ at: 0, out: last, got: last, idle: true } satisfies Sign)}\n`);
 }
 
-export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; now?: () => number } = {}): Runner => async ({ folder, instructions, anew }, hear) => {
+export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; now?: () => number } = {}): Runner => async ({ folder, instructions, anew, journal: noted }, hear) => {
   const path = (name: keyof typeof OUTSIDE) => ownFile(folder, DIR.cache, OUTSIDE[name]);
   const since = now();
   const sign = () => signIn(text(path('sign')));
@@ -68,25 +56,37 @@ export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; 
     appendLine(path('mail'), JSON.stringify({ n: ++last, at: now(), words, ...more } satisfies Mail));
   }
 
+  const journal = noted ? journalAt(noted, now) : undefined;
   /** a turn is open: something was sent, or it began to speak by itself, and its end was not told yet */
   let open = !sign().idle || sign().got < last;
+  /** the page was told that it works, and not yet that it rests: it can go on after its last words */
+  let works = open;
+  /** when its last turn ended */
+  let rested = sign().at;
+  const goesOn = (): void => { works = true; hear({ is: 'works' }); };
   let told = '';
   let seen = -1;
   let taken = sign().got;
   /** The sign is read first and heard last: the command writes the words before the sign that the turn is over. */
   function listen(): void {
     const mark = changed(path('sign'));
-    const { out, got, idle, at, sent } = sign();
+    const mine = sign();
+    const { at, idle, out } = mine;
     const came = linesAfter(path('said'), read.at);
-    for (const { words } of spokenIn(came.text)) { open = true; hear({ is: 'works' }); hear({ is: 'says', words }); }
+    for (const h of journal?.news(open ? undefined : rested) ?? []) { if (h.is === 'does' && !works) goesOn(); hear(h); }
+    for (const { words } of spokenIn(came.text)) { open = true; goesOn(); hear({ is: 'says', words }); }
     if (came.at !== read.at) { read.at = came.at; remember(); }
-    const [gone, waits] = [isAway({ out, got, idle, at, sent }, since, now()), idle && out < last];
+    const life = Math.max(journal?.heardAt() ?? 0, askedIn(text(path('asked'))));
+    const [gone, waits] = [isAway(mine, since, now(), life), idle && out < last];
     const state = JSON.stringify([gone, waits]);
-    if (state !== told) { told = state; hear({ is: 'outside', waits, ...(gone ? { away: at || since } : {}) }); }
-    if (mark === seen) return;
+    if (state !== told) { told = state; hear({ is: 'outside', waits, ...(gone ? { away: Math.max(at, life) || since } : {}) }); }
+    if (mark !== seen) hearSign(mine, waits);
     seen = mark;
-    if (open && got >= last && taken < last) { taken = got; hear({ is: 'thinks', anew: true }); } else if (open && !waits && !idle) hear({ is: 'works' });
-    if (open && idle && got >= last) { open = false; hear({ is: 'rests' }); }
+    if (works && !open && !journal?.works(rested)) { works = false; hear({ is: 'rests' }); }
+  }
+  function hearSign({ got, idle, at }: Sign, waits: boolean): void {
+    if (open && got >= last && taken < last) { taken = got; hear({ is: 'thinks', anew: true }); } else if (open && !waits && !idle) goesOn();
+    if (open && idle && got >= last) [open, rested] = [false, at];
   }
   let over = false;
   const beat = setInterval(() => {
@@ -99,7 +99,7 @@ export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; 
   hear(open ? { is: 'works' } : { is: 'rests' });
 
   return {
-    send(words, from) { put(words, from); open = true; seen = -1; hear({ is: 'works' }); },
+    send(words, from) { put(words, from); open = true; seen = -1; goesOn(); },
     /** Nobody knows when it hears of it: its next call says it. */
     async stop() { put(STOPS, { stop: true }); open = true; seen = -1; },
     async stopOne(id) { put(`[The site: the patron wants this maker stopped: ${id}. Stop it, and see what it left.]`); open = true; seen = -1; },

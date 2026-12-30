@@ -47,10 +47,13 @@ const post = (more: object) => ask('messages', { post: { text: '', files: [], ..
 const said = () => spokenIn(existsSync(own('outside/said.jsonl')) ? readFileSync(own('outside/said.jsonl'), 'utf8') : '').map((one) => one.words);
 
 describe('what waits', () => {
-  it('has numbers that never fall, and reading changes nothing', async () => {
+  it('has numbers that never fall, and reading says no more than that it is awake', async () => {
     expect((await ask('latest')).body).toEqual({ latest: 0 });
     session.send('Show me the door', { by: 'patron', on: { thing: 'opening/quay-gate', file: PICTURE, second: 2.5 }, pictures: ['studio/a.png'] });
     session.send('The hour.');
+    await ask('latest');
+    // Anybody can cause that one.
+    expect(existsSync(own('outside/asked.json'))).toBe(false);
     const before = mailbox(f.root).sign();
     expect((await ask('latest')).body).toEqual({ latest: 2 });
     expect((await ask('notes?after=0&limit=1')).body).toEqual({ more: true, notes: [{
@@ -58,6 +61,7 @@ describe('what waits', () => {
     }] });
     expect((await ask('notes?after=1')).body).toMatchObject({ more: false, notes: [{ id: 2, by: 'the site', text: 'The hour.' }] });
     expect(mailbox(f.root).sign()).toEqual(before);
+    expect(existsSync(own('outside/asked.json'))).toBe(true);
     await post({ text: 'One of my own' });
     expect((await ask('latest')).body).toEqual({ latest: 2 });
     await runs();
@@ -74,6 +78,7 @@ describe('what waits', () => {
     session.send('One');
     choose({});
     expect([(await ask('latest')).body.latest, (await ask('notes')).body.notes.length]).toEqual([1, 1]);
+    expect(existsSync(own('outside/asked.json'))).toBe(false);
     expect(await post({ text: 'Hello' })).toEqual({ status: 400, body: { error: expect.stringMatching(/^Nothing was sent: Claude Code directs now/) } });
     expect(said()).toEqual([]);
   });

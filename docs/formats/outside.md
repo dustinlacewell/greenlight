@@ -28,6 +28,7 @@ In `cache/greenlight/director/`, of one computer; none of them is part of the pr
 | `outside/read.json` | site | `{"at", "makers"}`: how many bytes of `said.jsonl` are read, and how many work for it |
 
 - **For readers:** a line that is not whole is left out, a broken page counts as none.
+- **`outside/asked.json`**, `{"at"}`: when its bridge last asked for notes; the site writes it.
 - **The folder is emptied** when the talk moves to one from outside: mail for another is not for it. The numbers go on and never fall.
 
 ## What holds
@@ -36,7 +37,7 @@ In `cache/greenlight/director/`, of one computer; none of them is part of the pr
 - **The word.** `next` and `say` ask for it. It holds four hours. Without it, or with an old one, nothing is done and the first part of the handover comes instead: an agent whose memory was cut learns there all it needs. A part has 28,000 signs at most and ends between two pages where that goes.
 - **A turn** begins when something is handed out or it speaks, and ends with `say --last`, or with a `next` when all is named. What came from [the inbox](inbox.md) counts as done then.
 - **Waiting costs.** Each call costs such an agent a turn with its whole memory. After a quarter of an hour with nothing, `next` tells it once to end its work until its own routine or a word of yours brings it back. While makers work for it, it is not told so.
-- **Away:** told to end, or not heard from for ten minutes. The page says so, and since when; your words wait in the mailbox.
+- **Away:** told to end, or not heard from for ten minutes. A sign of life is each call of `greenlight talk`, each answer to or question for notes through [the bridge](#a-bridge), and each line of its journal; `GET /latest` is none, for a bridge may let anybody ask that. The page says so, and since when; your words wait in the mailbox.
 - **Pictures** stand in a message by their path, as in [the talk](directors-talk.md). A message that names one that is not there is refused.
 - **Stop** cannot reach into it. It is a line in the mailbox, and the next answer of `next` or `say` says it.
 
@@ -50,10 +51,26 @@ A program on this computer can carry words for such a director and look for new 
 | `GET /notes?after=12&limit=50` | `{"notes": [{"id", "at", "by", "text", "about"?, "file"?, "second"?, "attachments"?}], "more": false}`, the oldest first, 200 at most; paths are whole |
 | `POST /messages` with `{"text", "files", "reply_to"}` | `{"id"}`: the same deed as `greenlight talk say` |
 
-- **The numbers** are those of `--got`. Reading changes nothing. `reply_to` says that everything up to that number was read, and ends the turn if nothing newer waits. A message without it leaves the turn as it is.
+- **The numbers** are those of `--got`. `/latest` changes nothing; `/notes` says that the director is awake, and nothing more. `reply_to` says that everything up to that number was read, and ends the turn if nothing newer waits. A message without it leaves the turn as it is.
 - **Files** that the text does not name are added below it. A picture, a film or a sound from outside of the production is copied into the marks folder; any other file from there is refused, and so is one that does not exist.
 - **While Claude Code directs**, the first two answer and a message is refused.
 - **No login**, so nobody passes but a program on this computer: refused are a line from another machine, another `Host` than 127.0.0.1 or localhost with the site's port, any header of a proxy, any `Origin`, any browser, a message that is not `application/json`, and every call where the site has a password. A refusal is `{"error": "one sentence"}` with 400 or 403.
+
+## Its journal
+
+The account can name a file in which the program of that director notes each of its calls. The site follows it and shows each call as a step, like those of Claude Code ([the steps](directors-steps.md)).
+
+```json
+{"at":"2027-03-02T14:06:00.000Z","phase":"start","id":"5f0c","tool":"run_command","summary":"git status"}
+{"at":"2027-03-02T14:06:00.063Z","phase":"end","id":"5f0c","ok":true,"ms":63}
+```
+
+- `summary`: the command, the file or the search, 400 signs at most. `ok` is about the call: a command that failed or still runs is `ok`, too. `error` stands beside `ok: false`.
+- **Tools** the page knows by name: `run_command`, `read_file`, `write_file`, `edit_file`, `find_files`, `search_text`, `read_command`, `stop_command`, and those of Claude Code. Another one is shown under its own name.
+- **Not shown:** `greenlight talk`, `read_notes`, `post_message`, and what was noted before the site began to listen.
+- **After the last words** of a turn a new step means that it goes on: the page shows work until two minutes after the last one. `read_command` alone begins none.
+- **A start without an end** counts as over when another one begins ten minutes later.
+- The file may be missing, be cut or be begun anew. **It is never copied:** a command can hold something private. A step is masked like any other, and the last word of a summary that was cut is left out.
 
 ## The change
 

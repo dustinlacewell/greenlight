@@ -9,7 +9,7 @@ import type { Mail } from '../../../core/formats/outside.ts';
 import { Refused } from '../../../core/refused.ts';
 import { readInUse, readList } from '../accounts/file.ts';
 import { production } from '../production.ts';
-import { mailbox, sayFromOutside } from '../write/outside.ts';
+import { mailbox, sayFromOutside, wasAsked } from '../write/outside.ts';
 import { body } from './api.ts';
 import { fromHere, type Door } from './guard.ts';
 import * as send from './send.ts';
@@ -40,8 +40,9 @@ const note = (root: string) => ({ n, at, words, by, on, pictures }: Mail): objec
   ...(on?.thing ? { about: on.thing } : {}), ...(on?.file ? { file: join(root, on.file) } : {}), ...(on?.second === undefined ? {} : { second: on.second }),
   ...(pictures ? { attachments: pictures.map((p) => join(root, p)) } : {}),
 });
-/** Reading changes nothing: only a call of `greenlight talk` or an answer says that something was read. */
+/** Reading says only that it is awake: a call of `greenlight talk` or an answer says that something was read. */
 function notes(root: string, after: number, limit: number): object {
+  if (readInUse(root).outside && !production.readonly) wasAsked(root);
   const newer = mailbox(root).mail().filter((one) => one.n > after);
   const now = newer.slice(0, Math.min(Math.max(limit, 1), MOST_NOTES));
   return { notes: now.map(note(root)), more: newer.length > now.length };

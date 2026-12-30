@@ -59,6 +59,8 @@ function wish(tool: string, i: Input, root: string): { words: string; detail?: s
   if (isShell(tool)) return { words: `run a command${i['description'] ? `: ${short(text(i['description']), 160)}` : ''}`, detail: text(i['command']) };
   if (isMaker(tool)) return { words: `start an agent: ${short(text(i['description']))}`, detail: text(i['prompt']) };
   if (tool === 'Write') return { words: `write the file ${file}`, detail: text(i['content']) };
+  // One from outside does not say what it changes.
+  if (tool === 'Edit' && i['old_string'] === undefined) return { words: `change the file ${file}` };
   if (tool === 'Edit') return { words: `change the file ${file}`, detail: `Take out:\n${text(i['old_string'])}\n\nPut in:\n${text(i['new_string'])}` };
   if (tool === 'Read' || tool === 'Glob' || tool === 'Grep') return { words: `read ${file || 'files'}`, detail: text(i['pattern']) || undefined };
   if (tool === 'WebFetch') return { words: 'read a web page', detail: text(i['url']) };

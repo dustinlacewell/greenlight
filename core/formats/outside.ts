@@ -16,6 +16,8 @@ export const OUTSIDE = {
   parts: 'outside/handover.json',
   /** how far the site has read, and who works for the one outside; the site writes it */
   read: 'outside/read.json',
+  /** when its bridge last asked for the notes themselves; the site writes it */
+  asked: 'outside/asked.json',
   /** what it has to know, whole; the site writes it */
   handover: 'outside/handover.md',
 } as const;
@@ -75,6 +77,10 @@ export function signIn(text: string): Sign {
 export function wordIn(text: string): Word | undefined {
   const v = jsonOf(text);
   return isGroup(v) && typeof v.word === 'string' && v.word && isNumber(v.until) ? { word: v.word, until: v.until } : undefined;
+}
+export function askedIn(text: string): number {
+  const v = jsonOf(text);
+  return isGroup(v) && isNumber(v.at) ? v.at : 0;
 }
 export function readIn(text: string): ReadSoFar {
   const v = jsonOf(text);

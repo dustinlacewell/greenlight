@@ -24,4 +24,5 @@ One line of JSON for each change of a step. A step has a line when it begins and
 - **The page gets** every key but the last two. It fetches those when a step is opened: `GET /api/director/steps/ID`.
 - **Pictures** that came back stand in `said` as a line `(a picture)` each. The picture itself is not kept here: `GET /api/director/steps/ID/pictures/0` reads the first of them out of the record that Claude Code keeps of the talk, and `…/agents/AGENT/steps/ID/pictures/0` out of an agent's.
 - **Cut** to the newest 5,000 steps each time the director's program starts. A step that program left open is closed then.
+- **A director from outside** has steps from [its journal](outside.md#its-journal): there `asked` is what the journal says of the call, `said` only the reason why it failed, and the `id` begins with `j-`.
 - The steps of makers are not kept. An answer that is only `[quiet]` ends no box.

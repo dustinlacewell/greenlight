@@ -24,6 +24,8 @@ export interface Order {
   crew?: Crew;
   /** what is said to it as it stands by now, for one whose memory is no session of ours */
   anew?(): string;
+  /** the file in which one from outside notes its calls */
+  journal?: string;
 }
 
 export type Heard =
