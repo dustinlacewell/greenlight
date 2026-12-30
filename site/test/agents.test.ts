@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { AgentItem } from '../shared/agent.ts';
 import type { Maker } from '../shared/at-work.ts';
 import { agentsIn } from '../server/at-work/agents.ts';
+import { pictureOf } from '../server/at-work/pictures.ts';
+import { picturesOf } from '../src/talk/steps/parts.ts';
 import { keepNewest, nothingRead, readLine } from '../server/at-work/record.ts';
 import { factsOf, modelWords, talkOf } from '../src/talk/agents/words.ts';
 import { fixture } from './fixture.ts';
@@ -50,6 +52,28 @@ describe('the record of an agent', () => {
     readLine(it, '{"type":"assistant","cut', '');
     readLine(it, 'null', '');
     expect([keepNewest(it, 3), keepNewest(it, 2), it.items.length, [...it.steps.keys()]]).toEqual([false, true, 2, ['t2', 't3']]);
+  });
+});
+
+describe('a picture that a step brought back', () => {
+  const picture = (word: string, type = 'image/png') => ({ type: 'image', source: { type: 'base64', media_type: type, data: Buffer.from(word).toString('base64') } });
+  let f: ReturnType<typeof fixture>;
+  beforeEach(() => { f = fixture(); });
+  afterEach(() => f.remove());
+  it('is found in the record by its step and its number, wherever the pieces are cut', async () => {
+    const path = join(f.root, 'talk.jsonl');
+    const lines = [back(1, 't1', [picture('a gull'), picture('a boat')]), back(2, 't2', 'words'), back(3, 't3', [picture('<svg>', 'image/svg+xml')]), { type: 'user', note: 'about "tool_use_id":"t1"', timestamp: at(4) }];
+    writeFileSync(path, lines.map((l) => `${JSON.stringify(l)}\n`).join(''));
+    for (const chunk of [7, 64, 1000]) {
+      expect([(await pictureOf(path, 't1', 0, chunk))?.data.toString(), (await pictureOf(path, 't1', 1, chunk))?.data.toString()]).toEqual(['a gull', 'a boat']);
+      for (const [step, n] of [['t1', 2], ['t2', 0], ['t3', 0], ['t4', 0]] as const) expect(await pictureOf(path, step, n, chunk)).toBeUndefined();
+    }
+  });
+  it('is shown in place of the line that stands for it, and the words beside it stay', () => {
+    const step = { id: 't', at: '', began: 0, kind: 'read' as const, words: '', said: 'seven\n(a picture)' };
+    expect(picturesOf(step)).toMatchObject({ pictures: 1, step: { said: 'seven' } });
+    expect(picturesOf({ ...step, said: undefined }).pictures).toBe(0);
+    expect(picturesOf({ ...step, kind: 'command' })).toMatchObject({ pictures: 0, step: { said: step.said } });
   });
 });
 

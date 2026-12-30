@@ -1,6 +1,6 @@
 /**
  * One agent of the director, opened: what it did and said, in order, and what it was told to do.
- * `GET /api/director/agents` answers an `Agents`, `GET /api/director/agents/ID` an `AgentPage`, `…/ID/steps/STEP` a `{ step: StepWhole }`.
+ * `GET /api/director/agents` answers an `Agents`, `GET /api/director/agents/ID` an `AgentPage`, `…/ID/steps/STEP` a `{ step: StepWhole }`, `…/steps/STEP/pictures/0` the first picture that came back.
  */
 import type { Maker } from './at-work.ts';
 import type { Step } from './steps.ts';

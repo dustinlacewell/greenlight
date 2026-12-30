@@ -53,6 +53,7 @@ export function atWorkIn(root: string, steps: StepsRead) {
     agents: (standing: Standing) => agents.list(known(standing)),
     agent: (standing: Standing, id: string) => agents.page(known(standing), id),
     stepOf: (id: string, step: string) => agents.step(id, step),
+    pictureOf: agents.picture,
     now({ atWork }: Standing, now = Date.now()): AtWorkNow {
       const { by, maker } = whoTheyAre();
       const makers = atWork.filter((t) => t.maker).map(maker);

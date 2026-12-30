@@ -6,6 +6,7 @@
 import { homedir } from 'node:os';
 import type { CanUseTool, EffortLevel, SDKMessage, SDKUserMessage } from '@anthropic-ai/claude-agent-sdk';
 import type { Size } from '../../shared/director.ts';
+import { PICTURE } from '../../shared/steps.ts';
 import { memoryFolder, standardFolder } from '../accounts/places.ts';
 import { hooksOf, patientEnv } from '../news/hooks.ts';
 import { directorsEnv } from './env.ts';
@@ -42,7 +43,7 @@ export const nothingHeld = (): Held => ({ stopping: false, steps: new Set(), bes
 
 interface Part { type: string; text?: string }
 const textOf = (content: unknown): string => (typeof content === 'string' ? content
-  : Array.isArray(content) ? (content as Part[]).map((p) => (p.type === 'text' ? p.text ?? '' : p.type === 'image' ? '(a picture)' : '')).filter(Boolean).join('\n') : '');
+  : Array.isArray(content) ? (content as Part[]).map((p) => (p.type === 'text' ? p.text ?? '' : p.type === 'image' ? PICTURE : '')).filter(Boolean).join('\n') : '');
 /** The program did not wait for it: the step's end comes later, as news of a task. */
 function goesOn(result: unknown): boolean {
   const r = result as { backgroundTaskId?: unknown; status?: unknown; detachedToolCall?: unknown } | null | undefined;

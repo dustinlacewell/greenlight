@@ -27,6 +27,8 @@ export interface StepWhole extends Step {
 }
 export const MOST_ASKED = 20_000;
 export const MOST_SAID = 8_000;
+/** Stands in `said` as a line of its own for each picture that came back; `…/steps/ID/pictures/0` answers the first of them. */
+export const PICTURE = '(a picture)';
 
 /** The new ones at the end, and a changed one in the place of the one with its id. */
 export function joined<T extends Step>(known: T[], news: T[]): T[] {

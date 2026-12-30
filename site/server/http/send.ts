@@ -30,6 +30,12 @@ export async function versioned(req: IncomingMessage, res: ServerResponse, part:
   await text(req, res, 200, 'application/json; charset=utf-8', part.body, CACHE.askAgain, part.version, { ETag: tag });
 }
 
+/** A picture out of the memory; it is packed already. */
+export function bytes(req: IncomingMessage, res: ServerResponse, data: Buffer, type: string, cache: string): void {
+  res.writeHead(200, { 'Content-Type': type, 'Content-Length': data.length, 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
+  res.end(req.method === 'HEAD' ? undefined : data);
+}
+
 const PACKS_WELL = /^(text\/|image\/svg)/;
 
 export async function file(req: IncomingMessage, res: ServerResponse, full: string, type: string, cache: string = CACHE.aMinute): Promise<void> {

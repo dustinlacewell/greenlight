@@ -1,5 +1,5 @@
 /** How the whole of a step is laid out: beside one another, cut where it is very long, and why it failed. Pure. */
-import type { StepWhole } from '../../../shared/steps.ts';
+import { PICTURE, type StepWhole } from '../../../shared/steps.ts';
 import { kindOf } from './kinds.ts';
 import { messageIn } from './member.ts';
 
@@ -44,6 +44,14 @@ export function partsOfStep(step: StepWhole): Part[] {
   const own: Part[] = change ? [{ name: 'Before', text: change[1] }, { name: 'After', text: change[2] }] : text ? [{ name: 'Input', text }] : [];
   if (said && (wrong || kind === 'maker' || !ALONE.has(kind) || !own.length)) return [...own, { name: wrong ? 'Error' : 'Output', text: said, ...(wrong ? { wrong } : {}) }];
   return took === undefined && !ALONE.has(kind) ? [...own, { name: 'Output', text: '', waits: true }] : own;
+}
+
+/** How many pictures came back, and the step without the lines that stand for them. */
+export function picturesOf(whole: StepWhole): { pictures: number; step: StepWhole } {
+  const lines = (whole.said ?? '').split('\n');
+  // A command answers in words only: such a line in it is its own.
+  const words = whole.kind === 'command' ? lines : lines.filter((l) => l !== PICTURE);
+  return { pictures: lines.length - words.length, step: { ...whole, said: words.join('\n') } };
 }
 
 /** Why it failed, in its first line that says something. */

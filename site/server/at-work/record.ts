@@ -1,6 +1,6 @@
 /** What Claude Code writes down of one agent, line by line, as the steps and words that a page shows. Pure. Nothing leaves here with a key in it. */
 import type { AgentItem } from '../../shared/agent.ts';
-import type { StepWhole } from '../../shared/steps.ts';
+import { PICTURE, type StepWhole } from '../../shared/steps.ts';
 import { clockText } from '../../../core/formats/times.ts';
 import { doing, kindOf, whole } from '../director/in-words.ts';
 import { cutEnd, cutMiddle, light, plain } from '../director/steps.ts';
@@ -21,7 +21,7 @@ export interface RecordRead { items: AgentItem[]; steps: Map<string, StepWhole>;
 export const nothingRead = (): RecordRead => ({ items: [], steps: new Map() });
 
 const textOf = (content: unknown): string => (typeof content === 'string' ? content
-  : Array.isArray(content) ? content.map((p: Part) => (p?.type === 'text' ? p.text ?? '' : p?.type === 'image' ? '(a picture)' : '')).filter(Boolean).join('\n') : '');
+  : Array.isArray(content) ? content.map((p: Part) => (p?.type === 'text' ? p.text ?? '' : p?.type === 'image' ? PICTURE : '')).filter(Boolean).join('\n') : '');
 const number = (v: unknown): number => (typeof v === 'number' ? v : 0);
 
 const BARE = 'Running a command';

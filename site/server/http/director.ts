@@ -29,6 +29,7 @@ import { Refused } from '../../../core/refused.ts';
 import { layPictures } from '../write/pictures.ts';
 import { body } from './api.ts';
 import { inside } from '../base/inside.ts';
+import { CACHE } from './cache.ts';
 import * as send from './send.ts';
 
 const PATH = '/api/director/';
@@ -169,8 +170,12 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
         if (what === 'at-work') return void send.json(req, res, panel.now(now()));
         if (what === 'at-work/output') return void send.json(req, res, panel.output(now(), url.searchParams.get('id') ?? ''));
         if (what === 'agents') return void send.json(req, res, { agents: panel.agents(now()) });
-        const [, agent, stepId] = /^(?:agents\/([\w-]{1,100})\/?)?(?:steps\/([\w-]{1,100}))?$/.exec(what) ?? [];
+        const [, agent, stepId, picture] = /^(?:agents\/([\w-]{1,100})\/?)?(?:steps\/([\w-]{1,100})(?:\/pictures\/(\d{1,2}))?)?$/.exec(what) ?? [];
         if (agent && !stepId) return void send.json(req, res, panel.agent(now(), agent));
+        if (stepId && picture) {
+          const seen = await panel.pictureOf(agent, stepId, Number(picture));
+          return void (seen ? send.bytes(req, res, seen.data, seen.type, CACHE.forGood) : send.json(req, res, { error: 'this picture is not kept any more' }, 404));
+        }
         if (stepId) {
           const step = agent ? panel.stepOf(agent, stepId) : steps.whole(stepId);
           return void send.json(req, res, step ? { step } : { error: 'this step is not kept any more' }, step ? 200 : 404);

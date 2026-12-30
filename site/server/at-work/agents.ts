@@ -7,6 +7,7 @@ import type { StepWhole } from '../../shared/steps.ts';
 import { Refused } from '../../../core/refused.ts';
 import { plain } from '../director/steps.ts';
 import { homes } from './brief.ts';
+import { pictureOf } from './pictures.ts';
 import { keepNewest, nothingRead, readLine } from './record.ts';
 
 const NAME = /^[\w-]{1,100}$/;
@@ -59,6 +60,11 @@ export function agentsIn({ root, session, brief, folders = () => homes(root) }: 
     return new Map(folders().flatMap((folder) => globSync(`projects/*/${talk}/subagents/agent-${id}.jsonl`, { cwd: folder }).map((p) => join(folder, p))).reverse()
       .map((path) => [basename(path, '.jsonl').slice('agent-'.length), path]));
   }
+  /** The record of the talk itself; after a change of account there can be two. */
+  function talks(): string[] {
+    const talk = session();
+    return talk && NAME.test(talk) ? folders().flatMap((folder) => globSync(`projects/*/${talk}.jsonl`, { cwd: folder }).map((p) => join(folder, p))) : [];
+  }
   const name = (path: string): string | undefined => {
     try { return (JSON.parse(readFileSync(join(dirname(path), `${basename(path, '.jsonl')}.meta.json`), 'utf8')) as { description?: string }).description; } catch { return undefined; }
   };
@@ -88,6 +94,14 @@ export function agentsIn({ root, session, brief, folders = () => homes(root) }: 
       const { path, items, cut, model, memory } = readOf(id);
       const agent = known.makers.find((m) => m.id === id) ?? done(known, id, path, written(path));
       return { agent, brief: plain(brief(id) ?? ''), items, cut, ...(model ? { model } : {}), ...(memory ? { memory } : {}) };
+    },
+    /** `id`: the agent whose step it is; without one it is the director's own. */
+    async picture(id: string | undefined, step: string, n: number) {
+      for (const path of id ? [pathOf(id)] : talks()) {
+        const found = await pictureOf(path, step, n);
+        if (found) return found;
+      }
+      return undefined;
     },
     step: (id: string, step: string): StepWhole | undefined => readOf(id).steps.get(step),
   };
