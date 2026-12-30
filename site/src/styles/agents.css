@@ -1,0 +1,40 @@
+/* The window of the director's agents: the list at the side, and one agent with its head, its body and nothing below. */
+@layer pages {
+.ag-window { --window-wide: 1180px; --window-high: 820px; --window-side: 290px; }
+.ag-window .window-side { padding: 4px 8px 10px; }
+.ag-window .window-side h3 { margin: 12px 0 5px; padding: 0 10px; font-size: var(--t1); font-weight: 600; line-height: 16px; color: var(--faint); }
+.ag-window .window-side button { grid-template-columns: 20px minmax(0, 1fr) auto; height: 50px; }
+.ag-sign { display: grid; place-items: center; font-size: 12.5px; font-style: normal; font-weight: 600; color: var(--legend); }
+.ag-window .window-side button > span { display: grid; gap: 1px; min-width: 0; }
+.ag-window .window-side :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-window .window-side b { font-weight: 600; line-height: 18px; }
+.ag-window .window-side :is(small, time) { font-size: 12.5px; font-weight: 400; line-height: 16px; color: var(--dim); }
+.ag-window .window-side time { font-variant-numeric: tabular-nums; color: var(--faint); }
+
+.ag-view { position: relative; display: grid; grid-template-rows: 58px minmax(0, 1fr); min-width: 0; min-height: 0; }
+.ag-view > header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 32px; gap: 4px; align-items: center; padding: 0 12px 0 18px; box-shadow: 0 1px 0 var(--line); }
+.ag-view > header h3 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t3); line-height: 21px; color: var(--text); }
+.ag-view > header p { display: flex; gap: 14px; margin: 0; overflow: hidden; font-size: 12.5px; line-height: 17px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ag-body { min-height: 0; overflow: hidden auto; scrollbar-gutter: stable; overscroll-behavior: contain; }
+.ag-in { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); padding: 14px 8px 18px 18px; }
+.ag-in .dt-steps { margin: 0; padding-top: 4px; }
+.ag-words { max-width: 78ch; padding: 2px 4px; font-size: var(--t2); line-height: 1.55; color: var(--text); overflow-wrap: anywhere; user-select: text; }
+.ag-words h4 { margin: 0 0 4px; font-size: var(--t1); font-weight: 600; line-height: 16px; color: var(--faint); }
+.ag-words:is(.is-told, .is-report) { padding: 9px 14px 11px; border-radius: var(--r-in); background: var(--high); }
+.ag-words :first-child { margin-top: 0; } .ag-words :last-child { margin-bottom: 0; }
+.ag-words pre { overflow-x: auto; }
+.ag-now { display: flex; align-items: center; gap: 9px; height: 28px; margin: 0; padding: 0 7px; font-size: var(--t2); color: var(--dim); }
+.ag-cut, .ag-none { margin: 0; font-size: var(--t2); color: var(--faint); }
+.ag-cut { padding: 0 4px; } .ag-none { padding: 18px; }
+.ag-newest { position: absolute; right: 22px; bottom: 14px; background: var(--grain), var(--raised); box-shadow: var(--lay); }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .ag-window .window-in { grid-template-rows: calc(52px + env(safe-area-inset-top)) 58px minmax(0, 1fr); }
+  .ag-window .window-side { display: grid; grid-auto-flow: column; justify-content: start; gap: 2px; padding: 4px 8px; }
+  .ag-window .window-side h3 { display: none; }
+  .ag-window .window-side button { width: 190px; }
+  .ag-window .window-side time { display: none; }
+  .ag-view > header { grid-template-columns: minmax(0, 1fr) auto auto 40px; gap: 2px; padding: 0 6px 0 12px; }
+  .ag-in { padding: 10px 4px 16px 10px; }
+}
+}

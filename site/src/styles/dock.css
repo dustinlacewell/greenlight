@@ -59,6 +59,7 @@
 .dt-work > .roll { overflow: hidden auto; scrollbar-gutter: stable; overscroll-behavior: contain; padding: 0 0 10px; }
 .dt-work section { min-width: 0; padding: 13px 0 0 14px; }
 .dt-work h3 { display: flex; align-items: baseline; gap: 7px; margin: 0 0 3px; font-size: 12px; font-weight: 600; line-height: 16px; color: var(--faint); }
+.dt-work h3 > .dt-work-all { margin-left: auto; margin-right: 12px; }
 .dt-work h3 small { font-size: 12px; color: var(--dim); }
 .dt-work section > p { margin: 0; padding: 4px 0 5px; line-height: 19px; color: var(--faint); }
 .dt-work .roll ul { margin: 0; padding: 0; list-style: none; }

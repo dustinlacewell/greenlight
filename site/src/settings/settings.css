@@ -1,12 +1,5 @@
-/* The settings window: a slab over the desk with fixed regions: one body with a soft corner, and
-   what lies in it follows that corner. On a phone it is the whole screen. */
+/* The pages of the settings window (window/window.css is the window itself). */
 @layer pages {
-.settings { width: min(760px, calc(100vw - 48px)); height: min(520px, calc(100dvh - 48px)); padding: 0; border: 0; border-radius: var(--r-body); background: var(--grain), var(--slab); box-shadow: var(--lay); color: var(--text); overflow: hidden; }
-.settings:focus { outline: 0; }
-.settings::backdrop { background: var(--shade); }
-.settings-in { display: grid; grid-template: 46px minmax(0, 1fr) / 168px minmax(0, 1fr); height: 100%; }
-.settings-top { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line); }
-.settings-top h2 { margin: 0; font-size: var(--t3); color: var(--text); }
 
 /* What is written or listed lies in a well of the body; a button that belongs to it lies inside too. */
 .settings-well { border-radius: var(--r-in); background: var(--hole); box-shadow: var(--sunk); }
@@ -15,13 +8,6 @@
 .settings-field:focus-within { box-shadow: var(--sunk), 0 0 0 1px var(--press); }
 .settings-field.is-wrong { box-shadow: var(--sunk), 0 0 0 1px var(--legend-red); }
 .settings-field ::placeholder { color: var(--faint); opacity: 1; }
-
-.settings-side { min-height: 0; padding: 10px 8px; border-right: 1px solid var(--line); overflow-y: auto; }
-.settings-side ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.settings-side button { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 9px; align-items: center; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: var(--r-in); background: none; color: var(--dim); font-size: var(--t2); font-weight: 600; text-align: left; }
-.settings-side button:hover:not(:disabled) { background: var(--touch); }
-.settings-side button[aria-current]:not(:disabled) { color: var(--text); background: var(--high); }
-.settings-side button:focus-visible { outline: 1.5px solid var(--press); outline-offset: -1px; }
 
 /* A page: head, body, strip. Only the body scrolls. */
 .settings-holds { display: grid; min-width: 0; min-height: 0; }
@@ -66,12 +52,6 @@
 .account-foot p { margin: 0; font-size: var(--t2); line-height: 17px; color: var(--dim); }
 
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .settings { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
-  .settings-in { grid-template: calc(52px + env(safe-area-inset-top)) 48px minmax(0, 1fr) / minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom); }
-  .settings-top { padding-top: env(safe-area-inset-top); }
-  .settings-side { padding: 3px 8px; border-right: 0; border-bottom: 1px solid var(--line); overflow: auto hidden; scrollbar-width: none; }
-  .settings-side ul { grid-auto-flow: column; justify-content: start; }
-  .settings-side button { height: 40px; }
   .settings-field { height: 44px; } .settings-field.settings-field input { font-size: 16px; } .account-command { height: 44px; }
   .settings-page > header.has-back { grid-template-columns: 40px minmax(0, 1fr); padding-left: 5px; }
   .settings-page { grid-template-rows: 56px minmax(0, 1fr) 60px; }
@@ -86,9 +66,6 @@
 }
 /* A phone on its side is low: the categories stand at the side again. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
-  .settings-in { grid-template: 44px minmax(0, 1fr) / 150px minmax(0, 1fr); }
-  .settings-side { border-right: 1px solid var(--line); border-bottom: 0; overflow: hidden auto; }
-  .settings-side ul { grid-auto-flow: row; justify-content: stretch; }
   .settings-page { grid-template-rows: 46px minmax(0, 1fr) 44px; }
 }
 }

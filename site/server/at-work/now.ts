@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { AtWorkNow, Output } from '../../shared/at-work.ts';
 import type { Planned } from '../../../core/rules/plans.ts';
-import type { Standing } from '../../shared/director.ts';
+import type { AtWork, Standing } from '../../shared/director.ts';
 import { pages } from '../../shared/folders.ts';
 import { hourPage, lastHour } from '../director/inbox/hour.ts';
 import { hostFile, keptIn, type Host } from '../director/keep.ts';
@@ -11,6 +11,7 @@ import type { StepsRead } from '../director/steps-file.ts';
 import { listPlans } from '../planned/store.ts';
 import { alive, cardLine } from '../read/card-line.ts';
 import { Refused } from '../../../core/refused.ts';
+import { agentsIn, type Known } from './agents.ts';
 import { briefs } from './brief.ts';
 import { hourEntry } from './hour-entry.ts';
 import { makerNow, readBeginnings, startedBy } from './makers.ts';
@@ -34,12 +35,27 @@ export function atWorkIn(root: string, steps: StepsRead) {
   const started = startedBy(steps.whole);
   const briefOf = briefs(root);
   const outputOf = (id: string) => outputFile(keptIn(root).read().session, id);
+  const sessionNow = () => keptIn(root).read().session;
+  /** Who each of them is, by the step that started it and the list of who began. */
+  function whoTheyAre() {
+    const by = started(steps.all());
+    const session = sessionNow();
+    const began = readBeginnings(textOf(join(root, pages.begun)));
+    return { by, maker: (t: AtWork) => makerNow(t, by.get(t.id), began, by.has(t.id) ? undefined : briefOf(session, t.id)) };
+  }
+  const agents = agentsIn({ root, session: sessionNow, brief: (id) => briefOf(sessionNow(), id)?.asked });
+  function known({ atWork }: Standing): Known {
+    const { maker } = whoTheyAre();
+    return { makers: atWork.filter((t) => t.maker).map(maker), was: (id, what) => maker({ id, what, maker: true }) };
+  }
   return {
+    /** Those at work, then those lately done. */
+    agents: (standing: Standing) => agents.list(known(standing)),
+    agent: (standing: Standing, id: string) => agents.page(known(standing), id),
+    stepOf: (id: string, step: string) => agents.step(id, step),
     now({ atWork }: Standing, now = Date.now()): AtWorkNow {
-      const by = started(steps.all());
-      const { session } = keptIn(root).read();
-      const began = readBeginnings(textOf(join(root, pages.begun)));
-      const makers = atWork.filter((t) => t.maker).map((t) => makerNow(t, by.get(t.id), began, by.has(t.id) ? undefined : briefOf(session, t.id)));
+      const { by, maker } = whoTheyAre();
+      const makers = atWork.filter((t) => t.maker).map(maker);
       const page = hourPage(root);
       const planned = [...(page ? [hourEntry(page, lastHour(root), now)] : []), ...listPlans(root)];
       const rests = plansRest(root, planned);

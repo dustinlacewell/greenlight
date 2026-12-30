@@ -11,6 +11,7 @@ import { go } from '../route.ts';
 import { DIRECTOR, pointIn } from '../director/address.ts';
 import { useLineTold, useStanding } from '../toast/use.ts';
 import { useNow } from '../ui/useNow.ts';
+import { AgentsWindow } from './agents/AgentsWindow.tsx';
 import { Dock } from './dock/Dock.tsx';
 import { PairKey } from './dock/PairKey.tsx';
 import { useModels } from './dock/useModels.ts';
@@ -68,6 +69,7 @@ function OpenTalk({ route }: { route: Pick<Route, 'query'> }) {
         work={<WorkKey standing={standing} now={now} onStop={(id) => quietly(deeds.stopOne(id))} />}
         writing={<WritingBox from={from} quote={quote} strip={place} onUnquote={() => reply()} onSend={(one) => { outbox.add(one); void deeds.send(one); }} />} />
       </div>
+      <AgentsWindow onStop={(id) => quietly(deeds.stopOne(id))} />
     </main>
   );
 }

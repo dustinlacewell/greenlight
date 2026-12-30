@@ -31,7 +31,7 @@ function headOf(path: string): string {
 }
 
 /** Where Claude Code keeps its talks: the folder of the account in use, then its usual one. */
-function homes(root: string): string[] {
+export function homes(root: string): string[] {
   let used: unknown;
   try { used = JSON.parse(readFileSync(ownFile(root, DIR.cache, 'account.json'), 'utf8')).folder; } catch { /* the usual one */ }
   return [...(typeof used === 'string' && used ? [used] : []), process.env['CLAUDE_CONFIG_DIR'] || join(homedir(), '.claude')];

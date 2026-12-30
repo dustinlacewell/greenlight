@@ -168,8 +168,11 @@ export function directorDoor(root: string, one: Talker = farDirector(wayTo(root)
         if (what === 'earlier') return void send.json(req, res, pageWith(url.searchParams.get('before') ?? undefined));
         if (what === 'at-work') return void send.json(req, res, panel.now(now()));
         if (what === 'at-work/output') return void send.json(req, res, panel.output(now(), url.searchParams.get('id') ?? ''));
-        if (/^steps\/[\w-]{1,100}$/.test(what)) {
-          const step = steps.whole(what.slice('steps/'.length));
+        if (what === 'agents') return void send.json(req, res, { agents: panel.agents(now()) });
+        const [, agent, stepId] = /^(?:agents\/([\w-]{1,100})\/?)?(?:steps\/([\w-]{1,100}))?$/.exec(what) ?? [];
+        if (agent && !stepId) return void send.json(req, res, panel.agent(now(), agent));
+        if (stepId) {
+          const step = agent ? panel.stepOf(agent, stepId) : steps.whole(stepId);
           return void send.json(req, res, step ? { step } : { error: 'this step is not kept any more' }, step ? 200 : 404);
         }
         send.json(req, res, { error: 'no such door' }, 404);
