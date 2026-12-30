@@ -27,16 +27,17 @@ export function stem(word: string): string {
 }
 
 export const split = (text: string): string[] => text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?|\p{Nd}+/gu) ?? [];
-/** The words that carry the meaning, without their endings. */
-export const bare = (text: string): string[] => split(text).filter((w) => !COMMON.has(w)).map(stem);
+/** The words that carry the meaning, as they were typed; then without their endings. */
+export const telling = (text: string): string[] => split(text).filter((w) => !COMMON.has(w));
+export const bare = (text: string): string[] => telling(text).map(stem);
 /** The common words, too: for names of several words. */
 export const every = (text: string): string[] => split(text).map(stem);
 
-/** `places`: for each word, in which texts it stands and how often. `sizes`: the words of each text; `mean`: of all of them. */
-export interface Known { places: Map<string, [text: number, often: number][]>; sizes: Map<number, number>; mean: number }
+/** `places`: for each word, in which texts it stands and how often. `sizes`: the words of each text; `mean`: of all of them. `length`: how much the length of a text says, from 0 to 1. */
+export interface Known { places: Map<string, [text: number, often: number][]>; sizes: Map<number, number>; mean: number; length?: number }
 /** The texts and their scores. A rare word counts more than a common one, a short text more than a long one. `asked`: each word with its weight. */
-export function scores(asked: Map<string, number>, { places, sizes, mean }: Known): Map<number, number> {
-  const [k, b, out] = [1.4, .6, new Map<number, number>()];
+export function scores(asked: Map<string, number>, { places, sizes, mean, length: b = .6 }: Known): Map<number, number> {
+  const [k, out] = [1.4, new Map<number, number>()];
   for (const [word, weight] of asked) {
     const found = places.get(word) ?? [];
     const rare = Math.log(1 + (sizes.size - found.length + .5) / (found.length + .5));

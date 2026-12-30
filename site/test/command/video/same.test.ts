@@ -7,7 +7,8 @@ import { join as at, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
 import { beside } from '../../../../command/video/beside.ts';
-import { facts, spawn } from '../../../../command/video/ffmpeg.ts';
+import { facts } from '../../../../command/video/ffmpeg.ts';
+import { spawn } from '../../../../command/programs.ts';
 import { join } from '../../../../command/video/join.ts';
 import { light } from '../../../../command/video/light.ts';
 import { lookOver, standing, type Looking } from '../../../../command/video/look-over.ts';

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, copyFileSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, type Stats } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { threadId } from 'node:worker_threads';
+import { glob } from '../formats/patterns.ts';
 import { byPath, unix } from '../formats/text.ts';
 import { patiently } from './whole.ts';
 
@@ -24,15 +25,19 @@ export function read(path: string): string {
   try { return unix(patiently(() => readFileSync(path, 'utf8'))); } catch (e) { if (isGone(e)) return ''; throw e; }
 }
 
-/** `*` is the whole name of one folder, `*.md` all files of that ending, any other part stands for itself. The paths below `folder`, with slashes, in the order of files. */
+const ANY_CASE = process.platform === 'win32';
+const asHere = (name: string): string => (ANY_CASE ? name.toLowerCase() : name);
+/** The paths below `folder` that have this form, with slashes, in the order of files. `*`, `?` and `[ab]` stand for signs of one name, a part `**` for any number of folders. */
 export function matching(folder: string, form: string): string[] {
+  const foldersIn = (at: string): string[] => namesIn(join(folder, at)).filter((name) => isFolder(join(folder, at, name))).map((name) => `${at}${name}/`);
   const walk = (at: string, [part, ...rest]: string[]): string[] => {
-    if (!part.includes('*')) return !rest.length ? (statOf(join(folder, at, part)) ? [at + part] : []) : walk(`${at}${part}/`, rest);
-    const end = part.slice(1).toLowerCase();
-    const names = namesIn(join(folder, at)).filter((name) => name.toLowerCase().endsWith(end));
+    if (part === '**') return [...walk(at, rest.length ? rest : ['*']), ...foldersIn(at).flatMap((below) => walk(below, [part, ...rest]))];
+    if (!/[*?[]/.test(part)) return !rest.length ? (statOf(join(folder, at, part)) ? [at + part] : []) : walk(`${at}${part}/`, rest);
+    const fits = glob(asHere(part));
+    const names = namesIn(join(folder, at)).filter((name) => fits.test(asHere(name)));
     return rest.length ? names.flatMap((name) => walk(`${at}${name}/`, rest)) : names.map((name) => at + name);
   };
-  return walk('', form.split('/')).sort(byPath);
+  return [...new Set(walk('', form.split('/')))].sort(byPath);
 }
 /** Everything that lies in it, by name. Nothing where there is no such folder. */
 export function namesIn(folder: string): string[] {

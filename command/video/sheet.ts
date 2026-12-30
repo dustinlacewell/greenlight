@@ -1,7 +1,8 @@
 /** Contact sheets: many moments of a film in one picture, and its sound in words. */
 import { mkdirSync, readdirSync } from 'node:fs';
 
-import { facts, ffmpeg, raw, type Run } from './ffmpeg.ts';
+import { facts, ffmpeg, raw } from './ffmpeg.ts';
+import { type Run } from '../programs.ts';
 import { Refused } from '../../core/refused.ts';
 import { fixed } from '../../core/formats/numbers.ts';
 import { slashed, under } from '../../core/formats/paths.ts';

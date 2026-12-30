@@ -1,7 +1,8 @@
 /** A film cut into its scenes, with a strip of close moments for each: for studying how a film is made. */
 import { mkdirSync } from 'node:fs';
 
-import { facts, ffmpeg, type Run } from './ffmpeg.ts';
+import { facts, ffmpeg } from './ffmpeg.ts';
+import { type Run } from '../programs.ts';
 import { fixed } from '../../core/formats/numbers.ts';
 import { under } from '../../core/formats/paths.ts';
 

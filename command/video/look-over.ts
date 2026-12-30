@@ -1,5 +1,6 @@
 /** Everything a machine can see in a finished film, asked at once. It names seconds to look at. The eye decides. */
-import { facts, ffmpeg, type Run } from './ffmpeg.ts';
+import { facts, ffmpeg } from './ffmpeg.ts';
+import { type Run } from '../programs.ts';
 import { light } from './light.ts';
 import { peak, room, type Verdict } from './loudness.ts';
 import { figures, fixed } from '../../core/formats/numbers.ts';

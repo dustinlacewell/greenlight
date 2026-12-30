@@ -2,7 +2,8 @@
 import { renameSync } from 'node:fs';
 import { basename, extname } from 'node:path';
 
-import { facts, ffmpeg, type Run } from './ffmpeg.ts';
+import { facts, ffmpeg } from './ffmpeg.ts';
+import { type Run } from '../programs.ts';
 import { peak, room } from './loudness.ts';
 import { Refused } from '../../core/refused.ts';
 import { fixed } from '../../core/formats/numbers.ts';

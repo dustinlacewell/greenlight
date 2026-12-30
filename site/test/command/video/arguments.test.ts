@@ -3,7 +3,8 @@ import { sep } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 import { besideArgs } from '../../../../command/video/beside.ts';
-import { call, factsArgs, factsOf, ffmpegArgs, raw, rawArgs, type Run } from '../../../../command/video/ffmpeg.ts';
+import { call, factsArgs, factsOf, ffmpegArgs, raw, rawArgs } from '../../../../command/video/ffmpeg.ts';
+import { type Run } from '../../../../command/programs.ts';
 import { joinArgs, noRoomName } from '../../../../command/video/join.ts';
 import { lightArgs, lightOf } from '../../../../command/video/light.ts';
 import { standingArgs } from '../../../../command/video/look-over.ts';

@@ -15,6 +15,20 @@ export function areaOrder(theWork: string): { area: string; sentence: string }[]
   });
 }
 
+const AREAS = '## The areas';
+/** The page with one more area, after the last one; where there is none yet, below their heading, and where that is missing, too, at the end. */
+export function withArea(theWork: string, area: string, sentence: string): string {
+  const lines = theWork.replace(/\n+$/, '').split('\n');
+  const line = `${areaOrder(theWork).length + 1}. ${area}: ${sentence}`;
+  const last = lines.findLastIndex((l) => areaOrder(l).length);
+  if (last >= 0) return `${[...lines.slice(0, last + 1), line, ...lines.slice(last + 1)].join('\n')}\n`;
+  const heading = lines.findIndex((l) => l.startsWith(AREAS));
+  if (heading < 0) return `${lines.join('\n')}\n\n${AREAS}, in the order of the film\n\n${line}\n`;
+  const next = lines.findIndex((l, k) => k > heading && l.startsWith('#'));
+  const [above, below] = next < 0 ? [lines, []] : [lines.slice(0, next), lines.slice(next)];
+  return `${above.join('\n').replace(/\n+$/, '')}\n\n${line}\n${below.length ? `\n${below.join('\n')}\n` : ''}`;
+}
+
 const cells = (line: string): string[] => strip(line).replace(/^\||\|$/g, '').split('|').map((c) => strip(c).replace(/^`|`$/g, ''));
 
 /** The table "| piece | name | seconds | state | what happens |", its columns found by their heads. `page`: how a fault names it. */

@@ -1,5 +1,6 @@
 /** The mean light of every picture of a film, 0 to 1. */
-import { ffmpeg, type Run } from './ffmpeg.ts';
+import { ffmpeg } from './ffmpeg.ts';
+import { type Run } from '../programs.ts';
 
 export const lightArgs = (film: string) => ['-v', 'error', '-i', film, '-an', '-vf',
   'scale=160:-2:out_range=tv,format=yuv420p,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-f', 'null', '-'];

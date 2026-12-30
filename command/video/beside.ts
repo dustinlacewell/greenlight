@@ -1,5 +1,6 @@
 /** A new film under a loved one, so that one sees what was lost. */
-import { facts, ffmpeg, type Run } from './ffmpeg.ts';
+import { facts, ffmpeg } from './ffmpeg.ts';
+import { type Run } from '../programs.ts';
 import { fixed } from '../../core/formats/numbers.ts';
 
 const WIDTH = 320;
