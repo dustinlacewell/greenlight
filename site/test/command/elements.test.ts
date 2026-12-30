@@ -34,12 +34,12 @@ it('tells the closest ones by shared words', () => {
   expect(closest(all, 'Boats', '').map((e) => e.id)).toEqual(['b']);
 });
 
-it('adds one with its own folders and the places given, and says which come close', async () => {
+it('adds one with its own folder and the places given, and says which come close', async () => {
   const { call, list } = harbour();
   const said = await call('elements', 'add', 'Fog over the harbour', 'The same, seen from above.', '--where', 'studio/output/harbour/fog');
   expect(said).toMatchObject({ code: 0, out: 'added: fog-over-the-harbour\nclosest there were already:\nfog: Harbour fog\n  Fog that comes in off the water.' });
   expect(list().elements[2]).toEqual(element('fog-over-the-harbour', 'Fog over the harbour', 'The same, seen from above.',
-    { where: ['studio/output/harbour/fog', 'studio/output/elements/fog-over-the-harbour', 'studio/areas/elements/fog-over-the-harbour'] }));
+    { where: ['studio/output/harbour/fog', 'studio/output/elements/fog-over-the-harbour'] }));
 });
 
 it('renames several at once or none, and the old name still finds it', async () => {

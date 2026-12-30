@@ -21,7 +21,7 @@ const STILL = `${FOG}/fog-still.png`;
 const BOTH = 'studio/output/opening/quay-gate/door.mp4';
 const list = () => JSON.parse(readFileSync(join(f.root, pages.timeline), 'utf8'));
 const element = (id: string, name: string, more: object = {}) =>
-  ({ id, name, line: `${name} by itself.`, where: [`studio/output/elements/${id}`, `studio/areas/elements/${id}`], ...more });
+  ({ id, name, line: `${name} by itself.`, where: [`studio/output/elements/${id}`], ...more });
 
 const film = list();
 film.sections[0].scenes[0].shots[0].uses = ['harbour-fog'];
@@ -30,9 +30,9 @@ film.elements = [element('harbour-fog', 'Harbour fog'), element('water', 'Water'
 f.put(pages.timeline, JSON.stringify(film, null, 1));
 f.put(FILM, 'fog');
 f.put(STILL, PNG);
-f.put('studio/areas/elements/harbour-fog/idea.md', '# The fog\n\nIt parts round a mast.\n');
-f.put('studio/areas/elements/harbour-fog/talk.md', '## camera, 03:00\nThicker at the water.\n');
-f.put('studio/areas/elements/harbour-fog/room/feed.jsonl', `${JSON.stringify({ id: 'fog-1', when: '2026-12-26T17:00:00', who: 'fog', what: 'post', words: 'first fog', file: FILM })}\n`);
+f.put(`${FOG}/idea.md`, '# The fog\n\nIt parts round a mast.\n');
+// A post in a shot's room, of a film of the element.
+f.put('studio/areas/opening/quay-gate/room/feed.jsonl', `${JSON.stringify({ id: 'fog-1', when: '2026-12-26T17:00:00', who: 'fog', what: 'post', words: 'first fog', file: FILM })}\n`);
 f.put(pages.sent, `# Shown\n\n- 2026-12-26 17:00 | \`${FILM}\` | 1b5cfa | The fog\n- 2026-12-26 17:00 | \`${BOTH}\` | 1b5cfa | A move\n`);
 
 const fog = () => assemble(f.root).elements.find((e) => e.id === 'harbour-fog')!;
@@ -69,8 +69,8 @@ describe('an element', () => {
     await addNote(f.root, { id: 'film', words: 'the grey rolls', file: FILM, named: true });
     await addComment(f.root, { of: 'fog-1', words: 'yes, this' });
     const state = assemble(f.root);
-    expect(about().map((e) => e.kind).sort()).toEqual(['maker', 'patron', 'patron', 'shown']);
-    expect(state.feed.map((e) => e.links)).toEqual([['harbour-fog'], ['harbour-fog']]);
+    expect(about().map((e) => e.kind).sort()).toEqual(['patron', 'patron', 'shown']);
+    expect(state.feed.map((e) => e.links)).toEqual([['quay-gate', 'harbour-fog'], ['quay-gate', 'harbour-fog']]);
   });
 
   it('links a file that lies under a shot and under it to both', () =>

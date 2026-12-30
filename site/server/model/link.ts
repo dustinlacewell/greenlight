@@ -35,6 +35,7 @@ export function link(timeline: Timeline, a: About): string[] {
     if (shots.length) found.push(...shots);
     else if (sceneMatch(scene, first, a)) scenes.push(scene.id);
   }
-  const elements = timeline.elements.filter((e) => isAbout(asShot(e), a)).map((e) => e.id);
-  return [...found, ...elements, ...scenes];
+  return [...found, ...elementsAbout(timeline, a), ...scenes];
 }
+/** The ids of the elements it is about. */
+export const elementsAbout = (timeline: Timeline, a: About): string[] => timeline.elements.filter((e) => isAbout(asShot(e), a)).map((e) => e.id);

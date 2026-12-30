@@ -16,7 +16,7 @@ const about = `    greenlight elements                                      the 
 
 export default command({
   about,
-  takes: { words: any(), where: options('with add: where its work lies besides its own two folders', undefined, { shown: 'PATH' }) },
+  takes: { words: any(), where: options('with add: where its work lies besides its own folder', undefined, { shown: 'PATH' }) },
   async run(desk, { words, where }) {
     const [way, ...rest] = words;
     if (where.length && way !== 'add') throw new Misused('--where goes with add');

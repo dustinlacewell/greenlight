@@ -28,11 +28,11 @@ function undone(op: TimelineOp, j = film()): Record<string, any> {
 }
 
 describe('a new element', () => {
-  it('gets an id that nothing has, and its own two folders', () => {
+  it('gets an id that nothing has, and its own folder', () => {
     const j = film();
     expect(applyOp(j, { op: 'addElement', name: ' Water ', line: 'More of it.' })).toEqual({ id: 'water-b', inverse: { op: 'dropElement', id: 'water-b' } });
     expect(applyOp(j, { op: 'addElement', name: 'First boat', line: '' }).id).toBe('first-boat-b');
-    expect(j.elements[3]).toEqual({ id: 'water-b', name: 'Water', line: 'More of it.', where: [`${DIR.output}/elements/water-b`, `${DIR.areas}/elements/water-b`] });
+    expect(j.elements[3]).toEqual({ id: 'water-b', name: 'Water', line: 'More of it.', where: [`${DIR.output}/elements/water-b`] });
   });
   it('keeps a new shot from taking its id', () => expect(applyOp(film(), { op: 'add', scene: 'harbour', name: 'Rain', seconds: 1, line: '' }).id).toBe('rain-b'));
   it('needs a name', () => expect(() => applyOp(film(), { op: 'addElement', name: ' ', line: 'x' })).toThrow('needs a name'));

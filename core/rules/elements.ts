@@ -8,8 +8,8 @@ import { Refused } from '../refused.ts';
 import { keptUses, reaches } from './uses.ts';
 
 export type Json = Record<string, unknown>;
-/** The folders of a production in which an element has its own places. */
-export interface Homes { areas: string; output: string }
+/** The folder of a production in which a new element has its place. */
+export interface Homes { output: string }
 export interface Renaming { name?: string; line?: string; was?: string[] }
 /** All that taking an element out removed: what it takes to put it back. */
 export interface Dropped { element: Json; index: number; uses: { id: string; elements: string[] }[] }
@@ -60,12 +60,11 @@ function holderOf(j: Json, id: string): Json {
   return found;
 }
 
-/** `places`: where its work lies besides its own two folders. Gives its id. */
+/** `places`: where its work lies besides its own folder. Gives its id. */
 export function addElement(j: Json, name: unknown, line: unknown, homes: Homes, places: readonly string[] = []): string {
   const called = nameGiven(name);
   const id = freeId(slug(called) || 'element', takenIds(j));
-  const own = [`${homes.output}/elements/${id}`, `${homes.areas}/elements/${id}`];
-  const element = { id, name: called, line: kept(line, LINE, 'the sentence'), where: [...new Set([...places, ...own])] };
+  const element = { id, name: called, line: kept(line, LINE, 'the sentence'), where: [...new Set([...places, `${homes.output}/elements/${id}`])] };
   j.elements = [...(Array.isArray(j.elements) ? j.elements : []), element];
   return id;
 }

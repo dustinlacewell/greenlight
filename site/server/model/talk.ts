@@ -7,14 +7,14 @@ import { expand } from '../media/files.ts';
 import { olderBeside } from '../read/beside.ts';
 import { readTalk } from '../read/talk.ts';
 import { link } from './link.ts';
-import { versionedOf } from '../../../core/formats/timeline.ts';
+import { shotsOf, versionedOf } from '../../../core/formats/timeline.ts';
 import type { Reader } from '../read/reader.ts';
 import type { Sources } from './sources.ts';
 
 const numbered = (a: string[]) => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
 
 function talkPages(root: string, r: Reader, src: Sources): Entry[] {
-  const places = versionedOf(src.timeline).flatMap((s) => s.where);
+  const places = shotsOf(src.timeline).flatMap((s) => s.where);
   const found = new Map([...places, DIR.areas, ...olderBeside()]
     .flatMap((p) => expand(root, p, (n) => /(^|\/)talk\.md$/.test(n))).map((f) => [f.path, f]));
   return [...found.values()].flatMap(({ path, mtime }) => {

@@ -14,7 +14,7 @@ import { waiting } from './day.ts';
 import { choices, elements, film } from './film.ts';
 import { cut } from './cut.ts';
 import { hearts } from './hearts.ts';
-import { link } from './link.ts';
+import { elementsAbout, link } from './link.ts';
 import { references } from './references.ts';
 import { reader } from '../read/reader.ts';
 import { sources } from './sources.ts';
@@ -38,7 +38,7 @@ export function assemble(root: string, now = new Date(), lengthOf: LengthOf = ()
     lastHourGate: src.gates.filter((g) => g.gate === 'hour').map((g) => g.ts).sort((a, b) => b - a)[0],
     references: references(r),
     hearts: hearts(r, hashOf),
-    feed: readFeeds(feedPages(root), r.text, (page) => link(src.timeline, { source: page })),
+    feed: readFeeds(feedPages(root), r.text, (page) => link(src.timeline, { source: page }), (file) => elementsAbout(src.timeline, { file })),
     director: directorLines(r.text(directorPage())),
     bell: readBell(root) ?? { since: now.getTime(), read: {} },
     youtube: uploads(r),
