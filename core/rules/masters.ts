@@ -1,6 +1,9 @@
 /** What keeps a piece in the house, held against the masters as they stand today (docs/formats/masters.md). Pure. */
 import type { Checked, Master, Word } from '../formats/masters.ts';
 
+/** A reason has so many words at least. */
+export const FEWEST_WORDS = 5;
+
 const FAULT: Partial<Record<Word, string>> = { no: 'is lost', weak: 'is weak' };
 
 export function missing(record: Checked, masters: readonly Master[]): string[] {

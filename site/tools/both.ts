@@ -20,7 +20,7 @@ import type { Run, Runs } from './both/runs.ts';
 
 const TOP = resolve(import.meta.dirname, '../..');
 const LISTS = join(import.meta.dirname, 'both');
-const HELPERS = ['copies', 'named', 'runs'];
+const HELPERS = ['clip', 'copies', 'named', 'runs'];
 /** Each side keeps its own index of the pages; it can always be deleted. */
 const THEIR_OWN = /\/greenlight\/find\.(sqlite|db)(-\w+)?$/;
 
