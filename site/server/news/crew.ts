@@ -131,7 +131,9 @@ export function crewOf({ disk, may = () => true, changed = () => {}, now = Date.
     async ends({ agent, background, signal }) {
       const one = known.get(agent);
       const asleep = one && sleeping(one.job);
-      if (!one || !asleep || !background || !may() || signal?.aborted) return undefined;
+      if (!one || !asleep) return undefined;
+      // One that cannot be held has ended: nothing would wake it, so it is not asleep.
+      if (!background || !may() || signal?.aborted) { awake(one.job); return undefined; }
       const let_ = new AbortController();
       held.set(agent, { waits: asleep.waits, let: let_ });
       changed();

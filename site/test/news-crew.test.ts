@@ -107,6 +107,7 @@ describe('a maker that sleeps', () => {
     sleep('falls');
     expect(await c.ends({ agent: 'a1', background: false })).toBeUndefined();
     expect(clock).toBe(NOW);
+    expect(newsDisk(f.root).handed('falls').woke).toBe(NOW);
   });
   it('is let go of after the set time, when put away, when the shot closes, and when stopped', async () => {
     const row = (who: string, stage: string) => `| sea/wave | ${stage} | ${who} | 2027-03-02 14:00 | 60 | a film |\n`;
