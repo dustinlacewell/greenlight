@@ -1,5 +1,5 @@
 """Options of one shot, shown on one day with notes that begin `Option 1:`, `Option 2:`: one question to the patron
-(docs/formats/sent-list.md). The site's twin is server/model/choice.ts."""
+(docs/formats/sent-list.md). The site's twin is core/rules/choices.ts."""
 import re
 from dataclasses import dataclass
 

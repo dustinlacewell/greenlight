@@ -30,7 +30,7 @@ from: the light department, 2 March 2027
 ## For writers
 
 - **Whole or not at all.** Write a file beside it (`NAME.PROCESS.THREAD.half`), then move it into place.
-- **One at a time.** Before you read a page in order to rewrite it, create `NAME.lock` so that creation fails if it exists, and write into it words that nobody else would write. Remove it only while your words stand in it. The command and the site both keep to this: `change_page` in `disk.py`, `changePage` in `site/server/store/`.
+- **One at a time.** Before you read a page in order to rewrite it, create `NAME.lock` so that creation fails if it exists, and write into it words that nobody else would write. Remove it only while your words stand in it. The command and the site both keep to this: `change_page` in `disk.py`, `changePage` in `core/store/page.ts`.
 - A lock older than 60 seconds belongs to a program that is gone. Who wants to take it away first creates `NAME.lock.clearing` in the same way, looks at the age of the lock once more, removes it, and then removes `NAME.lock.clearing`. One of those that is itself older than 60 seconds is removed too.
 - A page that is not there is empty. A page that cannot be read is an error: it is told with its path and stays as it is.
 - A page to which only lines are added needs no lock, if each line is written in one call to a file opened for appending and for nothing else. In Python that is `append_line` in `disk.py`: on Windows `O_APPEND` finds the end and writes in two steps, and lines are lost when several write at once.

@@ -112,7 +112,7 @@ GREENLIGHT_PRODUCTION=../../try-film pnpm dev
 
 It opens at http://127.0.0.1:8791 and needs no build. `GREENLIGHT_PORT=8792` gives it another port, so that it can stand beside a site that runs with `pnpm start`, also on the same production. A change in `src/` shows at once; a change in `server/` or `shared/` starts the server anew. The director's own program moves over only when nothing is in hand.
 
-**The command.** `pip install -e .` in the checkout, and `greenlight` runs from the files you edit.
+**The command.** `pip install -e .` in the checkout, and `greenlight` runs from the files you edit. It is moving to TypeScript, command by command: `node command/main.ts` runs what has moved, and [command/README.md](command/README.md) says how one is written.
 
 **The tests:**
 

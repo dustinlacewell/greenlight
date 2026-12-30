@@ -1,5 +1,5 @@
 """What of everything that was shown still waits for the patron's word (docs/formats/sent-list.md). The site's twin is
-server/model/day.ts."""
+core/rules/waiting.ts."""
 import re
 from dataclasses import dataclass
 from datetime import datetime

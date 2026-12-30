@@ -1,4 +1,4 @@
-"""The shots of a film, and which of them a file or a line of writing is about. The site's twin is server/model/link.ts."""
+"""The shots of a film, and which of them a file or a line of writing is about. The site's twin is core/rules/shots.ts."""
 import json
 import re
 from dataclasses import dataclass, field

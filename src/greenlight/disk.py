@@ -150,7 +150,7 @@ def rows_of(path, parse):
 
 def change_page(path, format, change, **waits):
     """Read a page, change what it says, write it back, with nobody in between. `change` gives back what shall stand
-    there; the very thing it was given: nothing is written. The site's twin: `changePage` in site/server/store/."""
+    there; the very thing it was given: nothing is written. The site's twin: `changePage` in core/store/page.ts."""
     with alone(path, **waits):
         rows = rows_of(path, format.parse)
         changed = change(rows)

@@ -4,7 +4,7 @@ from datetime import datetime
 
 DAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 WORKDAYS = [1, 2, 3, 4, 5]
-MOST_TITLE, MOST_WORDS, MOST = 120, 4000, 100     # the site keeps to the same (site/shared/at-work.ts)
+MOST_TITLE, MOST_WORDS, MOST = 120, 4000, 100     # the site keeps to the same (core/formats/planned.ts)
 
 
 class NoTime(ValueError):

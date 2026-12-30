@@ -1,5 +1,5 @@
 """`PAGE.lock`: who makes the file holds it and writes a token into it, and only its holder takes it away
-(docs/formats/page-heads.md). The site's twin: site/server/store/lock.ts."""
+(docs/formats/page-heads.md). The site's twin: core/store/lock.ts."""
 import contextlib
 import os
 import time
