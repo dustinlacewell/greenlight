@@ -52,8 +52,18 @@ const unique = <T>(all: T[]): T[] => [...new Set(all)];
 const once = (files: Shot[]): Shot[] => files.filter((f, i) => files.findIndex((o) => o.path === f.path) === i);
 const some = (files: Shot[]) => { const all = once(files); return { files: all.slice(0, SEEN), ...(all.length > SEEN ? { of: all.length } : {}) }; };
 
-/** The rows of one room; `parts` keeps what was said in each. */
-export function roomRows(f: HistoryFacts, room: Room): { row: HistoryRow; said: Spoken[] }[] {
+interface RoomPart { row: HistoryRow; said: Spoken[] }
+/** Each message is looked through for its pictures, and every row of a day asks: once for each gathering. */
+const parts = new WeakMap<Room, { of: HistoryFacts; rows: RoomPart[] }>();
+/** The rows of one room, with what was said in each. */
+export function roomRows(f: HistoryFacts, room: Room): RoomPart[] {
+  const have = parts.get(room);
+  if (have?.of === f) return have.rows;
+  const rows = partsOf(f, room);
+  parts.set(room, { of: f, rows });
+  return rows;
+}
+function partsOf(f: HistoryFacts, room: Room): RoomPart[] {
   const places = f.places.ofPath(room.path);
   return stretches(room.said).map((said) => ({
     said,

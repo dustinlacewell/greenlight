@@ -9,9 +9,9 @@ const words = (text: string) => text.toLowerCase().split(/[^a-z]+/).filter(Boole
 export function departmentsOf(departments: (string | Named)[], beginnings: Beginning[] = []) {
   const some = departments.map((d): Named => (typeof d === 'string' ? { id: d, was: [] } : d));
   const all: HistoryDept[] = some.map(({ id }) => ({ id, name: plainName(id) }));
-  const { named, names, inOrder, ofVoice, ofWho, ofFile } = whose(some, beginnings);
+  const { named, names, inOrder, ofVoice, ofWho, ofFile, calls } = whose(some, beginnings);
   return {
-    all, named, inOrder, ofVoice, ofWho, ofFile,
+    all, named, inOrder, ofVoice, ofWho, ofFile, calls,
     /** the words by which one is called in a talk */
     voices: new Set([...names].filter((n) => !n.includes('-'))),
     nameOf: (id: string) => all.find((d) => d.id === id)?.name ?? plainName(id),

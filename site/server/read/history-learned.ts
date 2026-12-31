@@ -4,7 +4,7 @@ import { DIR, pages } from '../../shared/folders.ts';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Changed, LearnedBy } from '../../shared/history.ts';
-import { learnedOn, shotOf, type Back } from '../model/history/learned.ts';
+import { learnedOn, shotOf, writers, type Back } from '../model/history/learned.ts';
 import type { HistoryFacts } from '../model/history/rows.ts';
 import { plainName } from '../model/studio-words.ts';
 import { readLookBack, type LookBack } from './lookback.ts';
@@ -45,20 +45,26 @@ const worksOf = (root: string, facts: HistoryFacts, path: string): string[] | un
   facts.talks.filter((t) => pageText(root, t.page).includes(path)).sort((a, b) => a.start.localeCompare(b.start))[0]?.works;
 
 /** Read once for each gathering of the history. */
-const held = new WeakMap<HistoryFacts, Back[]>();
-export function backsIn(root: string, facts: HistoryFacts): Back[] {
-  const have = held.get(facts);
-  if (have) return have;
+function once<T>(make: (root: string, facts: HistoryFacts) => T): (root: string, facts: HistoryFacts) => T {
+  const held = new WeakMap<HistoryFacts, { value: T }>();
+  return (root, facts) => {
+    const have = held.get(facts) ?? { value: make(root, facts) };
+    held.set(facts, have);
+    return have.value;
+  };
+}
+export const backsIn = once((root, facts): Back[] => {
   // A job that begins again keeps its name: the newest line counts.
   const begun = new Map(begunLines(read(root, pages.begun) ?? '').map((b) => [b.job, b]));
-  const backs = list(root, pages.lookbacks).files.filter((f) => f.endsWith('.md')).map((f): Back => {
+  return list(root, pages.lookbacks).files.filter((f) => f.endsWith('.md')).map((f): Back => {
     const path = `${pages.lookbacks}/${f}`;
     const back = readLookBack(read(root, path) ?? '');
-    const one: Back = { path, ts: mtime(root, path), back, begun: begun.get(f.slice(0, -3)), changed: changedIn(root, back, facts.depts.ofVoice(back.department)) };
-    return shotOf(facts.places, one) ? one : { ...one, works: worksOf(root, facts, `look-backs/${f}`) };
+    const one = { path, ts: mtime(root, path), back, begun: begun.get(f.slice(0, -3)) };
+    return { ...one, changed: changedIn(root, back, writers(facts.depts, one)[0]) };
   });
-  held.set(facts, backs);
-  return backs;
-}
+});
+/** Where neither the beginning nor the look-back names a shot, the talk that wrote it does. All talks are read for it, so only who asks for a shot waits. */
+const placed = once((root, facts): Back[] => backsIn(root, facts).map((b) =>
+  (shotOf(facts.places, b) ? b : { ...b, works: worksOf(root, facts, b.path.slice(b.path.indexOf('look-backs/'))) })));
 
-export const learnedAbout = (root: string, facts: HistoryFacts, shot: string): LearnedBy[] => learnedOn(shot, backsIn(root, facts), facts.places, facts.depts);
+export const learnedAbout = (root: string, facts: HistoryFacts, shot: string): LearnedBy[] => learnedOn(shot, placed(root, facts), facts.places, facts.depts);

@@ -6,6 +6,7 @@ import { dayOf, isDay, saidKey, type Behind, type HistoryRow, type Message } fro
 import type { Shot } from '../../shared/effort.ts';
 import type { State } from '../../shared/types.ts';
 import { dayAnswer, dayLines, historyOf, mediaAnswer, type History } from '../model/history/answers.ts';
+import { feedOf } from '../model/history/feed-of.ts';
 import { storiesOf } from '../model/history/stories.ts';
 import { isTry } from '../model/history/media.ts';
 import { placesOf } from '../model/history/places.ts';
@@ -15,6 +16,7 @@ import { roomOf } from '../model/history/rooms.ts';
 import { filesOf, orderRow, orders, roomRows, rowsOf, toldFiles, type HistoryFacts } from '../model/history/rows.ts';
 import { plainPlace } from '../model/studio-words.ts';
 import type { TalkRow } from '../model/studio-talks.ts';
+import { backsIn } from './history-learned.ts';
 import { around, messagesOfTalk, talksAbout } from './history-around.ts';
 import { toldOfRoom } from './history-message.ts';
 import { effortsIn } from './efforts-now.ts';
@@ -134,10 +136,20 @@ export function topPicture(root: string, day: string): Shot | undefined {
   return have && isDay(day) && day !== dayOf(Date.now()) ? dayAnswer(have.facts, have.history, day).works[0]?.file : undefined;
 }
 
-/** /api/history, /api/history/<day>, .../stories, .../media and .../row?key=; /api/history/around?file= is the conversation around a file, ?place= the talks of a shot or scene. */
+/** The days of a department's feed, or the stories of one of them. */
+function feedPart(root: string, { facts, history }: Kept, film: State | undefined, id: string, day?: string, tab?: string): Part | undefined {
+  if (!facts.depts.all.some((d) => d.id === id)) return;
+  const feed = feedOf({ facts, history, entries: film?.entries ?? [], events: film?.feed ?? [], backs: () => backsIn(root, facts) }, id);
+  if (!day) return part(feed.whole());
+  return isDay(day) && tab === 'stories' ? part(feed.day(day)) : undefined;
+}
+
+/** /api/history, /api/history/<day>, .../stories, .../media and .../row?key=; with ?of=<department> what of it stands in the feed of that department; /api/history/around?file= is the conversation around a file, ?place= the talks of a shot or scene. */
 export async function historyAnswer(root: string, film: State | undefined, url: URL): Promise<Part | undefined> {
   const [, , , day, tab] = url.pathname.split('/').map(decodeURIComponent);
   const have = await kept(root, film);
+  const of = url.searchParams.get('of');
+  if (of !== null) return feedPart(root, have, film, of, day, tab);
   if (!day) return part({ days: dayLines(have.history) });
   if (day === 'around') {
     const place = url.searchParams.get('place');

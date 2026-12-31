@@ -42,7 +42,8 @@ export function whose(departments: readonly Named[], beginnings: readonly Beginn
     return /^director$/i.test(who.trim()) ? undefined : known.get(said[0] ?? '');
   };
   const ofWho = (who: string): string[] => {
-    const began = of(byJob(slug(who)));
+    const job = slug(who);
+    const began = of(byJob(job) ?? byStem(job));
     return began.length ? began : inOrder([ofVoice(who) ?? '']);
   };
   /** The job that had begun by then and whose name the file has, or its innermost folder; else the one begun for that very folder. */
@@ -64,6 +65,8 @@ export function whose(departments: readonly Named[], beginnings: readonly Beginn
   return {
     /** all words a department goes by */
     names: new Set(known.keys()), inOrder, ofVoice, ofWho, ofFile,
+    /** by which one calls it: its own names and those of its jobs */
+    calls: (id: string): string[] => [...[...known].flatMap(([name, own]) => (own === id ? [name] : [])), ...new Set(beginnings.filter((b) => of(b).includes(id)).map((b) => b.job))],
     named: (name: string): string | undefined => known.get(name.toLowerCase()),
   };
 }

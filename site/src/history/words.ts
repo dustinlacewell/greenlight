@@ -12,7 +12,7 @@ export const dayName = (day: string): string => date(day, 'long');
 export const nearName = (day: string, now = Date.now()): string | undefined => ['Today', 'Yesterday'][daysAgo(day, now)];
 
 const some = (n: number, one: string, many = `${one}s`) => (n ? [`${n} ${n === 1 ? one : many}`] : []);
-export const muchIn = (d: Pick<DayLine, 'talks' | 'media'>): string => [...some(d.talks, 'talk'), ...some(d.media, 'picture or film', 'pictures and films')].join(', ') || 'Little is left of this day';
+export const muchIn = (d: Pick<DayLine, 'talks' | 'media' | 'posts'>): string => [...some(d.posts ?? 0, 'post'), ...some(d.talks, 'talk'), ...some(d.media, 'picture or film', 'pictures and films')].join(', ') || 'Little is left of this day';
 
 /** The hours of a row: a talk lasts, the rest happens; of an old mark only the day is known. */
 export const hoursOf = (r: Pick<HistoryRow, 'ts' | 'end' | 'hourless' | 'what'>): string =>

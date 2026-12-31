@@ -38,7 +38,7 @@ export interface HistoryDept { id: string; name: string }
 /** A picture, a film or a sound they loved or liked that day. */
 export interface Work { file: Shot; name?: string; grade: Grade; row: string }
 
-export interface DayLine { day: string; talks: number; media: number; words: number; faces: Shot[]; /** some of what they loved */ loved: { path: string; name?: string }[] }
+export interface DayLine { day: string; /** in the feed of a department: how many stand in it */ posts?: number; talks: number; media: number; words: number; faces: Shot[]; /** some of what they loved */ loved: { path: string; name?: string }[] }
 export interface HistoryDay { day: string; rows: HistoryRow[]; works: Work[]; places: HistoryPlace[]; depts: HistoryDept[]; media: number; earlier?: string; later?: string }
 /** `at`: the hour it was sent or judged that day, where it was made on another. */
 export interface DayShot extends Shot { places: string[]; depts?: string[]; at?: number; hourless?: true; /** one of the tries on the way to a work */ try?: true }
@@ -114,7 +114,9 @@ export interface Story {
   /** the stretches of talk about it */
   talks: { row: string; ts: number; who: string; count: number }[];
 }
-export interface HistoryStories { day: string; stories: Story[]; /** what was worked on without a picture to show */ besides: { name: string; page?: string; words?: string; row: string }[]; depts: HistoryDept[]; earlier?: string; later?: string }
+export interface HistoryStories { day: string; stories: Story[]; /** what was worked on without a picture to show */ besides: { name: string; page?: string; words?: string; row: string }[]; depts: HistoryDept[]; earlier?: string; later?: string; /** in the feed of a department: what it learned */ learned?: LookedBack[] }
+/** What the feed of one department holds. `posts`: the threads that stand in it, by their ids; `loved`: the newest of its works they loved. */
+export interface DeptFeed { days: DayLine[]; posts: string[]; loved: Shot[] }
 /**
  * The conversation around one file. `from`: the messages that speak of it; else the talk with the maker who made it
  * (`ordered`: it ran while the file was made); else what its room said meanwhile, which may be of something else.
