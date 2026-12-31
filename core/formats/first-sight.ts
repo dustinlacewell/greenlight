@@ -3,6 +3,8 @@ import { pattern } from './patterns.ts';
 import { escaped, strip, words } from './text.ts';
 
 export const LONGEST = 40;
+/** What stands for the ending of a film in the name of its page. */
+export const SIGHT = '.seen.md';
 
 const above = (page: string) => page.split('\n## ')[0];
 export function lineOf(page: string, key: string): string {
@@ -19,7 +21,12 @@ export function withLine(page: string, key: string, value: string): string {
 export const begunAnew = (page: string): string => `${above(page).replace(/^- (film|verdict|nobody saw|goes all the same): [^\n]*\n?/gm, '').replace(/\n+$/, '')}\n`;
 
 export const isStranger = (heading: string): boolean => heading.startsWith('Stranger ');
-export const strangers = (page: string): string[] => page.split(/^## /m).slice(1).filter(isStranger).map((b) => strip(b.slice(b.indexOf('\n') + 1)));
+/** Each part below the lines above the first of them: its heading, and what stands under it. */
+export const parts = (page: string): { name: string; under: string }[] => page.split(/^## /m).slice(1).map((block) => {
+  const [name = '', ...under] = block.split('\n');
+  return { name, under: under.join('\n') };
+});
+export const strangers = (page: string): string[] => parts(page).filter((p) => isStranger(p.name)).map((p) => strip(p.under));
 export const withAnswer = (page: string, title: string, said: string): string => `${page.replace(/\n+$/, '')}\n\n## ${title}\n${strip(said).replace(/^#+ */gm, '')}\n`;
 export const filmMark = (page: string): string => words(lineOf(page, 'film')).at(-1) ?? '';
 
