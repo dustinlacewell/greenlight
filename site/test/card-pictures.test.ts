@@ -4,10 +4,11 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import type { CameOut, Shot } from '../shared/effort.ts';
 import { cameOut, cardOf, readTurns } from '../server/model/card-page.ts';
-import { answersTo, bestFirst, jobKey, readNotes, sureness, type Note } from '../server/model/card-pictures.ts';
+import { answersTo, bestFirst, jobKey, readNotes, sureness, workFolder, type Note } from '../server/model/card-pictures.ts';
 import { joiner } from '../server/model/effort-join.ts';
 import { cardNotes, workFiles, workFolders } from '../server/read/card-notes.ts';
 import { byPicture } from '../src/cooking/words.ts';
+import { useFolders } from '../shared/folders.ts';
 
 const NOW = new Date(2026, 11, 28, 3, 40).getTime();
 const at = (hour: number, minute: number, second = 0) => new Date(2026, 11, 28, hour, minute, second).getTime();
@@ -113,6 +114,17 @@ test('the page of notes is read on from where the last look ended; the last job 
     expect((await workFiles(root, ['mine'])).map((f) => f.path)).toEqual(['cache/_mine/deep/a.png']);
   } finally { rmSync(root, { recursive: true, force: true }); }
   expect(readNotes('{"ts":"no"}\n{}')).toEqual([]);
+});
+
+test('the working folders are those of the cache the production names', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'card-notes-'));
+  try {
+    useFolders({ cache: 'scratch/pile' });
+    mkdirSync(join(root, 'scratch/pile/_mine'), { recursive: true });
+    mkdirSync(join(root, 'cache/_other'), { recursive: true });
+    expect(await workFolders(root)).toEqual(['mine']);
+    expect([workFolder('scratch/pile/_mine/a.png'), workFolder('cache/_other/a.png'), workFolder('scratch/pile/_mine')]).toEqual(['mine', undefined, undefined]);
+  } finally { useFolders(); rmSync(root, { recursive: true, force: true }); }
 });
 
 test('work without a picture stands apart, and each part keeps its order', () => {
