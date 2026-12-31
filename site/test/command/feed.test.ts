@@ -48,3 +48,16 @@ it('says no', async () => {
   expect(await call('feed', 'comment', 'bell', 'nobody-1', 'x')).toMatchObject({ code: 1, err: 'Nobody posted nobody-1.' });
   expect(await call('feed', 'post', PLACE, 'keel', 'test', '-', 'five words in a row', '--touches', 'nobody')).toMatchObject({ code: 1 });
 });
+
+it('a fault in the feed stops no command', async () => {
+  const env: Record<string, string> = { GREENLIGHT_ME: 'keel' };
+  const { call, put } = studio({ env });
+  put(FEED, '');
+  await call('feed', 'follow', 'keel', PLACE);
+  for (const broken of ['not json', '[]', '{"told": 7}']) {
+    put(MARKS('keel'), broken);
+    expect((await call('clock')).code).toBe(0);
+  }
+  env['GREENLIGHT_ME'] = '../no name';
+  expect((await call('clock')).code).toBe(0);
+});

@@ -42,3 +42,21 @@ it('a broken page is waited for, not told as news', async () => {
   put(NOTES, note('slower'));
   expect(await call('watch', '--wait', '0')).toMatchObject({ code: 1, out: 'Nothing new.' });
 });
+
+it('a verdict that names no file reaches the director', async () => {
+  const { call, put } = studio();
+  await call('watch', '--wait', '0');
+  put('studio/verdicts/harbour.md', '# Harbour\n\n## the colour of the sea\n- **words:** "too green" (2026-12-02 15:00; said aloud)\n- **verdict:** mixed\n');
+  expect((await call('watch', '--wait', '0')).out).toBe('verdict, mixed: "too green" on "the colour of the sea" (2026-12-02 15:00)');
+});
+
+it('a file they bring is news once, a note that is ticked off is none', async () => {
+  const { call, put } = studio();
+  put(NOTES, note('slower'));
+  await call('watch', '--wait', '0');
+  put(NOTES, note('slower').replace('- [ ]', '- [x]').replace('\n', ' -> it is\n'));
+  expect(await call('watch', '--wait', '0')).toMatchObject({ code: 1, out: 'Nothing new.' });
+  put('intake/a-lamp.png', 'x');
+  expect((await call('watch', '--wait', '0')).out).toContain('file: intake/a-lamp.png');
+  expect(await call('watch', '--wait', '0')).toMatchObject({ code: 1 });
+});
