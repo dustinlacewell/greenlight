@@ -64,10 +64,16 @@ export function markOf(path: string): string {
 }
 /** Like `markOf`, but a text keeps its mark when its line ends change: git does that to files on its own. */
 export function markOfWords(path: string): string {
-  const data = readFileSync(path);
-  if (data.subarray(0, 8000).includes(0)) return markOf(path);
-  return createHash('sha1').update(data.toString('latin1').replaceAll('\r\n', '\n'), 'latin1').digest('hex').slice(0, 12);
+  return markOfData(readFileSync(path));
 }
+/** The same, of what was read already. */
+export function markOfData(data: Buffer): string {
+  const sum = createHash('sha1');
+  if (isText(data)) sum.update(data.toString('latin1').replaceAll('\r\n', '\n'), 'latin1');
+  else sum.update(data);
+  return sum.digest('hex').slice(0, 12);
+}
+export const isText = (data: Buffer): boolean => !data.subarray(0, 8000).includes(0);
 
 /** A file as it is, whole or not at all. */
 export function copyWhole(source: string, path: string): void {

@@ -3,11 +3,13 @@ import { every, pattern } from '../formats/patterns.ts';
 import { byName, escaped, lineAt, words } from '../formats/text.ts';
 
 const form = (source: string) => pattern(source, 'g');
+const FILE = 'a file of the production';
+export const NAME = 'a name of the film';
 const LEAKS: readonly (readonly [string, RegExp])[] = [
   ['a mail address', form(String.raw`[\w.+-]+@[\w-]+(?:\.[\w-]+)+`)],
   ['an address of a site', form(String.raw`https?://\S+`)],
   ['a path of one computer', form(String.raw`(?<![\w${'`'}])[A-Za-z]:[\\/]\S*|/(?:home|Users)/\S+`)],
-  ['a file of the production', form(String.raw`[\w./-]+\.(?:png|jpe?g|mp4|mov|mkv|webm|wav|flac|exr|npy|npz)\b`)],
+  [FILE, form(String.raw`[\w./-]+\.(?:png|jpe?g|mp4|mov|mkv|webm|wav|flac|exr|npy|npz)\b`)],
   ['a long code', form(String.raw`\b[0-9a-f]{12,}\b`)],
   ['a day', form(String.raw`\b20\d\d-\d\d-\d\d\b`)],
 ];
@@ -15,17 +17,37 @@ const QUOTED_WORDS = 4;
 
 export interface Leak { line: number; what: string; words: string }
 
+/** Where a page of the open net is cited. No address of one computer or one house, and none with a name to log in. */
+const SOURCE = /https?:\/\/(?:[\w-]+\.)+(?!(?:local|lan|home|internal)\b)[a-z]{2,}(?::\d+)?(?=[/?#\s)\]>"'`|,.;]|$)[^\s)\]>"'`|]*/giu;
+
+/** What of a film may stand in a text all the same. `sources`: addresses of pages it cites. `lies`: files that go along with it. */
+export interface Allowed { sources?: boolean; lies?(file: string): boolean }
+
 /** `names`: film, people, areas, pieces, jobs. `said`: the patron's sentences. */
-export function leaks(text: string, names: Iterable<string>, said: Iterable<string>): Leak[] {
+export const leaks = (text: string, names: Iterable<string>, said: Iterable<string>): Leak[] => leakFinder(names, said)(text);
+
+/** The same for many texts: names and sentences are made ready once. */
+export function leakFinder(names: Iterable<string>, said: Iterable<string>): (text: string, allowed?: Allowed) => Leak[] {
+  const forms = [...names].map((name) => name.toLowerCase()).map((name) => ({
+    parts: wordsIn(name), form: pattern(String.raw`(?<!\w)${name.split(/[- ]/).map(escaped).join(String.raw`[-\s]`)}(?!\w)`, 'gi'),
+  }));
+  const sentences = [...new Set([...said].flatMap(quotes))];
+  return (text, allowed = {}) => {
+    const there = new Set(wordsIn(text.toLowerCase())); // most texts hold no name, and to look its words up is many times faster
+    return leaksIn(text, forms.filter(({ parts }) => parts.every((part) => there.has(part))).map(({ form }) => form), sentences, allowed);
+  };
+}
+
+const wordsIn = (text: string): string[] => text.match(/[\p{L}\p{N}_]+/gu) ?? [];
+
+function leaksIn(text: string, names: readonly RegExp[], sentences: readonly string[], { sources, lies }: Allowed): Leak[] {
   const found: Leak[] = [];
   const add = (at: number, what: string, words: string) => { found.push({ line: lineAt(text, at), what, words }); };
-  for (const [what, leak] of LEAKS) for (const m of every(leak, text)) add(m.index!, what, m[0]);
-  for (const name of names) {
-    const spoken = name.toLowerCase().split(/[- ]/).map(escaped).join(String.raw`[-\s]`);
-    for (const m of every(pattern(String.raw`(?<!\w)${spoken}(?!\w)`, 'gi'), text)) add(m.index!, 'a name of the film', m[0]);
-  }
-  const { flat, places } = flatOf(text.toLowerCase());
-  for (const piece of [...said].flatMap(quotes)) {
+  const outside = sources ? text.replace(SOURCE, (address) => ' '.repeat(address.length)) : text;
+  for (const [what, leak] of LEAKS) for (const m of every(leak, outside)) if (what !== FILE || !lies?.(m[0])) add(m.index!, what, m[0]);
+  for (const name of names) for (const m of every(name, text)) add(m.index!, NAME, m[0]);
+  const { flat, places } = flatOf(sentences.length ? text.toLowerCase() : '');
+  for (const piece of sentences) {
     const at = flat.indexOf(piece);
     if (at >= 0) add(places[at], "the patron's words", piece);
   }

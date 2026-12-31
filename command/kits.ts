@@ -46,7 +46,7 @@ const asHere = (path: string): string => (sep === '\\' ? path.toLowerCase() : pa
 const lies = (path: string): Stats | undefined => {
   try { return lstatSync(path); } catch { return undefined; }
 };
-const isLink = (path: string): boolean => {
+export const isLink = (path: string): boolean => {
   try { return asHere(realpathSync.native(path)) !== asHere(path); } catch { return true; }
 };
 
@@ -68,13 +68,13 @@ export interface Step { does: Does | 'left'; place: string; source: string; targ
 const homeOf = (p: Production, place: string): string => at(p, place.startsWith('stock/') ? p.paths.stock : p.paths.departments);
 export const targetOf = (p: Production, place: string): string => join(homeOf(p, place), place.slice(place.indexOf('/') + 1));
 
-/** `laid`: the mark of the file this kit once laid there. */
-export function stepFor(p: Production, place: string, source: string, laid: string | undefined): Step {
+/** `laid`: the mark of the file this kit once laid there. `brings`: the departments that come with it. */
+export function stepFor(p: Production, place: string, source: string, laid: string | undefined, brings: ReadonlySet<string>): Step {
   const [target, mark] = [targetOf(p, place), markOfWords(source)];
   let does: Step['does'] = step(mark, lyingThere(target, homeOf(p, place)), laid);
   let why = does === 'left' ? (laid ? 'you have changed it' : 'something of yours has this name') : '';
   if (does === 'new') {
-    why = noHome(p, place);
+    why = noHome(p, place, brings);
     if (why) does = 'left';
   }
   return { does, place, source, target, mark, why };
@@ -92,11 +92,13 @@ export function lyingThere(target: string, home: string): string | undefined {
 }
 
 /** Why a free place is no place for this file. */
-function noHome(p: Production, place: string): string {
+function noHome(p: Production, place: string, brings: ReadonlySet<string>): string {
   if (place.startsWith('stock/')) return '';
-  const [, department, , name] = place.split('/');
-  if (!departmentNames(p).includes(department)) {
+  const [, department, kind, ...rest] = place.split('/');
+  const isKnown = departmentNames(p).includes(department);
+  if (kind === 'department.md') return isKnown ? 'there is a department of this name, and its own card would be hidden' : '';
+  if (!isKnown && !brings.has(department)) {
     return `there is no department ${department} here. Lay it down, then call this again: greenlight new department ${department} "its question"`;
   }
-  return craftPages(p, department, 'handbook').has(name) ? 'the shared craft has a page of this name, and nobody would be handed that one any more' : '';
+  return (kind === 'handbook' || kind === 'checks') && craftPages(p, department, kind).has(rest.join('/')) ? 'the shared craft has a page of this name, and nobody would be handed that one any more' : '';
 }
