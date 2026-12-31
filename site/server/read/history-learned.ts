@@ -1,9 +1,10 @@
 /** The look-backs on the disk, with the pages they changed and the talks that wrote them. Nothing is written. */
+import { begun as begunLines } from '../../../core/formats/begun.ts';
 import { DIR, pages } from '../../shared/folders.ts';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Changed, LearnedBy } from '../../shared/history.ts';
-import { learnedOn, readBegun, shotOf, type Back } from '../model/history/learned.ts';
+import { learnedOn, shotOf, type Back } from '../model/history/learned.ts';
 import type { HistoryFacts } from '../model/history/rows.ts';
 import { plainName } from '../model/studio-words.ts';
 import { readLookBack, type LookBack } from './lookback.ts';
@@ -48,7 +49,8 @@ const held = new WeakMap<HistoryFacts, Back[]>();
 export function backsIn(root: string, facts: HistoryFacts): Back[] {
   const have = held.get(facts);
   if (have) return have;
-  const begun = readBegun(read(root, pages.begun) ?? '');
+  // A job that begins again keeps its name: the newest line counts.
+  const begun = new Map(begunLines(read(root, pages.begun) ?? '').map((b) => [b.job, b]));
   const backs = list(root, pages.lookbacks).files.filter((f) => f.endsWith('.md')).map((f): Back => {
     const path = `${pages.lookbacks}/${f}`;
     const back = readLookBack(read(root, path) ?? '');

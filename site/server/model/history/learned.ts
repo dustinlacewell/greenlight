@@ -1,4 +1,5 @@
 /** Which shot a look-back is about, who wrote it, and what the departments of one shot learned. Pure. */
+import type { Begun } from '../../../../core/formats/begun.ts';
 import { DIR, long } from '../../../shared/folders.ts';
 import type { Changed, LearnedBy } from '../../../shared/history.ts';
 import type { LookBack } from '../../read/lookback.ts';
@@ -7,15 +8,10 @@ import type { Places } from './places.ts';
 import { cap } from './words-of-row.ts';
 
 /** `begun`: where and with whom the job was begun; `works`: what the talk that wrote it worked on; `changed`: the changes that are on the disk. */
-export interface Back { path: string; ts: number; back: LookBack; changed: Changed[]; begun?: { place: string; depts: string[] }; works?: string[] }
+export interface Back { path: string; ts: number; back: LookBack; changed: Changed[]; begun?: Pick<Begun, 'place' | 'departments'>; works?: string[] }
 
 /** A place is told from its scene down: the shot is the second. */
 export const shotIn = (places: string[]): string | undefined => places[1];
-
-/** begun.md: "- 12-28 03:45 | NAME | PLACE | departments". The last line of a name holds. */
-export function readBegun(text: string): Map<string, { place: string; depts: string[] }> {
-  return new Map([...text.matchAll(/^- [\d: -]+ ?\| *([^|\n]+?) *\| *([^|\n]+?) *\| *([^|\n]*?) *$/gm)].map((m) => [m[1], { place: m[2], depts: m[3].split(/\s+/).filter(Boolean) }]));
-}
 
 function most(all: string[]): string | undefined {
   const times = (s: string) => all.filter((x) => x === s).length;
@@ -31,7 +27,7 @@ export function shotOf(places: Places, { begun, back, works = [] }: Pick<Back, '
 }
 
 function writer(depts: Departments, { back, begun }: Back): Pick<LearnedBy, 'who' | 'dept'> {
-  const dept = [back.department, back.who, back.from, begun?.depts[0] ?? ''].map(depts.ofVoice).find(Boolean);
+  const dept = [back.department, back.who, back.from, begun?.departments[0] ?? ''].map(depts.ofVoice).find(Boolean);
   if (dept) return { who: depts.nameOf(dept), dept };
   return { who: cap(back.who !== 'maker' ? back.who : /^([a-z][\w -]{2,24}), \d/.exec(back.from)?.[1] ?? 'a maker') };
 }

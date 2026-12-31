@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { departmentsOf } from '../server/model/history/departments.ts';
-import { learnedOn, readBegun, shotOf, type Back } from '../server/model/history/learned.ts';
+import { learnedOn, shotOf, type Back } from '../server/model/history/learned.ts';
 import { placesOf } from '../server/model/history/places.ts';
 import type { HistoryFacts } from '../server/model/history/rows.ts';
 import { learnedAbout } from '../server/read/history-learned.ts';
 import { readLookBack } from '../server/read/lookback.ts';
-import { readChanges } from '../server/read/lookback-changes.ts';
+import { namedChanges } from '../../core/formats/lookbacks.ts';
 import { fixture } from './fixture.ts';
 
 const page = (head: string, body: string) => `---\n${head}\n---\n${body}`;
@@ -15,21 +15,21 @@ const back = (name: string, ts: number, text: string, over: Partial<Back> = {}):
 
 describe('what a look-back says was changed', () => {
   it('is the page, and what it does in the words of the look-back', () => {
-    expect(readChanges('- [ ] wasted: two hours. Changed: `science/checks/seen_when.py` prints the second and the size. Its first run found a white disc.'))
+    expect(namedChanges('- [ ] wasted: two hours. Changed: `science/checks/seen_when.py` prints the second and the size. Its first run found a white disc.'))
       .toEqual([{ named: 'science/checks/seen_when.py', does: 'Prints the second and the size' }]);
-    expect(readChanges('- [x] a rise is cut -> changed: `departments/sound/ear.md`, last part: on the way home nothing shines.'))
+    expect(namedChanges('- [x] a rise is cut -> changed: `departments/sound/ear.md`, last part: on the way home nothing shines.'))
       .toEqual([{ named: 'departments/sound/ear.md', does: 'On the way home nothing shines' }]);
-    expect(readChanges('changed: studio/departments/motion/solver.md, "Where fog meets stone".')).toEqual([{ named: 'studio/departments/motion/solver.md', does: 'Where fog meets stone' }]);
+    expect(namedChanges('changed: studio/departments/motion/solver.md, "Where fog meets stone".')).toEqual([{ named: 'studio/departments/motion/solver.md', does: 'Where fog meets stone' }]);
   });
   it('may be two pages at once, the same page again, or a page with no word on it', () => {
-    expect(readChanges('- changed: science/learned.md and journal.md: the crude thing goes first.\n- changed: the same page, "Bands are waves".\n- changed: `finds.md`.'))
+    expect(namedChanges('- changed: science/learned.md and journal.md: the crude thing goes first.\n- changed: the same page, "Bands are waves".\n- changed: `finds.md`.'))
       .toEqual([{ named: 'science/learned.md', does: 'The crude thing goes first' }, { named: 'journal.md', does: 'The crude thing goes first' },
         { named: 'journal.md', does: 'Bands are waves' }, { named: 'finds.md' }]);
   });
   it('is no wish, no word without a page, and no sentence about another page', () => {
-    expect(readChanges('Change: `briefing.md`: judge small.\n\nchanged: nothing yet.')).toEqual([]);
-    expect(readChanges('Changed: `a/rooms.md`. Our slowing replaces it: `a/silence.md`.')).toEqual([{ named: 'a/rooms.md' }]);
-    expect(readChanges('changed: `a/head.py`: first the person, then `moves`')).toEqual([{ named: 'a/head.py', does: 'First the person, then moves' }]);
+    expect(namedChanges('Change: `briefing.md`: judge small.\n\nchanged: nothing yet.')).toEqual([]);
+    expect(namedChanges('Changed: `a/rooms.md`. Our slowing replaces it: `a/silence.md`.')).toEqual([{ named: 'a/rooms.md' }]);
+    expect(namedChanges('changed: `a/head.py`: first the person, then `moves`')).toEqual([{ named: 'a/head.py', does: 'First the person, then moves' }]);
   });
   it('ends with one sentence for the patron, where there is one', () => {
     expect(readLookBack('- [ ] worked: we learned a lot\n\nWe learned that the sun is\nworth nothing, so from now on we ask first.\n').learned).toBe('We learned that the sun is worth nothing, so from now on we ask first.');
@@ -38,7 +38,7 @@ describe('what a look-back says was changed', () => {
 });
 
 describe('the shot of a look-back', () => {
-  const of = (text: string, begun?: string, works?: string[]) => shotOf(places, { back: readLookBack(text), works, ...(begun ? { begun: { place: begun, depts: [] } } : {}) });
+  const of = (text: string, begun?: string, works?: string[]) => shotOf(places, { back: readLookBack(text), works, ...(begun ? { begun: { place: begun, departments: [] } } : {}) });
   it('is where the job was begun, else the shot it names most, else what its talk worked on', () => {
     expect(of('in areas/opening/land/x.py', 'harbour/pier/second')).toBe('harbour/pier');
     expect(of('`areas/harbour/pier/a.py`, `areas/opening/land/x.py`, studio/areas/opening/land', undefined)).toBe('opening/land');
@@ -48,9 +48,6 @@ describe('the shot of a look-back', () => {
     expect(of('as in areas/opening/land, but areas/harbour/pier', 'harbour')).toBe('harbour/pier');
     expect(of('as in areas/opening/land', 'harbour')).toBeUndefined();
     expect(of('in areas/harbour/pier', '-')).toBeUndefined();
-  });
-  it('is read from the lines of begun.md', () => {
-    expect(readBegun('# Begun\n\n- 12-28 03:45 | sun | harbour | science\n- 12-28 04:45 | sun | harbour/pier | science light-and-air\nbroken').get('sun')).toEqual({ place: 'harbour/pier', depts: ['science', 'light-and-air'] });
   });
 });
 
