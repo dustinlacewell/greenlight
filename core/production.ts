@@ -147,7 +147,7 @@ export function somewhere(p: Production, typed: string): string {
 /** The pages of an area or a piece. */
 export const wayOf = (p: Pick<Production, 'paths'>, area: string): string => `${p.paths.areas}/${area}/the-way-through.md`;
 export const wonOf = (p: Production, area: string): string => `${p.paths.areas}/${area}/won.md`;
-export const ideaOf = (p: Production, piece: string): string => `${p.paths.areas}/${piece}/idea.md`;
+export const ideaOf = (p: Pick<Production, 'paths'>, piece: string): string => `${p.paths.areas}/${piece}/idea.md`;
 export const talkOf = (p: Production, place: string): string => `${p.paths.areas}/${place}/room/talk.md`;
 export const feedOf = (p: Pick<Production, 'paths'>, place: string): string => `${p.paths.areas}/${place}/room/feed.jsonl`;
 /** How far one maker has read there. */
@@ -159,6 +159,9 @@ export const verdictsOf = (p: Pick<Production, 'paths'>, area: string): string =
 /** A page of the record: a talk as it was filed. */
 export const recordOf = (p: Pick<Production, 'paths'>, page: string): string => `${p.paths.record}/${page}`;
 export const lookBackOf = (p: Production, job: string): string => `${p.pages.lookbacks}/${job}.md`;
+export const departmentOf = (p: Pick<Production, 'paths'>, department: string): string => `${p.paths.departments}/${department}/department.md`;
+/** The page of a thing in stock, `KIND/NAME`. */
+export const stockCardOf = (p: Pick<Production, 'paths'>, thing: string): string => `${p.paths.stock}/${thing}/card.md`;
 export const journalOf = (p: Pick<Production, 'paths'>, department: string): string => `${p.paths.departments}/${department}/journal.md`;
 
 /** Every feed there is, down to a folder below a folder of a piece. */

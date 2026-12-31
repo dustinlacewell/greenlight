@@ -33,8 +33,9 @@ const wholePage = (path: string) => WHOLE.test(inField(path).replace(/\.md$/, ''
 
 function bests(root: string, field: string): Best[][] {
   return ['a', 'b'].map((who) => {
-    const text = read(root, `${DIR.knowledge}/${field}/${who}-best.md`);
-    return text === undefined ? [] : bestOf(front(text).body).map((b) => ({ ...b, from: `${DIR.knowledge}/${field}/${who}-best.md`, at: b.at?.replace(/^[ab]\//, '') }));
+    const list = `${DIR.knowledge}/${field}/${who}-best.md`;
+    const text = read(root, list);
+    return text === undefined ? [] : bestOf(front(text).body).map((b) => ({ ...b, from: list, at: b.at?.replace(/^[ab]\//, '') }));
   });
 }
 /** A find leads to its page, and where that is not there to the list it stands in. */

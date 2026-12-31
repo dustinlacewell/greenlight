@@ -17,6 +17,7 @@ import type { Bench, Quarrel, Room, Skill, AllRooms } from './shapes.ts';
 import { countsOf } from './shelves.ts';
 import { toolsOf } from './tools.ts';
 import { madeBy, talksCount } from './works.ts';
+import { journalOf as journalPage, departmentOf } from '../../../core/production.ts';
 
 /** Who is at work is told by the queue and the board; without them the page stands as well. */
 const liveOf = (root: string): Promise<Live[]> => rightNow(root).then((n) => n.makers, () => []);
@@ -57,7 +58,7 @@ function quarrelIn(root: string, d: Dept, journal: string): Quarrel | undefined 
 
 export async function roomOf(root: string, d: Dept): Promise<Room> {
   const talks = talkRows(root);
-  const path = `${DIR.departments}/${d.id}/journal.md`;
+  const path = journalPage({ paths: DIR }, d.id);
   const text = read(root, path);
   const journal: Journal = text === undefined ? {} : journalOf(text);
   const says = await saysIn(root, d);
@@ -71,7 +72,7 @@ export async function roomOf(root: string, d: Dept): Promise<Room> {
     doing: doingOf(root, d, await liveOf(root), talks),
     ...(text === undefined ? {} : { journal: path }),
     after: said(root, path, journal.after), cannot: said(root, path, journal.cannot), look: said(root, path, journal.look),
-    more: said(root, `${DIR.departments}/${d.id}/department.md`, d.more),
+    more: said(root, departmentOf({ paths: DIR }, d.id), d.more),
     ...(best ? { best } : {}), skills, bench, lacks: namedItems(chapter(text ?? '', /can.t do yet/i) ?? '').slice(0, 3), ...(journal.next ? { rung: journal.next } : {}), ...(quarrel ? { quarrel } : {}),
     counts: {
       ...await countsOf(root, d), research: fields.reduce((n, f) => n + f.pages, 0),

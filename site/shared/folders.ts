@@ -32,6 +32,8 @@ export const pages: Pages = new Proxy({} as Pages, { get: (_, name) => named[nam
 /** The pages that only the site knows; those the command knows too are named in core/. */
 export const talkFile = (): string => `${DIR.record}/director.jsonl`;
 export const thesisPage = (field?: string): string => `${DIR.knowledge}/${field === undefined ? '' : `${field}/`}thesis.md`;
+/** The picture that shows what a thing in stock, `KIND/NAME`, can do. */
+export const proofOf = (thing: string): string => `${DIR.stock}/${thing}/proof.png`;
 /** The talk that was written by hand into a folder of work. */
 export const folderTalk = (folder: string): string => `${folder}/talk.md`;
 

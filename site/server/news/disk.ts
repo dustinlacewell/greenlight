@@ -12,12 +12,11 @@ import { keptAllowance } from '../allowance/file.ts';
 import { readBeginnings, type Began } from '../at-work/makers.ts';
 import { settingsOf } from '../director/settings.ts';
 import { readBoard } from '../read/board.ts';
-import { feedPages } from '../read/feeds.ts';
 import { unix } from '../../../core/formats/text.ts';
 import { readPage } from '../../../core/store/page.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
 import { weekOf } from './pace.ts';
-import { newsOf, toldOf } from '../../../core/production.ts';
+import { newsOf, toldOf, feeds } from '../../../core/production.ts';
 import type { Week } from '../../../core/rules/pace.ts';
 import type { Asleep } from './who.ts';
 import type { Posted } from './words.ts';
@@ -52,9 +51,8 @@ const record = (text: string): Record<string, unknown> => (text ? ((JSON.parse(u
 export function newsDisk(root: string): NewsDisk {
   const text = (rel: string): string => { try { return readFileSync(join(root, rel), 'utf8'); } catch { return ''; } };
   const json = (rel: string) => readPage(join(root, rel), record);
-  const placeOf = (page: string) => page.slice(DIR.areas.length + 1, -'/room/feed.jsonl'.length);
   return {
-    events: () => feedPages(root).flatMap((page) => parseFeed(text(page), []).map((e) => ({ ...e, place: placeOf(page) }))).sort((a, b) => a.ts - b.ts),
+    events: () => feeds({ root, paths: DIR }).flatMap(({ place, page }) => parseFeed(text(page), []).map((e) => ({ ...e, place }))).sort((a, b) => a.ts - b.ts),
     marks(job) {
       const { follows, told, asleep } = json(toldOf({ pages }, job)) as { follows?: unknown; told?: unknown; asleep?: { since?: unknown; waits?: unknown } };
       const since = Date.parse(String(asleep?.since ?? ''));

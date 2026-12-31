@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { filled } from '../core/formats/text.ts';
 import { areaOrder, HEADINGS, pieceLine, pieces, titleOf, withArea, withPiece } from '../core/formats/way.ts';
-import { at, departmentNames, ideaOf, page, talkOf, wayOf, wonOf, type Production } from '../core/production.ts';
+import { at, departmentNames, ideaOf, page, talkOf, wayOf, wonOf, type Production, departmentOf, stockCardOf } from '../core/production.ts';
 import { Refused } from '../core/refused.ts';
 import { isFile } from '../core/store/files.ts';
 import { changePage, TEXT } from '../core/store/page.ts';
@@ -39,10 +39,10 @@ export async function piece(p: Production, name: string, sentence: string): Prom
 
 export function department(p: Production, name: string, question: string): string[] {
   if (departmentNames(p).includes(name)) throw new Refused(`There is a department ${name} already.`);
-  return [lay(p, `${p.paths.departments}/${name}/department.md`, DEPARTMENT, { name, title: titleOf(name), question })];
+  return [lay(p, departmentOf(p, name), DEPARTMENT, { name, title: titleOf(name), question })];
 }
 export function stock(p: Production, name: string, what: string): string[] {
-  return [lay(p, `${p.paths.stock}/${name}/card.md`, STOCK, { what, title: titleOf(name.split('/')[1]) })];
+  return [lay(p, stockCardOf(p, name), STOCK, { what, title: titleOf(name.split('/')[1]) })];
 }
 export function master(p: Production, name: string, what: string): string[] {
   return [lay(p, `${p.paths.masters}/${name}.md`, MASTER, { what, title: titleOf(name) })];
