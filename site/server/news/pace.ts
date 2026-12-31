@@ -1,19 +1,15 @@
 /** The pace as a maker hears it: a state, and one line when it changes. The rule is that of `greenlight pace` (docs/formats/pace.md). Pure. */
 import type { Heard } from '../../../core/formats/allowance.ts';
-import { runsOut, standingAt, wanted, type Standing, type Week } from '../../../core/rules/pace.ts';
+import { readSettings, withDefaults } from '../../../core/formats/settings.ts';
+import { runsOut, standingAt, wanted, weekAt, type Standing, type Week } from '../../../core/rules/pace.ts';
 import { timeOf } from '../allowance/words.ts';
 
 export type Pace = Standing | 'five';
 
-const UNSET: Week = { from: 0, aim: 96 };
-
-/** `week` of greenlight.json. The settings page as text. */
-export function weekOf(settings: string): Week {
-  try {
-    const { week } = JSON.parse(settings.replace(/^\uFEFF/, '')) as { week?: Partial<Record<'starts' | 'ends', string> & Record<'from' | 'aim', number>> };
-    const time = (stamp?: string) => (stamp ? new Date(stamp.replace(' ', 'T')) : undefined);
-    return { starts: time(week?.starts), ends: time(week?.ends), from: week?.from ?? UNSET.from, aim: week?.aim ?? UNSET.aim };
-  } catch { return UNSET; }
+/** `week` of the settings page, given as text. A refused one names no week. */
+export function weekOf(settings: string, now: Date): Week {
+  const read = readSettings(settings);
+  return weekAt(withDefaults('refused' in read ? {} : read.settings).week, now);
 }
 
 export const paceState = (known: Heard, week: Week): Pace =>

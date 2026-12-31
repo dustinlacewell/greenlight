@@ -73,6 +73,6 @@ export function newsDisk(root: string): NewsDisk {
     began: () => readBeginnings(text(pages.begun)),
     board: () => readBoard(text(pages.board)).rows,
     allowance: (now) => keptAllowance(root, now),
-    week: () => weekOf(settingsOf(root)),
+    week: () => weekOf(settingsOf(root), new Date()),
   };
 }
