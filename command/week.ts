@@ -2,9 +2,8 @@
 import { readHeard, type Heard } from '../core/formats/allowance.ts';
 import { fixed } from '../core/formats/numbers.ts';
 import { stripOf } from '../core/formats/text.ts';
-import { when } from '../core/formats/times.ts';
 import { page } from '../core/production.ts';
-import { follows, spoken, wanted } from '../core/rules/pace.ts';
+import { follows, spoken, wanted, weekAt } from '../core/rules/pace.ts';
 import type { Desk } from './command.ts';
 
 type At = Pick<Desk, 'production' | 'now'>;
@@ -13,9 +12,8 @@ export interface Week { heard?: Heard; line?: number }
 
 export function weekNow({ production: p, now }: At): Week {
   const at = now();
-  const { starts, ends, from, aim } = p.settings.week;
-  const heard = readHeard(page(p, `${p.pages.own}/allowance.json`), at.getTime());
-  return { heard, line: wanted({ starts: when(starts, at), ends: when(ends, at), from, aim }, at.getTime(), heard?.week.resets) };
+  const heard = readHeard(page(p, p.pages.allowance), at.getTime());
+  return { heard, line: wanted(weekAt(p.settings.week, at), at.getTime(), heard?.week.resets) };
 }
 
 /** For the clock: what the site heard, else one line when a week is set. */

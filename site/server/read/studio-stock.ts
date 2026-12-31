@@ -1,22 +1,24 @@
 /** What can be used again: every part of the stock, its card, its picture, and where the areas use it. */
-import { DIR } from '../../shared/folders.ts';
+import { DIR, proofOf } from '../../shared/folders.ts';
 import type { StudioOwned, StudioPart, StudioPartDetail, StudioUse } from '../../shared/studio-types.ts';
 import { plainName, plainPlace } from '../model/studio-words.ts';
 import { kindOf } from '../../../core/formats/kinds.ts';
 import { files, list, mtime, read } from './studio-disk.ts';
 import { front } from './studio-parse.ts';
+import { stockCardOf } from '../../../core/production.ts';
 
 const TEXT = /\.(md|py|cu|cuh|h|cpp|json|sh|txt|ts|mts|js)$/i;
 
 function partOf(root: string, kind: string, name: string): StudioPart {
   const at = `${DIR.stock}/${kind}/${name}`;
   const pictures = files(root, at).filter((f) => kindOf(f) === 'image');
-  const proof = pictures.find((f) => f === `${at}/proof.png`) ?? pictures[0];
-  const card = read(root, `${at}/card.md`);
+  const proof = pictures.find((f) => f === proofOf(`${kind}/${name}`)) ?? pictures[0];
+  const page = stockCardOf({ paths: DIR }, `${kind}/${name}`);
+  const card = read(root, page);
   return {
     id: `${kind}/${name}`, title: plainName(name), what: card === undefined ? '' : front(card).what ?? '',
     picture: proof ? { path: proof, title: plainName(name), mtime: mtime(root, proof) } : undefined,
-    card: card === undefined ? undefined : `${at}/card.md`,
+    card: card === undefined ? undefined : page,
   };
 }
 

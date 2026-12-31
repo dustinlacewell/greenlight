@@ -10,7 +10,8 @@ import type { News, Standing } from '../shared/director.ts';
 import { director, type Director } from '../server/director/director.ts';
 import { farDirector, type Way } from '../server/director/far.ts';
 import { house, type House } from '../server/director/house.ts';
-import { hostFile, keptIn, talkFile, talkIn } from '../server/director/keep.ts';
+import { hostFile, keptIn, talkIn } from '../server/director/keep.ts';
+import { talkFile } from '../shared/folders.ts';
 import { lineOfProduction, type Talker } from '../server/director/link.ts';
 import type { Heard, Runner } from '../server/director/runner.ts';
 import { hostsEnv, versionOf } from '../server/director/start.ts';
@@ -146,6 +147,7 @@ describe('the site and the director\'s program', () => {
 
 describe('the program itself', () => {
   it('begins, takes the line of its production, and says where it runs from', async () => {
+    f.put('greenlight.json', '{}');
     const child = spawn(process.execPath, [join(SITE, 'server/director/host.ts'), 'v-test'], { cwd: f.root, env: hostsEnv(process.env, f.root), stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
     child.stdout.on('data', (d) => { out += d; });

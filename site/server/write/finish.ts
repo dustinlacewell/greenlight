@@ -2,7 +2,7 @@
  * A word of theirs gone on with, in its own place: the same line, the same hour, marked "finished 22:07". An answer
  * that stood on it stays behind it and the line is open again. No other line is touched.
  */
-import { pages } from '../../shared/folders.ts';
+import { pages, DIR } from '../../shared/folders.ts';
 import { join } from 'node:path';
 import { allPictures } from '../../shared/pictures.ts';
 import { ON_FILES, pictureMarks, picturesIn, readMarks, writeMarks } from '../../../core/formats/marks.ts';
@@ -14,6 +14,7 @@ import { flat } from '../../../core/formats/text.ts';
 import { changePage, TEXT } from '../../../core/store/page.ts';
 import { clockText } from '../../../core/formats/times.ts';
 import { arrowless } from './notes.ts';
+import { verdictsOf } from '../../../core/production.ts';
 
 /** `pictures`: more of them, by their paths. */
 export interface Going { said: string; at: Date; writing?: boolean; pictures?: string[] }
@@ -79,7 +80,7 @@ export function finishVerdict(page: string, ref: Again, go: Going): string | und
 export async function finishWord(root: string, ref: Again, said: string, writing = false, pictures: string[] = [], at = new Date()): Promise<boolean> {
   const notes = ref.page === 'notes';
   if (!notes && !/^[\w-]+$/.test(ref.page)) return false;
-  const path = join(root, notes ? pages.notes : `${pages.verdicts}/${ref.page}.md`);
+  const path = join(root, notes ? pages.notes : verdictsOf({ paths: DIR }, ref.page));
   let found = false;
   await changePage(path, TEXT, (old) => {
     const next = (notes ? finishNote : finishVerdict)(old, ref, { said: arrowless(flat(said)), at, writing, pictures });

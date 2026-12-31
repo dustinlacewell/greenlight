@@ -2,8 +2,8 @@
 import { closeSync, globSync, openSync, readFileSync, readSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { ownFile } from '../base/own-file.ts';
-import { DIR } from '../../shared/folders.ts';
+import { ownFile } from '../own-file.ts';
+import { OUTSIDE } from '../../../core/formats/outside.ts';
 
 /** `at`: when it was started first */
 export interface Brief { asked: string; at?: number }
@@ -33,7 +33,7 @@ function headOf(path: string): string {
 /** Where Claude Code keeps its talks: the folder of the account in use, then its usual one. */
 export function homes(root: string): string[] {
   let used: unknown;
-  try { used = JSON.parse(readFileSync(ownFile(root, DIR.cache, 'account.json'), 'utf8')).folder; } catch { /* the usual one */ }
+  try { used = JSON.parse(readFileSync(ownFile(root, OUTSIDE.account), 'utf8')).folder; } catch { /* the usual one */ }
   return [...(typeof used === 'string' && used ? [used] : []), process.env['CLAUDE_CONFIG_DIR'] || join(homedir(), '.claude')];
 }
 /** Each is read once: a brief never changes. */

@@ -6,12 +6,12 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { context, serve } from '../server/http/app.ts';
 import type { Door } from '../server/http/guard.ts';
 import { assemble } from '../server/model/assemble.ts';
-import { production, readSettings } from '../server/production.ts';
+import { production } from '../server/production.ts';
 import { readYoutube, youtubeUrl } from '../server/read/youtube.ts';
 import { reelOf } from '../src/film/reel.ts';
 import { NO_FILM } from '../src/no-film.ts';
 import { playsHere, showing } from '../src/shot/showing.ts';
-import { fixture } from './fixture.ts';
+import { fixture, viewed } from './fixture.ts';
 
 const CLIP = 'studio/output/opening/quay-gate/door.mp4';
 const STILL = 'studio/output/opening/quay-gate/door.png';
@@ -25,7 +25,7 @@ afterEach(() => { production.extras = {}; });
 
 describe('the list of films on YouTube', () => {
   it('is named in the settings, inside the production', () => {
-    const of = (youtube: unknown) => readSettings(JSON.stringify({ site: { youtube } }), '/x').production.extras.youtube;
+    const of = (youtube: unknown) => viewed({ site: { youtube } }).extras.youtube;
     expect([of(LIST), of('./a\\b.json'), of('')]).toEqual([LIST, 'a/b.json', undefined]);
     for (const wrong of [7, '../a.json', 'C:/a.json']) expect(() => of(wrong)).toThrow('site.youtube');
   });

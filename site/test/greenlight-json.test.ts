@@ -25,7 +25,8 @@ describe('a production takes them or says why not', () => {
     writeFileSync(join(root, 'greenlight.json'), page);
     let said: string | undefined;
     try { openProduction({ GREENLIGHT_PRODUCTION: root }, root); } catch (e) { said = (e as Error).message; }
-    expect(said).toBe(read.refused);
+    // A file with nothing in it is no settings file, to the site as to the command.
+    expect(said).toEqual(page ? read.refused : expect.stringContaining('missing or empty'));
   });
 });
 

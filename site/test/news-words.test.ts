@@ -77,7 +77,7 @@ describe('who a maker is', () => {
 
 describe('the pace as a maker hears it', () => {
   const AT = Date.parse('2027-03-04T12:00:00');
-  const week = weekOf('{"week":{"starts":"2027-03-01 12:00","ends":"2027-03-07 12:00","aim":96}}');
+  const week = weekOf('{"week":{"starts":"2027-03-01 12:00","ends":"2027-03-07 12:00","aim":96}}', new Date(AT));
   const plan = (used: number, five?: number) => ({ at: AT, week: { used, resets: AT + 3 * 86400_000 }, ...(five ? { five: { used: five, resets: AT + 3 * 3600_000 } } : {}) });
   it('follows the line of the week, and the five hours go first', () => {
     expect(wanted(week, AT, plan(0).week.resets)).toBe(48);
@@ -86,6 +86,11 @@ describe('the pace as a maker hears it', () => {
     expect(paceWords('five', plan(30, 85))).toContain('sleep');
   });
   it('takes the week of the plan where the settings name none', () => {
-    expect(Math.round(wanted(weekOf(''), AT, AT + 3.5 * 86400_000)!)).toBe(48);
+    expect(Math.round(wanted(weekOf('', new Date(AT)), AT, AT + 3.5 * 86400_000)!)).toBe(48);
+  });
+  it('reads a time without its year as the command does, and no week from a page that is refused', () => {
+    const at = (page: string) => weekOf(page, new Date(AT));
+    expect(at('{"week":{"starts":"03-01 12:00","ends":"2027-03-07 12:00"}}')).toEqual(week);
+    expect(at('{"week":{"starts":"2027-03-01 12:00","ends":"2027-03-07 12:00","aim":"all"}}')).toEqual({ starts: undefined, ends: undefined, from: 0, aim: 96 });
   });
 });

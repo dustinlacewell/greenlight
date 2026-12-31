@@ -5,7 +5,8 @@ import type { HashOf } from '../media/hash.ts';
 import type { LengthOf } from '../media/lengths.ts';
 import { effortsIn } from '../read/efforts-now.ts';
 import { readBell } from '../read/bell.ts';
-import { directorLines, directorPage } from '../read/director.ts';
+import { directorLines } from '../read/director.ts';
+import { talkFile } from '../../shared/folders.ts';
 import { feedPages, readFeeds } from '../read/feeds.ts';
 import { filmTree } from '../read/film-tree.ts';
 import { asks } from './asks.ts';
@@ -39,7 +40,7 @@ export function assemble(root: string, now = new Date(), lengthOf: LengthOf = ()
     references: references(r),
     hearts: hearts(r, hashOf),
     feed: readFeeds(feedPages(root), r.text, (page) => link(src.timeline, { source: page }), (file) => elementsAbout(src.timeline, { file })),
-    director: directorLines(r.text(directorPage())),
+    director: directorLines(r.text(talkFile())),
     bell: readBell(root) ?? { since: now.getTime(), read: {} },
     youtube: uploads(r),
     unread: [...new Set(r.unread)],

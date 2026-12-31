@@ -1,15 +1,16 @@
 /**
- * The production this process serves: found once, by its settings file (docs/greenlight-json.md). GREENLIGHT_CONFIG names
- * a settings file, GREENLIGHT_PRODUCTION the folder of a production; else it is looked for from here upward.
+ * The production this process serves, found and read by the core (core/production.ts): here only what the site takes from
+ * it, and the one object that holds it.
  */
-import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, join } from 'node:path';
 import { readExtras, type Extras } from './extras.ts';
 import { DIR, useFolders, useOlder } from '../shared/folders.ts';
 import { type Folders } from '../../core/formats/folders.ts';
-import { readSettings as readFile } from '../../core/formats/settings.ts';
-import { above, SETTINGS as FILE } from '../../core/production.ts';
+import { withDefaults, type Settings } from '../../core/formats/settings.ts';
+import { openProduction as open, whereProduction, type Env } from '../../core/production.ts';
+import { Refused } from '../../core/refused.ts';
+import { read } from '../../core/store/files.ts';
 
 export const PORT = 8791;
 
@@ -41,23 +42,6 @@ export interface Production {
 
 export const production: Production = { root: process.cwd(), name: 'A production', patron: 'the patron', port: PORT, readonly: false, model: '', reads: [], handover: [], asks: true, hour: '', hears: false, notPieces: [], extras: {} };
 
-type Env = Record<string, string | undefined>;
-
-/** The settings file, and the top of the production it speaks of. */
-export function findSettings(env: Env, from: string): { file?: string; root: string } {
-  const named = env['GREENLIGHT_PRODUCTION'];
-  const root = named && resolve(from, named);
-  if (env['GREENLIGHT_CONFIG']) {
-    const file = resolve(from, env['GREENLIGHT_CONFIG']);
-    if (!existsSync(file)) throw new Error(`GREENLIGHT_CONFIG names a file that is not there: ${file}`);
-    return { file, root: root || dirname(file) };
-  }
-  if (root) return existsSync(join(root, FILE)) ? { file: join(root, FILE), root } : { root };
-  const around = above(resolve(from));
-  if (!around) throw new Error(`no ${FILE} here or above: start the site in a production, or name one in GREENLIGHT_PRODUCTION`);
-  return { file: join(around, FILE), root: around };
-}
-
 const isPort = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0 && (v as number) < 65_536;
 
 /** The settings can't be used: the sentence says which, and `port` is where the site can still say it. */
@@ -66,52 +50,52 @@ export class SettingsRefused extends Error {
   constructor(sentence: string, port: number) { super(sentence); this.port = port; }
 }
 
-/** The port alone, also of a file that is refused for something else. Pure. */
-function portOf(text: string, env: Env): number {
+/** The environment has the last word on the port. Pure. */
+function portOf(written: unknown, env: Env): number {
   const asked = Number(env['GREENLIGHT_PORT']);
   if (isPort(asked)) return asked;
-  try {
-    const { port } = (JSON.parse(text.replace(/^\uFEFF/, '')) as { site?: { port?: unknown } }).site ?? {};
-    return isPort(port) ? port : PORT;
-  } catch { return PORT; }
+  const port = (written as Settings | undefined)?.site?.port;
+  return isPort(port) ? port : PORT;
 }
 
-/** What the settings say, with a default for each thing they leave out. Pure. */
-export function readSettings(text: string, root: string, env: Env = {}): { production: Production; folders: Partial<Folders> } {
-  const read = readFile(text);
-  if ('refused' in read) throw new SettingsRefused(read.refused, portOf(text, env));
-  const { name = basename(root), patron = 'the patron', paths = {}, site = {}, director = {}, not_pieces = [] } = read.settings;
+/** What the file says, as far as it can be read at all: a file that is refused for something else still names its port. Pure. */
+function roughly(text: string): unknown {
+  try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return undefined; }
+}
+
+/** What the site takes from a production and its settings. Pure. */
+export function viewOf(root: string, written: Settings, env: Env = {}): Production {
+  const { patron, not_pieces } = withDefaults(written);
+  const { name = basename(root), site = {}, director = {} } = written;
   return {
-    production: {
-      root,
-      name,
-      patron,
-      port: portOf(text, env),
-      readonly: env['GREENLIGHT_READONLY'] === '1',
-      model: director.model ?? '',
-      reads: director.read_whole ?? [],
-      handover: director.handover ?? [],
-      asks: director.asks ?? true,
-      hour: director.hour ?? '',
-      hears: director.hears ?? false,
-      notPieces: not_pieces,
-      extras: readExtras(site),
-    },
-    folders: paths,
+    root,
+    name,
+    patron,
+    port: portOf(written, env),
+    readonly: env['GREENLIGHT_READONLY'] === '1',
+    model: director.model ?? '',
+    reads: director.read_whole ?? [],
+    handover: director.handover ?? [],
+    asks: director.asks ?? true,
+    hour: director.hour ?? '',
+    hears: director.hears ?? false,
+    notPieces: not_pieces,
+    extras: readExtras(site),
   };
 }
 
 /** The settings file as it stands now; empty where there is none. */
-export function settingsNow(env: Env = process.env, from = process.cwd()): string {
-  const { file } = findSettings(env, from);
-  return file ? readFileSync(file, 'utf8') : '';
-}
+export const settingsNow = (env: Env = process.env, from = process.cwd()): string => read(whereProduction(env, from).config);
 
 export function openProduction(env: Env = process.env, from = process.cwd()): Production {
-  const { root } = findSettings(env, from);
-  const read = readSettings(settingsNow(env, from), root, env);
-  Object.assign(production, read.production);
-  useFolders(read.folders);
+  const { root, config, craft } = whereProduction(env, from);
+  let found;
+  try { found = open(root, { config, craft }); } catch (e) {
+    if (!(e instanceof Refused)) throw e;
+    throw new SettingsRefused(e.message, portOf(roughly(read(config)), env));
+  }
+  Object.assign(production, viewOf(found.root, found.written, env));
+  useFolders(found.paths);
   useOlder(production.extras.older);
   // Small pictures are made for the browser even so: they are kept outside of the production then.
   if (production.readonly) process.env['GREENLIGHT_CACHE'] ??= join(tmpdir(), 'greenlight-site');

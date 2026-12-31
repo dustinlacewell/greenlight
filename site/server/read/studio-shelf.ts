@@ -7,6 +7,7 @@ import { front, heading } from './studio-parse.ts';
 import { plainName } from '../model/studio-words.ts';
 import { callsOn, ownModules } from './studio-calls.ts';
 import type { Shelf, ShelfPart } from './studio-shapes.ts';
+import { stockCardOf } from '../../../core/production.ts';
 
 /** How a picture is built up: the place, what it is made of, what lights it, and on to the tools. */
 const KINDS = ['place', 'matter', 'light', 'air', 'lens', 'motion', 'sound', 'tool'];
@@ -42,7 +43,7 @@ export function shelf(root: string): Shelf {
   const parts = ids(root);
   const used = callers(root, parts);
   const owned: ShelfPart[] = parts.map((id) => {
-    const card = front(read(root, `${DIR.stock}/${id}/card.md`) ?? '').body;
+    const card = front(read(root, stockCardOf({ paths: DIR }, id)) ?? '').body;
     const proof = proofOf(root, id);
     return {
       id, name: heading(card) ?? plainName(id.split('/')[1]), proof, mtime: proof ? mtime(root, proof) : 0,

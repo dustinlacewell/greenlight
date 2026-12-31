@@ -4,14 +4,14 @@ import { link } from '../server/model/link.ts';
 import { placesOf } from '../server/model/history/places.ts';
 import { assemble } from '../server/model/assemble.ts';
 import { withProduction } from '../server/http/page.ts';
-import { forThread, inThread, production, readSettings } from '../server/production.ts';
+import { forThread, inThread, production } from '../server/production.ts';
 import { filmTree } from '../server/read/film-tree.ts';
 import { looked } from '../server/read/looked.ts';
 import { readLookBack } from '../server/read/lookback.ts';
 import { inAnyArea, inAreas, olderFolders, useOlder } from '../shared/folders.ts';
 import { indexOf } from '../src/film-index.ts';
 import { sceneOfFile } from '../src/heart/shelf.ts';
-import { fixture, PNG } from './fixture.ts';
+import { fixture, PNG, viewed } from './fixture.ts';
 
 const OLD = 'work/shots/opening/arch/arch-3.png';
 const g = fixture();
@@ -23,7 +23,7 @@ afterEach(() => { useOlder(); production.extras = {}; });
 
 describe('an older folder', () => {
   it('is a list of folders inside the production', () => {
-    const of = (older: unknown) => readSettings(JSON.stringify({ site: { older } }), '/x').production.extras.older;
+    const of = (older: unknown) => viewed({ site: { older } }).extras.older;
     expect([of(['work/shots/']), of([]), of(undefined)]).toEqual([['work/shots'], undefined, undefined]);
     for (const wrong of ['work/shots', ['../x']]) expect(() => of(wrong)).toThrow('site.older');
   });

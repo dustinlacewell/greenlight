@@ -2,6 +2,8 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { viewOf } from '../server/production.ts';
+import { readSettings } from '../../core/formats/settings.ts';
 
 export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const page = (what: string, body: string) => `---\nwhat: ${what}\nstate: raw\nbasis: seen\nfrom: the place maker\n---\n${body}`;
@@ -19,6 +21,13 @@ const timeline = {
     ],
   }] }],
 };
+
+/** What the site takes from these settings; a refused one throws its sentence. */
+export function viewed(settings: object) {
+  const read = readSettings(JSON.stringify(settings));
+  if ('refused' in read) throw new Error(read.refused);
+  return viewOf('/x', read.settings);
+}
 
 export function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'greenlight-test-'));

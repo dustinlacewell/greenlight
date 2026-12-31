@@ -1,6 +1,6 @@
 /** The director's own program: `node server/director/host.ts VERSION`, started by the site when it is needed (start.ts). */
 import { join } from 'node:path';
-import { DIR } from '../../shared/folders.ts';
+import { DIR, talkFile } from '../../shared/folders.ts';
 import { frames } from '../media/frame.ts';
 import { sounds } from '../media/sound.ts';
 import { openProduction } from '../production.ts';
@@ -13,7 +13,7 @@ import { director } from './director.ts';
 import { house } from './house.ts';
 import { openBox } from './inbox/box.ts';
 import { keepInbox } from './inbox/keeping.ts';
-import { hostFile, keptIn, talkFile, talkIn, type Host } from './keep.ts';
+import { hostFile, keptIn, talkIn, type Host } from './keep.ts';
 import { lineOfProduction } from './link.ts';
 import { momentOf } from './moment.ts';
 import { outsideRunner } from './outside.ts';
@@ -31,7 +31,7 @@ const one = director({
   root, box, runner: claude, outside: outsideRunner(), talk: talkIn(root), kept: keptIn(root), model, neverAsks: !asks, file: talkFile(),
   moment: momentOf(root, frames(root), sounds()),
   crew: (on) => crewOf({ disk: newsDisk(root), ...on }),
-  instructions: (outside) => instructions(root, { patron, talk: talkFile(), vision: DIR.vision, reads, asks, ...(outside ? { outside: { name: outside.name, reads: handover } } : {}) }),
+  instructions: (outside) => instructions(root, { patron, talk: talkFile(), paths: DIR, reads, asks, ...(outside ? { outside: { name: outside.name, reads: handover } } : {}) }),
 });
 let stopInbox = () => {};
 try {

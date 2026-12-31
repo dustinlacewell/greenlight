@@ -62,6 +62,7 @@ describe('the files that count', () => {
   it('are the very ones that Node loads for the host, and none of the small pictures', () => {
     const f = fixture();
     try {
+      f.put('greenlight.json', '{}');
       const told = `import { registerHooks } from 'node:module'; registerHooks({ load(url, context, next) { console.log('LOADED ' + url); return next(url, context); } });`;
       // For reading only the host ends by itself, when everything is loaded and before it does anything.
       const { stdout, stderr } = spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(told)}`, join(SITE, HOST), 'v-test'],

@@ -12,6 +12,7 @@ import { setHeart } from './heart.ts';
 import { clockText } from '../../../core/formats/times.ts';
 import { Refused } from '../../../core/refused.ts';
 import { layPictures } from './pictures.ts';
+import { verdictsOf } from '../../../core/production.ts';
 
 /** Where their words came in, so that the page does not say they were said to the director. */
 export const BY = 'typed in the site';
@@ -43,7 +44,7 @@ export async function giveVerdict(root: string, request: VerdictRequest, at = ne
   if (!statSync(join(root, request.file), { throwIfNoEntry: false })) throw new Refused('that file is not there');
   const when = clockText(at);
   const entry = verdictEntry(request, when, layPictures(root, request.thing ?? 'film', when, request.pictures));
-  const path = join(root, DIR.verdicts, `${request.kind}.md`);
+  const path = join(root, verdictsOf({ paths: DIR }, request.kind));
   await changePage(path, TEXT, (page) => putOnTop(page || head(request.kind), entry));
   // The verdict stands, whatever becomes of the heart.
   if (request.grade === 'loved') await setHeart(root, { file: request.file, on: true }).catch((e) => console.error('no heart was set:', (e as Error).message));

@@ -1,5 +1,5 @@
 /** The rooms on the disk, their names, and the pictures a message names. */
-import { DIR } from '../../shared/folders.ts';
+import { DIR, folderTalk } from '../../shared/folders.ts';
 import type { Shot } from '../../shared/effort.ts';
 import { dayOf, hourOf, type Named } from '../../shared/history.ts';
 import { roomOf } from '../model/history/rooms.ts';
@@ -30,7 +30,7 @@ function titleOf(root: string, path: string, placeName: string): string {
 }
 
 export const roomsIn = (root: string, folders: string[], placeName: (path: string) => string): Room[] =>
-  folders.filter((f) => f.startsWith(`${DIR.areas}/`)).map((f) => `${f}/talk.md`)
+  folders.filter((f) => f.startsWith(`${DIR.areas}/`)).map(folderTalk)
     .map((path) => ({ path, title: titleOf(root, path, placeName(path)), said: saidIn(root, path) })).filter((r) => r.said.length);
 
 /** A file as young as this beside its message may still be the one that was meant. */

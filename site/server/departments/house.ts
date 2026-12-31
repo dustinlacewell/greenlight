@@ -4,12 +4,13 @@ import { files, list, read } from '../read/studio-disk.ts';
 import { charter, front, workRows } from '../read/studio-parse.ts';
 import { departmentIds } from '../read/studio-facts.ts';
 import { nameOf } from './words.ts';
+import { departmentOf } from '../../../core/production.ts';
 
 export interface Dept { id: string; name: string; question: string; owns: string; hands: string; digs: string[]; more: string; works: { path: string; name: string }[] }
 
 export function deptOf(root: string, id: string): Dept | undefined {
   if (!list(root, DIR.departments).folders.includes(id)) return;
-  const text = read(root, `${DIR.departments}/${id}/department.md`);
+  const text = read(root, departmentOf({ paths: DIR }, id));
   if (text === undefined) return;
   const c = charter(text);
   const fields = list(root, DIR.knowledge).folders;

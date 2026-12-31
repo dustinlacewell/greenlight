@@ -8,6 +8,7 @@ import { joiner, type Thing } from './effort-join.ts';
 import { isEarlier } from './effort-media.ts';
 import { said, talksFor } from './right-now-words.ts';
 import type { TalkRow } from './studio-talks.ts';
+import { recordOf } from '../../../core/production.ts';
 
 export interface Facts {
   now: number;
@@ -128,7 +129,7 @@ function handsOf(f: Facts, join: ReturnType<typeof joiner>): Map<string, Hand[]>
     return (found.length ? found : [undefined]).map((talk, i) => ({
       effort: join.ofHand(row, talk),
       hand: { key: talk?.page ?? `${row.who}|${row.began}|${i}`, who: called(row.who), does: said(row.due), since: row.began, until: row.began + row.limit * 60_000,
-        talk: talk && { path: `${DIR.record}/${talk.page}`, title: talk.title } } as Hand,
+        talk: talk && { path: recordOf({ paths: DIR }, talk.page), title: talk.title } } as Hand,
     }));
   });
   return new Map([...by(all, (x) => x.effort)].map(([id, some]) => [id, some.map((x) => x.hand)]));

@@ -36,6 +36,9 @@ it('never takes a page it cannot read for an empty one', async () => {
   put(PAGE, '{"events": [');
   for (const typed of [['list'], ['add', 'x', 'y', '--hourly']]) expect((await call('plan', ...typed)).err).toContain('cannot be read');
   expect(read(PAGE)).toBe('{"events": [');
+  put('greenlight.json', '{"paths":{"cache":"pile"}}');
+  put('pile/greenlight/director/planned.json', '{');
+  expect((await call('plan', 'list')).err).toContain('pile/greenlight/director/planned.json cannot be read');
 });
 
 it('a maker may read the list and not plan; the director may, while its call runs', async () => {

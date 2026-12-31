@@ -27,7 +27,10 @@ export const lastFirst = <T extends { ts: number }>(notes: T[]): T[] => [...note
 
 const own = (text: string) => tokens(text).flatMap((w) => [w, w.replace(/\d+/g, '')]).filter((w) => w.length > 1 && !/^\d+$/.test(w));
 const named = (text: string) => tokens(text).filter((w) => !/^\d+$/.test(w));
-export const workFolder = (path: string): string | undefined => /^cache\/_([^/]+)\//.exec(path)?.[1];
+export const workFolder = (path: string): string | undefined => {
+  const home = `${DIR.cache}/_`;
+  return path.startsWith(home) ? /^([^/]+)\//.exec(path.slice(home.length))?.[1] : undefined;
+};
 
 /** The folder that belongs to a maker or a shot says nothing but what the job says. `folders`: all working folders there are. */
 function folderSaid(words: string[], who: string, folder: string, folders: string[]): boolean {

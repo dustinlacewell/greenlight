@@ -1,5 +1,5 @@
 /** What a department is known by: its skills with their best pieces, and what lies on its bench. Finds the pictures the journal only names. */
-import { DIR } from '../../shared/folders.ts';
+import { DIR, proofOf } from '../../shared/folders.ts';
 import { departmentsOf } from '../model/history/departments.ts';
 import { roomKey, roomOf, stretches } from '../model/history/rooms.ts';
 import { saysOf } from '../model/history/stories.ts';
@@ -14,6 +14,7 @@ import { type Dept } from './house.ts';
 import { leavesOf } from './leaves.ts';
 import type { Bench, Pic, Skill } from './shapes.ts';
 import { skillsOf, techniqueOf, type SkillRow } from './skills.ts';
+import { journalOf as journalPage, stockCardOf } from '../../../core/production.ts';
 
 const seen = (path: string) => ['image', 'video'].includes(kindOf(path) ?? '');
 const pic = (root: string, path: string): Pic => ({ path, mtime: mtime(root, path) });
@@ -34,18 +35,18 @@ function meant(root: string, all: string[], row: SkillRow, stock?: string): stri
     const found = all.filter((p) => p.endsWith(`/${said}`));
     if (found.length) return found.reduce((a, b) => (mtime(root, b) > mtime(root, a) ? b : a));
   }
-  return stock && list(root, `${DIR.stock}/${stock}`).files.includes('proof.png') ? `${DIR.stock}/${stock}/proof.png` : undefined;
+  return stock && list(root, `${DIR.stock}/${stock}`).files.includes('proof.png') ? proofOf(stock) : undefined;
 }
 
 export async function skillsIn(root: string, d: Dept): Promise<Skill[]> {
-  const journal = read(root, `${DIR.departments}/${d.id}/journal.md`);
+  const journal = read(root, journalPage({ paths: DIR }, d.id));
   if (!journal) return [];
   const [rows, all, pages] = [skillsOf(journal), lying(root), await leavesOf(root, `${DIR.departments}/${d.id}/techniques`)];
   return rows.map((row) => {
     const stock = row.part && stockOf(root, row.part);
     const path = meant(root, all, row, stock || undefined);
     const page = techniqueOf(pages, { name: row.name, picture: path, stock: stock || undefined });
-    const at = page?.path ?? (stock ? `${DIR.stock}/${stock}/card.md` : undefined);
+    const at = page?.path ?? (stock ? stockCardOf({ paths: DIR }, stock) : undefined);
     const { best: _, part: __, ...said } = row;
     return { ...said, ...(path ? { picture: pic(root, path) } : {}), ...(at ? { at } : {}) };
   });

@@ -3,7 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { findSettings, openProduction, readSettings } from '../server/production.ts';
+import { openProduction, SettingsRefused } from '../server/production.ts';
+import { viewed } from './fixture.ts';
 import { FOLDERS as DEFAULTS } from '../../core/formats/folders.ts';
 import { DIR, inAreas, long, outputOf, pages, short, useFolders, workName } from '../shared/folders.ts';
 
@@ -17,19 +18,18 @@ const beside = join(top, 'beside.json');
 writeFileSync(beside, '{"name":"Beside"}');
 
 describe('the settings file', () => {
-  it('is looked for from here upward', () => expect(findSettings({}, join(film, 'deep/er'))).toEqual({ file: join(film, 'greenlight.json'), root: film }));
-  it('is named by the environment: the folder, or a file outside of it', () => {
-    expect(findSettings({ GREENLIGHT_PRODUCTION: film }, top).root).toBe(film);
-    expect(findSettings({ GREENLIGHT_PRODUCTION: film, GREENLIGHT_CONFIG: beside }, top)).toEqual({ file: beside, root: film });
+  it('is looked for from here upward, or lies where the environment names it', () => {
+    expect(openProduction({}, join(film, 'deep/er')).name).toBe('A film');
+    expect(openProduction({ GREENLIGHT_PRODUCTION: film, GREENLIGHT_CONFIG: beside }, top).name).toBe('Beside');
+    expect(() => openProduction({}, top)).toThrow('No greenlight.json');
   });
-  it('that is not there is said, in words that help', () => {
-    expect(() => findSettings({ GREENLIGHT_CONFIG: join(top, 'no.json') }, top)).toThrow('not there');
-    expect(() => findSettings({}, top)).toThrow('GREENLIGHT_PRODUCTION');
+  it('that is not there is said: the site takes no folder for a production by its name alone', () => {
+    expect(() => openProduction({ GREENLIGHT_CONFIG: join(top, 'no.json') }, top)).toThrow(SettingsRefused);
+    expect(() => openProduction({ GREENLIGHT_PRODUCTION: top }, top)).toThrow('missing or empty');
   });
   it('may leave out everything', () => {
-    expect(readSettings('{}', '/x/low-tide').production).toMatchObject({ name: 'low-tide', patron: 'the patron', port: 8791, readonly: false });
-    expect(() => readSettings('{"name":7}', '/x/low-tide')).toThrow('name in greenlight.json');
-    expect(() => readSettings('[]', '/x')).toThrow('one object');
+    expect(viewed({})).toMatchObject({ name: 'x', patron: 'the patron', port: 8791, readonly: false });
+    expect(() => viewed({ name: 7 })).toThrow('name in greenlight.json');
   });
   it('gives the name, the port and the folders; the environment has the last word on the port', () => {
     expect(openProduction({ GREENLIGHT_PRODUCTION: film }, top)).toMatchObject({ name: 'A film', port: 9000 });
