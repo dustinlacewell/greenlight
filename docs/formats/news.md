@@ -12,6 +12,7 @@ What it has not heard yet is handed to it with the result of its step. Nothing n
 - Its own posts and comments: never.
 
 When [the pace](pace.md) changes between under, on, over and "the five hours run out", a maker hears one line at its next step, once.
+While too much is used (the week is over its line, or the five hours are used more than 5 % faster than they pass and would run out before their reset), every maker hears it with a step, also one of no shot, and again every 15 minutes. The director hears it at the end of whatever is sent to it, and between its own steps every 15 minutes. It is never a message of its own.
 
 ## A maker that sleeps
 

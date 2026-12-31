@@ -1,4 +1,4 @@
-/** A crew as the hooks of the Claude Agent SDK. The director's own steps and turns pass through untouched. */
+/** A crew as the hooks of the Claude Agent SDK. The director's own turns pass through untouched; of its steps it hears only the pace. */
 import type { HookCallback, Options } from '@anthropic-ai/claude-agent-sdk';
 import { MOST, type Crew } from './crew.ts';
 
@@ -19,8 +19,8 @@ export function hooksOf(crew: Crew): NonNullable<Options['hooks']> {
   };
   return {
     PostToolBatch: [{ hooks: [quietly(async (input) => {
-      if (input.hook_event_name !== 'PostToolBatch' || !input.agent_id) return {};
-      const words = crew.step({ agent: input.agent_id, calls: input.tool_calls });
+      if (input.hook_event_name !== 'PostToolBatch') return {};
+      const words = input.agent_id ? crew.step({ agent: input.agent_id, calls: input.tool_calls }) : crew.toDirector('step');
       return words ? { hookSpecificOutput: { hookEventName: 'PostToolBatch', additionalContext: words } } : {};
     })] }],
     SubagentStop: [{ timeout: TIMEOUT, hooks: [quietly(async (input, _, { signal }) => {

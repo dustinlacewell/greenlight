@@ -414,7 +414,8 @@ export function director({ root, runner, outside: outsider, talk, kept, model, n
     const { lent } = kept.read();
     keep({ busy: true, makers: inWork().filter((t) => t.maker).map((t) => t.what), lent: far() ? { lives: folderOf({ id: '' }), ...lent, given: theirsNow.at(-1)?.id ?? lent?.given ?? '' } : undefined });
     if (atIt) for (const id of mail?.ids ?? []) unheard.add(id);
-    here.send(words, whose(theirsNow));
+    // Another program works on tokens of its own.
+    here.send([words, far() ? undefined : crew?.toDirector('words')].filter(Boolean).join('\n\n'), whose(theirsNow));
     if (atIt && one) reaching.sent();
   }
   // One after another: words that come while the session is being started wait for it.
