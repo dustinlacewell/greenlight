@@ -1,0 +1,7 @@
+/* A line written for the reader (docs/arrangement/short-lines.md). It is marked as "about", so it is nobody's own words. */
+@layer pages {
+/* The whole box is unseen, so that no mark of where the words were cut shows through; the line alone is seen, and is cut after as many lines. */
+.is-short { position: relative; visibility: hidden; }
+.is-short > .short-line { position: absolute; inset: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: inherit; overflow: hidden; visibility: visible; }
+.short-line::before, .dt-step .short-about::before { content: '≈ '; color: var(--faint); }
+}

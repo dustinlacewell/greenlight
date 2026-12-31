@@ -57,6 +57,10 @@ The talk lies in `studio/record/director.jsonl`: [its form](../docs/formats/dire
 
 At the foot of the menu stands how far the tokens of your plan are ahead of an even pace up to the reset, or behind it. The bar is what is used; the mark on it is where an even pace would stand. The site asks Claude Code for it, at most every five minutes and only while a page is open. It opens a session for the question and says nothing to a model, so it costs no tokens. The account is the one the director uses. Without a plan that has a week, or without Claude Code, nothing is shown.
 
+## Short lines
+
+Where the site cuts long words off (talks in the history, notifications, commands without a description), a small model may write one short line instead, marked with ≈. It is for the reader alone, and what the owner wrote is never handed to it. It costs tokens of the plan: 40 calls a day at most. Settings, "Summaries", chooses the model or turns it off. [How it works](../docs/arrangement/short-lines.md).
+
 ## Work on it
 
 ```

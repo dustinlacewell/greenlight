@@ -15,12 +15,15 @@ const fileOf = (i: Input, root: string) => place(text(i['file_path']) || text(i[
 const isShell = (tool: string) => tool === 'Bash' || tool === 'PowerShell';
 const isMaker = (tool: string) => tool === 'Agent' || tool === 'Task';
 
+/** A command that came without words for what it is for. */
+export const BARE = 'Running a command';
+
 /** One quiet line, as it runs: "Reading studio/vision/the-work.md". */
 export function doing(tool: string, input: Input, root: string): string {
   const file = fileOf(input, root);
   if (isShell(tool)) {
     const own = /\bgreenlight(?:\.exe)? ((?:[a-z][\w-]*)(?: [\w/.-]+)?)/.exec(text(input['command']))?.[1];
-    return own ? `Running greenlight ${short(own, 50)}` : input['description'] ? `Running: ${short(text(input['description']))}` : 'Running a command';
+    return own ? `Running greenlight ${short(own, 50)}` : input['description'] ? `Running: ${short(text(input['description']))}` : BARE;
   }
   if (isMaker(tool)) return `Starting agent: ${short(text(input['description']))}`;
   if (tool === 'Read') return `Reading ${file}`;

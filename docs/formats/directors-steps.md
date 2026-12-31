@@ -15,6 +15,7 @@ One line of JSON for each change of a step. A step has a line when it begins and
 | `began`, `took` | epoch milliseconds, and milliseconds. Without `took` it still runs. |
 | `kind` | `command`, `read`, `write`, `look` (a search through files), `maker`, `web`, `other` |
 | `words` | one plain line |
+| `bare` | `true` for a command that came without words for what it is for; missing otherwise |
 | `wrong` | `true`: it ended with an error |
 | `by` | the job of [the maker](outside.md#its-makers) whose step it is, under a director from outside. It has no `after`, and stands in the window of that maker, not in the talk. |
 | `beside` | `true`: the director did not wait for its end, it went on in the background |

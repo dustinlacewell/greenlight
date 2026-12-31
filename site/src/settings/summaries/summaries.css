@@ -1,0 +1,11 @@
+/* Settings, "Summaries": one choice. */
+@layer pages {
+.summaries { display: grid; gap: 10px; padding: 8px 4px; }
+.summaries p { margin: 0; font-size: var(--t2); color: var(--dim); }
+.summaries-keys { display: flex; flex-wrap: wrap; gap: 8px; }
+.summaries-keys > button { min-width: 104px; justify-content: center; }
+@media (max-width: 799px) {
+  .summaries-keys { display: grid; grid-template-columns: 1fr 1fr; }
+  .summaries-keys > button { min-height: 44px; }
+}
+}
