@@ -59,9 +59,9 @@ class TheHand(InAFolder):
             time.sleep(.15)
             self.assertEqual(self.line.holding()['who'], 'warm', 'let go in the middle of a launch')
         end = time.time() + 5
-        while self.line.holding() and time.time() < end:
+        while self.line.holding():         # looked at once: right after it let go, the line is held for a moment more to tidy it
+            self.assertLess(time.time(), end, 'it did not let go')
             time.sleep(.01)
-        self.assertIsNone(self.line.holding())
         self.assertEqual(self.settled[0]['who'], 'warm', 'the line was free before the card was')
         drop(other)
 
