@@ -5,8 +5,7 @@ import { keptAllowance } from '../../allowance/file.ts';
 import { tokensLine } from '../../allowance/words.ts';
 import { inside } from '../../base/inside.ts';
 import { writeWhole } from '../../../../core/store/whole.ts';
-import { ownFile } from '../../base/own-file.ts';
-import { DIR } from '../../../shared/folders.ts';
+import { ownFile } from '../../own-file.ts';
 import type { Box } from './box.ts';
 import { step, type Inbox, type Source } from './inbox.ts';
 import { wakeSettings } from './settings.ts';
@@ -44,7 +43,7 @@ const textOf = (root: string, page: string): string => {
 };
 
 /** When the last hour began, on this disk: a new start of the program, or of the computer, does not begin it anew. */
-const lastFile = (root: string) => ownFile(root, DIR.cache, 'hour.json');
+const lastFile = (root: string) => ownFile(root, 'hour.json');
 export function lastHour(root: string): number | undefined {
   try { const { at } = JSON.parse(readFileSync(lastFile(root), 'utf8')) as { at?: unknown }; return typeof at === 'number' ? at : undefined; } catch { return undefined; }
 }

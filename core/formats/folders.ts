@@ -63,6 +63,16 @@ export function pagesOf(dir: Folders) {
     steps: `${dir.efforts}/steps.jsonl`,
     /** what `greenlight` and the site's director keep; the sweep leaves it alone */
     own,
+    /** what the site last heard of the plan's tokens */
+    allowance: `${own}/allowance.json`,
+    /** what the patron did, as `greenlight watch` last listed it */
+    watched: `${own}/watch.json`,
+    /** the director's files; those the command reads too have their names here */
+    director: `${own}/director`,
+    plans: `${own}/director/planned.json`,
+    session: `${own}/director/session.json`,
+    /** the director's own steps, by which a maker is told from it */
+    directorSteps: `${own}/director/steps.jsonl`,
     /** the line of the card */
     line: `${own}/queue/card`,
     /** what the jobs noted of their pictures and turns */

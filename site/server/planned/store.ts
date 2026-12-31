@@ -1,14 +1,15 @@
 /** The planned events on this disk, written by the site and by `greenlight plan` (docs/formats/planned.md): one writer at a time, whole or not at all. */
 import { randomBytes } from 'node:crypto';
 import type { Planned } from '../../../core/rules/plans.ts';
-import { ownFile } from '../base/own-file.ts';
-import { DIR } from '../../shared/folders.ts';
+import { ownFile } from '../own-file.ts';
+import { join } from 'node:path';
+import { pages } from '../../shared/folders.ts';
 import { changePage, readPage, type Format } from '../../../core/store/page.ts';
 import { Refused } from '../../../core/refused.ts';
 import { added, altered, dropped, isPlan, nextOf, paused, shown } from '../../../core/rules/plans.ts';
 import { plannedText, readPlanned, type Plan } from '../../../core/formats/planned.ts';
 
-export const plansFile = (root: string): string => ownFile(root, DIR.cache, 'planned.json');
+export const plansFile = (root: string): string => join(root, pages.plans);
 
 const PLANS: Format<Plan[]> = {
   parse: (text) => {

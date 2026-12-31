@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { readHeard, type Heard } from '../../../core/formats/allowance.ts';
 import type { Allowance, Used } from '../../../core/rules/pace.ts';
-import { DIR } from '../../shared/folders.ts';
+import { pages } from '../../shared/folders.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
 
-const fileOf = (root: string): string => join(root, DIR.cache, 'greenlight', 'allowance.json');
+const fileOf = (root: string): string => join(root, pages.allowance);
 
 export function keepAllowance(root: string, { five, used, resets }: Allowance, at = Date.now()): void {
   writeWhole(fileOf(root), `${JSON.stringify({ at, week: { used, resets }, ...(five ? { five } : {}) } satisfies Heard)}\n`);

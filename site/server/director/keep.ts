@@ -2,8 +2,8 @@
 import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Said } from '../../shared/director.ts';
-import { DIR } from '../../shared/folders.ts';
-import { ownFile } from '../base/own-file.ts';
+import { DIR, pages } from '../../shared/folders.ts';
+import { ownFile } from '../own-file.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
 import { lineOf, readTalk, unanswered } from './talk.ts';
 
@@ -46,7 +46,7 @@ export interface Kept { session?: string; busy?: boolean; makers?: string[]; len
 export interface Lent { lives: string; since?: string; given?: string }
 export interface Keeper { read(): Kept; write(kept: Kept): void }
 export function keptIn(root: string): Keeper {
-  const path = ownFile(root, DIR.cache, 'session.json');
+  const path = join(root, pages.session);
   return { read: () => json<Kept>(path) ?? {}, write: (kept) => writeWhole(path, `${JSON.stringify(kept)}\n`) };
 }
 
@@ -57,5 +57,5 @@ export const cutOff = ({ session, busy, makers }: Kept, talk: Said[]): boolean =
 /** The program in which the director runs now, for whoever wants to clear its folder away. */
 /** `plans`: it hands the planned events out. */
 export interface Host { pid: number; folder: string; since: string; plans?: boolean }
-export const hostFile = (root: string): string => ownFile(root, DIR.cache, 'host.json');
-export const hostLog = (root: string): string => ownFile(root, DIR.cache, 'host.log');
+export const hostFile = (root: string): string => ownFile(root, 'host.json');
+export const hostLog = (root: string): string => ownFile(root, 'host.log');

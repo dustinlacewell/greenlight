@@ -12,7 +12,7 @@ export interface Week { heard?: Heard; line?: number }
 
 export function weekNow({ production: p, now }: At): Week {
   const at = now();
-  const heard = readHeard(page(p, `${p.pages.own}/allowance.json`), at.getTime());
+  const heard = readHeard(page(p, p.pages.allowance), at.getTime());
   return { heard, line: wanted(weekAt(p.settings.week, at), at.getTime(), heard?.week.resets) };
 }
 

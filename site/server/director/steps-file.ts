@@ -3,15 +3,15 @@
  * when it ends; the last line of an id holds. The site reads only what was added since it last looked.
  */
 import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { Step, StepWhole } from '../../shared/steps.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
-import { ownFile } from '../base/own-file.ts';
-import { DIR } from '../../shared/folders.ts';
+import { ownFile } from '../own-file.ts';
+import { pages } from '../../shared/folders.ts';
 import { closed, light } from './steps.ts';
 
 export const MOST_STEPS = 5_000;
-const fileOf = (root: string): string => ownFile(root, DIR.cache, 'steps.jsonl');
+const fileOf = (root: string): string => join(root, pages.directorSteps);
 const lineOf = (step: StepWhole): string => `${JSON.stringify(step)}\n`;
 
 function read(line: string): StepWhole | undefined {

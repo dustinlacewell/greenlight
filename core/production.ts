@@ -152,7 +152,9 @@ export const talkOf = (p: Production, place: string): string => `${p.paths.areas
 export const feedOf = (p: Pick<Production, 'paths'>, place: string): string => `${p.paths.areas}/${place}/room/feed.jsonl`;
 /** How far one maker has read there. */
 export const heardOf = (p: Production, place: string, who: string): string => `${p.paths.areas}/${place}/room/.heard-${who}`;
-export const toldOf = (p: Production, who: string): string => `${p.pages.own}/feed/${who}.json`;
+export const toldOf = (p: Pick<Production, 'pages'>, who: string): string => `${p.pages.own}/feed/${who}.json`;
+/** What the director's program wrote down of a maker's news. */
+export const newsOf = (p: Pick<Production, 'pages'>, who: string): string => `${p.pages.own}/news/${who}.json`;
 export const verdictsOf = (p: Pick<Production, 'paths'>, area: string): string => `${p.paths.verdicts}/${area}.md`;
 export const lookBackOf = (p: Production, job: string): string => `${p.pages.lookbacks}/${job}.md`;
 export const journalOf = (p: Pick<Production, 'paths'>, department: string): string => `${p.paths.departments}/${department}/journal.md`;

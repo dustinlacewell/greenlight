@@ -58,7 +58,7 @@ async function lists(desk: Desk, wait: number): Promise<number> {
 
 /** What came since the last time, once. */
 async function tells(desk: Desk, wait: number): Promise<number> {
-  const kept = at(desk.production, desk.production.pages.own, 'watch.json');
+  const kept = at(desk.production, desk.production.pages.watched);
   if (!isFile(kept)) {
     remember(kept, spoken(desk).map((one) => one.words));
     desk.say('From now on nothing of theirs is missed.');
