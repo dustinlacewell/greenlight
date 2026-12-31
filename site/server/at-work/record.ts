@@ -2,7 +2,7 @@
 import type { AgentItem } from '../../shared/agent.ts';
 import { PICTURE, type StepWhole } from '../../shared/steps.ts';
 import { clockText } from '../../../core/formats/times.ts';
-import { doing, kindOf, whole } from '../director/in-words.ts';
+import { BARE, doing, kindOf, whole } from '../director/in-words.ts';
 import { cutEnd, cutMiddle, light, plain } from '../director/steps.ts';
 
 type Part = { type?: string; text?: string; id?: string; name?: string; input?: Record<string, unknown>; tool_use_id?: string; is_error?: boolean; content?: unknown };
@@ -24,7 +24,6 @@ const textOf = (content: unknown): string => (typeof content === 'string' ? cont
   : Array.isArray(content) ? content.map((p: Part) => (p?.type === 'text' ? p.text ?? '' : p?.type === 'image' ? PICTURE : '')).filter(Boolean).join('\n') : '');
 const number = (v: unknown): number => (typeof v === 'number' ? v : 0);
 
-const BARE = 'Running a command';
 /** Agents seldom say what a command is for: its first line that does something stands for it. */
 function wordsOf(tool: string, input: Record<string, unknown>, root: string): string {
   const words = doing(tool, input, root);
@@ -55,7 +54,7 @@ function answered(read: RecordRead, line: Line, at: number, root: string): void 
     const input = part.input ?? {};
     if (part.name === REPORT) { read.items.push({ is: 'report', id: part.id, at, text: plain(String(input['message'] ?? '')) }); continue; }
     const asked = cutEnd(plain(whole(part.name, input, root)));
-    put(read, { id: part.id, at: clockText(new Date(at)), began: at, kind: kindOf(part.name), words: plain(wordsOf(part.name, input, root)), ...(asked ? { asked } : {}) });
+    put(read, { id: part.id, at: clockText(new Date(at)), began: at, kind: kindOf(part.name), words: plain(wordsOf(part.name, input, root)), ...(doing(part.name, input, root) === BARE ? { bare: true } : {}), ...(asked ? { asked } : {}) });
   }
 }
 function cameBack(read: RecordRead, line: Line, at: number): void {

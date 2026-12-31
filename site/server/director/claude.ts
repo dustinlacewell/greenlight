@@ -207,3 +207,31 @@ export const claude: Runner = async ({ folder, instructions, resume, model, effo
     end() { over = true; words.close(); session.close(); },
   };
 };
+
+const ONCE_PATIENCE = 60_000;
+export interface Once { system: string; words: string; model: string; account?: string; cwd: string }
+/** `tokens`: all that was read, and all that was written. */
+export interface Answered { text: string; tokens: { read: number; written: number } }
+
+/** One question of the site's own and its answer: no tools, nobody's settings, no memory, one turn, and nothing kept. */
+export async function askedOnce({ system, words, model, account, cwd }: Once): Promise<Answered> {
+  const { query } = await import('@anthropic-ai/claude-agent-sdk');
+  const stop = new AbortController();
+  const late = setTimeout(() => stop.abort(), ONCE_PATIENCE);
+  const session = query({
+    prompt: words,
+    options: {
+      cwd, env: { ...directorsEnv(process.env, account), MAX_THINKING_TOKENS: '0' }, model, systemPrompt: system, tools: [], mcpServers: {}, strictMcpConfig: true, settingSources: [],
+      settings: { disableAllHooks: true, autoMemoryEnabled: false, alwaysThinkingEnabled: false }, persistSession: false, maxTurns: 1, thinking: { type: 'disabled' }, abortController: stop,
+    },
+  });
+  try {
+    for await (const m of session) {
+      if (m.type !== 'result') continue;
+      if (m.subtype !== 'success' || m.is_error) throw new Error(m.subtype === 'success' ? m.result : m.errors.join(' '));
+      const u = m.usage;
+      return { text: m.result, tokens: { read: u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0), written: u.output_tokens } };
+    }
+    throw new Error('no answer');
+  } finally { clearTimeout(late); session.close(); }
+}

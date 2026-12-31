@@ -33,8 +33,9 @@ import { inside } from '../base/inside.ts';
 import type { DirectorDoor } from './director.ts';
 import type { Live } from './live.ts';
 import * as send from './send.ts';
+import type { ShortDoor } from './short.ts';
 
-export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; scrubs: Scrubs; loudness: Loudness; allowance: (fresh?: number) => Promise<Allowance | undefined>; folder: typeof showInFolder; director: DirectorDoor }
+export interface Ctx { root: string; live: Live; answers: Answers; pictures: Pictures; frames: Frames; sounds: Sounds; scrubs: Scrubs; loudness: Loudness; allowance: (fresh?: number) => Promise<Allowance | undefined>; folder: typeof showInFolder; director: DirectorDoor; short: ShortDoor }
 
 export async function body(req: IncomingMessage, max = 36_000_000): Promise<any> {
   const parts: Buffer[] = [];
@@ -151,6 +152,9 @@ export async function api(req: IncomingMessage, res: ServerResponse, ctx: Ctx, u
     if (req.method === 'POST') {
       if (url.pathname === '/api/folder') return send.json(req, res, await folder((await body(req, 10_000)).file, ctx, home));
       if (production.readonly) throw new Refused('this site was started for reading only');
+      // Neither changes a page of the film.
+      if (url.pathname === '/api/short') return send.json(req, res, ctx.short.lines(await body(req, 400_000)));
+      if (url.pathname === '/api/short-setting') return send.json(req, res, ctx.short.choose(await body(req, 1_000)));
       const result = await change(url.pathname, await body(req), ctx);
       await ctx.live.build();
       ctx.answers.forget();
@@ -165,6 +169,7 @@ export async function api(req: IncomingMessage, res: ServerResponse, ctx: Ctx, u
       return await (version ? send.versioned(req, res, { body, version }) : send.ready(req, res, body, status));
     }
     if (url.pathname === '/api/allowance') return send.json(req, res, { allowance: production.readonly ? undefined : await ctx.allowance() });
+    if (url.pathname === '/api/short-setting') return send.json(req, res, ctx.short.state());
     if (url.pathname === '/api/events') return await ctx.live.listen(res);
     if (['/api/file', '/api/thumb', '/api/film', '/api/wave', '/api/strip', '/api/scrub', '/api/scrub-sheet', '/api/loudness', '/api/frame'].includes(url.pathname)) return await media(req, res, ctx, url, home);
     send.json(req, res, { error: 'no such door' }, 404);

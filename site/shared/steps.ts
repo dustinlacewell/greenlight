@@ -15,6 +15,8 @@ export interface Step {
   /** one plain line, as it runs: "Reading studio/vision/the-work.md" */
   words: string;
   wrong?: boolean;
+  /** a command that came without words for what it is for */
+  bare?: boolean;
   /** the director did not wait for its end: it went on in the background */
   beside?: boolean;
   /** the job of the maker whose step it is, under a director from outside; it stands in no box of the talk */
