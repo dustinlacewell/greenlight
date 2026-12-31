@@ -1,7 +1,9 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { SENTENCES } from '../../../command/list.ts';
+import packageFile from '../../../package.json' with { type: 'json' };
 import { both, python } from '../card/both.ts';
 import { studio } from './studio.ts';
 
@@ -49,4 +51,10 @@ it('tells the maker of the shell what waits, once, beside the answer', async () 
   put('studio/areas/harbour/first-boat/room/feed.jsonl', event('rope-light-1', { what: 'post', words: 'the rope goes first' }) + event('hull-1', { what: 'comment', of: 'rope-light-1', words: 'too fast' }));
   expect((await call('board')).err).toMatch(/^\n--- rope-light, this waits for you\. Open one: greenlight feed open rope-light ID\nhull commented on your .*\[rope-light-1\]$/);
   expect((await call('board')).err).toBe('');
+});
+
+it('is started by the name the package gives it, with node alone', () => {
+  const program = resolve(import.meta.dirname, '../../..', packageFile.bin.greenlight);
+  expect(readFileSync(program, 'utf8').startsWith('#!/usr/bin/env node\n')).toBe(true);
+  expect(spawnSync(process.execPath, [program, '--version'], { encoding: 'utf8' })).toMatchObject({ status: 0, stdout: `${packageFile.version}\n`, stderr: '' });
 });

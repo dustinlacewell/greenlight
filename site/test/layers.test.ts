@@ -36,7 +36,7 @@ describe('the layers', () => {
       put('../core/formats/a.ts', '../rules/b.ts', '../store/z.ts', '../refused.ts', 'node:fs'),
       put('../core/store/a.ts', '../formats/a.ts', '../rules/b.ts', 'node:fs'),
       put('../core/production.ts', './store/a.ts', '../site/shared/a.ts', 'some-package'),
-      put('../command/commands/a.ts', '../args.ts', '../../core/rules/b.ts', './b.ts', '../../site/shared/a.ts'),
+      put('../command/commands/a.ts', '../args.ts', '../../core/rules/b.ts', './b.ts', '../../site/shared/a.ts', 'some-package'),
     ])).toEqual([
       'a model touches no disk, no process and no net: server/model/a.ts -> node:fs/promises',
       'a ring: server/read/a.ts, src/a.ts, src/b.ts, src/c.ts',
@@ -50,6 +50,7 @@ describe('the layers', () => {
       'store knows no rule: ../core/store/a.ts -> ../core/rules/b.ts',
       'the base leans on nothing of ours: server/base/a.ts -> shared/a.ts',
       'the command does not know the site: ../command/commands/a.ts -> shared/a.ts',
+      'the command needs no package: ../command/commands/a.ts -> some-package',
       'the core leans on nothing outside of itself: ../core/production.ts -> shared/a.ts',
       'the core leans on nothing outside of itself: ../core/production.ts -> some-package',
       'the pages run nothing of the server: src/a.ts -> server/read/a.ts',
