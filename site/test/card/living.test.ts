@@ -1,11 +1,8 @@
-/** Paths are led as the older Python led them, and the texts nobody opens are the same ones. */
-import { readdirSync, readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
+/** Where the paths of a frozen program lead, what it can reach, and which texts of it nobody opens. */
 import { describe, expect, it } from 'vitest';
 import { type Disk, Leader, Living, silent, topPattern } from '../../../core/rules/living.ts';
 import { Reach } from '../../../core/rules/reach.ts';
-import { both, dice, python, PYTHON } from './both.ts';
+import { dice } from '../dice.ts';
 
 const d = dice(11);
 const TOPS = ['C:/film/low tide', '/film/low-tide'];
@@ -29,77 +26,29 @@ const disk: Disk = {
   kind: (w) => { const way = w.toLowerCase().replace(/^\/+|\/+$/g, ''); return FOLDERS.includes(way) ? 'folder' : FILES.includes(way) ? 'file' : undefined; },
   hasCode: (w) => CODE_IN.includes(w), codeBelow: (w) => CODE_IN.includes(w) || w === 'areas', bring: (w, tree) => w !== 'big' && !(w === 'stock' && tree),
 };
-const DISK = `
-class Disk:
-    def kind(self, way):
-        way = way.lower().strip('/')
-        return 'folder' if way in ${JSON.stringify(FOLDERS)} else 'file' if way in ${JSON.stringify(FILES)} else None
-    def has_code(self, way): return way in ${JSON.stringify(CODE_IN)}
-    def code_below(self, way): return way in ${JSON.stringify([...CODE_IN, 'areas'])}
-    def bring(self, way, tree): return way != 'big' and not (way == 'stock' and tree)`;
+const lines = (of: unknown[]): string => `${of.map((one) => JSON.stringify(one)).join('\n')}\n`;
 
-describe.skipIf(!both)('the same as the older Python', () => {
-  it('leads the paths of 1800 pages', () => {
-    const given = Array.from({ length: 1800 }, () => { const t = d.one(TOPS); return { top: t, before: page(t), text: page(t), python: d.whole(5) > 0 }; });
-    const mine = given.map((g) => {
-      const leader = new Leader(g.top, `${g.top}/cache/frozen/l'x`, new Living(['stock', 'areas', 'big', 'élan'], ['cache', 'output'], ['.show']), disk);
-      leader.learn(g.before);
-      const { text, refused } = leader.lead(g.text, g.python);
-      return [text, refused];
-    });
-    const theirs = python<unknown[]>(`
-import ast
-from greenlight.core.living import Leader, Living
-${DISK}
-def one(g):
-    if g['python']:
-        try: ast.parse(g['text'])
-        except SyntaxError: return None      # there the older one kept no comment apart
-    leader = Leader(g['top'], g['top'] + "/cache/frozen/l'x", Living(['stock', 'areas', 'big', 'élan'], ['cache', 'output'], ['.show']), Disk())
-    leader.learn(g['before'])
-    return leader.lead(g['text'], g['python'])
-out = [one(g) for g in given]`, given);
-    for (const [i, g] of given.entries()) if (theirs[i]) expect(mine[i], JSON.stringify(g)).toEqual(theirs[i]);
-    expect(theirs.filter(Boolean).length).toBeGreaterThan(400);
+/** Kept in recorded/. Where a change is meant, `npx vitest run test/card/living.test.ts -u` writes it anew: read its difference. */
+describe('as it was recorded', () => {
+  it('leads the paths of 100 pages', async () => {
+    await expect(lines(Array.from({ length: 100 }, () => {
+      const t = d.one(TOPS), [before, text, python] = [page(t), page(t), d.whole(5) > 0];
+      const leader = new Leader(t, `${t}/cache/frozen/l'x`, new Living(['stock', 'areas', 'big', 'élan'], ['cache', 'output'], ['.show']), disk);
+      leader.learn(before);
+      const led = leader.lead(text, python);
+      return { python, before, text, led: led.text, refused: led.refused };
+    }))).toMatchFileSnapshot('recorded/led.jsonl');
   });
 
-  it('finds what 400 programs can reach', () => {
+  it('finds what 60 programs can reach', async () => {
     const pages = ['stock/fog/fog.py', 'stock/fog/sun-1.cu', 'stock/lamp.py', 'areas/quay/lamp.py', 'stock/fog/__init__.py', 'areas/quay/x.py', 'gone.py'];
-    const given = Array.from({ length: 400 }, () => ({ pages: d.some(3, () => ({ text: page(d.one(TOPS)), python: d.whole(4) > 0, folders: d.some(2, () => d.one(FOLDERS)) })) }));
-    expect(given.map((g) => { const reach = new Reach(); for (const p of g.pages) reach.read(p.text, p.python, p.folders); return pages.filter((p) => reach.uses(p)); })).toEqual(python(`
-from greenlight.core.reach import Reach
-def one(g):
-    reach = Reach()
-    for p in g['pages']: reach.read(p['text'], p['python'], set(p['folders']))
-    return [p for p in ${JSON.stringify(pages)} if reach.uses(p)]
-out = [one(g) for g in given]`, given));
+    await expect(lines(Array.from({ length: 60 }, () => {
+      const read = d.some(3, () => ({ text: page(d.one(TOPS)), python: d.whole(4) > 0, folders: d.some(2, () => d.one(FOLDERS)) }));
+      const reach = new Reach();
+      for (const p of read) reach.read(p.text, p.python, p.folders);
+      return { read, uses: pages.filter((p) => reach.uses(p)) };
+    }))).toMatchFileSnapshot('recorded/reached.jsonl');
   });
-
-  it('finds the comments and free standing texts of the programs that come with Python', () => {
-    const lib = spawnSync(PYTHON, ['-c', 'import os; print(os.path.dirname(os.__file__), end="")'], { encoding: 'utf8', windowsHide: true }).stdout;
-    const names = ['.', 'json', 'asyncio', 'ctypes', 'test', 'test/test_ast', 'test/tokenizedata'].flatMap((f) => { try { return readdirSync(join(lib, f)).filter((n) => n.endsWith('.py')).map((n) => `${lib}/${f}/${n}`); } catch { return []; } })
-      .filter((_, i) => i % +(process.env.EVERY ?? 6) === 0);
-    const theirs = python<([number, number][] | null)[]>(`
-import ast, io, tokenize, warnings
-warnings.simplefilter('ignore')
-from greenlight.core.living import silent
-def one(name):
-    try: text = open(name, 'rb').read().decode('utf-8')
-    except ValueError: return None
-    try: ast.parse(text)
-    except (SyntaxError, ValueError): return None      # what is no Python has no free standing texts; ours looks less closely
-    if not text.isascii(): return None                 # the older one counted bytes here, where it meant signs
-    return sorted(silent(text))
-out = [one(name) for name in given]`, names);
-    let compared = 0;
-    for (const [i, name] of names.entries()) if (theirs[i]) {
-      const text = readFileSync(name, 'utf8'); // the older one took a free standing text from the start of its line, with whatever stood before it
-      const mine = silent(text).map(([a, b]) => [text[a] === '#' ? a : text.lastIndexOf('\n', a - 1) + 1, b]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-      compared++;
-      expect(mine, name).toEqual(theirs[i]);
-    }
-    expect(compared).toBeGreaterThan(30);
-  }, 60_000);
 });
 
 describe('what stands alone in a page', () => {

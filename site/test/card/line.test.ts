@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import { answers } from '../../../card/system.ts';
-import { PYTHON } from './both.ts';
+import { PYTHON } from './python.ts';
 import { BEATS, pause, spans, TestLine, until } from './line.ts';
 
 const LONG = 90_000;

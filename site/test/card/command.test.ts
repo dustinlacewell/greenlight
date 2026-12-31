@@ -5,7 +5,7 @@ import { asWords } from '../../../card/command.ts';
 import { troubleIn } from '../../../card/health.ts';
 import { startOf, which } from '../../../card/which.ts';
 import { cardLine } from '../../server/read/card-line.ts';
-import { PYTHON } from './both.ts';
+import { PYTHON } from './python.ts';
 import { TestLine, until } from './line.ts';
 
 describe('the words of a command', () => {

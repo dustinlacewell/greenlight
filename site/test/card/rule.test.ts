@@ -1,7 +1,7 @@
 /** Who comes next, over all orders of tickets, and the same sums in the client in Python. */
 import { expect, it } from 'vitest';
 import { type Class, classOf, inOrder, PATIENCE, type Ticket } from '../../../core/rules/line.ts';
-import { python } from './both.ts';
+import { python } from './python.ts';
 import { CLIENT } from './line.ts';
 
 const NOW = 10_000, CLASSES: Class[] = ['quick', 'ordinary', 'behind'];

@@ -10,7 +10,6 @@ import { held } from '../../core/store/lock.ts';
 import { setHeart } from '../server/write/heart.ts';
 import { pages } from '../shared/folders.ts';
 
-const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
 const ROUNDS = 20;
 
 /** A production of its own with these files, and the command in a program of its own that waits for names of files. */
@@ -19,7 +18,7 @@ async function both(files: [string, string | Buffer][]) {
   mkdirSync(join(root, 'studio/output/a'), { recursive: true });
   writeFileSync(join(root, 'greenlight.json'), '{}');
   for (const [file, data] of files) writeFileSync(join(root, file), data);
-  const command = spawn(PYTHON, [join(import.meta.dirname, 'heart-one.py'), join(import.meta.dirname, '../../src')], {
+  const command = spawn(process.execPath, [join(import.meta.dirname, 'heart-one.ts')], {
     cwd: root, env: { ...process.env, GREENLIGHT_PRODUCTION: root }, stdio: ['pipe', 'pipe', 'inherit'],
   });
   const said = createInterface({ input: command.stdout })[Symbol.asyncIterator]();

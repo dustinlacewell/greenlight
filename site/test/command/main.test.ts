@@ -1,27 +1,26 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { SENTENCES } from '../../../command/list.ts';
 import packageFile from '../../../package.json' with { type: 'json' };
-import { both, python } from '../card/both.ts';
 import { studio } from './studio.ts';
 
 const HOME = resolve(import.meta.dirname, '../../../command/commands');
-const ported = readdirSync(HOME).map((file) => file.replace(/\.ts$/, ''));
+const NAMES = readdirSync(HOME).map((file) => file.replace(/\.ts$/, '')).sort();
 
-it('the overview tells every command, and the same as the Python', async () => {
+it('the overview tells every command', async () => {
   const { call } = studio();
   const told = await call();
   expect(told).toMatchObject({ code: 0, err: '' });
-  // `elements`, `changelog`, `peer` and `talk` have no twin in the Python.
-  if (both) expect(told.out.replace(/^  (elements|changelog|peer|talk) .*\n/gm, '')).toBe(python('from greenlight.cli import overview\nout = overview()', {}));
+  for (const [name, sentence] of SENTENCES) expect(told.out).toContain(`  ${name.padEnd(12)} ${sentence}\n`);
   expect([await call('help'), await call('--help'), await call('help', 'no-such-thing')]).toEqual([told, told, told]);
 });
 
 it('every file of commands/ is in the list and has its help page', async () => {
   const { call } = studio();
-  for (const name of ported) {
+  expect(NAMES).toEqual([...SENTENCES.keys()].sort());
+  for (const name of NAMES) {
     const page = await call('help', name);
     expect(page.out).toMatch(new RegExp(`greenlight ${name}[ \\n]`)); // one that takes nothing ends its line there
     expect(page.out).toContain(SENTENCES.get(name));
@@ -29,14 +28,12 @@ it('every file of commands/ is in the list and has its help page', async () => {
   }
 });
 
-it('says what it does not know, and what has not been moved', async () => {
+it('says what it does not know', async () => {
   const { call } = studio();
   expect(await call('bord')).toMatchObject({ code: 2, out: '', err: expect.stringMatching(/^There is no command `bord`\.\n\ngreenlight runs/) });
   expect(await call('board', '--all')).toEqual({
     code: 2, out: '', err: 'greenlight board: it does not know `--all`\ngreenlight board [add JOB PLACE MINUTES WHAT | JOB STAGE ...]\nMore: greenlight help board',
   });
-  const missing = [...SENTENCES.keys()].find((name) => !existsSync(resolve(HOME, `${name}.ts`)));
-  if (missing) expect(await call(missing)).toEqual({ code: 1, out: '', err: `\`greenlight ${missing}\` has not been moved here yet. The Python has it: python -m greenlight ${missing}` });
   expect(await call('version')).toMatchObject({ code: 0, out: expect.stringMatching(/^\d+\.\d+\.\d+$/) });
 });
 

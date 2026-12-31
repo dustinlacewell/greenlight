@@ -7,7 +7,7 @@ import type { CardArgs } from '../../../card/command.ts';
 import { holderOf, logged, type Page, waiting } from '../../../card/line.ts';
 import { type Place, placeOf } from '../../../card/place.ts';
 import { openProduction } from '../../../core/production.ts';
-import { PYTHON } from './both.ts';
+import { PYTHON } from './python.ts';
 
 export interface Ended { code: number | null; out: string; err: string }
 export interface Going { program: ChildProcess; said(): { out: string; err: string }; ended: Promise<Ended> }

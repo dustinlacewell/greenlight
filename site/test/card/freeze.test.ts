@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { clearOldCopies, type From, freeze, type Frozen, MARK } from '../../../card/freeze.ts';
 import { type Disk, Living } from '../../../core/rules/living.ts';
-import { PYTHON } from './both.ts';
+import { PYTHON } from './python.ts';
 import { TestLine } from './line.ts';
 
 describe('a copy', () => {

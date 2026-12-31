@@ -1,0 +1,110 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`films > what is measured 1`] = `
+{
+  "about": {
+    "fps": 24,
+    "height": 90,
+    "seconds": 1,
+    "sound": true,
+    "width": 160,
+  },
+  "cuts": [],
+  "light": [
+    0,
+  ],
+  "peak": -14,
+  "scenes": [
+    [
+      0,
+      1,
+    ],
+  ],
+  "standing": [],
+}
+`;
+
+exports[`films > what is measured 2`] = `
+{
+  "about": {
+    "fps": 24,
+    "height": 90,
+    "seconds": 2.541667,
+    "sound": true,
+    "width": 160,
+  },
+  "cuts": [
+    0.708333,
+    1.416667,
+    1.541667,
+    1.666667,
+    1.791667,
+    1.916667,
+    2.041667,
+    2.166667,
+    2.291667,
+    2.416667,
+  ],
+  "light": [
+    0,
+    1,
+  ],
+  "peak": 13,
+  "scenes": [
+    [
+      0,
+      0.708333,
+    ],
+    [
+      0.708333,
+      1.416667,
+    ],
+    [
+      1.416667,
+      1.666667,
+    ],
+    [
+      1.666667,
+      1.916667,
+    ],
+    [
+      1.916667,
+      2.166667,
+    ],
+    [
+      2.166667,
+      2.541667,
+    ],
+  ],
+  "standing": [
+    0,
+    0.708333,
+  ],
+}
+`;
+
+exports[`films > what is measured 3`] = `
+{
+  "about": {
+    "fps": 24,
+    "height": 90,
+    "seconds": 1,
+    "sound": true,
+    "width": 160,
+  },
+  "cuts": [],
+  "light": [
+    1,
+  ],
+  "peak": -Infinity,
+  "scenes": [
+    [
+      0,
+      1,
+    ],
+  ],
+  "standing": [
+    0,
+  ],
+}
+`;
