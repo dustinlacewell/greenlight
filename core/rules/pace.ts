@@ -63,6 +63,9 @@ export const runsOut = ({ at, five }: Heard): boolean => !!five && five.used >= 
 /** The five hours are used clearly faster than they pass, and will be used up before they are reset. */
 export const tooFast = ({ at, five }: Heard): boolean => !!five && !!forecastOf(five, at)?.before && (paceOf(five, at, FIVE_HOURS)?.by ?? 0) > BAND;
 
+/** Too much is used, by any of the three. */
+export const isOver = (h: Heard, week: Week): boolean => runsOut(h) || tooFast(h) || standingAt(h.week.used, wanted(week, h.at, h.week.resets)!) === 'over';
+
 /* --- as the command says it --- */
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

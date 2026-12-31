@@ -12,7 +12,7 @@
 
 Post early: grey boxes and failed tests too. `@NAME` in your words reaches a maker or a department wherever they are.
 With GREENLIGHT_ME=NAME in your shell, every greenlight command shows beneath its answer what waits for you."""
-from greenlight.commands import _feed
+from greenlight.commands import _feed, _room
 from greenlight.commands.room import put
 from greenlight.core import feed, told
 from greenlight.core.pages import one_line
@@ -46,6 +46,7 @@ def arguments(parser):
 def run(production, args):
     if args.who == feed.PATRON:
         raise Refusal('Only the patron writes as `patron`, on the site. What they said elsewhere: greenlight verdict, or say it as yourself.')
+    _room.as_itself(production, args.who)
     WAYS[args.does](production, args)
 
 

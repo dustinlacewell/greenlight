@@ -16,6 +16,8 @@ const MOST_LOG = 1_000_000;
 /** How often it is looked for a place that was called together. */
 const LOOK = 5000;
 
+/** Which copy they run from: a release spares it. */
+export const roomsFile = (root: string): string => ownFile(root, 'rooms.json');
 export const versionOfRooms = (root: string): string => versionOf(settingsOf(root), SITE, HOST);
 const wanted = (root: string) => ownFile(root, 'rooms-version');
 export const wantedVersion = (root: string): string | undefined => { try { return readFileSync(wanted(root), 'utf8').trim() || undefined; } catch { return undefined; } };

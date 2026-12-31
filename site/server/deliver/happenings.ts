@@ -18,7 +18,16 @@ function linesBehind(page: Buffer, from: number): { line: string; end: number }[
   return out;
 }
 
-export function happened({ talk, feed }: Pages, from: Marks): { all: Happening[]; to: Marks } {
+/** A page that was shortened by hand ends before the mark: then the last of it counts as new, rather that than a lost word. */
+const BACK = 2000;
+function markIn(page: Buffer, from: number): number {
+  if (from <= page.length) return from;
+  const near = Math.max(0, page.length - BACK);
+  return near && page.indexOf(10, near) + 1;
+}
+
+export function happened({ talk, feed }: Pages, handed: Marks): { all: Happening[]; to: Marks } {
+  const from = { talk: markIn(talk, handed.talk), feed: markIn(feed, handed.feed) };
   const [said, beneath] = [linesBehind(talk, from.talk), linesBehind(feed, from.feed)];
   return {
     all: [
@@ -26,7 +35,7 @@ export function happened({ talk, feed }: Pages, from: Marks): { all: Happening[]
       ...beneath.flatMap(({ line, end }): Happening[] => feedEvents(line).filter((e) => e.what === 'comment')
         .map((e) => ({ who: e.who, time: e.when.slice(11, 16), words: e.words, end: { feed: end }, ...(e.of ? { of: e.of } : {}) }))),
     ],
-    to: { talk: said.at(-1)?.end ?? Math.min(from.talk, talk.length), feed: beneath.at(-1)?.end ?? Math.min(from.feed, feed.length) },
+    to: { talk: said.at(-1)?.end ?? from.talk, feed: beneath.at(-1)?.end ?? from.feed },
   };
 }
 
@@ -34,11 +43,21 @@ export const leads = (h: Pick<Happening, 'who'>): boolean => h.who === 'director
 export const isOwn = (h: Happening, me: Me): boolean => h.who === me.department || h.who === me.job;
 
 const literal = (name: string) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** As one calls somebody across a room: `@name` anywhere, `name:` or `name, name:`, or the bare name at the beginning of a sentence. */
+/** As one calls somebody across a room: `name:`, `name, name:` or `name, ...` where a sentence begins, or `@name` anywhere. A trade is an everyday word: bare, it calls nobody. */
 export function names(words: string, wanted: string[]): boolean {
   const heard = called(words);
   if (wanted.some((name) => heard.has(name))) return true;
   const any = wanted.map(literal).join('|');
-  return new RegExp(`@(?:${any})(?![\\w-])|(?:^|[.!?]["”')]* +)(?:hey,? |ok,? )?(?:${any})(?![\\w-])`, 'i').test(words);
+  return new RegExp(`(?<![\\w@])@(?:${any})(?![\\w-])|(?:^|\\n|[.!?]["”')]*\\s+)(?:hey,? |ok,? )?(?:${any})[,:]`, 'i').test(words);
 }
-export const callsMe = (h: Happening, me: Me): boolean => names(h.words, [me.department, me.job]);
+/** The owner writes as people do, without signs: a name anywhere, but not one that is part of a path or another word. */
+export const mentions = (words: string, wanted: string[]): boolean => new RegExp(`(?<![\\w/-])(?:${wanted.map(literal).join('|')})(?![\\w/-])`, 'i').test(words);
+export const callsMe = ({ who, words }: Pick<Happening, 'who' | 'words'>, me: Me): boolean => (who === PATRON ? mentions : names)(words, [me.department, me.job]);
+/** The departments that aren't there and were called in, each with who did it first. */
+export function calledIn(all: Happening[], absent: string[]): { department: string; by: string }[] {
+  return absent.flatMap((department) => {
+    const calls = all.filter((h) => callsMe(h, { department, job: department }));
+    const first = calls.find((h) => h.who === PATRON) ?? calls[0];
+    return first ? [{ department, by: first.who }] : [];
+  });
+}

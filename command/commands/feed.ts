@@ -7,6 +7,7 @@ import { due, isJudgedBy, postOf } from '../../core/rules/told.ts';
 import { flag, inWays, maybe, number, oneOf, option, options, word, type Given } from '../args.ts';
 import { command, type Desk } from '../command.ts';
 import { add, changing, events, follow, handOver, leave, marksOf, sleep } from '../feeds.ts';
+import { asItself } from '../in-a-room.ts';
 import { putInTalk } from '../talks.ts';
 
 const about = `    greenlight feed post AREA/PIECE WHO KIND FILE "one sentence" [--touches DEPARTMENT,...] [--asks "..."]
@@ -50,6 +51,7 @@ export default command({
   takes: TAKES,
   run(desk, args) {
     if (args.who === PATRON) throw new Refused('Only the patron writes as `patron`, on the site. What they said elsewhere: greenlight verdict, or say it as yourself.');
+    asItself(desk, args.who);
     switch (args.way) {
       case 'post': return post(desk, args);
       case 'comment': return comment(desk, args);

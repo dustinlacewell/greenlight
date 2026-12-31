@@ -1,6 +1,6 @@
 /** What the director hears of the places a crew was called to: what is said to it there, that all is quiet, that somebody or something can't go on, and that somebody else ended it. Nothing else of the room fills its talk. */
 import { openProduction } from '../../../../core/production.ts';
-import { MOST_BROKEN, standOf, timeOf, type Stand } from '../../../../core/rules/deliverable.ts';
+import { isBroken, isGone, standOf, timeOf, type Stand } from '../../../../core/rules/deliverable.ts';
 import type { Event } from '../../../../core/formats/deliverable.ts';
 import { QUIET } from '../../base/quiet.ts';
 import { roomsDisk, type RoomsDisk } from '../../deliver/disk.ts';
@@ -25,12 +25,12 @@ function saidToIt({ place, pages }: Seen, stand: Stand): Omit<Wake, 'at' | 'from
 function howItStands({ place, last, events }: Seen, stand: Stand, now: number): Omit<Wake, 'at' | 'from'>[] {
   const { crew, round } = stand;
   const limits = events.filter((e) => e.is === 'limit').length;
-  const gone = crew.filter((c) => !c.runs && c.broke >= MOST_BROKEN);
+  const gone = crew.filter((c) => !c.runs && isGone(c));
   const ended = Math.max(0, ...crew.map((c) => c.ended ?? 0));
-  const still = crew.every((c) => !c.runs && c.ended && (!c.broke || c.broke >= MOST_BROKEN)) && now - ended >= SETTLED && now - last >= SETTLED;
+  const still = crew.every((c) => !c.runs && c.ended && (isGone(c) || (!isBroken(c) && !c.stopped))) && now - ended >= SETTLED && now - last >= SETTLED;
   return [
     ...gone.map((c) => ({ id: idOf(place, round, 'gone', c.department, c.ended!), words: site(`${c.department} broke off again and again in the room of ${place}, and is not started any more until it is called there by name.`) })),
-    ...(stand.limited ? [{ id: idOf(place, round, 'limit', limits), words: site(`in the room of ${place} they woke each other ${stand.wakes} times without a word of yours, so nobody is woken any more. Read the end of the talk (greenlight room ${place} read), and say there how it goes on, or finish it: greenlight deliver ${place} --finish.`) }] : []),
+    ...(stand.limited ? [{ id: idOf(place, round, 'limit', limits), words: site(`in the room of ${place} they woke each other ${stand.wakes} times without a word of the patron, so nobody is woken any more. Read the end of the talk (greenlight room ${place} read). Is it worth more: greenlight deliver ${place} --go-on. If not, finish it: greenlight deliver ${place} --finish.`) }] : []),
     ...(still && !stand.limited ? [{ id: idOf(place, round, 'quiet', ended), words: site(`it is quiet in the room of ${place}: everybody sleeps, and nothing waits. Look at what stands there (greenlight room ${place} shown). Say there what is still wanted, that wakes them, or finish it: greenlight deliver ${place} --finish. If there is nothing to do now, write only ${QUIET}, which is not shown.`) }] : []),
   ];
 }

@@ -2,8 +2,10 @@
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { eventLine, events, type Event } from '../../../core/formats/deliverable.ts';
+import { begun } from '../../../core/formats/begun.ts';
 import { secondsText } from '../../../core/formats/times.ts';
-import { deliverableOf, deliverables, feedOf, talkOf, type Production } from '../../../core/production.ts';
+import { crewNames, deliverableOf, deliverables, feedOf, talkOf, type Production } from '../../../core/production.ts';
+import { jobsOf } from '../../../core/rules/deliverable.ts';
 import { appendLine } from '../../../core/store/append.ts';
 import { addTurn } from '../../../core/store/talk.ts';
 import type { Pages } from './happenings.ts';
@@ -21,13 +23,17 @@ export interface RoomsDisk {
   /** the folder of the room, from the top */
   roomOf(place: string): string;
   briefing(file: string): string;
+  /** who can be called at all */
+  departments(): string[];
+  /** the names of all jobs there ever were */
+  jobs(place: string): ReadonlySet<string>;
 }
 
 const EMPTY = Buffer.alloc(0);
 /** The folders of all areas are read again only so often. */
 const AGAIN = 5000;
 
-export function roomsDisk(p: Pick<Production, 'root' | 'paths'>, now: () => number = Date.now): RoomsDisk {
+export function roomsDisk(p: Pick<Production, 'root' | 'paths' | 'pages' | 'craft'>, now: () => number = Date.now): RoomsDisk {
   const whole = (page: string): Buffer => { try { return readFileSync(join(p.root, page)); } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return EMPTY; throw e; } };
   const written = (page: string): number => statSync(join(p.root, page), { throwIfNoEntry: false })?.mtimeMs ?? 0;
   let known: { at: number; places: string[] } | undefined;
@@ -43,5 +49,7 @@ export function roomsDisk(p: Pick<Production, 'root' | 'paths'>, now: () => numb
     say: (place, who, words) => addTurn(join(p.root, talkOf(p as Production, place)), new Date(now()), who, words),
     roomOf: (place) => dirname(talkOf(p as Production, place)),
     briefing: (file) => whole(file).toString('utf8').trim(),
+    departments: () => crewNames(p as Production),
+    jobs: (place) => new Set([...begun(whole(p.pages.begun).toString('utf8')).map((b) => b.job), ...jobsOf(events(whole(deliverableOf(p, place)).toString('utf8')))]),
   };
 }

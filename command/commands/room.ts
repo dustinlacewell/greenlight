@@ -7,6 +7,7 @@ import { isFile, read } from '../../core/store/files.ts';
 import { patiently, writeWhole } from '../../core/store/whole.ts';
 import { flag, maybe, number, oneOf, option, word } from '../args.ts';
 import { command, type Desk } from '../command.ts';
+import { asItself } from '../in-a-room.ts';
 import { stopwatch } from '../stopwatch.ts';
 import { putInTalk } from '../talks.ts';
 
@@ -41,6 +42,7 @@ export default command({
 });
 
 function say(desk: Desk, place: string, who: string, said: string): void {
+  asItself(desk, who);
   if (!said) throw new Refused('Say something: greenlight room AREA/PIECE say WHO "..."');
   const many = words(said).length;
   if (many > MOST_WORDS && who !== 'director') throw new Refused(`${many} words. One idea a turn, ${MOST_WORDS} words at most.`);

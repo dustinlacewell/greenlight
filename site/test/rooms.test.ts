@@ -1,23 +1,23 @@
 /** The rooms with a pretended agent: nobody real is started here. Each test says what must not go wrong. */
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { feedOf, openProduction, talkOf } from '../../core/production.ts';
-import { inAWord, MOST_BROKEN, standOf } from '../../core/rules/deliverable.ts';
+import { inAWord, isGone, MOST_BROKEN, standOf } from '../../core/rules/deliverable.ts';
 import type { Agent, Heard, Order } from '../server/deliver/agent.ts';
 import { roomsDisk } from '../server/deliver/disk.ts';
 import { rooms } from '../server/deliver/rooms.ts';
 import { RULES } from '../server/deliver/wake.ts';
 import { goneRooms, roomWakes } from '../server/director/inbox/rooms.ts';
 import { EMPTY } from '../server/director/inbox/inbox.ts';
-import { studio } from './command/studio.ts';
+import { NOW, studio } from './command/studio.ts';
 
 const BOAT = 'harbour/first-boat';
 const NONE = { first: 0, read: 0, written: 0 };
 interface Ran extends Order { hear(h: Heard): void; ended: boolean; told: string[]; who: string }
 
 /** A crew of three is called; `minutes` lets time go by, two seconds at a time. */
-async function called({ only = 'light,sound,motion', broken = false } = {}) {
+async function called({ only = 'light,sound,motion', broken = false, unprepared = false, pace = undefined as string | undefined } = {}) {
   let clock = Date.parse('2027-03-02T14:00:00');
   const s = studio({ now: () => new Date(clock) });
   const p = openProduction(s.root);
@@ -25,29 +25,33 @@ async function called({ only = 'light,sound,motion', broken = false } = {}) {
   const real = roomsDisk(p, () => clock);
   let said = clock;
   const disk = { ...real, lastSaid: () => said };
+  let tries = 0;
   const open = () => rooms({
+    pace: () => pace,
     disk, folder: s.root, now: () => clock,
-    prepare: async ({ job }) => { s.put(`cache/${job}.md`, `Briefing of ${job}`); return { file: `cache/${job}.md`, read: 9, written: 1 }; },
+    prepare: async ({ job }) => { tries++; if (unprepared) throw new Error('the disk is full'); s.put(`cache/${job}.md`, `Briefing of ${job}`); return { file: `cache/${job}.md`, read: 9, written: 1 }; },
     run: async (order, hear): Promise<Agent> => {
       if (broken) throw new Error('no such program');
       const who = /^You are (\w+), in/.exec(order.words)?.[1] ?? order.resume?.slice(2) ?? '';
       const one: Ran = { ...order, who, told: [], ended: false, hear: (h) => { if (h.is === 'ends') one.ended = true; hear(h); } };
       ran.push(one);
       hear({ is: 'session', id: order.resume ?? `s-${who}` });
-      return { tell(words) { if (one.ended) return false; one.told.push(words); return true; }, end() { one.ended = true; } };
+      return { tell(words) { if (one.ended) return false; one.told.push(words); return true; }, end() { one.ended = true; return { first: 5, read: 70, written: 7 }; } };
     },
   });
   let program = open();
   const settle = () => new Promise((done) => setTimeout(done, 5));
-  const look = async (seconds = 2) => { clock += seconds * 1000; program.look(); await settle(); };
+  const look = async (seconds = 2, begins = true) => { clock += seconds * 1000; program.look(begins); await settle(); };
   const say = async (who: string, words: string, place = BOAT) => { said = clock; await s.call('room', place, 'say', who, words); };
   const start = async () => { await look(); await look(); };
-  expect((await s.call('deliver', BOAT, 'One rope, wet', '--only', only)).code).toBe(0);
+  expect((await s.call('deliver', BOAT, 'One rope, wet', '--with', only)).code).toBe(0);
   return {
     ...s, p, ran, look, say, start,
     stand: () => standOf(real.events(BOAT)), events: () => real.events(BOAT), pages: () => real.pages(BOAT), now: () => clock, saidAt: () => said,
     at: (who: string) => ran.findLast((r) => r.who === who)!,
     rest(...who: string[]) { for (const w of who.length ? who : ran.filter((r) => !r.ended).map((r) => r.who)) ran.findLast((r) => r.who === w)!.hear({ is: 'ends', how: 'rests', tokens: NONE, words: '' }); },
+    tries: () => tries,
+    leave: () => program.leave(),
     async again() { program = open(); await look(); },
   };
 }
@@ -84,7 +88,7 @@ describe('a crew that is called', () => {
 });
 
 describe('who sleeps', () => {
-  it.each(['sound: how heavy is it?', 'Sound can you make it heavier, for the wet part?', 'The rope is wet. Sound, what does that do?', 'I ask @sound for a creak'])('is woken at once by its name, and nobody else is: %s', async (words) => {
+  it.each(['sound: how heavy is it?', 'Sound: can you make it heavier?', 'The rope is wet. Sound, what does that do?', 'I ask @sound for a creak'])('is woken at once by its name, and nobody else is: %s', async (words) => {
     const c = await called();
     await c.start();
     c.rest();
@@ -95,11 +99,11 @@ describe('who sleeps', () => {
     expect(c.at('sound').words).toContain(words);
   });
 
-  it('is not called where its name only stands in a sentence', async () => {
+  it.each(['There is hardly any sound here.', 'Sound carries far over water.'])('is not called where its name is only a word: %s', async (words) => {
     const c = await called();
     await c.start();
     c.rest();
-    await c.say('light', 'There is hardly any sound here.');
+    await c.say('light', words);
     await c.look();
     expect(c.ran).toHaveLength(3);
   });
@@ -167,7 +171,7 @@ describe('they do not wake each other for ever', () => {
     expect(c.ran).toHaveLength(5);
   });
 
-  it('ends at the limit, says so once, and goes on with a word of the director', async () => {
+  it('ends at the limit, says so once, and no word of the director lets it go on but --go-on', async () => {
     const c = await called({ only: 'light,sound' });
     await c.start();
     c.rest();
@@ -181,8 +185,11 @@ describe('they do not wake each other for ever', () => {
     expect(c.events().filter((e) => e.is === 'limit')).toHaveLength(1);
     await c.say('director', 'light: enough of that');
     await c.look();
-    expect(c.ran).toHaveLength(3 + RULES.wakes);
-    expect(c.stand()).toMatchObject({ limited: false, wakes: 0 });
+    expect(c.ran).toHaveLength(2 + RULES.wakes);
+    expect(await c.call('deliver', BOAT, '--go-on')).toMatchObject({ code: 0 });
+    await c.look();
+    expect(c.at('light').words).toContain('enough of that');
+    expect(c.stand()).toMatchObject({ limited: false });
   });
 });
 
@@ -214,8 +221,9 @@ describe('paused and finished', () => {
     await c.say('light', 'sound: still there?');
     await c.look(3600);
     expect(c.ran).toHaveLength(3);
-    expect((await c.call('deliver', BOAT, 'Once more', '--only', 'light')).code).toBe(0);
+    expect((await c.call('deliver', BOAT, 'Once more', '--with', 'light')).code).toBe(0);
     expect(c.stand()).toMatchObject({ round: 2, state: 'open' });
+    expect(c.stand().crew[0].job).toBe('first-boat-light-2');
   });
 });
 
@@ -226,8 +234,9 @@ describe('what dies', () => {
     c.rest('sound', 'motion');
     await c.say('motion', 'sound: wait for me');
     await c.again();
-    expect(c.ran.slice(3).map((r) => [r.who, r.resume])).toEqual([['light', 's-light'], ['sound', 's-sound']]);
-    expect(c.at('light').words).toContain('broke off');
+    await c.look(6);
+    expect(c.ran.slice(3).map((r) => [r.who, r.resume])).toEqual([['sound', 's-sound'], ['light', 's-light']]);
+    expect(c.at('light').words).toMatch(/broke off[\s\S]*may still be running/);
   });
 
   it('an agent that breaks off comes back, then a new one of its department takes over, then it is given up and only its name tries again', async () => {
@@ -319,11 +328,250 @@ describe('the director', () => {
   });
 });
 
+describe('one round after another', () => {
+  it('a department whose old agent still works begins the new round only when that one is gone, and it is told so', async () => {
+    const c = await called({ only: 'light,sound' });
+    await c.start();
+    c.rest('sound');
+    await c.call('deliver', BOAT, '--finish', '--anyway');
+    await c.call('deliver', BOAT, 'The quay as well', '--with', 'light,sound');
+    await c.start();
+    expect(c.ran.slice(2).map((r) => [r.who, r.job])).toEqual([['sound', 'first-boat-sound-2']]);
+    const old = c.ran[0];
+    expect(old.between()).toContain('is finished');
+    expect(old.between()).toBeUndefined();
+    old.hear({ is: 'ends', how: 'rests', tokens: NONE, words: '' });
+    await c.look();
+    expect(c.at('light').job).toBe('first-boat-light-2');
+    expect(c.stand().crew.map((o) => !!o.runs)).toEqual([true, true]);
+  });
+
+  it('an old one that only waits for a program of its own is ended', async () => {
+    const c = await called({ only: 'light' });
+    await c.start();
+    c.at('light').hear({ is: 'waits' });
+    await c.call('deliver', BOAT, '--finish', '--anyway');
+    await c.call('deliver', BOAT, 'Once more', '--with', 'light');
+    await c.start();
+    expect(c.ran[0].ended).toBe(true);
+    expect(c.ran).toHaveLength(2);
+  });
+});
+
+describe('calling one in', () => {
+  it('by name from the room: it comes with its briefing and what was said, knows who is to be had, and holds nobody up', async () => {
+    const c = await called({ only: 'light' });
+    await c.start();
+    expect(c.at('light').words).toMatch(/Not here, and to be had:\*\* motion, production and sound[\s\S]*costs a whole start/);
+    c.rest();
+    await c.say('light', 'Sound carries far here.');
+    await c.look();
+    expect(c.stand().crew).toHaveLength(1);
+    await c.say('light', 'sound: how heavy is the rope?');
+    await c.start();
+    await c.look();
+    expect(c.ran.slice(1).map((r) => r.who)).toEqual(['sound']);
+    expect(c.at('sound').words).toMatch(/light called you in[\s\S]*Briefing of first-boat-sound[\s\S]*how heavy is the rope/);
+    c.rest();
+    await c.look(3600);
+    expect(c.ran).toHaveLength(2);
+  });
+
+  it('the owner does it without any sign; the others are not held up, and hear it with the rest', async () => {
+    const c = await called({ only: 'light' });
+    await c.start();
+    c.rest();
+    appendFileSync(join(c.root, feedOf(c.p, BOAT)), '{"id": "patron-1", "when": "2027-03-02T14:20:12", "who": "patron", "what": "comment", "of": "x-1", "words": "What would sound make of this?"}\n');
+    await c.start();
+    await c.look();
+    expect(c.ran.slice(1).map((r) => r.who)).toEqual(['sound']);
+  });
+
+  it('is over at the limit too', async () => {
+    const c = await called({ only: 'light' });
+    await c.start();
+    c.rest();
+    for (let n = 0; n < RULES.wakes; n++) { await c.say('director', 'light: once more'); await c.look(); c.rest(); }
+    await c.say('light', 'sound: come');
+    await c.start();
+    expect(c.stand()).toMatchObject({ limited: true });
+    expect(c.stand().crew).toHaveLength(1);
+  });
+});
+
+describe('what it cost', () => {
+  it('is counted for each department and over all rounds: the briefing, the starts, the wakes, the tokens', async () => {
+    const c = await called({ only: 'light,sound' });
+    await c.start();
+    const rests = (who: string) => c.at(who).hear({ is: 'ends', how: 'rests', tokens: { first: 10, read: 100_000, written: 2000 }, words: '' });
+    rests('light'); rests('sound');
+    await c.say('sound', 'light: darker');
+    await c.look();
+    rests('light');
+    const { out } = await c.call('deliver', BOAT);
+    expect(out).toContain('- light (first-boat-light): asleep; 2 starts, 1 wake, 200 thousand tokens read, 4 thousand written');
+    expect(out).toContain('- sound (first-boat-sound): asleep; 1 start, 0 wakes, 100 thousand tokens read');
+    expect(out).toContain('In all: 3 starts, 1 wake, 300 thousand tokens read');
+    await c.call('deliver', BOAT, '--finish', '--anyway');
+    await c.call('deliver', BOAT, 'Once more', '--with', 'light');
+    expect((await c.call('deliver', BOAT)).out).toContain('- the rounds before: 3 starts');
+  });
+});
+
+describe('a program that falls', () => {
+  it('again and again is not started for ever: later each time, then given up, until a new word calls', async () => {
+    const c = await called({ only: 'light,sound' });
+    await c.start();
+    c.rest('sound');
+    await c.say('sound', 'light: the wet rope');
+    for (let n = 0; n < 12; n++) { await c.again(); await c.look(120); }
+    expect(isGone(c.stand().crew[0])).toBe(true);
+    const many = c.ran.filter((r) => r.who === 'light').length;
+    expect(many).toBe(MOST_BROKEN);
+    expect(roomWakes([{ place: BOAT, events: c.events(), pages: c.pages(), last: c.saidAt() }], c.now())[0].words).toContain('light broke off again and again');
+    await c.say('sound', 'light: once more');
+    await c.look();
+    expect(c.ran.filter((r) => r.who === 'light')).toHaveLength(many + 1);
+  });
+
+  it('a newer version takes them over: nobody new meanwhile, all go on at once, and that is no failure', async () => {
+    const c = await called({ only: 'light,sound' });
+    await c.start();
+    c.rest('sound');
+    await c.say('light', 'sound: listen');
+    await c.look(2, false);
+    expect(c.ran).toHaveLength(2);
+    c.leave();
+    expect(c.ran[0].ended).toBe(true);
+    expect(c.stand().crew[0]).toMatchObject({ broke: 0, cuts: 0, how: 'moved', cost: { read: 70 + 9 } });
+    await c.again();
+    expect(c.ran.slice(2).map((r) => [r.who, r.resume])).toEqual([['light', 's-light'], ['sound', 's-sound']]);
+  });
+
+  it('those at work are looked after while a newer version waits', async () => {
+    const c = await called({ only: 'light' });
+    await c.start();
+    await c.look(3601, false);
+    expect(c.ran[0].ended).toBe(true);
+  });
+});
+
+describe('no word is lost', () => {
+  it('what was handed over between two steps is handed over again to whoever comes after one that broke off', async () => {
+    const c = await called({ only: 'light,sound' });
+    await c.start();
+    await c.say('sound', 'light: heavier');
+    expect(c.at('light').between()).toContain('heavier');
+    c.at('light').hear({ is: 'ends', how: 'broke', tokens: NONE, words: '', lost: true });
+    await c.look(61);
+    expect(c.at('light').words).toContain('heavier');
+  });
+
+  it('a talk that was shortened by hand is heard on', async () => {
+    const c = await called({ only: 'light,sound' });
+    await c.start();
+    for (let n = 0; n < 5; n++) await c.say('sound', `A long remark about the rope, number ${n}`);
+    c.at('light').between();
+    c.rest();
+    const page = join(c.root, talkOf(c.p, BOAT));
+    writeFileSync(page, readFileSync(page, 'utf8').slice(0, -150));
+    await c.say('sound', 'light: darker');
+    await c.look();
+    expect(c.at('light').words).toContain('light: darker');
+  });
+
+  it('the owner beneath a post of a study wakes the room it was made for; what stood at the study before stays there', async () => {
+    const c = await called({ only: 'light,sound' });
+    await c.start();
+    c.rest();
+    await c.call('feed', 'post', 'harbour/quay', 'light', 'test', '-', 'From last year');
+    await c.call('deliver', 'harbour/quay', '--for', BOAT);
+    appendFileSync(join(c.root, feedOf(c.p, 'harbour/quay')), '{"id": "patron-9", "when": "2027-03-02T14:20:12", "who": "patron", "what": "comment", "of": "x-1", "words": "No, darker."}\n');
+    await c.look();
+    expect(readFileSync(join(c.root, talkOf(c.p, BOAT)), 'utf8')).not.toContain('From last year');
+    expect(c.ran.slice(2).map((r) => r.who)).toEqual(['light', 'sound']);
+    expect(c.at('sound').words).toContain('No, darker. (written beneath a post at harbour/quay)');
+  });
+});
+
+describe('a pause', () => {
+  it('is told each time, and its end too', async () => {
+    const c = await called({ only: 'light' });
+    await c.start();
+    for (const why of ['the card is taken', 'dinner']) {
+      await c.call('deliver', BOAT, '--pause', why);
+      expect(c.at('light').between()).toContain(why);
+      await c.call('deliver', BOAT, '--go-on');
+      expect(c.at('light').between()).toContain('the pause of harbour/first-boat is over');
+    }
+    expect(c.at('light').between()).toBeUndefined();
+  });
+
+  it('wakes whom it stopped in the middle, and nobody else, and reaches one that waits for its own program', async () => {
+    const c = await called();
+    await c.start();
+    c.rest('motion');
+    c.at('sound').hear({ is: 'waits' });
+    await c.call('deliver', BOAT, '--pause', 'dinner');
+    c.at('light').between();
+    await c.look();
+    expect(c.at('sound').told).toEqual([expect.stringContaining('dinner')]);
+    c.rest();
+    await c.call('deliver', BOAT, '--go-on');
+    await c.look();
+    expect(c.ran.slice(3).map((r) => r.who)).toEqual(['light', 'sound']);
+    expect(c.at('light').words).toContain('The pause of harbour/first-boat is over');
+    c.rest();
+    await c.look(3600);
+    expect(c.ran).toHaveLength(5);
+  });
+});
+
+it('a briefing that cannot be written is tried three times, with waits, and then it goes without', async () => {
+  const c = await called({ only: 'light', unprepared: true });
+  for (let n = 0; n < 20; n++) await c.look();
+  expect(c.tries()).toBe(2);
+  await c.look(61);
+  await c.look();
+  expect(c.tries()).toBe(3);
+  expect(c.at('light').words).toContain('Run `greenlight begin first-boat-light harbour/first-boat light` first');
+  await c.look(3000);
+  expect(c.tries()).toBe(3);
+});
+
+it('the pace is said at the start and again only after a while', async () => {
+  const c = await called({ only: 'light', pace: '[The pace: over.]' });
+  await c.start();
+  expect(c.at('light').words).toContain('[The pace: over.]');
+  expect(c.at('light').between()).toBeUndefined();
+  for (let n = 0; n < 16; n++) await c.look(60);
+  expect(c.at('light').between()).toContain('[The pace: over.]');
+});
+
+it('nobody is called while the plan is used too fast, unless the call says so; every department comes with --all', async () => {
+  const s = studio();
+  const at = +new Date(NOW);
+  s.put('cache/greenlight/allowance.json', JSON.stringify({ at, week: { used: 95, resets: at + 6 * 24 * 3600_000 } }));
+  expect((await s.call('deliver', BOAT, 'x', '--all')).err).toContain('Nobody was called');
+  expect((await s.call('deliver', BOAT, 'x', '--all', '--now')).out).toContain('4 departments are called into the room of harbour/first-boat: light, motion, production, sound');
+});
+
+it('an agent of a room speaks only as itself', async () => {
+  const s = studio({ env: { GREENLIGHT_ROOM: BOAT, GREENLIGHT_ROOM_ME: 'light first-boat-light' } });
+  for (const who of ['director', 'patron', 'sound']) expect((await s.call('room', BOAT, 'say', who, 'Go on')).err).toContain('speak only as yourself');
+  expect((await s.call('feed', 'post', BOAT, 'director', 'test', '-', 'x')).err).toContain('speak only as yourself');
+  expect((await s.call('room', BOAT, 'say', 'light', 'Go on')).code).toBe(0);
+  expect((await s.call('room', BOAT, 'say', 'first-boat-light', 'Go on')).code).toBe(0);
+});
+
 it('the command says no', async () => {
   const c = await called();
   expect((await c.call('deliver', BOAT, 'Again')).err).toContain('A crew is in this room already');
-  expect((await c.call('deliver', 'harbour/quay', 'x', '--only', 'nobody')).err).toContain('No department nobody');
+  expect((await c.call('deliver', 'harbour/quay', 'x', '--with', 'nobody')).err).toContain('No department nobody');
   expect((await c.call('deliver', 'harbour/quay', '--go-on')).err).toContain('not paused');
+  const bare = await c.call('deliver', 'harbour/quay', 'x');
+  expect(bare.code).toBe(1);
+  expect(bare.err).toMatch(/^Nobody was called.*There are: light, motion, production, sound\. Every one of them: --all/s);
   const inside = studio({ env: { GREENLIGHT_ROOM: BOAT } });
   expect((await inside.call('deliver', 'harbour/quay', 'Everybody here')).err).toContain('You work in the room of');
   expect(existsSync(join(inside.root, 'studio/areas/harbour/quay/room'))).toBe(false);

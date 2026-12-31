@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { briefing, checked, question, sections } from '../server/deliver/briefing.ts';
 import { preparer } from '../server/deliver/prepare.ts';
-import { names } from '../server/deliver/happenings.ts';
+import { mentions, names } from '../server/deliver/happenings.ts';
 import { studio } from './command/studio.ts';
 
 const HANDOVER = `Low tide: read this.
@@ -66,9 +66,11 @@ it('the search is asked once for all; where the model or `begin` fails there is 
   expect(page(2)).toContain('greenlight begin rope-light');
 });
 
-it('a name is a call at the beginning of a sentence, with a colon, or with @', () => {
-  for (const words of ['light: more', 'Light, more', 'hey light more', 'It hangs. Light can you see it?', 'sound, light: both', 'for @light']) expect(names(words, ['light'])).toBe(true);
-  for (const words of ['more light: no', 'Lightning strikes', 'light-house keepers', 'a@lightly', 'The light is low']) expect(names(words, ['light'])).toBe(false);
+it('a name is a call with a colon or a comma where a sentence begins, or with @; for the owner, anywhere', () => {
+  for (const words of ['light: more', 'Light, more', 'hey light, more', 'It hangs. Light, can you see it?', 'sound, light: both', 'for @light']) expect(names(words, ['light'])).toBe(true);
+  for (const words of ['more light: no', 'Lightning strikes', 'light-house keepers', 'a@lightly', 'The light is low', 'Light falls from the left.', 'It is done. Light more', 'a lighter, light, thing']) expect(names(words, ['light'])).toBe(false);
+  for (const words of ['What would light say?', 'light more', 'Ask Light.']) expect(mentions(words, ['light'])).toBe(true);
+  for (const words of ['Lightning', 'see harbour/light/a.png', 'light-house', 'a delight']) expect(mentions(words, ['light'])).toBe(false);
 });
 
 it('a question of a form that nobody answered is left out', () => {

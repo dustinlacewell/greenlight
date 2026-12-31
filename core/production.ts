@@ -192,6 +192,11 @@ export const brought = (p: Production): string[] => filesBelow(at(p, p.paths.int
 const layers = (p: Production, department: string): string[] => [join(p.craft, department), at(p, p.paths.departments, department)];
 export const departmentNames = (p: Production): string[] =>
   [...new Set([p.craft, at(p, p.paths.departments)].flatMap((top) => matching(top, '*/department.md').map((file) => file.split('/')[0])))].sort(byName);
+/** Who is called where nobody is named: the departments this production has a card for; one without any works with the shared ones. */
+export function crewNames(p: Production): string[] {
+  const own = matching(at(p, p.paths.departments), '*/department.md').map((file) => file.split('/')[0]).sort(byName);
+  return own.length ? own : departmentNames(p);
+}
 /** The pages of `handbook` or `checks`, whole paths by their names; the production's own page replaces a shared one of that name. */
 export const craftPages = (p: Production, department: string, kind: 'handbook' | 'checks'): Map<string, string> =>
   new Map(layers(p, department).flatMap((layer) => matching(join(layer, kind), '*.md').map((file) => [file, join(layer, kind, file)] as const)));
