@@ -56,7 +56,7 @@ function git(folder: string, words: string[], env: Record<string, string> = {}):
 /** Both copies have the same past, so that `git diff` says the same in them. */
 function remember(folder: string, at: Date): void {
   git(folder, ['init', '--quiet']);
-  git(folder, ['add', '--all']);
+  git(folder, ['add', '--all', '--force']); // also what the production's own .gitignore leaves out, or `restore` would take it away
   git(folder, ['commit', '--quiet', '--message', 'as it was'], { GIT_AUTHOR_DATE: at.toISOString(), GIT_COMMITTER_DATE: at.toISOString() });
 }
 /** The pages as they were copied. Only the indexes of `find` stay: to make them anew takes long. */
