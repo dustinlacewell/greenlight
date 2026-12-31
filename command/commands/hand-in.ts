@@ -3,9 +3,11 @@ import { learned, nothingNew, nothingWon } from '../../core/formats/lookbacks.ts
 import { clockText, secondsText } from '../../core/formats/times.ts';
 import { at, fileNamed, lookBackOf } from '../../core/production.ts';
 import { Refused } from '../../core/refused.ts';
+import { changelog } from '../../core/rules/changelog.ts';
 import { markOf } from '../../core/store/files.ts';
 import { writeWhole } from '../../core/store/whole.ts';
 import { any, maybe } from '../args.ts';
+import { usersOf } from '../changelog.ts';
 import { command, type Desk } from '../command.ts';
 import { account, handIns, newestHandIn } from '../hand-ins.ts';
 
@@ -46,6 +48,8 @@ function handIn(desk: Desk, job: string, files: string[]): void {
   const stamp = secondsText(now()).replace('T', '-').replaceAll(':', '');
   writeWhole(at(p, `${p.pages.handIns}/${stamp}-${job}.json`), HAND_IN.print(record));
   show(desk, record);
+  const users = usersOf(p, changelog([record], p.paths).flatMap((e) => e.things));
+  if (users.length) say(`\nThe next maker there hears of it, because these use what you changed: ${users.join(', ')}`);
   say(`The director looks at it next: greenlight gate review ${job}`);
 }
 

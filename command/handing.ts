@@ -11,6 +11,7 @@ import type { Told } from '../core/rules/handover.ts';
 import { rowsNear } from '../core/rules/materials.ts';
 import { signOf } from '../core/rules/signs.ts';
 import { isFile, matching, read } from '../core/store/files.ts';
+import { newsSince } from './changelog.ts';
 import { standingIn } from './masters.ts';
 import { workedOn, type Lists } from './materials.ts';
 import { askedOfDepartments } from './open-lines.ts';
@@ -30,6 +31,7 @@ const LISTS = ['wants.md', 'notes.md', 'questions.md'];
 const [MUST, SHOULD] = [2, 1];
 /** rows told of a table about a whole area: those nearest to the task */
 const ROWS = 4;
+const MOST_NEWS = 8;
 
 /** Nothing where there is no text. */
 const section = (title: string, text: string): Told[] => (strip(text) ? [{ title, text: strip(text) }] : []);
@@ -135,6 +137,10 @@ Each line is a page or a program with the line to open it at, and what it is. Th
 Ask again in other words, and again whenever something looks wrong.`),
 ];
 
+/** What got better, since somebody last worked here, in what this piece uses. To take it up is the maker's own choice. */
+const better: Part = ({ production: p, where, job }) => (where === '-' ? [] : long('BETTER SINCE SOMEBODY LAST WORKED HERE', newsSince(p, where, job).slice(0, MOST_NEWS)
+  .map((e) => `- ${e.things.map((thing) => (e.won[thing] ? `${thing}: ${e.won[thing]}` : thing)).join('; ')}. ${e.learned}`).join('\n'), SHOULD, `greenlight changelog ${where}`));
+
 /** What every maker of this production must keep to, whatever the job. */
 const house: Part = ({ production: p }) =>
   wholeFile('THE RULES OF THIS HOUSE', craftPages(p, 'production', 'handbook').get('house-rules.md'));
@@ -171,4 +177,4 @@ Before a render that costs much: one still, and one stranger who says what they 
 };
 
 /** In the order in which the maker reads them. */
-export const PARTS: readonly Part[] = [vision, place, masters, patronSaid, idea, departments, house, lessons, news, ownWords];
+export const PARTS: readonly Part[] = [vision, place, masters, patronSaid, idea, better, departments, house, lessons, news, ownWords];

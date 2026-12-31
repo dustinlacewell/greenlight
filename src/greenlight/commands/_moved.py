@@ -7,7 +7,10 @@ import sys
 from greenlight.disk import Refusal
 from greenlight.production import PACKAGE, checkout, craft_folder
 
-SUMMARIES = {'begin': "Hand a maker what a job needs: whole what it must keep to, and a list of the departments' materials for its task."}
+SUMMARIES = {'begin': "Hand a maker what a job needs: whole what it must keep to, and a list of the departments' materials for its task.",
+             'hand-in': 'Give a finished piece to the director, together with what was learned and won in making it.'}
+# never written in Python
+NEW = ('changelog', 'elements', 'talk')
 
 
 def hand_over(words):

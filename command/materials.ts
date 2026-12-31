@@ -15,15 +15,13 @@ import { bestParts, elementsFor, firstOfEach, names, partsNamed, taskOf } from '
 import { filesBelow, isFile, read, sizeOf } from '../core/store/files.ts';
 import { NOBODY } from './begun.ts';
 import { standing } from './masters.ts';
+import { LARGEST, PROGRAM } from './programs-of-ours.ts';
 import { needOf, searched, type Searched } from './searched.ts';
 
 /** lines of each list; of one page that is told by its sections; of the stock for each department more */
 const [PAGES, SECTIONS, SHARED, SHARED_MORE, ELEMENTS, FAULTS] = [12, 1, 12, 4, 3, 6];
 /** signs of the sentence that says what a thing is */
 const SENTENCE = 150;
-const PROGRAM = new Set(['.py', '.sh', '.ts', '.js', '.c', '.cc', '.cpp', '.h', '.hpp', '.cu', '.cuh', '.glsl', '.rs', '.go']);
-/** bytes: what is larger is no program that somebody wrote */
-const LARGEST = 400_000;
 
 /** `shelf`, `stock`: all there is, by its name alone, for what no words of a task would find. */
 export interface Lists { task: string; ofDepartment: Map<string, { found: string[]; shelf: string[] }>; shared: string[]; stock: string[]; faults: string[] }

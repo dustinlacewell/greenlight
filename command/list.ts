@@ -24,6 +24,7 @@ export const MOMENTS: Readonly<Record<string, Readonly<Record<string, string>>>>
   'end a job': {
     'look-back': 'What a maker learned and won in a job, and what others were asked to change.',
     'hand-in': 'Give a finished piece to the director, together with what was learned and won in making it.',
+    changelog: 'What every job made better, and which pieces, parts and pages use it.',
   },
   'show a thing': {
     films: 'Work on finished films with ffmpeg.',
