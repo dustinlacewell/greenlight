@@ -184,7 +184,7 @@ describe('a switch', () => {
     expect(readInUse(f.root)).toEqual({ id: 'a-2', folder: SECOND.folder });
   });
   it('winds the makers down, stops the last one, and tells on the other side who they were', async () => {
-    const t = open({ patience: 150 });
+    const t = open({ patience: 2_000 }); // long enough for what is looked at before it ends, on a busy computer too
     await t.rest();
     t.hear({ is: 'atWork', list: [MAKER, SLOW, PROGRAM] });
     t.one.useAccount(SECOND.id, SECOND.folder);

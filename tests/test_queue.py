@@ -226,6 +226,12 @@ class Ends(InAFolder):
         self.assertEqual(self.story(), ["parent's child in", "parent's child out", 'next in', 'next out'])
         self.nothing_is_left()
 
+    def test_a_program_that_ends_while_we_say_that_it_still_runs_does_not_end_us(self):
+        still = [[dict(who='child')]]
+        with mock.patch.object(self.line, 'helpers', lambda: still.pop() if still else []):
+            with self.line.turn('next', 'work'):
+                self.assertEqual(self.line.holding()['who'], 'next')
+
     def test_a_program_whose_parent_has_left_needs_its_own_turn(self):
         with self.line.turn('parent', 'work'):
             was = os.environ[HOLDS]
