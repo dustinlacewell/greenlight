@@ -56,8 +56,11 @@ export function listing(line: string): Said[] | undefined {
   } catch { return undefined; }
 }
 
+/** The command of this very repository, whatever the PATH holds. */
+const COMMAND = join(import.meta.dirname, '..', '..', '..', '..', 'command', 'main.ts');
+
 export const greenlightWatch: Watch = (root, signal, listed) => new Promise((done, fail) => {
-  const child = spawn('greenlight', ['watch', '--json', '--wait', '540'], { cwd: root, env: { ...process.env, PYTHONIOENCODING: 'utf-8' }, windowsHide: true, stdio: ['ignore', 'pipe', 'inherit'], signal });
+  const child = spawn(process.execPath, [COMMAND, 'watch', '--json', '--wait', '540'], { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'inherit'], signal });
   let half = '';
   child.stdout.setEncoding('utf8').on('data', (piece: string) => {
     const lines = (half + piece).split('\n');
