@@ -31,20 +31,20 @@ def to_stderr(words):
 # ---- who comes next: the twin of core/rules/line.ts. A ticket: (class, came, key)
 def class_of(said, behind=False):
     try:
-        return 'behind' if behind else 'quick' if 0 < float(said or 0) <= QUICK else 'ordinary'
+        return 'behind' if behind else 'quick' if re.fullmatch('[0-9.eE+ -]+', str(said)) and 0 < float(said) <= QUICK else 'ordinary'
     except ValueError:
         return 'ordinary'
 
 def rank(kind, waited):
-    return 2 if kind == 'behind' else 0 if kind == 'quick' or waited >= PATIENCE else 1
+    return 2 if kind == 'behind' else 0 if kind == 'quick' or abs(waited) >= PATIENCE else 1
 
 def in_order(tickets, now):
     return sorted(tickets, key=lambda t: (rank(t[0], now - t[1]), t[1], t[2]))
 
-def must_give(held, mine, waiting, now, after=GIVE_AFTER):
-    """A higher class waits, or our own does and our time is up. `mine`: our rank when our turn began"""
+def must_give(held, kind, waited, waiting, now, after=GIVE_AFTER):
+    """A higher class waits, or our own does and our time is up. `waited`: how long we had when our turn began, for whoever waited long stood higher"""
     first = min((rank(kind, now - came) for kind, came, _ in waiting), default=3)
-    return first < mine or first == mine and held >= after
+    return first < rank(kind, waited) or first <= rank(kind, 0) and held >= after
 
 # ---- which programs run, as card/system.ts knows it
 if NT:
@@ -281,7 +281,7 @@ class Turn:
         if self.inside and _do(_Holder(self.line.address).ask()).get('ticket') != self.outer:      # the turn of the program that started us is over
             self.finish()
             self.begin()
-        return not self.inside and must_give(time.time() - self.page['since'], self.rank, self.waiting(), time.time(), after)
+        return not self.inside and must_give(time.time() - self.page['since'], self.kind, self.page['since'] - self.page['came'], self.waiting(), time.time(), after)
     def step_aside(self, after=GIVE_AFTER):
         """Between two pictures: lets others in if it is time, and comes back. True: we were away"""
         if not self.wanted(after):
@@ -302,7 +302,6 @@ class Turn:
                 self.finish()
         if not self.inside:
             _do(self._take())
-            self.rank = rank(self.kind, time.time() - came)
             os.environ['GREENLIGHT_HOLDS'] = f'{self.line.folder}|{self.page["ticket"]}'
         self.looked = time.monotonic()
 

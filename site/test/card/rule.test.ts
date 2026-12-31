@@ -11,7 +11,9 @@ const choices = <T>(of: T[], n: number): T[][] => (n ? choices(of, n - 1).flatMa
 const orders = <T>(of: T[]): T[][] => (of.length ? of.flatMap((one, i) => orders(of.toSpliced(i, 1)).map((rest) => [one, ...rest])) : [[]]);
 /** Every line of up to three. */
 const LINES: Ticket[][] = [0, 1, 2, 3].flatMap((n) => choices(KINDS, n)).map((some) => some.map((t, i) => ({ ...t, key: `${t.class}-${i}` })));
-const PYTHONS = `sys.path.insert(0, ${JSON.stringify(CLIENT.PYTHONPATH)})\nsys.dont_write_bytecode = True\nfrom greenlight_card import class_of, in_order, must_give, rank\n`;
+/** The second: after the clock was set back. */
+const NOWS = [NOW, NOW - 3600];
+const PYTHONS = `sys.path.insert(0, ${JSON.stringify(CLIENT.PYTHONPATH)})\nsys.dont_write_bytecode = True\nfrom greenlight_card import class_of, in_order, must_give\n`;
 
 it('the order in which the folder tells them does not matter', () => {
   for (const line of LINES) {
@@ -46,11 +48,16 @@ it('the seconds that a maker says', () => {
   expect(classOf('5', true)).toBe('behind');
 });
 
+it('the clock is set back: an ordinary one from before stands with the quick ones, or an unending row of ordinary ones would shut it out until the clock is there again', () => {
+  const before: Ticket = { key: 'before', class: 'ordinary', came: NOW + 3600 }, after: Ticket = { key: 'after', class: 'ordinary', came: NOW };
+  expect(inOrder([after, before], NOW)).toEqual([before, after]);
+});
+
 it('the client in Python counts in the same way', () => {
-  const said = ['5', '30', '30.5', ' 7 ', '1e1', '0', '-3', 'soon', '', null];
-  const theirs = python<{ orders: string[][]; classes: string[] }>(`${PYTHONS}out = dict(orders=[[t[2] for t in in_order([(t['class'], t['came'], t['key']) for t in line], ${NOW})] for line in given['lines']], classes=[class_of(s) for s in given['said']])`, { lines: LINES, said });
+  const said = ['5', '30', '30.5', ' 7 ', '1e1', '1e-3', '0x10', '1_0', '\u0665', 'Infinity', '0', '-3', 'soon', '', null];
+  const theirs = python<{ orders: string[][]; classes: string[] }>(`${PYTHONS}out = dict(orders=[[t[2] for t in in_order([(t['class'], t['came'], t['key']) for t in line], now)] for line in given['lines'] for now in given['nows']], classes=[class_of(s) for s in given['said']])`, { lines: LINES, nows: NOWS, said });
   expect(theirs.classes).toEqual(said.map((s) => classOf(s ?? undefined)));
-  expect(theirs.orders).toEqual(LINES.map((line) => inOrder(line, NOW).map((t) => t.key)));
+  expect(theirs.orders).toEqual(LINES.flatMap((line) => NOWS.map((now) => inOrder(line, now).map((t) => t.key))));
 });
 
 it('who gives way does not get the turn thrown back at once', () => {
@@ -62,15 +69,15 @@ waits, bad = [(k, NOW - a, k + str(a)) for k in kinds for a in ages], []
 for kind in kinds:
     for age in ages:
         for held in [0, 1, 119, 120, 5000]:
-            mine = rank(kind, age)
             for waiting in [(), *some(waits, 1), *some(waits, 2)]:
-                if not must_give(held, mine, waiting, NOW): continue
+                if not must_give(held, kind, age, waiting, NOW): continue
                 first, *rest = in_order([*waiting, (kind, NOW, 'z')], NOW)
-                if first[2] == 'z' or must_give(0, rank(first[0], NOW - first[1]), rest, NOW): bad.append([kind, age, held, waiting])
-one = lambda kind, held, *waiting: must_give(held, rank(kind, 0), [(k, NOW, k) for k in waiting], NOW)
+                if first[2] == 'z' or must_give(0, first[0], NOW - first[1], rest, NOW): bad.append([kind, age, held, waiting])
+one = lambda kind, held, *waiting, waited=0: must_give(held, kind, waited, [(k, NOW, k) for k in waiting], NOW)
 out = dict(bad=bad, gives={
     'ordinary, nobody': one('ordinary', 5000), 'ordinary, a quick one': one('ordinary', 0, 'quick'), 'ordinary, another': one('ordinary', 119, 'ordinary'), 'ordinary, another, long': one('ordinary', 120, 'ordinary'),
+    'ordinary after a long wait, a quick one': one('ordinary', 119, 'quick', waited=601), 'ordinary after a long wait, another, long': one('ordinary', 120, 'ordinary', waited=601),
     'ordinary, one behind': one('ordinary', 5000, 'behind'), 'behind, an ordinary one': one('behind', 0, 'ordinary'), 'behind, another, long': one('behind', 120, 'behind'), 'quick, an ordinary one': one('quick', 5000, 'ordinary')})`, {});
   expect(bad).toEqual([]);
-  expect(gives).toEqual({ 'ordinary, nobody': false, 'ordinary, a quick one': true, 'ordinary, another': false, 'ordinary, another, long': true, 'ordinary, one behind': false, 'behind, an ordinary one': true, 'behind, another, long': true, 'quick, an ordinary one': false });
+  expect(gives).toEqual({ 'ordinary, nobody': false, 'ordinary, a quick one': true, 'ordinary, another': false, 'ordinary, another, long': true, 'ordinary after a long wait, a quick one': false, 'ordinary after a long wait, another, long': true, 'ordinary, one behind': false, 'behind, an ordinary one': true, 'behind, another, long': true, 'quick, an ordinary one': false });
 });
