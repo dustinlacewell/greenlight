@@ -26,11 +26,12 @@ export interface Allowed { sources?: boolean; lies?(file: string): boolean }
 /** `names`: film, people, areas, pieces, jobs. `said`: the patron's sentences. */
 export const leaks = (text: string, names: Iterable<string>, said: Iterable<string>): Leak[] => leakFinder(names, said)(text);
 
-/** The same for many texts: names and sentences are made ready once. */
-export function leakFinder(names: Iterable<string>, said: Iterable<string>): (text: string, allowed?: Allowed) => Leak[] {
-  const forms = [...names].map((name) => name.toLowerCase()).map((name) => ({
-    parts: wordsIn(name), form: pattern(String.raw`(?<!\w)${name.split(/[- ]/).map(escaped).join(String.raw`[-\s]`)}(?!\w)`, 'gi'),
+/** The same for many texts: names and sentences are made ready once. `joined`: names that count only with their dashes, for `the seat` is said of any seat and `the-seat` of one. */
+export function leakFinder(names: Iterable<string>, said: Iterable<string>, joined: Iterable<string> = []): (text: string, allowed?: Allowed) => Leak[] {
+  const formsOf = (these: Iterable<string>, between: string) => [...these].map((name) => name.toLowerCase()).map((name) => ({
+    parts: wordsIn(name), form: pattern(String.raw`(?<!\w)${name.split(/[- ]/).map(escaped).join(between)}(?!\w)`, 'gi'),
   }));
+  const forms = [...formsOf(names, String.raw`[-\s]`), ...formsOf(joined, '-')];
   const sentences = [...new Set([...said].flatMap(quotes))];
   return (text, allowed = {}) => {
     const there = new Set(wordsIn(text.toLowerCase())); // most texts hold no name, and to look its words up is many times faster

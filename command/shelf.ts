@@ -45,8 +45,8 @@ export function ourShelf(p: Production): { shelf: Shelf; held: Held[] } {
   const hold = (place: string, why: string): void => { held.push({ path: isShareable(place) ? pathOf(place, p.paths) : place, why }); };
   if (!p.settings.share.length) return { shelf: { files: [], changelog: [] }, held };
   const places = named(p, hold);
-  const { names, said } = ofThisFilm(p);
-  const find = leakFinder(names, said);
+  const { sure, joined, said } = ofThisFilm(p);
+  const find = leakFinder(sure, said, joined);
   const files = places.flatMap((place) => onShelf(p, place, new Set(places), find, hold));
   const things = new Set(files.map((file) => thingAt(file.path)));
   const tells = (words: string): boolean => find(words, { sources: true }).length > 0;
@@ -64,7 +64,7 @@ function onShelf(p: Production, place: string, others: ReadonlySet<string>, find
   const { size } = lstatSync(path);
   if (size > MOST.file) return stay(`larger than ${MOST.file / 1e6} MB`);
   // programs write first_boat where a page writes first-boat
-  const namesIn = (words: string) => find(words.replaceAll('_', ' ')).filter((leak) => leak.what === NAME);
+  const namesIn = (words: string) => find(words.replaceAll('_', '-')).filter((leak) => leak.what === NAME);
   const [inPath] = namesIn(place.replaceAll('/', ' / '));
   if (inPath) return stay(`${inPath.what} in its own name: ${inPath.words}`);
   const data = readFileSync(path);

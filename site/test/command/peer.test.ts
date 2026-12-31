@@ -44,6 +44,7 @@ it('holds back what tells of the film, and names it to the owner alone', async (
   const { a, b } = neighbours(['stock/sound', 'departments/sound', 'vision']);
   b.put(`${ROPE}/told.md`, 'It was made for the first-boat.\n');
   b.put(`${ROPE}/first_boat.py`, 'x = 1\n');
+  b.put(`${ROPE}/bell.md`, 'The first boat of a harbour groans.\n');
   b.put('studio/stock/sound/bell/card.md', '---\nstays: drafts, *.wav\n---\n# Bell\n');
   b.put('studio/stock/sound/bell/drafts/a.md', 'a\n');
   b.put('studio/stock/sound/bell/loud.wav', 'a');
@@ -52,10 +53,10 @@ it('holds back what tells of the film, and names it to the owner alone', async (
   const { out } = await b.call('peer', 'shelf');
   expect(out).toMatch(/HELD BACK: 3\. Only you are told\.\n[^]*vision: `share` names it/);
   expect(out).toContain(`${ROPE}/told.md: line 1: a name of the film: first-boat`);
-  expect(out).toContain(`${ROPE}/first_boat.py: a name of the film in its own name: first boat`);
+  expect(out).toContain(`${ROPE}/first_boat.py: a name of the film in its own name: first-boat`);
   expect(ourShelf(openProduction(b.root)).shelf.files.map((file) => file.path)).toEqual([
     'departments/sound/department.md', 'departments/sound/handbook/a-heavy-thing-lands.md', 'stock/sound/bell/card.md',
-    'stock/sound/rope/card.md', 'stock/sound/rope/rope.py', 'stock/sound/wet-rope/card.md', 'stock/sound/wet-rope/proof.png',
+    'stock/sound/rope/bell.md', 'stock/sound/rope/card.md', 'stock/sound/rope/rope.py', 'stock/sound/wet-rope/card.md', 'stock/sound/wet-rope/proof.png',
   ]);
   const { out: seen } = await a.call('peer', 'add', 'next-door', b.root);
   expect(seen).toContain('stock/sound/rope');

@@ -14,7 +14,7 @@ These stay in the house:
 - caches and hidden files, as with kits, and links.
 - what the head of a card (`card.md`, `department.md`) names behind `stays:`: `all of it`, or files and folders of its own folder with commas, `stays: drafts, *.wav`.
 - what came from a peer, also when we changed it since.
-- a text that names the film, a person, a place of the film or the patron's words, or that has something else in it that `greenlight offer` refuses. Two things are allowed that `offer` refuses: an address on the open net, for a source, and the name of a picture or film beside the page, `proof.png`. Programs and tables are read like pages, and `first_boat` counts like `first-boat`. A file whose own path has such a name stays, too.
+- a text that names the film, a person, a place of the film or the patron's words, or that has something else in it that `greenlight offer` refuses. A place or job of one word (`fire`, `inside`) is a word like any other and counts only as `area/fire`, and one of two words only with its dash: `the-seat`, not the seat. Two more things are allowed that `offer` refuses: an address on the open net, for a source, and the name of a picture or film beside the page, `proof.png`. Programs and tables are read like pages, and `first_boat` counts like `first-boat`. A file whose own path has such a name stays, too.
 - a file above 200 MB, and a text above 4 MB: nobody can read it for names.
 
 `greenlight peer shelf` says what we share, and what was held back and why, with the line. The peer is not told of it.
