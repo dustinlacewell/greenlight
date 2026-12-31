@@ -13,7 +13,7 @@ class HandedOver(studio.Studio):
         self.addCleanup(os.chdir, before)
         os.chdir(self.top / 'studio/areas/harbour')
         said = self.yes('begin', 'boat', 'harbour', 'motion', '--for', 'a hull of “wet” wood, größer')
-        self.assertIn('searched with: "boat. a hull of “wet” wood, größer"', said)
+        self.assertIn('Searched with: "boat. a hull of “wet” wood, größer"', said)
         self.assertIn('| boat | harbour | motion', self.page('studio/departments/production/open/begun.md'))
         self.assertIn('No department puppets', self.no('begin', 'boat', 'harbour', 'puppets'))
         code, said = self.call('begin', 'boat')

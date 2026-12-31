@@ -60,6 +60,9 @@ export const standingAt = (used: number, wanted: number): Standing => (used > wa
 /** The five hours are nearly used up, and will be before they are reset. */
 export const runsOut = ({ at, five }: Heard): boolean => !!five && five.used >= MUCH && !!forecastOf(five, at)?.before;
 
+/** The five hours are used clearly faster than they pass, and will be used up before they are reset. */
+export const tooFast = ({ at, five }: Heard): boolean => !!five && !!forecastOf(five, at)?.before && (paceOf(five, at, FIVE_HOURS)?.by ?? 0) > BAND;
+
 /* --- as the command says it --- */
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

@@ -76,8 +76,35 @@ describe('news between steps', () => {
     joined(c, 'a1', 'falls', 'motion');
     expect(c.step(work('a1'))).toBeUndefined();
     plan(80);
-    expect(c.step(work('a1'))).toBe('[The pace: the week is used faster than planned. Begin nothing new, finish what runs.]');
+    expect(c.step(work('a1'))).toMatch(/^\[The pace: over, the week is used faster than planned\. The week: 80 % used, .* read only the lines you need\.\]$/);
     expect(c.step(work('a1'))).toBeUndefined();
+  });
+  const five = (used: number, gone: number) => write('cache/greenlight/allowance.json', JSON.stringify({ at: clock, week: { used: 48, resets: clock + 3.5 * 86400_000 }, five: { used, resets: clock + (5 - gone) * 3600_000 } }));
+  it('says to everybody that the five hours go too fast, again after a quarter of an hour, and no more once they do not', () => {
+    five(40, 1);
+    const c = crew();
+    began('tool', 'production', '-');
+    expect(c.step(bash('a9', 'greenlight begin tool - production'))).toContain('40 % used, an even pace would be at 20 %');
+    expect(c.step(work('nobody'))).toContain('[The pace: over.');
+    expect(c.step(work('a9'))).toBeUndefined();
+    clock += 16 * 60_000;
+    five(45, 1.3);
+    expect(c.step(work('a9'))).toContain('45 % used');
+    clock += 16 * 60_000;
+    five(30, 1.5);
+    expect(c.step(work('a9'))).toBeUndefined();
+  });
+  it('goes with every word to the director, and with its own steps only now and then', () => {
+    five(40, 1);
+    const c = crew();
+    expect(c.toDirector('words')).toContain('not the patron');
+    expect(c.toDirector('words')).toContain('40 % used');
+    expect(c.toDirector('step')).toBeUndefined();
+    clock += 16 * 60_000;
+    five(40, 1.3);
+    expect(c.toDirector('step')).toContain('40 % used');
+    five(20, 1.3);
+    expect(c.toDirector('words')).toBeUndefined();
   });
 });
 
@@ -152,8 +179,9 @@ describe('a maker that sleeps', () => {
 
 describe('the hooks', () => {
   const calls: string[] = [];
+  let pace: string | undefined;
   const fake: Crew = {
-    step: ({ agent }) => { calls.push(agent); return 'news'; }, mark: (l) => l, release: () => {},
+    step: ({ agent }) => { calls.push(agent); return 'news'; }, toDirector: (when) => (when === 'step' ? pace : undefined), mark: (l) => l, release: () => {},
     ends: async ({ background }) => (background ? 'wake up' : undefined),
   };
   const run = (event: 'PostToolBatch' | 'SubagentStop', input: object) => hooksOf(fake)[event]![0].hooks[0]({ hook_event_name: event, ...input } as never, undefined, { signal: new AbortController().signal });
@@ -163,8 +191,10 @@ describe('the hooks', () => {
     expect(patientEnv({ CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS: '5' }).CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS).toBe('5');
   });
 
-  it('leave the director alone, hand a maker its news, and wake one with it', async () => {
+  it('tell the director only the pace, hand a maker its news, and wake one with it', async () => {
     expect(await run('PostToolBatch', { tool_calls: [] })).toEqual({});
+    pace = 'slower';
+    expect(await run('PostToolBatch', { tool_calls: [] })).toEqual({ hookSpecificOutput: { hookEventName: 'PostToolBatch', additionalContext: 'slower' } });
     expect(calls).toEqual([]);
     expect(await run('PostToolBatch', { agent_id: 'a1', tool_calls: [] })).toEqual({ hookSpecificOutput: { hookEventName: 'PostToolBatch', additionalContext: 'news' } });
     expect(await run('SubagentStop', { agent_id: 'a1', background_tasks: [] })).toEqual({});
@@ -177,21 +207,23 @@ describe('the director beside a sleeper', () => {
     let order: Order | undefined;
     let hear: (h: Heard) => void = () => {};
     const stopped: string[] = [];
+    const sent: string[] = [];
     const runner: Runner = async (o, h) => {
       order = o; hear = h;
-      return { send() {}, async stop() {}, async stopOne(id) { stopped.push(id); }, async use() {}, async letGo() {}, async size() { return undefined; }, compact() {}, end() {} };
+      return { send(words) { sent.push(words); }, async stop() {}, async stopOne(id) { stopped.push(id); }, async use() {}, async letGo() {}, async size() { return undefined; }, compact() {}, end() {} };
     };
     const released: (string | undefined)[] = [];
     let asleep = false;
     let tell = () => {};
     const one = director({
       root: f.root, runner, talk: talkIn(f.root), kept: keptIn(f.root), model: '', file: talkFile(), instructions: () => '',
-      crew: ({ changed }) => { tell = changed; return { step: () => undefined, ends: async () => undefined, mark: (l) => l.map((t) => (asleep ? { ...t, asleep: true } : t)), release: (a) => { released.push(a); } }; },
+      crew: ({ changed }) => { tell = changed; return { step: () => undefined, toDirector: () => ' over the pace', ends: async () => undefined, mark: (l) => l.map((t) => (asleep ? { ...t, asleep: true } : t)), release: (a) => { released.push(a); } }; },
     });
     let standing!: Standing;
     standing = one.listen((news: News) => { if (news.standing) standing = news.standing; }).standing;
     one.say('Go', { id: 'm-000000000001' });
     await vi.waitFor(() => expect(order?.crew).toBeDefined());
+    await vi.waitFor(() => expect(sent[0]).toMatch(/Go[^]*\n\n over the pace$/));
     hear({ is: 'atWork', list: [{ id: 'a1', what: 'the fall', maker: true }] });
     hear({ is: 'rests' });
     expect(one.idle()).toBe(false);
