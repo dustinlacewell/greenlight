@@ -44,6 +44,8 @@ export default command({
     const text = fitted(PARTS.flatMap((part) => part({ production: p, job, where, departments, lists })), roomFor(departments.length));
     const copy = `${p.pages.own}/begin/${job}.txt`;
     writeWhole(at(p, copy), `${text}\n`);
+    // Claude Code cuts what a command says after so many signs, and the middle would be lost.
+    if (text.length > (Number(desk.env['BASH_MAX_OUTPUT_LENGTH']) || Infinity)) return say(`${count(text)} words, more than a command may say here. Open ${copy} and read it whole, to its end, before you do anything.`);
     say(`${count(text)} words. Does your window cut them off? The whole text lies in ${copy}: read it there to its end.\n`);
     say(text);
   },

@@ -36,6 +36,13 @@ it('writes down who began, lays the empty journal, and lets no name be used twic
   expect(existsSync(join(root, 'studio/departments/motion/journal.md'))).toBe(false);
 });
 
+it('names only its copy where the window would cut it', async () => {
+  const { call, read } = studio({ env: { BASH_MAX_OUTPUT_LENGTH: '1000' } });
+  const { out } = await call('begin', 'boat', PIECE, 'sound');
+  expect(out).toMatch(new RegExp(`^\\d+ words, more than a command may say here\\. Open ${COPY} and read it whole`));
+  expect(read(COPY)).toContain('WHERE THINGS LIE');
+});
+
 it('writes nothing where it says no', async () => {
   const { call, read, put } = studio();
   const before = read(BEGUN);
@@ -60,8 +67,7 @@ it('lists what is relevant to the task and hands no journal over whole', async (
   expect(out).toMatch(/- studio\/departments\/sound\/techniques\/ropes\.md:\d+  how a wet rope creaks under a load\n/);
   expect(out).toContain('- studio/departments/sound/journal.md:5  Of ropes: The wet rope still creaks too evenly.');
   expect(out).toContain('- studio/stock/tool/tide-clock/card.md:1  turns the hour into the height of the water');
-  expect(out).toContain('- studio/departments/sound/techniques/: kites, ropes\n');
-  expect(out).toContain('- studio/stock/tool/: tide-clock, unused\n');
+  expect(out).toContain('- studio/stock/KIND/NAME/: ');
   for (const other of ['kites.md', 'Bells are for', 'tool/unused']) expect(out).not.toContain(other);
 });
 

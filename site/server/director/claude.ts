@@ -11,12 +11,16 @@ import { memoryFolder, standardFolder } from '../accounts/places.ts';
 import { hooksOf, patientEnv } from '../news/hooks.ts';
 import { directorsEnv } from './env.ts';
 import { forGood } from './for-good.ts';
+import { makers } from './maker.ts';
 import { mailbox } from './mailbox.ts';
 import type { Heard, Runner } from './runner.ts';
 import { tasks, type Tasks } from './tasks.ts';
 
+/** Signs of one command's output that go into the talk; Claude Code keeps the rest in a file. What stands in a talk is paid for again at every step. */
+const MOST_SAID = '12000';
 /** Without a terminal these have no place: the director asks in words instead. */
-const NOT_HERE = ['AskUserQuestion', 'EnterPlanMode', 'ExitPlanMode'];
+/** The site itself keeps the hours and shows what a review found. */
+const NOT_HERE = ['AskUserQuestion', 'EnterPlanMode', 'ExitPlanMode', 'ScheduleWakeup', 'ReportFindings'];
 
 type Hear = (heard: Heard) => void;
 const message = (words: string): SDKUserMessage => ({ type: 'user', message: { role: 'user', content: words }, parent_tool_use_id: null });
@@ -167,8 +171,8 @@ export const claude: Runner = async ({ folder, instructions, resume, model, effo
   const session = query({
     prompt: words.all,
     options: {
-      cwd: folder, resume, ...(model ? { model } : {}), ...(effort ? { effort: effort as EffortLevel } : {}), settings: settingsFor({ folder, account, compactAt }), env: crew ? patientEnv(directorsEnv(process.env, account)) : directorsEnv(process.env, account),
-      permissionMode: neverAsks ? 'auto' : 'default', canUseTool: neverAsks ? nobodyAsked : asker(hear), disallowedTools: NOT_HERE, includePartialMessages: true,
+      cwd: folder, resume, ...(model ? { model } : {}), ...(effort ? { effort: effort as EffortLevel } : {}), settings: settingsFor({ folder, account, compactAt }), env: { BASH_MAX_OUTPUT_LENGTH: MOST_SAID, ...(crew ? patientEnv(directorsEnv(process.env, account)) : directorsEnv(process.env, account)) },
+      permissionMode: neverAsks ? 'auto' : 'default', canUseTool: neverAsks ? nobodyAsked : asker(hear), disallowedTools: NOT_HERE, agents: makers(), includePartialMessages: true,
       systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions },
       ...(crew ? { hooks: hooksOf(crew) } : {}),
     },

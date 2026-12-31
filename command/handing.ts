@@ -5,7 +5,7 @@ import type { Master } from '../core/formats/masters.ts';
 import { byName, strip } from '../core/formats/text.ts';
 import { aroundArea, pieces, piecesAbove } from '../core/formats/way.ts';
 import {
-  at, craftPages, departmentCard, ideaOf, page, talkOf, what, wayOf, wonOf, type Production,
+  at, craftPages, departmentCard, ideaOf, page, shown, talkOf, what, wayOf, wonOf, type Production,
 } from '../core/production.ts';
 import type { Told } from '../core/rules/handover.ts';
 import { rowsNear } from '../core/rules/materials.ts';
@@ -122,16 +122,28 @@ const idea: Part = ({ production: p, where }) => (where === '-' ? [] : [
 const GAP = 'Nothing was found: that is a gap. Say so in the room, and leave here what you make.';
 const listed = (entries: readonly string[]): string => (entries.length ? entries.join('\n') : GAP);
 
+/** The places, and no list of what is in them: a maker looks there by itself. */
+function map(p: Production): string {
+  const { departments, stock, masters, areas, knowledge, output, record } = p.paths;
+  const craft = shown(p, p.craft);
+  return [
+    `- ${departments}/NAME/: a department. handbook/ why and when, techniques/ how, checks/ what a program tells, journal.md where it stands`,
+    ...(craft === departments ? [] : [`- ${craft}/NAME/: the same, shared by all productions`]),
+    `- ${stock}/KIND/NAME/: a part that is ready to use; its card.md says what it is and how to call it`,
+    `- ${masters}/: the loved version of each thing that comes back`,
+    `- ${areas}/AREA/PIECE/: a piece. idea.md, its programs, room/talk.md`,
+    `- ${knowledge}/: facts, gathered from outside`,
+    `- ${output}/AREA/PIECE/: films, pictures and sounds. ${record}/: old talks`,
+  ].join('\n');
+}
+
 const departments: Part = ({ production: p, departments: names, lists }) => [
   ...names.flatMap((name) => wholeFile(`YOUR DEPARTMENT: ${name}`, departmentCard(p, name))),
-  ...section('YOUR MATERIALS FOR THIS TASK', `These lists are what your departments and the house have that is relevant to this task. Use them by your own judgement, and read what you open.
-Each line is a page or a program with the line to open it at, and what it is. They were searched with: "${lists.task}"`),
-  ...names.flatMap((name) => {
-    const { found, shelf } = lists.ofDepartment.get(name)!;
-    return [...section(`MATERIALS OF ${name}`, listed(found)), ...section(`ALL ${name} HAS, BY NAME`, shelf.join('\n'))];
-  }),
+  ...section('WHERE THINGS LIE', map(p)),
+  ...section('YOUR MATERIALS FOR THIS TASK', `Only what a search for this task brought up first: a page or a program, the line to open it at, and what it is. There is more where things lie; look for yourself.
+Searched with: "${lists.task}"`),
+  ...names.flatMap((name) => section(`MATERIALS OF ${name}`, listed(lists.ofDepartment.get(name)!))),
   ...section('STOCK, MASTERS AND ELEMENTS', listed(lists.shared)),
-  ...section('ALL PARTS IN STOCK, BY NAME (each has a card.md)', lists.stock.join('\n')),
   ...section('FAULTS WE KNOW', listed(lists.faults)),
   ...said(`\nMore: greenlight find WORDS , or twenty of one kind: greenlight find WORDS --more stands|rules|faults|craft|facts|happened
 Ask again in other words, and again whenever something looks wrong.`),

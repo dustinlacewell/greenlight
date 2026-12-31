@@ -11,8 +11,10 @@ import { HOLDS } from '../../../core/rules/outside.ts';
 import { inside } from '../base/inside.ts';
 
 const FILE = 'director-agent.md';
-const TEMPLATE = join(import.meta.dirname, '..', '..', '..', 'template', FILE);
-const read = (path: string): string => { try { return readFileSync(path, 'utf8').replaceAll('\r\n', '\n'); } catch { return ''; } };
+export const TEMPLATES = join(import.meta.dirname, '..', '..', '..', 'template');
+const TEMPLATE = join(TEMPLATES, FILE);
+/** A page of greenlight's own; empty where it lacks. */
+export const read = (path: string): string => { try { return readFileSync(path, 'utf8').replaceAll('\r\n', '\n'); } catch { return ''; } };
 
 /** What stands below the line of that page. Pure. */
 export const belowTheLine = (page: string): string => (/\n---\n([\s\S]*)$/.exec(page)?.[1] ?? page).trim();
