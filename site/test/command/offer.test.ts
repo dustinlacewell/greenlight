@@ -1,6 +1,7 @@
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import { fresh } from './fresh.ts';
 import { studio } from './studio.ts';
 
 const PAGE = 'studio/departments/sound/handbook/a-fall.md';
@@ -36,4 +37,19 @@ it('a name, a day, a path or their words hold it back', async () => {
   ]);
   expect(existsSync(join(root, TAKEN))).toBe(false);
   expect((await call('offer', 'studio/departments/sound/department.md')).err).toMatch(/^Only a page of a department can be offered/);
+});
+
+it('a page climbs into a checkout, and not into what npm has installed', async () => {
+  const { root, put, change, yes, no } = await fresh();
+  const craft = join(root, '../greenlight/craft');
+  put('../greenlight/craft/production/department.md', '---\nwhat: x\n---\n');
+  const page = put(PAGE, `${HEAD.replace('a job we had', 'boat-fall, Low Tide')}# Many small blows\n\nIn Low Tide we heard a door.\n`);
+  expect(await no('offer', page, '--to', craft)).toContain('Low Tide');
+  change(page, 'In Low Tide we heard a door.', 'Struck once, a hull sounds like a door.');
+  change(page, 'boat-fall, Low Tide', 'a maker');
+  expect(await no('offer', page, '--to', craft)).toContain('Where is your checkout');
+  mkdirSync(join(craft, '../.git'));
+  await yes('offer', page, '--to', craft);
+  expect(readFileSync(join(craft, 'sound/handbook/a-fall.md'), 'utf8')).toContain('from: offered by a production');
+  await no('offer', page, '--to', craft);
 });

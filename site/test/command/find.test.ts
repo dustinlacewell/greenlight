@@ -1,6 +1,7 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { fresh } from './fresh.ts';
 import { studio } from './studio.ts';
 
 const PAGE = 'studio/knowledge/a-thing.md';
@@ -40,4 +41,69 @@ it('two may ask at once before there is an index', async () => {
   const [one, two] = await Promise.all([call('find', 'rope'), call('find', 'rope')]);
   expect(one).toEqual(two);
   expect(one.code).toBe(0);
+});
+
+describe('in a small house that knows its boat', () => {
+  const page = (what: string, body: string, title = 'A page'): string => `---\nwhat: ${what}\nstate: raw\nbasis: seen\nfrom: a test\n---\n# ${title}\n\n${body}\n`;
+  const WORDS = `# Words
+## Things
+| thing | also called | see also | open first |
+|---|---|---|---|
+| boat | hull, a ship on its side | mud | masters/boat.md, stock/matter/boat |
+| tone curve | film look | | stock/finish/curve |
+
+## Signs
+| what you see | likely cause | open first |
+|---|---|---|
+| the mud looks like plastic, too smooth | one gloss everywhere | departments/matter/handbook/wet.md |
+`;
+  async function house() {
+    const made = await fresh();
+    made.put('studio/words.md', WORDS);
+    made.put('studio/masters/boat.md', page('the boat that lies down', 'Its hull presses the mud flat.', 'The boat'));
+    made.put('studio/stock/matter/boat/card.md', page('a hull one can tilt', 'It tilts about its keel in the mud.'));
+    made.put('studio/departments/matter/handbook/wet.md', page('how mud gets wet', '| what you see | cause |\n|---|---|\n| the mud looks like plastic | one gloss everywhere |'));
+    made.put('studio/knowledge/tides.md', page('how far the sea goes out', 'Mud lies bare for six hours, and mud dries from the top.'));
+    made.put('studio/departments/matter/open/old.md', page('an old try', 'We tried mud, mud and mud again.'));
+    return made;
+  }
+
+  it('what stands comes before the library and before what is over', async () => {
+    const said = await (await house()).yes('find', 'a', 'hull', 'in', 'the', 'mud');
+    expect(said).toContain('BOAT: open masters/boat.md. then stock/matter/boat. see also mud');
+    const [master, facts, over] = ['studio/masters/boat.md:', 'studio/knowledge/tides.md:', 'open/old.md:'].map((name) => said.indexOf(name));
+    expect(master).toBeGreaterThan(-1);
+    expect(facts).toBeGreaterThan(master);
+    expect(over).toBeGreaterThan(master);
+  });
+
+  it('a sign leads to its cause and its line', async () => {
+    const said = await (await house()).yes('find', 'the mud looks like plastic');
+    expect(said).toContain('cause: one gloss everywhere');
+    expect(said).toContain('studio/departments/matter/handbook/wet.md:11\n    the mud looks like plastic | one gloss everywhere');
+  });
+
+  it('more of one kind tells no other', async () => {
+    const { yes, no } = await house();
+    const said = await yes('find', 'mud', '--more', 'facts');
+    expect(said).toContain('tides.md');
+    expect(said).not.toContain('boat.md');
+    await no('find', 'whale', '--more', 'facts');
+    expect(await no('find', 'zeppelin')).toContain('ask again in other words');
+  });
+
+  it('four ask at once while 300 pages are new', async () => {
+    const { put, yes } = await house();
+    for (let n = 0; n < 300; n++) put(`studio/knowledge/${n}.md`, page('a page of many', 'Fog lies on the water here.'));
+    const said = await Promise.all(Array.from({ length: 4 }, () => yes('find', 'fog on the water', '--more', 'facts')));
+    expect(new Set(said).size).toBe(1);
+    expect(said[0]).toMatch(/knowledge\/\d+\.md:/);
+  });
+
+  it('`place` checks the list of words', async () => {
+    const said = await (await house()).no('place');
+    expect(said).toContain('sends people to stock/finish/curve');
+    expect(said).toContain('boat points to `mud`');
+    expect(said).not.toContain('masters/boat.md');
+  });
 });
