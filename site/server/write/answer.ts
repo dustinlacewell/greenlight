@@ -2,7 +2,7 @@
  * One answer from the phone, written where the crew looks. The same answer sent twice is written once. Where the same
  * thing was judged elsewhere since the tap, the phone's answer is kept as a note and changes nothing. Nothing is lost.
  */
-import { ID, pages } from '../../shared/folders.ts';
+import { ID, pages, DIR } from '../../shared/folders.ts';
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { aboutLine, decides, judgedLine, noneLine, pickedLine, wordsLine } from '../../../core/formats/answers.ts';
@@ -35,6 +35,7 @@ import { addNote, closeGreenNotes } from './notes.ts';
 import { Refused } from '../../../core/refused.ts';
 import { changeTimeline, hasTimeline, lightOn } from './timeline.ts';
 import { giveVerdict } from './verdict.ts';
+import { verdictsOf } from '../../../core/production.ts';
 
 const no = (why: string): never => { throw new Refused(why); };
 const id = (v: unknown) => (typeof v === 'string' && v.length <= 120 && ID.test(v) ? v : no('that is not the name of a thing'));
@@ -155,7 +156,7 @@ const why = (head: string, words: string) => (words ? `${head}: ${words}` : head
 const EARLIER = 'Answered earlier on the phone';
 
 const judgedSince = (root: string, place: string, work: string, at: number) =>
-  readVerdictPage(place, text(root, `${pages.verdicts}/${place}.md`)).items.some((v) => v.file === work && v.ts > at);
+  readVerdictPage(place, text(root, verdictsOf({ paths: DIR }, place))).items.some((v) => v.file === work && v.ts > at);
 const decidedSince = (root: string, shot: string, at: number) =>
   readNotes(text(root, pages.notes)).items.some((n) => n.id === shot && n.ts > at && decides(n.words));
 
@@ -182,7 +183,7 @@ async function verdict(root: string, a: Extract<Reply, { kind: 'verdict' }>) {
     return wrote;
   }
   await giveVerdict(root, { file: a.file, kind: a.place, grade: a.grade, words: a.words, title: a.title, about: '', thing: a.thing, pictures: a.pictures });
-  const entry = readVerdictPage(a.place, text(root, `${pages.verdicts}/${a.place}.md`)).items.find((v) => v.file === a.file);
+  const entry = readVerdictPage(a.place, text(root, verdictsOf({ paths: DIR }, a.place))).items.find((v) => v.file === a.file);
   return entry && { page: a.place, when: entry.when, key: a.file, said: entry.words };
 }
 
@@ -197,7 +198,7 @@ async function choose(root: string, a: Extract<Reply, { kind: 'pick' | 'none' }>
 
 /** The verdict that stands on a film: the newest on the page of its place or of the whole film. */
 const verdictOn = (root: string, place: string, work: string) => [place, 'film']
-  .flatMap((p) => readVerdictPage(p, text(root, `${pages.verdicts}/${p}.md`)).items.filter((v) => v.file === work))
+  .flatMap((p) => readVerdictPage(p, text(root, verdictsOf({ paths: DIR }, p))).items.filter((v) => v.file === work))
   .sort((a, b) => b.ts - a.ts)[0];
 
 /**

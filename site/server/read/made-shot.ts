@@ -10,10 +10,12 @@ import { readNow } from './now.ts';
 import { readSent } from './sent.ts';
 import { list, mtime, read } from './studio-disk.ts';
 import { readVerdictPage, type Verdict } from './verdicts.ts';
+import { isVerdictPage } from '../../../core/formats/folders.ts';
+import { ideaOf } from '../../../core/production.ts';
 
 /** The page that says what a piece is: its idea, or a page of its own name. */
 export const pageText = (root: string, work: string): string =>
-  read(root, `${DIR.areas}/${work}/idea.md`) ?? read(root, `${DIR.areas}/${work}/${work.split('/')[1]}.md`) ?? '';
+  read(root, ideaOf({ paths: DIR }, work)) ?? read(root, `${DIR.areas}/${work}/${work.split('/')[1]}.md`) ?? '';
 
 /** "output/harbour/first-boat-*" holds "output/harbour/first-boat-1.mp4"; a folder holds what lies in it. */
 export function holds(where: string, path: string): boolean {
@@ -44,7 +46,7 @@ export function worksOf(root: string, where: string[], claimed: string[]): strin
 }
 
 export function verdicts(root: string): Verdict[] {
-  return list(root, DIR.verdicts).files.filter((f) => f.endsWith('.md') && f !== 'sent.md')
+  return list(root, DIR.verdicts).files.filter(isVerdictPage)
     .flatMap((f) => readVerdictPage(f.slice(0, -3), read(root, `${DIR.verdicts}/${f}`) ?? '').items);
 }
 

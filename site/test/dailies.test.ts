@@ -5,12 +5,12 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { programOf } from '../server/model/history/programs.ts';
 import { assemble } from '../server/model/assemble.ts';
-import { production, readSettings } from '../server/production.ts';
+import { production } from '../server/production.ts';
 import { tie, type Called } from '../server/read/dailies.ts';
 import { filmTree } from '../server/read/film-tree.ts';
 import { looked } from '../server/read/looked.ts';
 import { draftsOf } from '../server/read/play.ts';
-import { PNG } from './fixture.ts';
+import { PNG, viewed } from './fixture.ts';
 
 const SHOWN = 'studio/dailies';
 const roots: string[] = [];
@@ -93,7 +93,7 @@ describe('how a shot of a timeline was made', () => {
 
 describe('small rules', () => {
   it('the setting is a folder inside the production', () => {
-    const of = (dailies: unknown) => readSettings(JSON.stringify({ site: { dailies } }), '/x').production.extras.dailies;
+    const of = (dailies: unknown) => viewed({ site: { dailies } }).extras.dailies;
     expect([of('studio/dailies/'), of('')]).toEqual(['studio/dailies', undefined]);
     for (const wrong of ['../x', ['a']]) expect(() => of(wrong)).toThrow('site.dailies');
   });

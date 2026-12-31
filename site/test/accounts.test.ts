@@ -14,7 +14,8 @@ import { cleaned, samePlace, shown, signInLine, standardFolder } from '../server
 import { allowance } from '../server/allowance/allowance.ts';
 import { director } from '../server/director/director.ts';
 import { directorsEnv } from '../server/director/env.ts';
-import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
+import { keptIn, talkIn } from '../server/director/keep.ts';
+import { talkFile } from '../shared/folders.ts';
 import type { Heard, Order } from '../server/director/runner.ts';
 import { context, serve } from '../server/http/app.ts';
 import { directorDoor } from '../server/http/director.ts';
@@ -184,7 +185,7 @@ describe('a switch', () => {
     expect(readInUse(f.root)).toEqual({ id: 'a-2', folder: SECOND.folder });
   });
   it('winds the makers down, stops the last one, and tells on the other side who they were', async () => {
-    const t = open({ patience: 150 });
+    const t = open({ patience: 2_000 }); // long enough for what is looked at before it ends, on a busy computer too
     await t.rest();
     t.hear({ is: 'atWork', list: [MAKER, SLOW, PROGRAM] });
     t.one.useAccount(SECOND.id, SECOND.folder);

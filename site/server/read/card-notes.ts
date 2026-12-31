@@ -48,9 +48,9 @@ export async function cardNotes(root: string): Promise<Map<string, Note[]>> {
 export const there = (root: string, path: string): boolean => existsSync(join(root, path));
 
 const eyes = new Map<string, Eye>();
-/** The names of the working folders, `cache/_name`, without their sign. What lies beside them in the cache is never listed. */
+/** The names of the working folders, `CACHE/_name`, without their sign. What lies beside them in the cache is never listed. */
 export async function workFolders(root: string): Promise<string[]> {
-  const all = await readdir(join(root, 'cache'), { withFileTypes: true }).catch(() => []);
+  const all = await readdir(join(root, DIR.cache), { withFileTypes: true }).catch(() => []);
   return all.filter((e) => e.isDirectory() && e.name.startsWith('_')).map((e) => e.name.slice(1));
 }
 export async function workFiles(root: string, folders: string[]): Promise<Shot[]> {

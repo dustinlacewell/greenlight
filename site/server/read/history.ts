@@ -32,6 +32,8 @@ import { pageTurns } from '../../../core/formats/record.ts';
 import { rows as talkRows } from './studio-record.ts';
 import { readTimeline } from '../../../core/formats/timeline.ts';
 import { readVerdictPage } from './verdicts.ts';
+import { isVerdictPage } from '../../../core/formats/folders.ts';
+import { recordOf } from '../../../core/production.ts';
 
 const KEEP = 2500;
 interface Kept { facts: HistoryFacts; history: History }
@@ -40,7 +42,7 @@ const held = new Map<string, { at: number; kept: Promise<Kept> }>();
 /** What each verdict is about, by the id its entry has. */
 function aboutIn(root: string): Map<string, string> {
   const out = new Map<string, string>();
-  for (const file of list(root, DIR.verdicts).files.filter((f) => f.endsWith('.md'))) {
+  for (const file of list(root, DIR.verdicts).files.filter(isVerdictPage)) {
     const kind = file.slice(0, -3);
     readVerdictPage(kind, read(root, `${DIR.verdicts}/${file}`) ?? '').items.forEach((v, i) => out.set(`verdict:${v.kind}:${i}:${v.title}`, v.about));
   }
@@ -82,7 +84,7 @@ function kept(root: string, film: State | undefined): Promise<Kept> {
 }
 export const forgetHistory = (root: string): void => { held.delete(root); };
 
-const pageOf = (root: string, t: TalkRow) => pageTurns(front(read(root, `${DIR.record}/${t.page}`) ?? '').body);
+const pageOf = (root: string, t: TalkRow) => pageTurns(front(read(root, recordOf({ paths: DIR }, t.page)) ?? '').body);
 function cameOf(root: string, t: TalkRow): string | undefined {
   const back = pageOf(root, t).filter((x) => x.who === 'maker').pop();
   return back && came(back.text);

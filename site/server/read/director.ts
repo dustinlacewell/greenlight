@@ -1,9 +1,7 @@
 /** What the director wrote to the patron on the page "Director" (docs/formats/directors-talk.md), for the count in the menu. No page there: nothing. */
-import { DIR } from '../../shared/folders.ts';
 import type { DirectorLine } from '../../shared/notices.ts';
 import { stamp } from '../../../core/formats/times.ts';
 
-export const directorPage = (): string => `${DIR.record}/director.jsonl`;
 /** No more than the newest are counted. */
 const NEWEST = 300;
 

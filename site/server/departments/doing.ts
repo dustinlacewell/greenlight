@@ -6,6 +6,7 @@ import { journalOf } from './journal.ts';
 import type { Dept } from './house.ts';
 import type { Doing } from './shapes.ts';
 import { headOf, nameOf, upper } from './words.ts';
+import { journalOf as journalPage } from '../../../core/production.ts';
 
 /** A talk is a department's when its title names it: "Harbour room: Sound", "Sound for the storm", "Handbooks: finish and camera". Pure. */
 export const isOf = (title: string, d: Pick<Dept, 'id' | 'was'>): boolean => [d.id, ...d.was].some((id) => names(title, id));
@@ -31,7 +32,7 @@ function about(root: string, row: TalkRow, d: Dept): string {
 }
 
 export function doingOf(root: string, d: Dept, talks: TalkRow[]): Doing | undefined {
-  const next = journalOf(read(root, `${DIR.departments}/${d.id}/journal.md`) ?? '').next;
+  const next = journalOf(read(root, journalPage({ paths: DIR }, d.id)) ?? '').next;
   if (next) return { kind: 'next', says: next };
   const last = talks.filter((t) => isOf(t.title, d)).sort((a, b) => b.last.localeCompare(a.last))[0];
   return last && { kind: 'last', says: about(root, last, d), at: DATE(last.last) };

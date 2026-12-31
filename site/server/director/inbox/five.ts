@@ -4,8 +4,7 @@ import { keptAllowance } from '../../allowance/file.ts';
 import type { Heard } from '../../../../core/formats/allowance.ts';
 import { runsOut } from '../../../../core/rules/pace.ts';
 import { runsOutWords } from '../../allowance/words.ts';
-import { ownFile } from '../../base/own-file.ts';
-import { DIR } from '../../../shared/folders.ts';
+import { ownFile } from '../../own-file.ts';
 import type { Box } from './box.ts';
 import { step, type Inbox, type Source } from './inbox.ts';
 import { movedFive } from './mover.ts';
@@ -29,7 +28,7 @@ export const goneFives = (inbox: Inbox, now: number): string[] =>
 
 /** `five.json`, from before the inbox. */
 function toldBefore(root: string): number | undefined {
-  try { const { resets } = JSON.parse(readFileSync(ownFile(root, DIR.cache, 'five.json'), 'utf8')) as { resets?: unknown }; return typeof resets === 'number' ? resets : undefined; } catch { return undefined; }
+  try { const { resets } = JSON.parse(readFileSync(ownFile(root, 'five.json'), 'utf8')) as { resets?: unknown }; return typeof resets === 'number' ? resets : undefined; } catch { return undefined; }
 }
 
 export async function fiveTurn(root: string, box: Box, now: number): Promise<void> {

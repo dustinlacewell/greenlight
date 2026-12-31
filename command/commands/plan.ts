@@ -47,9 +47,9 @@ export default command({
   async run(desk, { does, ...said }) {
     atMostOneTime(said);
     const { production: p, now, say } = desk;
-    const own = `${p.pages.own}/director/planned.json`;
+    const own = p.pages.plans;
     if (does === 'list') {
-      say(listed(p, eventsIn(page(p, own))));
+      say(listed(p, eventsIn(page(p, own), own)));
       return;
     }
     if (await isAMaker(desk)) throw new Refused('Only the patron or the director plans. Say in your report what should happen, and when.');
@@ -60,7 +60,7 @@ export default command({
     const moment = now();
     const when = timeIn(said, moment);
     let told = '';
-    await changePage(at(p, own), PLANS, (events) => {
+    await changePage(at(p, own), plansAt(own), (events) => {
       const [next, line] = CHANGES[does](events, said.what!, said, when, moment.getTime());
       told = line;
       return next;
@@ -75,12 +75,12 @@ function atMostOneTime(said: Said): void {
 }
 
 /** A page that cannot be read is never taken for an empty one. */
-function eventsIn(text: string): Plan[] {
+function eventsIn(text: string, path: string): Plan[] {
   const events = readPlanned(text);
-  if (!events) throw new Refused('cache/greenlight/director/planned.json cannot be read. Look at it: nothing was changed.');
+  if (!events) throw new Refused(`${path} cannot be read. Look at it: nothing was changed.`);
   return events;
 }
-const PLANS: Format<Plan[]> = { parse: eventsIn, print: plannedText };
+const plansAt = (path: string): Format<Plan[]> => ({ parse: (text) => eventsIn(text, path), print: plannedText });
 
 function listed(p: Production, events: Plan[]): string {
   const hour = (p.settings as Settings).director?.hour;

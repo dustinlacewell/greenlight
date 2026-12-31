@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { DIR } from '../../../shared/folders.ts';
+import { pages } from '../../../shared/folders.ts';
 import { step, type Inbox, type Source } from './inbox.ts';
 import { movedPages, type Watched } from './mover.ts';
 
@@ -38,7 +38,7 @@ export function pagesCame(inbox: Inbox, said: Said[], watched: Watched | undefin
 
 /** Nothing where it is not there or broken. */
 export function watched(root: string): Watched | undefined {
-  const path = join(root, DIR.cache, 'greenlight', 'watch.json');
+  const path = join(root, pages.watched);
   try {
     const lines = JSON.parse(readFileSync(path, 'utf8')) as unknown;
     return Array.isArray(lines) ? { lines: lines.filter((l): l is string => typeof l === 'string'), at: statSync(path).mtimeMs } : undefined;

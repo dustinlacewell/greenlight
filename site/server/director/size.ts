@@ -2,8 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { LEAST_WINDOW, type Size } from '../../shared/director.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
-import { ownFile } from '../base/own-file.ts';
-import { DIR } from '../../shared/folders.ts';
+import { ownFile } from '../own-file.ts';
 import { masked } from './mask.ts';
 import type { Heard, Session } from './runner.ts';
 
@@ -15,7 +14,7 @@ export const isWindow = (v: unknown, most = MOST_WINDOW): v is number | null => 
 /** The window they chose, on this disk: a new start of the program holds to it. */
 export interface Chosen { read(): number | undefined; write(tokens: number | null): void }
 export function chosenIn(root: string): Chosen {
-  const path = ownFile(root, DIR.cache, 'compact-at.json');
+  const path = ownFile(root, 'compact-at.json');
   return {
     read() {
       try { const { tokens } = JSON.parse(readFileSync(path, 'utf8')) as { tokens?: unknown }; return typeof tokens === 'number' && isWindow(tokens) ? tokens : undefined; } catch { return undefined; }

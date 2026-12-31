@@ -15,6 +15,7 @@ import type { Seen } from '../../../core/rules/waiting.ts';
 import type { Timeline } from '../../../core/formats/timeline.ts';
 import { seenAsShots } from '../../../core/rules/shots.ts';
 import { readVerdictPage } from '../read/verdicts.ts';
+import { isVerdictPage } from '../../../core/formats/folders.ts';
 
 /** The marks of what they love. A broken page of hearts holds none; the hearts' own part of the page says that. */
 function lovedMarks(text: string): ReadonlySet<string> {
@@ -23,7 +24,7 @@ function lovedMarks(text: string): ReadonlySet<string> {
 
 export function sources(r: Reader, timeline: Timeline, now: Date) {
   const sent = readSent(r.text(at.sent));
-  const pages = r.list(at.verdicts).filter((f) => f.endsWith('.md') && f !== 'sent.md');
+  const pages = r.list(at.verdicts).filter(isVerdictPage);
   const judged = pages.map((f) => ({ kind: f.slice(0, -3), text: r.text(`${at.verdicts}/${f}`) }));
   const verdicts = judged.map((p) => readVerdictPage(p.kind, p.text));
   const gates = readGates(r.text(at.gates), now);

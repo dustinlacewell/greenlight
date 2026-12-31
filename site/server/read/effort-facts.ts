@@ -3,7 +3,7 @@
  * asked once. The film, its talk and the board come from the state that is held anyway; only the folders of pictures,
  * the record's index and the two pages of the efforts are looked at here. Nothing is written, nothing is locked.
  */
-import { DIR, pages as at, isIn } from '../../shared/folders.ts';
+import { DIR, pages as at, isIn, folderTalk } from '../../shared/folders.ts';
 import { filmTree } from './film-tree.ts';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,6 +31,7 @@ import { pageTurns } from '../../../core/formats/record.ts';
 import { voices } from '../../../core/formats/talk.ts';
 import { rows } from './studio-record.ts';
 import { readTimeline } from '../../../core/formats/timeline.ts';
+import { recordOf } from '../../../core/production.ts';
 
 const KEEP = 2500;
 const DAY = 24 * 3_600_000;
@@ -59,7 +60,7 @@ async function gather(root: string, film: State | undefined, now: number): Promi
   for (const folder of folders) {
     if (!holds(folder, 'talk.md')) continue;
     const effort = own.ofFile(folder);
-    if (effort) pages.set(effort, [...(pages.get(effort) ?? []), `${folder}/talk.md`]);
+    if (effort) pages.set(effort, [...(pages.get(effort) ?? []), folderTalk(folder)]);
   }
   for (const row of told.rows) row.has.talk += pages.get(row.id)?.length ?? 0;
   return { at: now, told, join: own, files, pages };
@@ -78,7 +79,7 @@ export const forget = (root: string): void => { held.delete(root); };
 
 const stampOf = (s: string) => Date.parse(s.replace(' ', 'T')) || 0;
 function lineOf(root: string, t: TalkRow): TalkLine {
-  const path = `${DIR.record}/${t.page}`;
+  const path = recordOf({ paths: DIR }, t.page);
   const back = pageTurns(front(read(root, path) ?? '').body).filter((x) => x.who === 'maker').pop();
   return { path, title: t.title, came: back && came(back.text), start: stampOf(t.start), last: stampOf(t.last), turns: t.turns };
 }

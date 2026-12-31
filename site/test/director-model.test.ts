@@ -6,9 +6,9 @@ import { TOKEN_HEADER, type Standing } from '../shared/director.ts';
 import { modelsWith, type Models, type Pair } from '../shared/models.ts';
 import { director } from '../server/director/director.ts';
 import { gridIn, inOrder, pairIn, type Told } from '../server/director/grid.ts';
-import { ownFile } from '../server/base/own-file.ts';
-import { DIR } from '../shared/folders.ts';
-import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
+import { ownFile } from '../server/own-file.ts';
+import { keptIn, talkIn } from '../server/director/keep.ts';
+import { talkFile } from '../shared/folders.ts';
 import { modelList } from '../server/director/models.ts';
 import { pairFile, pairs } from '../server/director/pair.ts';
 import type { Heard, Order, Session } from '../server/director/runner.ts';
@@ -191,7 +191,7 @@ it('has two doors, and the second only opens to the page', async () => {
     expect(await (await fetch(`${at}models`)).json()).toMatchObject({ models: [{ id: 'large' }, { id: 'mid' }, { id: 'old' }], takes: 'next-words' });
     expect((await post(MID, 'x'))[0]).toBe(403);
     expect(await post({ model: 'mid', effort: 'none' })).toEqual([400, { error: 'Mid 1 does not have that effort' }]);
-    expect(existsSync(ownFile(f.root, DIR.cache, 'model.json'))).toBe(false);
+    expect(existsSync(ownFile(f.root, 'model.json'))).toBe(false);
     expect(await post(MID)).toMatchObject([200, { chosen: MID, waits: MID }]);
   } finally { server.close(); }
 });

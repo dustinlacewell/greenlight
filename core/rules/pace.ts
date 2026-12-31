@@ -1,7 +1,8 @@
 /** How much of the plan's tokens should be used by now, in a week and in five hours, and what follows (docs/formats/pace.md). Pure. */
 import type { Heard, Used } from '../formats/allowance.ts';
 import { fixed } from '../formats/numbers.ts';
-import { clockText, dayText } from '../formats/times.ts';
+import { clockText, dayText, when } from '../formats/times.ts';
+import type { Whole } from '../formats/settings.ts';
 
 export type { Used };
 /** The week's numbers. `five`: those of the five hours that run now; missing while none do. */
@@ -41,6 +42,9 @@ const MUCH = 80;
 
 /** `week` of greenlight.json, its times read; one without them has none. */
 export interface Week { starts?: Date; ends?: Date; from: number; aim: number }
+
+/** The week as the settings write it; a time without its year is one of the year around `now`. */
+export const weekAt = ({ starts, ends, from, aim }: Whole['week'], now: Date): Week => ({ starts: when(starts, now), ends: when(ends, now), from, aim });
 
 /** Per cent that should be used at this moment: a straight way from where the count began to the aim. */
 const line = (starts: number, ends: number, from: number, aim: number, now: number): number =>

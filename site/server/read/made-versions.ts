@@ -1,5 +1,5 @@
 /** The versions of a shot that the patron saw, each with their mark and words. What is there where nothing else is. */
-import { DIR } from '../../shared/folders.ts';
+import { pages } from '../../shared/folders.ts';
 import { expand } from '../media/files.ts';
 import { kindOf } from '../../../core/formats/kinds.ts';
 import { spread } from '../model/made-sheet.ts';
@@ -22,7 +22,7 @@ const MOST = 24;
 export function versions(root: string, where: string[]): MadeVersions | undefined {
   const all = new Map(where.flatMap((w) => expand(root, w, (n) => ['image', 'video'].includes(kindOf(n) ?? ''))).map((f) => [f.path, f.mtime]));
   if (!all.size) return;
-  const sent = new Set(readSent(read(root, `${DIR.verdicts}/sent.md`) ?? '').items.map((s) => s.file));
+  const sent = new Set(readSent(read(root, pages.sent) ?? '').items.map((s) => s.file));
   const said = verdicts(root).filter((v) => v.file).sort((a, b) => a.ts - b.ts);
   const theirs = new Map(said.map((v) => [v.file!, v]));
   const picOf = (path: string): MadePic => ({ path, mtime: all.get(path)!, ...(kindOf(path) === 'video' ? { film: true } : {}) });

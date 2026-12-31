@@ -12,7 +12,7 @@ afterEach(() => line.end(), LONG);
 
 /** At work until `go` lies there. */
 const WAITS = `${BEATS}works("first")\nprint("over")`, SHORT = (name = 'second') => `${BEATS}works("${name}","",.05)`;
-const isAtWork = (name: string) => until(() => line.read('beats.txt').includes(name), `${name} is at work`);
+const isAtWork = (name: string) => until(() => line.beats().includes(name), `${name} is at work`);
 /** A job that starts one who starts the one that goes on. */
 const LEAVES = (then: string) => `${BEATS}low=${JSON.stringify(`import subprocess,sys\nsubprocess.Popen([sys.executable,"-c",${JSON.stringify(`${BEATS}open("left","w").write(str(os.getpid()))\nworks("first")`)}],stdin=-3,stdout=-3,stderr=-3)`)}
 subprocess.run([sys.executable,"-c",low])

@@ -19,6 +19,7 @@ import { cardNotes, there } from './card-notes.ts';
 import { eye, type Eye } from './right-now-disk.ts';
 import { mtime, read } from './studio-disk.ts';
 import { rows } from './studio-record.ts';
+import { recordOf } from '../../../core/production.ts';
 
 const HOUR = 3_600_000;
 
@@ -114,14 +115,14 @@ async function makers(root: string, now: number, all: string[], look: Eye, thing
       key: talk?.page ?? `${row.who}|${row.began}`, ...workWords(row, talk),
       thing: (work && thing(work)) ?? thing(`areas/${row.scene}`), since, due: row.began + row.limit * 60_000,
       sign, back: talk && backAt(root, talk, sign), picture: await look.newest(folders),
-      talk: talk && { path: `${DIR.record}/${talk.page}`, title: talk.title },
+      talk: talk && { path: recordOf({ paths: DIR }, talk.page), title: talk.title },
     } };
   }));
 }
 
 /** The last word in the talk is the maker's report, and its folder has stood still since. */
 function backAt(root: string, talk: TalkRow, sign = 0): number | undefined {
-  const last = [...(read(root, `${DIR.record}/${talk.page}`) ?? '').matchAll(/^## \d\d:\d\d (The \w+)/gm)].pop()?.[1];
+  const last = [...(read(root, recordOf({ paths: DIR }, talk.page)) ?? '').matchAll(/^## \d\d:\d\d (The \w+)/gm)].pop()?.[1];
   const ts = Date.parse(talk.last.replace(' ', 'T'));
   return last === 'The maker' && sign < ts + 2 * 60_000 ? ts : undefined;
 }

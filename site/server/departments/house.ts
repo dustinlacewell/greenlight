@@ -6,12 +6,13 @@ import { departmentIds } from '../read/studio-facts.ts';
 import { frontMatter } from '../../../core/formats/pages.ts';
 import { wasIn } from '../../../core/rules/whose.ts';
 import { nameOf } from './words.ts';
+import { departmentOf } from '../../../core/production.ts';
 
 export interface Dept { id: string; name: string; question: string; digs: string[]; /** what it was called before */ was: string[]; works: { path: string; name: string }[] }
 
 export function deptOf(root: string, id: string): Dept | undefined {
   if (!list(root, DIR.departments).folders.includes(id)) return;
-  const text = read(root, `${DIR.departments}/${id}/department.md`);
+  const text = read(root, departmentOf({ paths: DIR }, id));
   if (text === undefined) return;
   const c = charter(text);
   const fields = list(root, DIR.knowledge).folders;

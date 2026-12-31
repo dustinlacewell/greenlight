@@ -6,6 +6,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
+import type { Folders } from '../../../core/formats/folders.ts';
 import { HOLDS } from '../../../core/rules/outside.ts';
 import { inside } from '../base/inside.ts';
 
@@ -32,8 +33,10 @@ export const ofThisPage = (patron: string, talk: string, asks = true): string =>
 - What they say here about a film or a picture is a remark as anywhere else: write it down as you were told to.
 - The whole talk stands in \`${talk}\`, one line of JSON for each message. The site writes it, you only read it.`;
 
-/** The page speaks of the folders a new production has. This one may have put its vision elsewhere. Pure. */
-export const inItsFolders = (how: string, vision: string): string => how.replaceAll('studio/vision/', `${vision}/`);
+type Spoken = Pick<Folders, 'vision' | 'output'>;
+/** What is told here speaks of the folders a new production has. This one may keep them elsewhere. Pure. */
+export const inItsFolders = (how: string, { vision, output }: Spoken): string =>
+  how.replaceAll('studio/vision/', `${vision}/`).replaceAll('studio/output/', `${output}/`);
 
 /** The same for a director from outside. It has a shell and nothing of this site: no word reaches it that it does not ask for. Pure. */
 export const ofTheOneOutside = (patron: string, talk: string, name: string): string => `You are ${name}, the director of this film. You work through a shell on this computer, alone, and you talk with the film's patron (${patron}) on the page "Director" of the film's own site. They see nothing of what you write in your own app: only what goes through these commands.
@@ -61,9 +64,9 @@ export const ofThisFilm = (pages: readonly { path: string; text: string }[]): st
   ].filter(Boolean).join('\n\n');
 };
 
-export interface Known { patron: string; talk: string; vision: string; reads: readonly string[]; asks?: boolean; /** for one from outside; `reads`: pages from anywhere besides */ outside?: { name: string; reads: readonly string[] } }
+export interface Known { patron: string; talk: string; paths: Spoken; reads: readonly string[]; asks?: boolean; /** for one from outside; `reads`: pages from anywhere besides */ outside?: { name: string; reads: readonly string[] } }
 
-export function instructions(root: string, { patron, talk, vision, reads, asks, outside }: Known, template = TEMPLATE): string {
+export function instructions(root: string, { patron, talk, paths, reads, asks, outside }: Known, template = TEMPLATE): string {
   // `greenlight init` asks for the page to be copied into the agent's instructions. Where that was done they are read by themselves.
   const own = [join(root, 'CLAUDE.md'), join(root, '.claude', 'CLAUDE.md')].map(read).join('\n');
   const how = belowTheLine(read(existsSync(join(root, FILE)) ? join(root, FILE) : template));
@@ -73,5 +76,6 @@ export function instructions(root: string, { patron, talk, vision, reads, asks, 
     ...reads.map((path) => { const full = inside(root, path); return { path, text: full ? read(full) : '' }; }),
     ...(outside?.reads ?? []).map((path) => ({ path, text: read(isAbsolute(path) ? path : join(root, path)) })),
   ];
-  return [outside && ofTheOneOutside(patron, talk, outside.name), known ? '' : inItsFolders(how, vision), !outside && ofThisPage(patron, talk, asks), ofThisFilm(pages)].filter(Boolean).join('\n\n---\n\n');
+  const ours = [outside && ofTheOneOutside(patron, talk, outside.name), known ? '' : how, !outside && ofThisPage(patron, talk, asks)].filter(Boolean) as string[];
+  return [...ours.map((words) => inItsFolders(words, paths)), ofThisFilm(pages)].filter(Boolean).join('\n\n---\n\n');
 }

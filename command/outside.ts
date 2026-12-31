@@ -19,7 +19,7 @@ import type { Desk } from './command.ts';
 export const MOST = 28_000;
 const AROUND = 700;
 
-const folderOf = ({ production: p }: Desk): string => at(p, p.pages.own, 'director');
+const folderOf = ({ production: p }: Desk): string => at(p, p.pages.director);
 export const mailboxOf = (desk: Desk): Mailbox => mailboxIn(folderOf(desk));
 const pathOf = (desk: Desk, name: keyof typeof OUTSIDE): string => join(folderOf(desk), OUTSIDE[name]);
 const pageOf = (desk: Desk, name: keyof typeof OUTSIDE): string => read(pathOf(desk, name));

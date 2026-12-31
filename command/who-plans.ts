@@ -15,10 +15,9 @@ const LOOKS = 20;
 
 /** A maker's order may speak of the command, so only a command counts. Only where it can be told: the patron at a terminal and a director outside the site are never taken for one. */
 export async function isAMaker({ production: p, env, pause }: Desk): Promise<boolean> {
-  const folder = `${p.pages.own}/director`;
   const session = env[SESSION];
-  if (!session || session !== (jsonOf(page(p, `${folder}/session.json`)) as { session?: unknown } | null | undefined)?.session) return false;
-  for (let looks = 0; !directorCalls(page(p, `${folder}/steps.jsonl`)); looks++) {
+  if (!session || session !== (jsonOf(page(p, p.pages.session)) as { session?: unknown } | null | undefined)?.session) return false;
+  for (let looks = 0; !directorCalls(page(p, p.pages.directorSteps)); looks++) {
     if (looks === LOOKS) return true;
     await pause(LOOK);
   }

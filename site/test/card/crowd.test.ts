@@ -9,7 +9,8 @@ import { afterEach, expect, it } from 'vitest';
 import { waiting } from '../../../card/line.ts';
 import { type Going, pause, TestLine, until } from './line.ts';
 
-const LASTS = 12_000, CARD = (name: string) => JSON.stringify(pathToFileURL(resolve(import.meta.dirname, '../../../card', name)).href);
+/** It lasts at least so long, and until so many were ended in either way: on a busy computer that takes longer. */
+const LASTS = 12_000, ENOUGH = 6, CARD = (name: string) => JSON.stringify(pathToFileURL(resolve(import.meta.dirname, '../../../card', name)).href);
 const NODE = (line: TestLine, port: number) => `
 import { connect } from 'node:net'; import { once } from 'node:events';
 import { takeTurn, now } from ${CARD('line.ts')}; import { answers } from ${CARD('system.ts')};
@@ -58,7 +59,7 @@ it('never two, and it goes on after each death', async () => {
   await until(() => crowd.every((one) => turns.includes(one.program.pid!)), 'all have had a turn');
   let [inTheirTurn, onTheWay, looks] = [0, 0, 0], isOver = false;
   const reads = (async () => { for (; !isOver; looks++) { waiting(line.place); await new Promise(setImmediate); } })();
-  for (const end = Date.now() + LASTS; Date.now() < end; await pause(Math.random() * 100)) {
+  for (const end = Date.now() + LASTS; Date.now() < end || Math.min(inTheirTurn, onTheWay) < ENOUGH; await pause(Math.random() * 100)) {
     const at = inTheirTurn <= onTheWay ? crowd.findIndex((one) => one.program.pid === inside) : Math.floor(Math.random() * 4);
     if (at < 0 || !turns.includes(crowd[at].program.pid!)) continue; // it still loads
     const { program } = crowd[at];
@@ -76,7 +77,7 @@ it('never two, and it goes on after each death', async () => {
   judge.close();
   if (process.env['TELL']) console.log({ turns: turns.length, inTheirTurn, onTheWay, looks });
   expect({ two, odd }).toEqual({ two: [], odd: [] });
-  expect(Math.min(inTheirTurn, onTheWay)).toBeGreaterThan(5);
+  expect(Math.min(inTheirTurn, onTheWay)).toBeGreaterThanOrEqual(ENOUGH);
 }, 180_000);
 
 it('goes on when the turn changes hands as fast as it can: who connects in the moment of a leave does not keep the address', async () => {

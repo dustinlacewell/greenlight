@@ -267,7 +267,8 @@ class Turn:
     def _take(self):
         """With the holder's lock in our hands: is anybody left who works without it?"""
         if not self.line.clear(self.lock):
-            return f'waiting: the last turn is over, but a program that it started still runs ({self.line.helpers()[0]["who"]})'
+            who = ', '.join(h['who'] for h in self.line.helpers()[:1])       # it may have ended since we looked
+            return f'waiting: the last turn is over, but a program that it started still runs ({who})' if who else 'waiting'
         self.mine['since'] = self.line.clock()
 
         ours = None

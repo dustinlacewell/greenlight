@@ -3,14 +3,14 @@ import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { withProduction } from '../server/http/page.ts';
 import { choosing, outcomeOf, readBets, showings, type Bets } from '../server/model/bets.ts';
 import type { OptionLine } from '../server/model/bets.ts';
-import { production, readSettings } from '../server/production.ts';
+import { production } from '../server/production.ts';
 import { answerAt } from '../server/read/doors.ts';
 import type { Note } from '../server/read/notes.ts';
 import { servable } from '../server/read/studio-disk.ts';
 import { stamp } from '../../core/formats/times.ts';
 import type { Verdict } from '../server/read/verdicts.ts';
 import { linesFor, toWaitFor } from '../src/desk/bet/say.ts';
-import { fixture } from './fixture.ts';
+import { fixture, viewed } from './fixture.ts';
 
 afterEach(() => { production.extras = {}; });
 
@@ -76,8 +76,8 @@ describe('the address', () => {
   it('is not there without the setting, and the page is told nothing', async () => {
     expect((await ask()).status).toBe(404);
     expect(withProduction('<title>x</title>')).toContain('&quot;bets&quot;:false');
-    expect(readSettings('{}', film.root).production.extras.bets).toBeUndefined();
-    expect(readSettings(JSON.stringify({ site: { bets: PAGE } }), film.root).production.extras.bets).toBe(PAGE);
+    expect(viewed({}).extras.bets).toBeUndefined();
+    expect(viewed({ site: { bets: PAGE } }).extras.bets).toBe(PAGE);
   });
   it('says that a bet stands and not which, until they have chosen; then the last bet counts', async () => {
     production.extras = { bets: PAGE };

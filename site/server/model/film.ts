@@ -15,6 +15,7 @@ import { stamp } from '../../../core/formats/times.ts';
 import type { Offered } from '../../../core/rules/choices.ts';
 import type { Reader } from '../read/reader.ts';
 import type { Sources } from './sources.ts';
+import { wayOf } from '../../../core/production.ts';
 
 export type Marks = (found: Found) => Media[];
 
@@ -100,7 +101,7 @@ export function film(root: string, r: Reader, src: Sources, lengthOf: LengthOf, 
   };
   const scene = (s: RawScene): Scene => {
     const shots = s.shots.map(shot);
-    const brief = `${DIR.areas}/${s.domain}/the-way-through.md`;
+    const brief = wayOf({ paths: DIR }, s.domain);
     const first = !domains.has(s.domain);
     domains.add(s.domain);
     const shelf = media(root, s.shelf, mark, 48);

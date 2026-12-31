@@ -4,14 +4,15 @@
  * may start again at any time and nothing is lost (docs/formats/outside.md). It hears nothing here of a model, a size or a login.
  */
 import { readFileSync, rmSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { appendLine } from '../../../core/store/append.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
 import { askedIn, mailIn, OUTSIDE, outsideIn, readIn, signIn, spokenIn, type From, type Mail, type ReadSoFar, type Sign } from '../../../core/formats/outside.ts';
 import { mailboxIn } from '../../../core/outside.ts';
 import { isAway, latest } from '../../../core/rules/outside.ts';
 import { linesAfter } from '../base/lines-after.ts';
-import { ownFile } from '../base/own-file.ts';
-import { DIR } from '../../shared/folders.ts';
+import { ownFile } from '../own-file.ts';
+import { pages } from '../../shared/folders.ts';
 import { journalAt } from './journal.ts';
 import { endedIn, makersOutside } from './makers-outside.ts';
 import type { Runner } from './runner.ts';
@@ -29,13 +30,13 @@ const text = (path: string): string => { try { return readFileSync(path, 'utf8')
 const changed = (path: string): number => statSync(path, { throwIfNoEntry: false })?.mtimeMs ?? 0;
 /** Another one takes over there: what lies in the mailbox was not for it, and its word is not that of the one before. Only the numbers go on: whoever looks for a higher one finds it. */
 export function emptyMailbox(root: string): void {
-  const last = mailboxIn(ownFile(root, DIR.cache, '')).latest();
-  rmSync(ownFile(root, DIR.cache, 'outside'), { recursive: true, force: true });
-  if (last) writeWhole(ownFile(root, DIR.cache, OUTSIDE.sign), `${JSON.stringify({ at: 0, out: last, got: last, idle: true } satisfies Sign)}\n`);
+  const last = mailboxIn(join(root, pages.director)).latest();
+  rmSync(ownFile(root, 'outside'), { recursive: true, force: true });
+  if (last) writeWhole(ownFile(root, OUTSIDE.sign), `${JSON.stringify({ at: 0, out: last, got: last, idle: true } satisfies Sign)}\n`);
 }
 
 export const outsideRunner = ({ look = LOOK, now = Date.now }: { look?: number; now?: () => number } = {}): Runner => async ({ folder, instructions, anew, journal: noted }, hear) => {
-  const path = (name: keyof typeof OUTSIDE) => ownFile(folder, DIR.cache, OUTSIDE[name]);
+  const path = (name: keyof typeof OUTSIDE) => ownFile(folder, OUTSIDE[name]);
   const since = now();
   const sign = () => signIn(text(path('sign')));
   const mail = mailIn(text(path('mail')));

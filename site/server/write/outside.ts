@@ -11,14 +11,14 @@ import { answered, shownIn, signed } from '../../../core/rules/outside.ts';
 import { isFile } from '../../../core/store/files.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
 import { mediaPath } from '../../shared/embeds.ts';
-import { DIR } from '../../shared/folders.ts';
+import { pages } from '../../shared/folders.ts';
 import { pictureName } from '../../shared/pictures.ts';
-import { ownFile } from '../base/own-file.ts';
+import { ownFile } from '../own-file.ts';
 import { inside } from '../base/inside.ts';
 
 /** Only a director behind its bridge asks for the notes themselves: it is awake. */
-export const wasAsked = (root: string, now = Date.now()): void => writeWhole(ownFile(root, DIR.cache, OUTSIDE.asked), `${JSON.stringify({ at: now })}\n`);
-export const mailbox = (root: string) => mailboxIn(ownFile(root, DIR.cache, ''));
+export const wasAsked = (root: string, now = Date.now()): void => writeWhole(ownFile(root, OUTSIDE.asked), `${JSON.stringify({ at: now })}\n`);
+export const mailbox = (root: string) => mailboxIn(join(root, pages.director));
 
 /** Where a file lies, and how the page can name it; `copy`: only once it has been copied there. */
 interface Placed { from: string; path: string; copy: boolean }

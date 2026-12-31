@@ -11,6 +11,7 @@ import { quarrelIn } from './quarrel.ts';
 import { namedItems } from './skills.ts';
 import type { PageLine, PartId, Shelf, Shelves, Thinking } from './shapes.ts';
 import { nameOf } from './words.ts';
+import { journalOf as journalPage } from '../../../core/production.ts';
 
 /** What stands in the folder itself has no name of its own; each folder in it has one. The page that gives the shelf its name stands first. Pure. */
 export function shelvesOf(pages: PageLine[], home: string): Shelf[] {
@@ -61,13 +62,13 @@ export function thoughts(pages: PageLine[], home: string): Shelf[] {
 
 export async function thinkingOf(root: string, d: Dept): Promise<Thinking> {
   const home = `${DIR.departments}/${d.id}`;
-  const journal = read(root, `${home}/journal.md`);
+  const journal = read(root, journalPage({ paths: DIR }, d.id));
   const { next, argument } = journalOf(journal ?? '');
   const quarrel = quarrelIn(root, d, journal ?? '');
   return {
     journal: journal !== undefined,
     lacks: namedItems(chapterOf(journal ?? '', /can.t do yet/i) ?? '').slice(0, 3), ...(next ? { rung: next } : {}),
-    ...(quarrel ? { quarrel } : { argument: said(root, `${home}/journal.md`, argument) }),
+    ...(quarrel ? { quarrel } : { argument: said(root, journalPage({ paths: DIR }, d.id), argument) }),
     shelves: thoughts((await leavesOf(root, home)).map(line), home),
   };
 }

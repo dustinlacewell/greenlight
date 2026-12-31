@@ -6,7 +6,7 @@ import { eventLine, events as eventsIn, nextId, type Event, type Placed } from '
 import { isGroup, jsonOf, jsonText } from '../core/formats/json.ts';
 import { byName, LETTER } from '../core/formats/text.ts';
 import { secondsText } from '../core/formats/times.ts';
-import { at, feedOf, feeds, page, toldOf } from '../core/production.ts';
+import { at, feedOf, feeds, newsOf, page, toldOf } from '../core/production.ts';
 import { Refused } from '../core/refused.ts';
 import { due, isNamed, sleeping } from '../core/rules/told.ts';
 import { appendLine } from '../core/store/append.ts';
@@ -55,7 +55,7 @@ export async function changing<T>({ production }: At, me: string, change: (kept:
 
 /** What the director's program handed to this maker between its steps, and when it woke it last (docs/formats/news.md). */
 function handed({ production }: At, me: string): { told: string[]; woke: string } {
-  const given = jsonOf(page(production, `${production.pages.own}/news/${me}.json`));
+  const given = jsonOf(page(production, newsOf(production, me)));
   if (!isGroup(given)) return { told: [], woke: '' };
   return { told: Array.isArray(given.told) ? given.told.map(String) : [], woke: String(given.woke ?? '') };
 }

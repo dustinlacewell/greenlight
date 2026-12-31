@@ -9,6 +9,7 @@ import { front, heading } from './studio-parse.ts';
 import { pageTurns } from '../../../core/formats/record.ts';
 import { search, talksOf, withCame } from './studio-record.ts';
 import { owned, part } from './studio-stock.ts';
+import { recordOf } from '../../../core/production.ts';
 
 export interface StudioAnswer { status: number; body: unknown }
 
@@ -29,7 +30,7 @@ export function page(root: string, rel: string) {
   const raw = read(root, rel);
   if (raw === undefined) return;
   const { what, body } = front(raw);
-  const [talk] = rel.startsWith(`${DIR.record}/`) ? withCame(root, talksOf(root, (r) => `${DIR.record}/${r.page}` === rel)) : [];
+  const [talk] = rel.startsWith(`${DIR.record}/`) ? withCame(root, talksOf(root, (r) => recordOf({ paths: DIR }, r.page) === rel)) : [];
   return {
     path: rel, what, mtime: mtime(root, rel),
     // The title stands at the head already: its own line is not said twice.

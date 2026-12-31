@@ -1,10 +1,11 @@
 /** What a department built and can use again: its parts of the stock, each with its proof, and its checks. */
-import { DIR } from '../../shared/folders.ts';
+import { DIR, proofOf } from '../../shared/folders.ts';
 import { kindOf } from '../../../core/formats/kinds.ts';
 import { files, list, mtime, read } from '../read/studio-disk.ts';
 import { type Dept } from './house.ts';
 import type { Tool, ToolShelf } from './shapes.ts';
 import { headOf, nameOf, saysOfItself, upper } from './words.ts';
+import { stockCardOf } from '../../../core/production.ts';
 
 const picture = (root: string, path?: string) => (path ? { picture: { path, mtime: mtime(root, path) } } : {});
 
@@ -19,10 +20,11 @@ export function stockTool(root: string, id: string): Tool {
   const at = `${DIR.stock}/${id}`;
   const all = files(root, at);
   const images = all.filter((f) => kindOf(f) === 'image');
-  const card = all.includes(`${at}/card.md`) ? headOf(read(root, `${at}/card.md`) ?? '', `${at}/card.md`) : undefined;
+  const page = stockCardOf({ paths: DIR }, id);
+  const card = all.includes(page) ? headOf(read(root, page) ?? '', page) : undefined;
   return {
-    id, name: nameOf(id), what: upper(card?.what ?? ''), ...(card ? { path: `${at}/card.md` } : {}),
-    ...picture(root, images.find((f) => f === `${at}/proof.png`) ?? images[0]),
+    id, name: nameOf(id), what: upper(card?.what ?? ''), ...(card ? { path: page } : {}),
+    ...picture(root, images.find((f) => f === proofOf(id)) ?? images[0]),
   };
 }
 
