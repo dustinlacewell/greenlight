@@ -1,6 +1,6 @@
 /** What lies on the disk: read, listed, marked and copied. A page that is not there is an empty text. */
 import { createHash } from 'node:crypto';
-import { closeSync, copyFileSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, type Stats } from 'node:fs';
+import { closeSync, copyFileSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync, type Stats } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { threadId } from 'node:worker_threads';
 import { glob } from '../formats/patterns.ts';
@@ -26,7 +26,8 @@ export function read(path: string): string {
 }
 
 const ANY_CASE = process.platform === 'win32';
-const asHere = (name: string): string => (ANY_CASE ? name.toLowerCase() : name);
+/** Two ways to write one path are the same here. */
+export const asHere = (name: string): string => (ANY_CASE ? name.toLowerCase() : name);
 /** The paths below `folder` that have this form, with slashes, in the order of files. `*`, `?` and `[ab]` stand for signs of one name, a part `**` for any number of folders. */
 export function matching(folder: string, form: string): string[] {
   const foldersIn = (at: string): string[] => namesIn(join(folder, at)).filter((name) => isFolder(join(folder, at, name))).map((name) => `${at}${name}/`);
@@ -84,3 +85,8 @@ export function copyWhole(source: string, path: string): void {
     patiently(() => renameSync(half, path));
   } finally { rmSync(half, { force: true }); }
 }
+
+/** It, or a folder above it, leads elsewhere. */
+export const isLink = (path: string): boolean => {
+  try { return asHere(realpathSync.native(path)) !== asHere(path); } catch { return true; }
+};

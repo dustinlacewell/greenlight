@@ -7,7 +7,7 @@ import { byName } from '../core/formats/text.ts';
 import { at, craftPages, departmentNames, real, type Production } from '../core/production.ts';
 import { Refused } from '../core/refused.ts';
 import { staysBehind, step, type Step as Does } from '../core/rules/kits.ts';
-import { isFile, isFolder, markOfWords, read } from '../core/store/files.ts';
+import { asHere, isFile, isFolder, isLink, markOfWords, read } from '../core/store/files.ts';
 
 export const PAGE = 'kit.json';
 
@@ -42,12 +42,8 @@ function filesOf(top: string, kit: Kit): [string, string][] {
   return [...found.values()].sort(([a], [b]) => byName(a, b));
 }
 
-const asHere = (path: string): string => (sep === '\\' ? path.toLowerCase() : path);
 const lies = (path: string): Stats | undefined => {
   try { return lstatSync(path); } catch { return undefined; }
-};
-export const isLink = (path: string): boolean => {
-  try { return asHere(realpathSync.native(path)) !== asHere(path); } catch { return true; }
 };
 
 /** The files at this path of the kit, as paths from its top. */

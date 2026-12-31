@@ -1,20 +1,19 @@
 /** Our own shelf, made anew whenever somebody asks: what `share` names, less what must stay in the house (docs/formats/peers.md). */
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { head } from '../core/formats/pages.ts';
-import { printable, readLaid, unfit } from '../core/formats/kits.ts';
-import { mayLie, MOST, type OnShelf, type Shelf } from '../core/formats/shelf.ts';
-import { byName } from '../core/formats/text.ts';
-import { at, page, real, type Production } from '../core/production.ts';
-import { Refused } from '../core/refused.ts';
-import { staysBehind } from '../core/rules/kits.ts';
-import { leakFinder, NAME } from '../core/rules/offer.ts';
-import { keptByCard, pathOf, shared, thingAt, within } from '../core/rules/peers.ts';
-import { isText, markOfData, matching } from '../core/store/files.ts';
-import { entries } from './changelog.ts';
-import { isLink } from './kits.ts';
+import { head } from '../formats/pages.ts';
+import { printable, readLaid, unfit } from '../formats/kits.ts';
+import { mayLie, MOST, type OnShelf, type Shelf } from '../formats/shelf.ts';
+import { PROGRAM } from '../formats/programs.ts';
+import { byName } from '../formats/text.ts';
+import { entries } from '../pages.ts';
+import { at, page, real, type Production } from '../production.ts';
+import { Refused } from '../refused.ts';
+import { staysBehind } from '../rules/kits.ts';
+import { leakFinder, NAME } from '../rules/offer.ts';
+import { keptByCard, pathOf, shared, thingAt, within } from '../rules/peers.ts';
+import { isLink, isText, markOfData, matching } from '../store/files.ts';
 import { ofThisFilm } from './of-this-film.ts';
-import { PROGRAM } from './programs-of-ours.ts';
 
 /** What was not laid on the shelf, by its path in this production. */
 export interface Held { path: string; why: string }
@@ -24,14 +23,14 @@ export interface Source { shelf(): Promise<unknown>; file(mark: string): Promise
 /** bytes of a text that is read for names; a larger one stays, for nobody can say what is in it */
 const READABLE = 4_000_000;
 
-/** A production as its peers see it. Only what lies on the shelf can be asked for. */
-export function houseOf(p: Production): Source {
+/** A production as its peers see it. Only what lies on the shelf can be asked for. `now`: a shelf somebody keeps; it is made once for each house without it. */
+export function houseOf(p: Production, now?: () => Promise<Shelf>): Source {
   let made: Shelf | undefined;
-  const now = (): Shelf => (made ??= ourShelf(p).shelf);
+  const ours = now ?? (async () => (made ??= ourShelf(p).shelf));
   return {
-    shelf: async () => now(),
+    shelf: ours,
     file: async (mark) => {
-      const file = now().files.find((one) => one.mark === mark);
+      const file = (await ours()).files.find((one) => one.mark === mark);
       if (!file) throw new Refused(`no file with the mark ${printable(mark)} lies on the shelf`);
       const data = readFileSync(at(p, pathOf(file.path, p.paths)));
       if (markOfData(data) !== mark) throw new Refused(`${file.path} was changed at this moment. Ask again.`); // the new one was not read for names

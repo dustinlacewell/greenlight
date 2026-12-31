@@ -1,24 +1,21 @@
-/** Productions whose shelves we read: what we know of them in the cache, their words, what we take from them, and their news (docs/formats/peers.md). */
-import { rmSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { isGroup, jsonOf, jsonText } from '../core/formats/json.ts';
-import { isName, readLaid, type Laid } from '../core/formats/kits.ts';
-import { MOST, readShelf, type OnShelf, type Shelf } from '../core/formats/shelf.ts';
-import { at, openProduction, page, type Production } from '../core/production.ts';
+/** Productions whose shelves we read: looked at again, their words found, what we take from them, and their news (docs/formats/peers.md). */
+import { readFileSync, rmSync } from 'node:fs';
+import { jsonOf, jsonText } from '../core/formats/json.ts';
+import { MOST, readShelf, type Shelf } from '../core/formats/shelf.ts';
+import { fetched, folderSource, homeOf, listName, lookAt as lookFrom, peersOf, seen, takenFrom, type Peer } from '../core/peers/known.ts';
+import { askLine, lineOf, type Asked } from '../core/peers/line.ts';
+import type { Source } from '../core/peers/shelf.ts';
+import { at, page, type Production } from '../core/production.ts';
 import { Refused } from '../core/refused.ts';
 import type { Entry } from '../core/rules/changelog.ts';
 import type { Find } from '../core/rules/finds.ts';
 import { newsOf, pathOf, thingAt, thingsOn, within } from '../core/rules/peers.ts';
-import { filesBelow, isFile, isFolder, markOfData, markOfWords } from '../core/store/files.ts';
-import { held } from '../core/store/lock.ts';
+import { filesBelow } from '../core/store/files.ts';
 import { writeWhole } from '../core/store/whole.ts';
 import type { Desk } from './command.ts';
-import { LARGEST } from './programs-of-ours.ts';
 import { searchedApart, type Need } from './searched.ts';
-import { houseOf, type Source } from './shelf.ts';
-import { listOf, takeIn } from './taking.ts';
+import { takeIn } from './taking.ts';
 
-export interface Peer { name: string; folder: string }
 type At = Pick<Desk, 'production' | 'now'>;
 
 /** so long a look at a shelf is good for, in milliseconds */
@@ -26,29 +23,24 @@ const HOUR = 3_600_000;
 /** what a production cannot harm us with by lying there; everything else is a program, or may be one */
 const HARMLESS = /\.(md|txt|json|csv|tsv|png|jpe?g|webp|gif|exr|tiff?|wav|flac|mp3|ogg|mp4|mov|mkv|webm)$/i;
 
-export const peersOf = (p: Production): Peer[] => Object.entries(p.settings.peers).map(([name, folder]) => ({ name, folder: resolve(p.root, folder) }));
+/** The one program that talks with the peers does this for us. */
+export const askSite = <K extends keyof Asked>(p: Production, what: K, given: Asked[K]['given']): Promise<Asked[K]['answer']> => askLine(lineOf(p.root), what, given);
 
-/** The first kind of source: a folder of this computer, in which another production lies. It is only read. */
-function folderSource(p: Production, { folder }: Peer): Source {
-  if (!isFolder(folder)) throw new Refused(`there is no folder ${folder}`);
-  return houseOf(openProduction(folder, { craft: p.craft }));
+/** `soft`: one that was away a moment ago is not tried again now. */
+function sourceOf(p: Production, peer: Peer, soft = false): Source {
+  if (!peer.key) return folderSource(p, peer.folder!);
+  return {
+    // The site looks, and lays what it saw into the cache that we share with it.
+    shelf: async () => { await askSite(p, 'look', { peer: peer.name, soft }); return seen(p, peer)?.shelf; },
+    file: async (mark) => {
+      const { path } = await askSite(p, 'file', { peer: peer.name, mark });
+      const data = readFileSync(path);
+      rmSync(path, { force: true });
+      return data;
+    },
+  };
 }
-
-// ---- what we know of a peer: PEERS/NAME/seen.json, its words, and what we fetched of it
-
-function homeOf(p: Production, { name }: Peer): string {
-  if (!isName(name)) throw new Refused('a peer has a name of small letters, digits and dashes');
-  return `${p.pages.own}/peers/${name}`;
-}
-interface Seen { at: string; shelf: Shelf }
-/** Nothing where we never looked, or what was kept cannot be read. */
-export function seen(p: Production, peer: Peer): Seen | undefined {
-  if (!isName(peer.name)) return undefined;
-  const kept = jsonOf(page(p, `${homeOf(p, peer)}/seen.json`));
-  if (!isGroup(kept) || typeof kept.at !== 'string') return undefined;
-  try { return { at: kept.at, shelf: readShelf(kept.shelf) }; } catch { return undefined; }
-}
-export const forget = (p: Production, peer: Peer): void => rmSync(at(p, homeOf(p, peer)), { recursive: true, force: true });
+export const lookAt = (desk: At, peer: Peer, source = sourceOf(desk.production, peer)): Promise<Shelf> => lookFrom(desk, peer, source);
 
 /** The shelf as `greenlight peer` last told it. */
 export function lastTold(p: Production, peer: Peer): Shelf | undefined {
@@ -56,42 +48,13 @@ export function lastTold(p: Production, peer: Peer): Shelf | undefined {
 }
 export const noteTold = (p: Production, peer: Peer, shelf: Shelf): void => writeWhole(at(p, homeOf(p, peer), 'told.json'), jsonText(shelf));
 
-/** Looks at the shelf now, and brings our copy of its words up to date. All of it is checked before any of it is kept. */
-export async function lookAt({ production: p, now }: At, peer: Peer, source?: Source): Promise<Shelf> {
-  const home = homeOf(p, peer);
-  const its = source ?? folderSource(p, peer);
-  return held(at(p, home, 'seen.json'), async () => {
-    const shelf = readShelf(await its.shelf());
-    await copyWords(p, `${home}/words`, shelf, its);
-    writeWhole(at(p, home, 'seen.json'), jsonText({ at: now().toISOString(), shelf }));
-    return shelf;
-  });
-}
-
-async function copyWords(p: Production, home: string, shelf: Shelf, source: Source): Promise<void> {
-  const pages = shelf.files.filter(({ path, size }) => path.endsWith('.md') && size <= LARGEST);
-  const isHere = ({ path, mark }: OnShelf): boolean => isFile(at(p, home, path)) && markOfWords(at(p, home, path)) === mark;
-  const fresh: [string, Uint8Array][] = [];
-  for (const file of pages) if (!isHere(file)) fresh.push([file.path, await fetched(source, file)]);
-  const names = new Set(pages.map((file) => file.path));
-  for (const path of filesBelow(at(p, home))) if (!names.has(path)) rmSync(at(p, home, path), { force: true });
-  for (const [path, data] of fresh) writeWhole(at(p, home, path), Buffer.from(data));
-}
-
-async function fetched(source: Source, { path, mark }: OnShelf): Promise<Uint8Array> {
-  const data = await source.file(mark);
-  if (data.length > MOST.file) throw new Refused(`${path} is larger than ${MOST.file / 1e6} MB`);
-  if (markOfData(Buffer.from(data)) !== mark) throw new Refused(`what came as ${path} does not fit its mark`);
-  return data;
-}
-
 /** Looks again where the last look is older than an hour. Gives a line for each peer that does not answer: it stops nothing. */
 export async function lookAgain(desk: At): Promise<string[]> {
   const lines: string[] = [];
   for (const peer of peersOf(desk.production)) {
     const age = desk.now().getTime() - Date.parse(seen(desk.production, peer)?.at ?? '');
     if (age >= 0 && age < HOUR) continue;
-    try { await lookAt(desk, peer); } catch (e) { lines.push(silent(peer, e)); }
+    try { await lookAt(desk, peer, sourceOf(desk.production, peer, true)); } catch (e) { lines.push(silent(peer, e)); }
   }
   return lines;
 }
@@ -112,12 +75,10 @@ export async function findAtPeers(p: Production, need: Need): Promise<Found[]> {
 
 // ---- taking
 
-const listName = ({ name }: Peer): string => `peer-${name}`;
-
 /** Lays a thing of a peer down here, with the steps of a kit. `thing`: a place on its shelf, a file or a folder. */
 export async function takeFrom(desk: Desk, peer: Peer, thing: string, look: boolean, source?: Source): Promise<number> {
   const { production: p } = desk;
-  const its = source ?? folderSource(p, peer);
+  const its = source ?? sourceOf(p, peer);
   const shelf = await lookAt(desk, peer, its);
   const files = shelf.files.filter(({ path }) => within(path, thing));
   if (!files.length) throw new Refused(`${peer.name} does not share ${thing}. It shares: ${thingsOn(shelf).join(', ') || 'nothing'}`);
@@ -145,9 +106,6 @@ function toRead(came: string[]): string[] {
 }
 
 // ---- news
-
-/** What we took from a peer. */
-export const takenFrom = (p: Production, peer: Peer): Laid | undefined => (isName(peer.name) ? readLaid(page(p, listOf(p, listName(peer)))) : undefined);
 
 /** `job` names the peer. The things go by our own paths, as every other news. */
 export interface PeerNews extends Entry { peer: string }

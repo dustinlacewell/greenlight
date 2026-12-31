@@ -4,8 +4,9 @@ import { notes } from '../core/formats/notes.ts';
 import { liesIn, sent } from '../core/formats/sent.ts';
 import { byName } from '../core/formats/text.ts';
 import { verdicts, workOf, type Verdict } from '../core/formats/verdicts.ts';
+import { allVerdicts } from '../core/pages.ts';
 import { page, verdictPages, type Production } from '../core/production.ts';
-import { allVerdicts, hearts } from './waiting.ts';
+import { hearts } from './waiting.ts';
 
 const belongs = (p: Production, file: string, where: string): boolean => liesIn(file, p.paths.output, where);
 

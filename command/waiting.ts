@@ -3,17 +3,15 @@ import { HEARTS, type HeartRow } from '../core/formats/hearts.ts';
 import { notes } from '../core/formats/notes.ts';
 import { sent, type Sent } from '../core/formats/sent.ts';
 import { readTimeline } from '../core/formats/timeline.ts';
-import { verdicts, type Verdict } from '../core/formats/verdicts.ts';
 import { pieces, plainName, type Piece } from '../core/formats/way.ts';
-import { areaNames, at, page, pieceNames, verdictPages, wayOf, type Production } from '../core/production.ts';
+import { allVerdicts } from '../core/pages.ts';
+import { areaNames, at, page, pieceNames, wayOf, type Production } from '../core/production.ts';
 import { areasInOrder, piecesOfArea } from '../core/rules/film.ts';
 import { seenAsShots, type Shot } from '../core/rules/shots.ts';
 import { choicesNow, waiting as waitingOf, type Seen } from '../core/rules/waiting.ts';
 import { isFile, namesIn } from '../core/store/files.ts';
 
 export const hearts = (p: Production): HeartRow[] => HEARTS.parse(page(p, p.pages.hearts));
-/** Each page newest first. */
-export const allVerdicts = (p: Production): Verdict[] => verdictPages(p).flatMap((v) => verdicts(page(p, v.page)));
 
 /** The pages the rule reads. */
 const seen = (p: Production): Seen => ({

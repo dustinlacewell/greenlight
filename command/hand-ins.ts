@@ -1,10 +1,11 @@
 /** What makers handed in, and what a job still owes before it may hand in (docs/formats/hand-ins.md). */
 import { join } from 'node:path';
 import { newestBegun } from '../core/formats/begun.ts';
-import { HAND_IN, type Changed, type HandIn } from '../core/formats/hand-ins.ts';
+import type { Changed, HandIn } from '../core/formats/hand-ins.ts';
 import { changedFiles, won as wonIn } from '../core/formats/lookbacks.ts';
 import { byPath } from '../core/formats/text.ts';
 import { when } from '../core/formats/times.ts';
+import { handIns as inTheHouse } from '../core/pages.ts';
 import { at, handsOn, keeps, lookBackOf, page, pageNamed, shown } from '../core/production.ts';
 import { lacks } from '../core/rules/look-backs.ts';
 import { markOf, matching, mtime } from '../core/store/files.ts';
@@ -14,8 +15,7 @@ import { difference } from './difference.ts';
 type At = Pick<Desk, 'production' | 'now' | 'run'>;
 
 /** Oldest first. */
-export const handIns = ({ production: p }: Pick<At, 'production'>): HandIn[] =>
-  matching(at(p, p.pages.handIns), '*.json').map((file) => HAND_IN.parse(page(p, `${p.pages.handIns}/${file}`)));
+export const handIns = ({ production }: Pick<At, 'production'>): HandIn[] => inTheHouse(production);
 export const newestHandIn = (desk: Pick<At, 'production'>, job: string): HandIn | undefined => handIns(desk).findLast((h) => h.job === job);
 /** The hand-in of exactly this file, whatever it is called now. */
 export function handInOf(desk: Pick<At, 'production'>, file: string): HandIn | undefined {

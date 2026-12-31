@@ -1,11 +1,11 @@
 /** By what one would know this film again, so that it does not leave the house. */
 import { basename } from 'node:path';
-import { begun } from '../core/formats/begun.ts';
-import { notes } from '../core/formats/notes.ts';
-import { areaNames, at, departmentNames, page, type Production } from '../core/production.ts';
-import { telling } from '../core/rules/offer.ts';
-import { isFolder, namesIn } from '../core/store/files.ts';
-import { allVerdicts } from './waiting.ts';
+import { begun } from '../formats/begun.ts';
+import { notes } from '../formats/notes.ts';
+import { allVerdicts } from '../pages.ts';
+import { areaNames, at, departmentNames, page, type Production } from '../production.ts';
+import { telling } from '../rules/offer.ts';
+import { isFolder, namesIn } from '../store/files.ts';
 
 export interface OfFilm {
   /** the film, its people, its areas, their pieces and the jobs */

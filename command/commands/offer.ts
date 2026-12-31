@@ -8,7 +8,7 @@ import { isFile, isFolder, read } from '../../core/store/files.ts';
 import { writeWhole } from '../../core/store/whole.ts';
 import { option, word } from '../args.ts';
 import { command } from '../command.ts';
-import { ofThisFilm } from '../of-this-film.ts';
+import { ofThisFilm } from '../../core/peers/of-this-film.ts';
 
 const about = `    greenlight offer studio/departments/sound/handbook/a-heavy-thing-lands.md
     greenlight offer PAGE --to PATH/TO/greenlight/craft

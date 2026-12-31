@@ -15,7 +15,7 @@ import { bestParts, elementsFor, firstOfEach, names, partsNamed, taskOf } from '
 import { filesBelow, isFile, read, sizeOf } from '../core/store/files.ts';
 import { NOBODY } from './begun.ts';
 import { standing } from './masters.ts';
-import { LARGEST, PROGRAM } from './programs-of-ours.ts';
+import { LARGEST, PROGRAM } from '../core/formats/programs.ts';
 import { needOf, searched, type Searched } from './searched.ts';
 
 /** lines of each list; of one page that is told by its sections; of the stock for each department more */

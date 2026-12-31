@@ -1,13 +1,11 @@
 /** Who uses what, read from the programs and pages themselves, so that news finds its way (docs/formats/changelog.md). */
 import { basename, extname } from 'node:path';
 import { begun } from '../core/formats/begun.ts';
+import { LARGEST, PROGRAM } from '../core/formats/programs.ts';
+import { entries } from '../core/pages.ts';
 import { at, page, type Production } from '../core/production.ts';
-import { changelog, reaches, thingOf, thingsNamed, type Entry } from '../core/rules/changelog.ts';
+import { reaches, thingOf, thingsNamed, type Entry } from '../core/rules/changelog.ts';
 import { filesBelow, isFile, read, sizeOf } from '../core/store/files.ts';
-import { handIns } from './hand-ins.ts';
-import { LARGEST, PROGRAM } from './programs-of-ours.ts';
-
-export const entries = (p: Production): Entry[] => changelog(handIns({ production: p }), p.paths);
 
 /** What was only said in a room is no use of a thing. */
 const TALK = ['room', '__pycache__'];

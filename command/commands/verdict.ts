@@ -11,7 +11,7 @@ import { copyWhole, isFile, markOf } from '../../core/store/files.ts';
 import { changePage, TEXT } from '../../core/store/page.ts';
 import { flag, maybe, oneOf, option, options } from '../args.ts';
 import { command, type Desk } from '../command.ts';
-import { allVerdicts } from '../waiting.ts';
+import { allVerdicts } from '../../core/pages.ts';
 
 const about = `    greenlight verdict FILE loved|liked|mixed|refused "their words" --about motion,sound [--title "..."]
     greenlight verdict FILE liked "their words" --by "said on the phone" --picture sketch.jpg

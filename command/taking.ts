@@ -1,9 +1,10 @@
 /** Something foreign is laid into this production: a kit, or a thing of a peer. The same steps for both, and never over something of ours (docs/formats/kits.md). */
 import { existsSync } from 'node:fs';
-import { laidText, LISTS, readLaid, type Laid } from '../core/formats/kits.ts';
+import { laidText, readLaid, type Laid } from '../core/formats/kits.ts';
 import { faults } from '../core/formats/pages.ts';
 import { slashed } from '../core/formats/paths.ts';
 import { clockText } from '../core/formats/times.ts';
+import { listOf } from '../core/peers/known.ts';
 import { at, shown, type Production } from '../core/production.ts';
 import { Refused } from '../core/refused.ts';
 import { copyWhole, read } from '../core/store/files.ts';
@@ -44,7 +45,6 @@ export async function takeIn(desk: Desk, parcel: Parcel, look: boolean): Promise
   say(telling(p, taking, unusable, look).join('\n'));
   return unusable.length || taking.steps.some((s) => s.does === 'left') ? 1 : 0;
 }
-export const listOf = (p: Production, name: string): string => `${p.paths.stock}/${LISTS}/${name}.json`;
 
 function laidIn({ production: p, now }: Desk, parcel: Parcel, list: string, look: boolean): Taking {
   const { files, part } = parcel;

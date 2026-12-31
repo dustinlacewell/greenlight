@@ -3,7 +3,7 @@
  * (docs/formats/page-heads.md).
  */
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
 import { setTimeout as later } from 'node:timers/promises';
 import { Refused } from '../refused.ts';
@@ -37,21 +37,36 @@ function gone(path: string): void {
   try { patiently(() => rmSync(path, { force: true })); } catch { /* the next one waits */ }
 }
 
+type Fell = (token: string) => boolean;
+const fallen = (path: string, now: () => number, fell?: Fell): boolean => {
+  if (dead(path, now)) return true;
+  try { return !!fell?.(readFileSync(path, 'utf8')); } catch { return false; }
+};
+
 /** Only who holds `.clearing` may take a dead lock away, and looks again first: it may be a new one by now. */
-function clearTheDead(lock: string, now: () => number): void {
-  if (!dead(lock, now)) return;
+function clearTheDead(lock: string, now: () => number, fell?: Fell): void {
+  if (!fallen(lock, now, fell)) return;
   const clearing = `${lock}.clearing`;
   if (make(clearing, '')) {
-    try { if (dead(lock, now)) gone(lock); } finally { gone(clearing); }
+    try { if (fallen(lock, now, fell)) gone(lock); } finally { gone(clearing); }
   } else if (dead(clearing, now)) gone(clearing); // who fell while clearing would shut everybody out for good
 }
 
-/** Your token, or nothing. */
-export function take(lock: string, now: () => number = Date.now): string | undefined {
+/** Your token, or nothing. `fell`: who knows more of the one that holds it than its age can say that it is gone. */
+export function take(lock: string, now: () => number = Date.now, fell?: Fell): string | undefined {
   const token = `${process.pid} ${randomUUID()}`;
   if (make(lock, token)) return token;
-  clearTheDead(lock, now);
+  clearTheDead(lock, now, fell);
   return undefined;
+}
+
+/** Yours for another while. False: it is yours no longer. */
+export function keep(lock: string, token: string): boolean {
+  try {
+    if (readFileSync(lock, 'utf8') !== token) return false;
+    utimesSync(lock, new Date(), new Date());
+    return true;
+  } catch (e) { return inHand(e); }
 }
 
 /** False: it was yours no longer. You were too slow, and somebody else has it now. */

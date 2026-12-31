@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { withPeers } from '../../../core/formats/settings.ts';
+import { withSetting } from '../../../core/formats/settings.ts';
 import { MOST, readShelf } from '../../../core/formats/shelf.ts';
 import { leakFinder } from '../../../core/rules/offer.ts';
 import { keptByCard, newsOf, since } from '../../../core/rules/peers.ts';
@@ -59,9 +59,9 @@ it('news of a peer is what it made better in a thing we took, since then, while 
 
 it('only the group of the peers is written anew in greenlight.json', () => {
   const page = '{\n  "name": "Low tide",\n  "week": {"aim": 96}\n}\n';
-  const one = withPeers(page, { b: 'C:/b' });
+  const one = withSetting(page, 'peers', { b: 'C:/b' });
   expect(one).toBe('{\n  "name": "Low tide",\n  "week": {"aim": 96},\n  "peers": {\n    "b": "C:/b"\n  }\n}\n');
-  expect(withPeers(one, {})).toBe('{\n  "name": "Low tide",\n  "week": {"aim": 96},\n  "peers": {}\n}\n');
-  expect(JSON.parse(withPeers('{}', { b: 'C:/{b}' }))).toEqual({ peers: { b: 'C:/{b}' } });
-  expect(JSON.parse(withPeers('{"x": {"peers": {}}, "peers": {"b": "{"}}', {}))).toEqual({ x: { peers: {} }, peers: {} });
+  expect(withSetting(one, 'peers', {})).toBe('{\n  "name": "Low tide",\n  "week": {"aim": 96},\n  "peers": {}\n}\n');
+  expect(JSON.parse(withSetting('{}', 'peers', { b: 'C:/{b}' }))).toEqual({ peers: { b: 'C:/{b}' } });
+  expect(JSON.parse(withSetting('{"x": {"peers": {}}, "peers": {"b": "{"}}', 'peers', {}))).toEqual({ x: { peers: {} }, peers: {} });
 });

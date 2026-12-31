@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import type { Desk } from '../../../command/command.ts';
 import { takeFrom } from '../../../command/peers.ts';
-import { houseOf, ourShelf, type Source } from '../../../command/shelf.ts';
+import { houseOf, ourShelf, type Source } from '../../../core/peers/shelf.ts';
 import { openProduction } from '../../../core/production.ts';
 import { NOW, studio } from './studio.ts';
 

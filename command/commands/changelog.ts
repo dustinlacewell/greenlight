@@ -1,10 +1,11 @@
 import { byName } from '../../core/formats/text.ts';
+import { entries } from '../../core/pages.ts';
 import { at, rel, type Production } from '../../core/production.ts';
 import { reaches, thingOf, type Entry } from '../../core/rules/changelog.ts';
 import { isFile, isFolder } from '../../core/store/files.ts';
 import { Refused } from '../../core/refused.ts';
 import { maybe } from '../args.ts';
-import { entries, usersOf, usesOf } from '../changelog.ts';
+import { usersOf, usesOf } from '../changelog.ts';
 import { command } from '../command.ts';
 import { lookAgain, peerNews, takeIt } from '../peers.ts';
 

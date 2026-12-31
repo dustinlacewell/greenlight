@@ -24,7 +24,7 @@ export interface Whole {
   sweep: { days: number };
   /** folders that peers may read, like `stock/sound` (docs/formats/peers.md) */
   share: string[];
-  /** the folder of each production whose shelf we read */
+  /** each production whose shelf we read: its folder, or `iroh:` and its public key */
   peers: Record<string, string>;
 }
 /** What is written there and was checked. A setting that is not written is not there. */
@@ -194,16 +194,16 @@ export const withDefaults = (s: Settings): Whole => ({
   find: { also: [], not: [], ...s.find }, also: { clock: {}, show: [], ...s.also }, sweep: { days: 2, ...s.sweep },
 });
 
-/** The page of settings with these peers in it. Only their group is written anew: the rest is somebody's own page and keeps its looks. */
-export function withPeers(text: string, peers: Whole['peers']): string {
+/** The page of settings with these peers, or with this shared, in it. Only that is written anew: the rest is somebody's own page and keeps its looks. */
+export function withSetting<K extends 'peers' | 'share'>(text: string, name: K, value: Whole[K]): string {
   const page = text.replace(/^\uFEFF/, '');
-  const wanted = { ...JSON.parse(page.trim() || '{}') as Loose, peers };
-  const group = `"peers": ${jsonText(peers, { indent: 2 }, 1)}`;
+  const wanted = { ...JSON.parse(page.trim() || '{}') as Loose, [name]: value };
+  const group = `"${name}": ${jsonText(value, { indent: 2 }, 1)}`;
   const fits = (made: string): boolean => {
     try { return JSON.stringify(JSON.parse(made)) === JSON.stringify(wanted); } catch { return false; }
   };
   const tries = [
-    page.replace(/"peers"\s*:\s*\{[^{}]*\}/, () => group),
+    page.replace(name === 'peers' ? /"peers"\s*:\s*\{[^{}]*\}/ : /"share"\s*:\s*\[[^[\]]*\]/, () => group),
     page.replace(/\s*\}\s*$/, () => `,\n  ${group}\n}\n`),
   ];
   return tries.find(fits) ?? `${jsonText(wanted, { indent: 2 })}\n`;
