@@ -4,7 +4,7 @@ import { closeSync, openSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { Refused } from '../core/refused.ts';
 import { JobFolder, type Task } from './job.ts';
-import { pause } from './line.ts';
+import { clock, needed, pause } from './line.ts';
 import { answers } from './system.ts';
 
 export interface Told { out(bytes: Uint8Array): Promise<void>; err(bytes: Uint8Array): Promise<void>; say(words: string): void }
@@ -12,9 +12,8 @@ export interface Told { out(bytes: Uint8Array): Promise<void>; err(bytes: Uint8A
 const A_KEEPER_COMES = 120_000, A_LAST_WORD = 3000, LOOK = 100;
 
 export async function sendJob(task: Task, told: Told): Promise<number> {
-  const files = JobFolder.lay(task);
+  const files = JobFolder.lay(task), reader = await follow(files, told);
   spawn(process.execPath, [join(import.meta.dirname, 'keeper.ts'), files.folder, 'apart'], { cwd: files.folder, stdio: 'ignore', windowsHide: true, detached: process.platform !== 'win32' }).on('error', () => {}).unref();
-  const reader = follow(files, told);
   const stop = stoppedByHand(() => {
     if (!files.take()) return told.say(`The job goes on until it ends by itself (process ${files.keeper}); the line stays shut until then.`);
     if (files.keeper) process.kill(files.keeper); // it only waits, and now it can start nothing any more
@@ -30,18 +29,18 @@ export async function sendJob(task: Task, told: Told): Promise<number> {
 
 /** It has written its code, or its keeper is gone without one. */
 async function itsEnd(files: JobFolder): Promise<void> {
-  const since = Date.now();
+  const since = clock();
   for (let goneSince = 0, keeper = 0; files.code === undefined; await pause(LOOK)) {
     keeper ||= files.keeper;
-    if (!keeper && Date.now() - since > A_KEEPER_COMES) { files.take(); throw new Refused('The job could not be started.'); }
+    if (!keeper && clock() - since > A_KEEPER_COMES) { files.take(); throw new Refused('The job could not be started.'); }
     if (!keeper || answers(keeper)) goneSince = 0;
-    else if (Date.now() - (goneSince ||= Date.now()) > A_LAST_WORD) return;
+    else if (clock() - (goneSince ||= clock()) > A_LAST_WORD) return;
   }
 }
 
 // ---- what the job writes, told as it comes
-function follow(files: JobFolder, told: Told) {
-  const streams = ([[files.out, told.out], [files.err, told.err]] as const).map(([path, tell]) => ({ file: openSync(path, 'r'), tell, at: 0 }));
+async function follow(files: JobFolder, told: Told) {
+  const streams = await Promise.all(([[files.out, told.out], [files.err, told.err]] as const).map(async ([path, tell]) => ({ file: await needed(path, () => openSync(path, 'r')), tell, at: 0 })));
   const part = Buffer.alloc(1 << 16);
   let isOver = false;
   const once = async (): Promise<void> => {

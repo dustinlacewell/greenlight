@@ -5,10 +5,11 @@ Who draws on the graphics card, who waits, and who has drawn. It lies in `CACHE/
 | page | what it holds |
 |---|---|
 | `tickets/*.json` | One file for each program that waits, or that works inside the turn of another (`inside-…`). |
-| `holder` | The program at work. Text of JSON, filled up with spaces. `{}`: nobody. |
+| `holder` | The program at work. Text of JSON, filled up with spaces. `{}`: nobody. After a loss of power there may be anything in it. |
+| `over-TICKET` | Empty. The turn of this ticket is over, though `holder` still names it: somebody had that page in hand. It goes when `holder` is written again. |
 | `log.txt` | One line of JSON for each turn, newest last. |
 | `seats/*.json` | One file for each program that waits for a seat. |
-| `jobs/WHO-…/` | What a job of the command writes while it runs: `out`, `err`, `keeper` (the number of its program), `end` (its exit code). |
+| `jobs/WHO-…/` | What a job of the command writes while it runs: `out`, `err`, `keeper` (the number of its program), `taken` (it has begun, or was withdrawn), `end` (its exit code). |
 | `warm-start-stopped.txt` | Only there after an error of the driver: why nobody starts warm. |
 
 **A file is no proof.** A program can be ended before it empties `holder`, and elsewhere than on Windows its ticket stays, too. So a reader looks whether the `process` still runs. Who truly holds the turn is whoever answers at the line's address: `greenlight card status` asks there.
@@ -25,7 +26,7 @@ The holder:
 
 ```json
 {"who": "light", "what": "frame 12 of 40", "class": "quick", "came": 1800000000.1, "ticket": "quick-01800000000100000000-4711-0-0.json",
- "since": 1800000020.5, "process": 4720, "programs": [{"process": 4711, "began": "134431454168692478"}, {"process": 4720}]}
+ "since": 1800000020.5, "process": 4720, "programs": [{"process": 4711, "began": "134431454168692478"}, {"process": 4720, "began": "134431454179312250"}]}
 ```
 
 - `class`: `quick`, `ordinary`, `behind`, or `inside` for a ticket that is no place in the line. A page of the older line in Python has none; the site takes it from its `guess` and `behind`.

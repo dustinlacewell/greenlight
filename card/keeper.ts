@@ -12,26 +12,27 @@ import { closeSync, openSync } from 'node:fs';
 import { constants, getPriority, setPriority } from 'node:os';
 import { appendLine } from '../core/store/append.ts';
 import { JobFolder, type Start, type Task } from './job.ts';
-import { goInside, pause, sit, takeTurn } from './line.ts';
+import { clock, goInside, inTime, needed, pause, sit, takeTurn } from './line.ts';
 import { HOLDS, SITS } from './place.ts';
 import { gathered, type System, WINDOWS } from './system.ts';
 
 /** A shell that waits for a word from us, and then becomes the job. If we are gone, it never does. */
 const GATE = ['-c', 'read -r go <&3 && exec 3<&- && exec "$@"', 'job'];
 const A_MOMENT = 1000, LOOK_AGAIN = 200;
-const files = new JobFolder(process.argv[2]), say = (words: string) => appendLine(files.err, words);
+const files = new JobFolder(process.argv[2]), say = (words: string) => void inTime(() => appendLine(files.err, words));
+const endsWith = (code: number) => inTime(() => { files.code = code; });
 
 if (process.argv[3]) spawn(process.execPath, [import.meta.filename, files.folder], { cwd: files.folder, stdio: 'ignore', windowsHide: true, detached: true }).unref();
-else await keep().catch((e: Error) => { say(e.message); files.code ??= 1; }).finally(() => process.exit()); // the helper, and an address we may have, would keep us alive
+else await keep().catch(async (e: Error) => { say(e.message); await endsWith(files.code ?? 1); }).finally(() => process.exit()); // the helper, and an address we may have, would keep us alive
 
 async function keep(): Promise<void> {
-  files.keeper = process.pid;
+  await inTime(() => { files.keeper = process.pid; });
   if (WINDOWS && getPriority() > constants.priority.PRIORITY_NORMAL) setPriority(constants.priority.PRIORITY_NORMAL); // or a full computer lets the job sit on the card with nothing drawn
-  const task = files.task, system = await gathered(); // before the job begins, so that nobody escapes, and before we wait, for it takes a moment
+  const task = await needed(files.folder, () => files.task), system = await gathered(); // before the job begins, so that nobody escapes, and before we wait, for it takes a moment
   if (!system) throw new Error('Windows does not let us see what a job leaves running, so it was not started.');
   const place = await itsPlace(task, system);
-  const code = files.take() ? await run({ ...task.start, env: { ...task.start.env, ...place.env } }, system, place) : 1;
-  await place.end(code ? 'failed' : 'done');
+  let code = 1;
+  try { if (files.take()) code = await run({ ...task.start, env: { ...task.start.env, ...place.env } }, system, place); } finally { await place.end(code ? 'failed' : 'done'); }
 }
 
 /** Where the job stands, once it is its time: what it must know of that, and what gives it back. */
@@ -45,14 +46,14 @@ async function itsPlace({ place, words, way }: Task, system: System): Promise<St
   const turn = await takeTurn(place, words, system, say);
   return { env: { [HOLDS]: `${place.folder}|${turn.ticket}` }, end: turn.end, async names(child) {
     const program = await system.known(child);
-    if (program) turn.names(program, WINDOWS ? undefined : child);
+    if (program) await turn.names(program, WINDOWS ? undefined : child);
   } };
 }
 
-/** Its exit code, when nothing of it runs any more. */
+/** Its exit code, when nothing of it runs any more. From the start of the job on nothing in here may throw: the job would end with us. */
 async function run(start: Start, system: System, { names }: Stands): Promise<number> {
-  const child = begin(start), ended = endOf(child);
-  if (!child.pid) return (files.code = await ended);
+  const child = await begin(start), ended = endOf(child);
+  if (!child.pid) { await endsWith(await ended); return 1; }
   await names?.(child.pid);
   letGo(child);
   const looks = WINDOWS ? setInterval(() => void system.left(child.pid!), A_MOMENT) : undefined; // so that it knows also who will be just ending when the job ends
@@ -64,20 +65,20 @@ async function run(start: Start, system: System, { names }: Stands): Promise<num
 
 /** What the job leaves running may still draw. The command may go before that: if there is more than a moment to wait, it hears why. */
 async function untilNothingIsLeft(left: () => Promise<number[]>, code: number): Promise<void> {
-  const since = Date.now();
+  const since = clock();
   for (let still = await left(); still.length; still = await left()) {
-    if (files.code === undefined && Date.now() - since > A_MOMENT) {
+    if (files.code === undefined && clock() - since > A_MOMENT) {
       say(`The job has ended, but not all that it started (process ${still.join(', ')}); the line stays shut until then.`);
-      files.code = code;
+      await endsWith(code);
     }
     await pause(LOOK_AGAIN);
   }
-  files.code ??= code;
+  if (files.code === undefined) await endsWith(code);
 }
 
 /** Elsewhere than on Windows it waits in GATE until the page of the turn names it. */
-function begin({ program, args, verbatim, folder, env }: Start): ChildProcess {
-  const [out, err] = [openSync(files.out, 'a'), openSync(files.err, 'a')];
+async function begin({ program, args, verbatim, folder, env }: Start): Promise<ChildProcess> {
+  const [out, err] = [await needed(files.out, () => openSync(files.out, 'a')), await needed(files.err, () => openSync(files.err, 'a'))];
   try {
     return WINDOWS
       ? spawn(program, args, { cwd: folder, env, stdio: ['ignore', out, err], windowsHide: true, windowsVerbatimArguments: verbatim })

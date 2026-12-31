@@ -18,7 +18,7 @@ import asyncio, atexit, concurrent.futures, contextlib, ctypes, itertools, json,
 from pathlib import Path
 
 QUICK, PATIENCE = 30., 600.                # as in core/rules/line.ts
-LOOK, SOON, A_SLEEPER = .5, .02, 20.       # as in card/line.ts, in seconds
+LOOK, SOON, A_SLEEPER, IN_HAND = .5, .02, 20., 5.      # as in card/line.ts, in seconds. What we wait for is measured by time.monotonic(): somebody may set the time of day back
 GIVE_AFTER, LONGEST_TURN = 120., 121.      # seconds a turn, and that of a warm program, may last while others of its class wait
 IDLE = 2.                                  # seconds without a launch, then a warm program is off the card if somebody waits
 ROOM_PATIENCE = 180.                       # so long we wait for room; then we ask the driver itself, which says no without harm
@@ -76,14 +76,48 @@ def _rows(only=None):
 def _running(page):
     """What still runs of the one who had the address before us"""
     group, programs = page.get('group'), page.get('programs') or [dict(process=page['process'])] if 'process' in page else []
-    here = [p['process'] for p in programs if (began := _began(p['process'])) and p.get('began', began) == began]
+    here = [p['process'] for p in programs if p['process'] != os.getpid() and (began := _began(p['process'])) and p.get('began', began) == began]
     return here + [n for n, g, _ in (_rows() if group and (group in here or not _began(group)) else []) if g == group and n not in here]
 
-# ---- the address: what listens and what connects lives in one thread of ours, so that it answers while we draw
-_loop = asyncio.ProactorEventLoop() if NT else asyncio.new_event_loop()
-_thread = threading.Thread(target=_loop.run_forever, daemon=True)
+# ---- the pages, which somebody else may have in hand for some seconds, like a scanner on Windows
+def _in_time(act):
+    """It tries again for some seconds, and gives None where it could not be done. It never throws, so nothing that a turn needs is left out after it"""
+    async def patient(*given):
+        end = time.monotonic() + IN_HAND
+        while time.monotonic() < end:
+            try:
+                return act(*given)
+            except PermissionError:
+                await asyncio.sleep(SOON)
+            except Exception:
+                return None
+    return patient
 
-def _do(work):
+def _page_in(raw):
+    """None: nobody can read it. After a loss of power there may be anything in it"""
+    try:
+        page = json.loads(raw.decode().strip() or '{}')
+        return page if all(isinstance(one['process'], int) for one in [dict(process=0) | page, *(page.get('programs') or [])]) else None
+    except (AttributeError, LookupError, TypeError, ValueError):
+        return None
+
+# ---- the address: what listens and what connects lives in one thread of ours, so that it answers while we draw
+_held = set()      # each _Address we listen at
+
+def _begin_anew():
+    """Also in a fork of ours: it has neither our thread nor our turn, and what it keeps open would keep the address"""
+    global _loop, _thread
+    for address in _held:
+        for one in address.server.sockets:
+            os.close(one.fileno())
+    _held.clear()
+    _loop = asyncio.ProactorEventLoop() if NT else asyncio.new_event_loop()
+    _thread = threading.Thread(target=_loop.run_forever, daemon=True)
+_begin_anew()
+if hasattr(os, 'register_at_fork'):
+    os.register_at_fork(after_in_child=_begin_anew)
+
+def _do(work, may_stop=True):
     if not _thread.is_alive():
         _thread.start()
     done = asyncio.run_coroutine_threadsafe(work, _loop)
@@ -92,7 +126,8 @@ def _do(work):
             concurrent.futures.wait([done], LOOK)      # in pieces, so that Ctrl-C is heard
         return done.result()
     except BaseException:
-        done.cancel()
+        if may_stop:
+            done.cancel()
         raise
 
 class _Door(asyncio.Protocol):
@@ -110,23 +145,35 @@ class _Door(asyncio.Protocol):
         if self.talk:
             self.talk.abort()
 
-async def _listen(name, answer=bytes):
-    """None: somebody else has it. Else what gives it back. Windows lets nobody have a pipe that somebody has already (FILE_FLAG_FIRST_PIPE_INSTANCE, set by asyncio)"""
-    there, lock = set(), None
-    try:
-        if not NT and not name.startswith('\0'):       # a file that stays behind: the system's lock on another one goes before it
-            lock = os.open(name + '.lock', os.O_RDWR | os.O_CREAT | os.O_NONBLOCK | os.O_EXLOCK)
-        server = (await _loop.start_serving_pipe(lambda: _Door(answer, there), name))[0] if NT else await _loop.create_unix_server(lambda: _Door(answer, there), name)
-    except OSError:
-        return None
-
-    async def leave():
-        server.close()
-        for door in list(there):
+class _Address:
+    """What we listen at. It is here from the moment we have it, so that whatever interrupts us, it can be given back. All of it lives in the thread of the loop"""
+    def __init__(self):
+        self.server, self.lock, self.doors, self.since = None, None, set(), None      # since: when our turn began, by time.monotonic()
+    async def take(self, name, answer=bytes):
+        """False: somebody else has it. Windows lets nobody have a pipe that somebody has already (FILE_FLAG_FIRST_PIPE_INSTANCE, set by asyncio)"""
+        door = lambda: _Door(answer, self.doors)
+        try:
+            if NT:
+                self.server = (await _loop.start_serving_pipe(door, name))[0]
+            else:
+                if not name.startswith('\0'):       # a file that stays behind: the system's lock on another one goes before it
+                    self.lock = os.open(name + '.lock', os.O_RDWR | os.O_CREAT | os.O_NONBLOCK | os.O_EXLOCK)
+                self.server = await _loop.create_unix_server(door, name, start_serving=False)
+                await self.server.start_serving()
+        except OSError:
+            await self.let_go()
+            return False
+        _held.add(self)
+        return True
+    async def let_go(self):
+        server, lock, self.server, self.lock = self.server, self.lock, None, None
+        _held.discard(self)
+        if server:
+            server.close()
+        for door in list(self.doors):
             door.shut()
-        if lock:
+        if lock is not None:
             os.close(lock)
-    return leave
 
 class _Holder(asyncio.Protocol):
     """Who has the address now: tells who it is, and at once when it lets go or dies"""
@@ -137,7 +184,7 @@ class _Holder(asyncio.Protocol):
     def data_received(self, part):
         self.text += part
         if self.text.endswith(b'\n'):
-            self.page = json.loads(self.text)
+            self.page = _page_in(self.text)
             self.news.set()
     def connection_lost(self, _):
         self.talk = None
@@ -171,7 +218,11 @@ class _Ticket:
         self.key = f'{kind}-{round(words["came"] * 1e6):017d}000-{os.getpid()}-{0 if NT else _began(os.getpid())}-{next(_count)}.json'
         self.path = folder / self.key
         self.file = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_RDWR | getattr(os, 'O_TEMPORARY', 0))      # Windows deletes it when we end
-        os.write(self.file, json.dumps({**{name: words[name] for name in ('who', 'what', 'came')}, 'class': kind, 'process': os.getpid()}).encode())
+        try:
+            os.write(self.file, json.dumps({**{name: words[name] for name in ('who', 'what', 'came')}, 'class': kind, 'process': os.getpid()}).encode())
+        except BaseException:
+            self.close()
+            raise
     def close(self):
         os.close(self.file)
         if not NT:
@@ -184,22 +235,25 @@ def _lives(path, number, began):
     if NT:
         h = ctypes.c_void_p(_k.CreateFileW(str(path), 0x80010000, 0, None, 3, 0x4000000, None))      # GENERIC_READ and DELETE, alone, FILE_FLAG_DELETE_ON_CLOSE: only if nobody has it open
         is_open = h.value == ctypes.c_void_p(-1).value
-        return ctypes.get_last_error() != 2 if is_open else not _k.CloseHandle(h)
+        return ctypes.get_last_error() == 32 if is_open else not _k.CloseHandle(h)      # ERROR_SHARING_VIOLATION: its program has it. ERROR_ACCESS_DENIED: it has gone, but somebody still reads it
     return _began(number) == began or path.unlink(missing_ok=True)
 
-async def _in_the_line(folder, kind, words, take, rest):
-    """Until take() gives something. Only the first in the line tries, unless it sleeps. rest(): until something may have changed; False: nobody has it"""
+async def _in_the_line(folder, kind, words, holders, take, wait):
+    """Until take() gives something. It hears who stands before us: nobody, too, if they have slept while something was free. holders: who may have it; wait() is called before we rest"""
     ticket, held_at = _Ticket(folder, kind, words), time.monotonic()
     try:
         while True:
-            keys = [key for _, _, key in in_order(_living(folder), time.time())]
-            before = keys.index(ticket.key) if ticket.key in keys else 0
-            if (not before or time.monotonic() - held_at > A_SLEEPER) and (got := await take()):
-                return ticket.key, got
-            if await rest(before):
+            tickets = in_order(_living(folder), time.time())
+            before = tickets[:next((i for i, one in enumerate(tickets) if one[2] == ticket.key), 0)]
+            if await take([] if time.monotonic() - held_at > A_SLEEPER else before):
+                return ticket.key
+            wait(len(before))
+            if all(await asyncio.gather(*(one.rest() for one in holders))):
                 held_at = time.monotonic()
     finally:
         ticket.close()
+        for one in holders:
+            one.close()
 
 def _differs(say):
     last = []
@@ -231,39 +285,64 @@ class Line:
         if os.environ.get('GREENLIGHT_SEAT') == str(self.folder) or os.environ.get('GREENLIGHT_HOLDS'):
             yield
             return
-        kind, count, tell = class_of(said), self.place['seats'], _differs(say)
-        async def take():
-            for k in range(count if kind == 'quick' else max(1, count - 1)):      # the last one is kept for quick turns
-                if leave := await _listen(f'{self.address}-seat-{k}'):
-                    return leave
-        async def rest(_):
-            tell(f'waiting for one of {count} seats')
-            await asyncio.sleep(LOOK)
-            return True
-        _, leave = _do(_in_the_line(self.folder / 'seats', kind, dict(who=who, what=what, came=time.time()), take, rest))
-        os.environ['GREENLIGHT_SEAT'] = str(self.folder)
+        kind, count, tell, address = class_of(said), self.place['seats'], _differs(say), _Address()
+        most = count if kind == 'quick' else max(1, count - 1)      # the last one is kept for quick turns, whoever stands before them
+        seats = [_Holder(f'{self.address}-seat-{k}') for k in range(most)]
+        async def take(before):
+            first = 0 if not before else most - 1 if most > 1 and kind == 'quick' and all(t[0] != 'quick' for t in before) else most
+            for seat in seats[first:]:
+                if await address.take(seat.name):
+                    return True
         try:
+            _do(_in_the_line(self.folder / 'seats', kind, dict(who=who, what=what, came=time.time()), seats, take, lambda _: tell(f'waiting for one of {count} seats')))
+            os.environ['GREENLIGHT_SEAT'] = str(self.folder)
             yield
         finally:
-            del os.environ['GREENLIGHT_SEAT']
-            _do(leave())
+            os.environ.pop('GREENLIGHT_SEAT', None)
+            _do(address.let_go(), may_stop=False)
 
+    @_in_time
+    def read(self):
+        """`holder`, as the one before us left it"""
+        return _page_in((self.folder / 'holder').read_bytes() if (self.folder / 'holder').exists() else b'')
+    @_in_time
     def write(self, page):
-        """`holder`, for the next one and for the site: in one step, over what stands there"""
+        """`holder`, for the next one and for the site: in one step, over what stands there. True: done"""
         file = os.open(self.folder / 'holder', os.O_RDWR | os.O_CREAT | getattr(os, 'O_BINARY', 0))
-        os.write(file, json.dumps(page).encode().ljust(os.fstat(file).st_size))
-        os.close(file)
-
+        with os.fdopen(file, 'wb', buffering=0) as f:
+            f.write(json.dumps(page).encode().ljust(os.fstat(file).st_size))
+        for old in self.folder.glob('over-*'):
+            with contextlib.suppress(OSError):
+                old.unlink()
+        return True
+    @_in_time
     def note(self, page, end, held):
-        row = dict(who=page['who'], what=page['what'], began=round(page['since']), waited=round(max(0, page['since'] - page['came']), 1), held=round(max(0, held), 1), end=end)
+        """`held`: 0 for a turn that was cut off, for nobody knows how long it was"""
+        who, what, came, since = page.get('who', ''), page.get('what', ''), page.get('came', 0), page.get('since', 0)
+        row = dict(who=who, what=what, began=round(since), waited=round(max(0, since - came), 1), held=round(max(0, held), 1), end=end)
         with open(self.folder / 'log.txt', 'ab') as f:
             f.write(json.dumps(row, ensure_ascii=False).encode() + b'\n')
+
+    async def end(self, address, page, how, last):
+        """Nobody stops this one: the address is given back, whatever interrupts us or can't be written. `last`: when we truly worked for the last time, if that is not now"""
+        last = last or time.monotonic()
+        try:
+            if address.since and not await self.write({}):
+                with contextlib.suppress(OSError):
+                    self.over(page).touch()
+        finally:
+            await address.let_go()
+        if address.since:
+            await self.note(page, how, last - address.since)      # never before: nobody waits for a log
+    def over(self, page):
+        """Says that this turn is over where its page could not be emptied. A new file: nobody can have it in hand"""
+        return self.folder / f'over-{page.get("ticket")}'
 
 class Turn:
     def __init__(self, line_, words, kind, say, came, patience):
         self.line, self.words, self.kind, self.tell, self.came, self.patience = line_, words, kind, _differs(say), came, patience
-        self.leave = self.inside = None           # what gives the address back; the ticket of one who works in somebody else's turn
-        self.end, self.last = 'done', None        # last: when we truly worked for the last time, if that is not now
+        self.address = self.inside = None         # where we listen; the ticket of one who works in somebody else's turn
+        self.end, self.last = 'done', None
 
     def __enter__(self):
         self.begin()
@@ -274,14 +353,16 @@ class Turn:
         self.finish()
 
     def wanted(self, after=GIVE_AFTER):
-        """Is it time to save and let somebody else in? Looks at most every half second"""
+        """Is it time to save and let somebody else in, or is the turn over in which we work? Looks at most every half second"""
         if time.monotonic() - self.looked < LOOK:
             return False
         self.looked = time.monotonic()
-        if self.inside and _do(_Holder(self.line.address).ask()).get('ticket') != self.outer:      # the turn of the program that started us is over
-            self.finish()
-            self.begin()
-        return not self.inside and must_give(time.time() - self.page['since'], self.kind, self.page['since'] - self.page['came'], self.waiting(), time.time(), after)
+        if self.inside:
+            return self.is_over()
+        return must_give(self.looked - self.address.since, self.kind, self.page['since'] - self.page['came'], self.waiting(), time.time(), after)
+    def is_over(self):
+        """The turn of the program that started us"""
+        return _do(_Holder(self.line.address).ask()).get('ticket') != self.outer
     def step_aside(self, after=GIVE_AFTER):
         """Between two pictures: lets others in if it is time, and comes back. True: we were away"""
         if not self.wanted(after):
@@ -298,51 +379,59 @@ class Turn:
         folder, _, self.outer = os.environ.get('GREENLIGHT_HOLDS', '').rpartition('|')
         if folder == str(self.line.folder):
             self.inside = _Ticket(self.line.tickets, 'inside', self.page)      # before the question: who takes the address after the answer sees it
-            if _do(_Holder(self.line.address).ask()).get('ticket') != self.outer:
+        try:
+            if self.inside and self.is_over():
                 self.finish()
-        if not self.inside:
-            _do(self._take())
-            os.environ['GREENLIGHT_HOLDS'] = f'{self.line.folder}|{self.page["ticket"]}'
+            if not self.inside:
+                self.address = _Address()
+                _do(self._take(self.address))
+                os.environ['GREENLIGHT_HOLDS'] = f'{self.line.folder}|{self.page["ticket"]}'
+        except BaseException:      # Ctrl-C, too: a program that goes on must not keep what it does not know of
+            self.finish()
+            raise
         self.looked = time.monotonic()
 
-    async def _take(self):
+    async def _take(self, address):
         page, other, end = self.page, _Holder(self.line.address), time.monotonic() + (math.inf if self.patience is None else self.patience)
-        async def rest(before):
+        async def take(before):
+            return not before and await address.take(self.line.address, lambda: json.dumps(page).encode() + b'\n')
+        def wait(before):
             if time.monotonic() > end:
                 raise TimeoutError(f'It was not our turn within {self.patience:g} seconds.')
             if before or other.page:
                 self.tell(f'waiting, {before} before us in the line' if before else f'waiting for {other.page["who"]}: {other.page["what"]}')
-            return await other.rest()
-        try:
-            page['ticket'], self.leave = await _in_the_line(self.line.tickets, self.kind, page, lambda: _listen(self.line.address, lambda: json.dumps(page).encode() + b'\n'), rest)
-        finally:
-            other.close()
+        page['ticket'] = await _in_the_line(self.line.tickets, self.kind, page, [other], take, wait)
         await self._until_the_last_is_gone()
-        page['since'] = time.time()
-        self.line.write(page)
+        page['since'], address.since = time.time(), time.monotonic()
+        if not await self.line.write(page):
+            self.tell(f'nobody can write {self.line.folder / "holder"}, so the next one does not know what to wait for if we die')
 
     async def _until_the_last_is_gone(self):
         """We have the address, but who had it before may have died, and what it had started may still draw. And so may who works inside a turn that has ended"""
-        holder = self.line.folder / 'holder'
-        last = json.loads(holder.exists() and holder.read_text('utf8').strip() or '{}')
+        last = await self.line.read()
+        if last is None:
+            self.tell(f'nobody can read {self.line.folder / "holder"}, so we wait only for what works inside a turn')
+        if last is None or self.line.over(last).exists():
+            last = {}
+        who = last.get('who', 'the one before us')
         while left := _running(last):
-            self.tell(f'waiting: the turn of {last["who"]} is over, but not all that it started has ended (process {", ".join(map(str, left))})')
+            self.tell(f'waiting: the turn of {who} is over, but not all that it started has ended (process {", ".join(map(str, left))})')
             await asyncio.sleep(SOON)
         if last.get('since'):
-            self.line.note(last, 'died', 0)
+            await self.line.note(last, 'died', 0)
         while _living(self.line.tickets, inside=True):
-            self.tell(f'waiting: a program still works inside the turn of {last.get("who", "the one before us")}')
+            self.tell(f'waiting: a program still works inside the turn of {who}')
             await asyncio.sleep(LOOK)
 
     def finish(self):
-        inside, leave, self.inside, self.leave = self.inside, self.leave, None, None
+        inside, address, self.inside, self.address = self.inside, self.address, None, None
+        if self.page['process'] != os.getpid():      # a fork of the one whose turn it is
+            return
         if inside:
             inside.close()
-        elif leave:
+        elif address:
             os.environ.pop('GREENLIGHT_HOLDS', None)
-            self.line.write({})
-            self.line.note(self.page, self.end, (self.last or time.time()) - self.page['since'])
-            _do(leave())
+            _do(self.line.end(address, self.page, self.end, self.last), may_stop=False)
 
 # ---- a program that loads beside the line, and takes the card only for its launches
 def hand(settle, environment=os.environ):
@@ -369,7 +458,7 @@ class Hand:
             raise
         return self
     def __exit__(self, *_):
-        self.used = time.time()
+        self.used = time.monotonic()
         self.alone.release()
 
     def before(self):
@@ -378,20 +467,20 @@ class Hand:
             if self.turn and self.turn.wanted(LONGEST_TURN):
                 self._drop()
             if not self.turn:
-                start, turn = time.time(), self.new_turn()
+                start, turn = time.monotonic(), self.new_turn()
                 turn.begin()
-                self.turn, self.began = turn, time.time()
+                self.turn, self.began = turn, time.monotonic()
                 self.waited += self.began - start
-            self.used = time.time()
+            self.used = time.monotonic()
     def touch(self):
-        self.used = time.time()
+        self.used = time.monotonic()
     def mine(self):
-        return time.time() - self.began if self.turn else 0.
+        return time.monotonic() - self.began if self.turn else 0.
 
     def room(self, more):
         """The driver knows how much is free. Too little: we let go of the card and wait, so that we hold nobody up"""
-        end = time.time() + ROOM_PATIENCE
-        while self.free and self.free() < more and time.time() < end:
+        end = time.monotonic() + ROOM_PATIENCE
+        while self.free and self.free() < more and time.monotonic() < end:
             with self.alone:
                 self._drop()
             time.sleep(.3)
@@ -406,7 +495,7 @@ class Hand:
             self._drop()
     def _drop(self):
         """If settle() fails, the card stays ours until the program ends: we can't know what still runs on it"""
-        if self.turn:
+        if self.turn and self.turn.page['process'] == os.getpid():      # not in a fork of ours
             self.settle()
             turn, self.turn = self.turn, None
             turn.last = self.used
@@ -414,10 +503,12 @@ class Hand:
     def _let_go_when_idle(self):
         while not self.closed:
             time.sleep(LOOK)
-            if self.turn and time.time() - self.used >= IDLE and self.alone.acquire(blocking=False):
+            if self.turn and time.monotonic() - self.used >= IDLE and self.alone.acquire(blocking=False):
                 try:
-                    if self.turn and not self.turn.inside and time.time() - self.used >= IDLE and self.turn.waiting():
+                    if self.turn and time.monotonic() - self.used >= IDLE and (self.turn.is_over() if self.turn.inside else self.turn.waiting()):
                         self._drop()
+                except OSError:      # the folder can't be read just now
+                    pass
                 finally:
                     self.alone.release()
 

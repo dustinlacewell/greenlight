@@ -2,13 +2,15 @@
  * A turn is an address that a program listens at: the system gives it to one program only, and takes it back when that program ends,
  * however it ends. So nobody has to decide, and nobody has to clean up. Who stands first in the line tries to take it.
  */
-import { closeSync, constants, fstatSync, openSync, readFileSync, rmSync, writeSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, openSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs';
 import { connect, createServer, type Socket } from 'node:net';
 import { join } from 'node:path';
 import { fixed, rounded } from '../core/formats/numbers.ts';
+import { Refused } from '../core/refused.ts';
 import { type Class, inOrder, type Ticket } from '../core/rules/line.ts';
 import { appendLine } from '../core/store/append.ts';
 import { namesIn, read } from '../core/store/files.ts';
+import { inHand } from '../core/store/whole.ts';
 import type { Place } from './place.ts';
 import { beganOf, type Program, type System, WINDOWS } from './system.ts';
 
@@ -18,10 +20,24 @@ export interface Page extends Words { ticket: string; since: number; process: nu
 export interface LogRow { who: string; what: string; began: number; waited: number; held: number; end?: string }
 type Say = (words: string) => void;
 
-/** Milliseconds: between two looks at the folder; between two tries while a holder is just ending; and so long nobody waits for a first one that does not come. */
-const LOOK = 500, SOON = 20, A_SLEEPER = 20_000;
+/** Milliseconds: between two looks at the folder; between two tries while a holder is just ending; so long nobody waits for a first one that does not come; and so long we wait for a file that somebody has in hand. */
+const LOOK = 500, SOON = 20, A_SLEEPER = 20_000, IN_HAND = 5000;
+/** The time of day, for what others read. Somebody may set it back, so whatever we wait for is measured by `clock`, in milliseconds. */
 export const now = (): number => Date.now() / 1000;
+export const clock = (): number => performance.now();
 export const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+/** On Windows somebody else, like a scanner, may keep a file shut for seconds. Nothing: it could not be done. It never throws, so nothing that a turn needs is left out after it. */
+export async function inTime<T>(act: () => T): Promise<T | undefined> {
+  for (const end = clock() + IN_HAND; ; await pause(SOON)) {
+    try { return act(); } catch (e) { if (!inHand(e) || clock() > end) return undefined; }
+  }
+}
+/** What a job can't begin without. */
+export async function needed<T>(path: string, act: () => T): Promise<T> {
+  const found = await inTime(act);
+  if (found === undefined) throw new Refused(`${path} can't be read, so the job was not started.`);
+  return found;
+}
 
 // ---- the address
 /** Nothing: somebody else has it. Else what gives it back. `answer`: told to everybody who connects. */
@@ -60,11 +76,12 @@ class Holder {
     await Promise.race([woken, pause(LOOK)]);
     return !!this.#socket;
   }
-  /** Once: who is it? */
-  async ask(): Promise<Page | undefined> {
-    while (await this.rest() && !this.page); // it may not have answered yet
+  /** Once: who is it? Null: somebody who has not answered for `most` milliseconds. */
+  async ask(most: number): Promise<Page | null | undefined> {
+    let isThere;
+    for (const end = clock() + most; (isThere = await this.rest()) && !this.page && clock() < end;);
     this.close();
-    return this.page;
+    return this.page ?? (isThere ? null : undefined);
   }
   close(): void { this.#socket?.destroy(); }
 
@@ -72,7 +89,7 @@ class Holder {
     let text = '', isThere = false;
     const socket = connect(this.address);
     socket.setEncoding('utf8').on('connect', () => { isThere = true; }).on('error', () => {});
-    socket.on('data', (part) => { text += part; if (text.endsWith('\n')) { this.page = JSON.parse(text) as Page; this.#wake(); } });
+    socket.on('data', (part) => { text += part; if (text.endsWith('\n')) { this.page = pageIn(text) as Page; this.#wake(); } });
     socket.on('close', () => {
       this.#socket = undefined;
       if (isThere) this.#wake(); else setTimeout(() => this.#wake(), SOON);
@@ -80,7 +97,15 @@ class Holder {
     return socket;
   }
 }
-export const holderOf = ({ address }: Place): Promise<Page | undefined> => new Holder(address).ask();
+export const holderOf = ({ address }: Place, most = Infinity): Promise<Page | null | undefined> => new Holder(address).ask(most);
+
+/** Nothing: nobody can read it. After a loss of power there may be anything in it. */
+function pageIn(text?: string): Partial<Page> | undefined {
+  try {
+    const page = JSON.parse(text!.trim() || '{}') as Partial<Page>;
+    return page.constructor === Object && [{ process: 0, ...page }, ...page.programs?.slice() ?? []].every((one) => Number.isInteger(one.process)) ? page : undefined;
+  } catch { return undefined; }
+}
 
 // ---- the tickets
 /** libuv, uv/win.h: a file that the system deletes when the program that made it ends; and one that nobody else has open. */
@@ -92,8 +117,9 @@ let count = 0;
 function lay(folder: string, kind: Class | 'inside', words: Words): { key: string; close(): void } {
   const key = `${kind}-${String(Math.round(words.came * 1e6)).padStart(17, '0')}000-${process.pid}-${WINDOWS ? 0 : beganOf(process.pid)}-${count++}.json`, path = join(folder, key);
   const file = openSync(path, constants.O_CREAT | constants.O_EXCL | constants.O_RDWR | (WINDOWS ? TEMPORARY : 0));
-  writeSync(file, JSON.stringify({ ...words, process: process.pid }));
-  return { key, close() { closeSync(file); if (!WINDOWS) rmSync(path, { force: true }); } };
+  const close = () => { closeSync(file); if (!WINDOWS) rmSync(path, { force: true }); };
+  try { writeSync(file, JSON.stringify({ ...words, process: process.pid })); } catch (e) { close(); throw e; }
+  return { key, close };
 }
 /** The living tickets. One whose program has ended lies there only elsewhere than on Windows, or after a loss of power, and is taken away. */
 function living(folder: string, isInside = false): Ticket[] {
@@ -104,20 +130,21 @@ function living(folder: string, isInside = false): Ticket[] {
 }
 function lives(path: string, number: number, began: string): boolean {
   if (!WINDOWS) { if (beganOf(number) === began) return true; rmSync(path, { force: true }); return false; }
-  try { closeSync(openSync(path, constants.O_RDWR | TEMPORARY | ALONE)); return false; } catch (e) { return (e as NodeJS.ErrnoException).code !== 'ENOENT'; }
+  try { closeSync(openSync(path, constants.O_RDWR | TEMPORARY | ALONE)); return false; } catch (e) { return (e as NodeJS.ErrnoException).code === 'EBUSY'; } // its program has it. EPERM: it has gone, but somebody still reads it
 }
 
-/** Until `take` gives something. Only the first in the line tries, unless it sleeps. `rest`: until something may have changed; false: nobody has it. */
-async function inTheLine<T>(folder: string, words: Words, take: () => Promise<T | undefined>, rest: (before: number) => Promise<boolean>): Promise<{ key: string; got: T }> {
+/** Until `take` gives something. It hears who stands before us: nobody, too, if they have slept while something was free. `holders`: who may have it; `wait` is called before we rest. */
+async function inTheLine<T>(folder: string, words: Words, holders: Holder[], take: (before: Ticket[]) => Promise<T | undefined>, wait: (before: number) => void): Promise<{ key: string; got: T }> {
   const { key, close } = lay(folder, words.class, words);
   try {
-    for (let heldAt = Date.now(); ;) {
-      const before = inOrder(living(folder), now()).findIndex((t) => t.key === key);
-      const got = before <= 0 || Date.now() - heldAt > A_SLEEPER ? await take() : undefined;
+    for (let heldAt = clock(); ;) {
+      const line = inOrder(living(folder), now()), before = line.slice(0, Math.max(0, line.findIndex((t) => t.key === key)));
+      const got = await take(clock() - heldAt > A_SLEEPER ? [] : before);
       if (got) return { key, got };
-      if (await rest(before)) heldAt = Date.now();
+      wait(before.length);
+      if ((await Promise.all(holders.map((one) => one.rest()))).every(Boolean)) heldAt = clock();
     }
-  } finally { close(); }
+  } finally { close(); for (const one of holders) one.close(); }
 }
 
 /** Who waits, the next one first. */
@@ -127,49 +154,59 @@ export const waiting = (line: Place): (Words & { process: number })[] => inOrder
 
 // ---- a turn
 /** `ticket`: its name, for what runs inside it. */
-export interface Turn { ticket: string; /** what else must have ended before the next one may begin */ names(job: Program, group?: number): void; end(how: 'done' | 'failed'): Promise<void> }
+export interface Turn { ticket: string; /** what else must have ended before the next one may begin */ names(job: Program, group?: number): Promise<void>; end(how: 'done' | 'failed'): Promise<void> }
 
 export async function takeTurn(line: Place, words: Words, system: System, say: Say): Promise<Turn> {
   const other = new Holder(line.address), tell = differs(say);
   const page: Page = { ...words, ticket: '', since: now(), process: process.pid, programs: system.us };
-  const { key, got: leave } = await inTheLine(ticketsOf(line), words, () => listen(line.address, () => `${JSON.stringify(page)}\n`), (before) => {
+  const { key, got: leave } = await inTheLine(ticketsOf(line), words, [other], async (before) => (before.length ? undefined : listen(line.address, () => `${JSON.stringify(page)}\n`)), (before) => {
     if (before > 0) tell(`waiting, ${before} before us in the line`);
     else if (other.page) tell(`waiting for ${other.page.who}: ${other.page.what}`);
-    return other.rest();
   });
-  other.close();
   page.ticket = key;
-  await untilTheLastIsGone(line, system, tell);
-  const write = () => writePage(line, page);
+  try { await untilTheLastIsGone(line, system, tell); } catch (e) { await leave(); throw e; }
+  const began = clock();
   page.since = now();
-  write();
+  if (!await writePage(line, page)) tell(`nobody can write ${join(line.folder, 'holder')}, so the next one does not know what to wait for if we die`);
   return {
     ticket: key,
-    names(job, group) { Object.assign(page, { process: job.process, programs: [...page.programs, job], group }); write(); },
-    async end(how) { writePage(line); note(line, page, how); await leave(); },
+    async names(job, group) { Object.assign(page, { process: job.process, programs: [...page.programs, job], group }); await writePage(line, page); },
+    async end(how) {
+      if (!await writePage(line)) try { writeFileSync(over(line, key), ''); } catch { /* the next one waits until our program has ended */ }
+      const gone = leave();
+      await note(line, page, how, (clock() - began) / 1000); // never before: nobody waits for a log
+      await gone;
+    },
   };
 }
 const differs = (say: Say): Say => { let last = ''; return (words) => { if (words !== last) say(last = words); }; };
 
 /** We have the address, but who had it before may have died, and what it had started may still draw. And so may who works inside a turn that has ended. */
 async function untilTheLastIsGone(line: Place, system: System, tell: Say): Promise<void> {
-  const last = JSON.parse(read(join(line.folder, 'holder')).trim() || '{}') as Partial<Page>, programs = last.programs ?? (last.process ? [{ process: last.process }] : []);
-  for (let left; (left = await system.running(programs, last.group)).length; await pause(SOON)) tell(`waiting: the turn of ${last.who} is over, but not all that it started has ended (process ${left.join(', ')})`);
-  if (last.since) note(line, last as Page, 'died');
-  while (living(ticketsOf(line), true).length) { tell(`waiting: a program still works inside the turn of ${last.who ?? 'the one before us'}`); await pause(LOOK); }
+  const path = join(line.folder, 'holder'), found = pageIn(await inTime(() => (existsSync(path) ? readFileSync(path, 'utf8') : '')));
+  if (!found) tell(`nobody can read ${path}, so we wait only for what works inside a turn`);
+  const last = !found || existsSync(over(line, found.ticket)) ? {} : found, who = last.who ?? 'the one before us';
+  const programs = (last.programs ?? (last.process ? [{ process: last.process }] : [])).filter((p) => p.process !== process.pid);
+  for (let left; (left = await system.running(programs, last.group)).length; await pause(SOON)) tell(`waiting: the turn of ${who} is over, but not all that it started has ended (process ${left.join(', ')})`);
+  if (last.since) await note(line, last, 'died', 0);
+  while (living(ticketsOf(line), true).length) { tell(`waiting: a program still works inside the turn of ${who}`); await pause(LOOK); }
 }
 
-/** For the next holder and for the site. Only the holder writes it, in one step, over what stands there: blanks cover what was longer. */
-function writePage({ folder }: Place, page?: Page): void {
-  const path = join(folder, 'holder'), words = Buffer.from(JSON.stringify(page ?? {})), file = openSync(path, constants.O_RDWR | constants.O_CREAT);
+/** For the next holder and for the site. Only the holder writes it, in one step, over what stands there: blanks cover what was longer. True: done. */
+const writePage = (line: Place, page?: Page): Promise<true | undefined> => inTime(() => {
+  const words = Buffer.from(JSON.stringify(page ?? {})), file = openSync(join(line.folder, 'holder'), constants.O_RDWR | constants.O_CREAT);
   try { writeSync(file, Buffer.concat([words, Buffer.alloc(Math.max(0, fstatSync(file).size - words.length), ' ')]), 0, null, 0); } finally { closeSync(file); }
-}
+  for (const name of namesIn(line.folder)) if (name.startsWith('over-')) try { rmSync(join(line.folder, name)); } catch { /* it names a turn that nobody asks for any more */ }
+  return true;
+});
+/** Says that this turn is over where its page could not be emptied. A new file: nobody can have it in hand. */
+const over = ({ folder }: Place, ticket?: string): string => join(folder, `over-${ticket}`);
 
-/** A turn that was cut off: nobody knows how long it was. */
-function note({ folder }: Place, { who, what, came, since }: Page, end: string): void {
+/** `held`, in seconds: 0 for a turn that was cut off, for nobody knows how long it was. */
+const note = ({ folder }: Place, { who = '', what = '', came = 0, since = 0 }: Partial<Page>, end: string, held: number): Promise<void> => inTime(() => {
   const tenth = (x: number) => Number(fixed(Math.max(0, x), 1));
-  appendLine(join(folder, 'log.txt'), JSON.stringify({ who, what, began: rounded(since), waited: tenth(since - came), held: end === 'died' ? 0 : tenth(now() - since), end } satisfies LogRow));
-}
+  appendLine(join(folder, 'log.txt'), JSON.stringify({ who, what, began: rounded(since), waited: tenth(since - came), held: tenth(held), end } satisfies LogRow));
+});
 /** The last turns, the newest last. A line that nobody can read is left out. */
 export const logged = ({ folder }: Pick<Place, 'folder'>, most = 2500): LogRow[] => read(join(folder, 'log.txt')).split('\n').filter(Boolean).slice(-most).flatMap((row) => { try { return [JSON.parse(row) as LogRow]; } catch { return []; } });
 
@@ -181,9 +218,13 @@ export async function goInside(line: Place, words: Words, outer: string): Promis
   close();
 }
 
-/** One of the seats: the same thing, so many times. The last one is kept for quick turns, which would else wait long behind programs that only stand ready. */
+/** One of the seats: the same thing, so many times. The last one is kept for quick turns, which would else wait long behind programs that only stand ready, whoever stands before them. */
 export async function sit(line: Place, words: Words, say: Say): Promise<() => Promise<void>> {
   const most = words.class === 'quick' ? line.seats : Math.max(1, line.seats - 1), tell = differs(say);
-  const take = async () => { for (let k = 0; k < most; k++) { const leave = await listen(`${line.address}-seat-${k}`, () => ''); if (leave) return leave; } };
-  return (await inTheLine(join(line.folder, 'seats'), words, take, async () => { tell(`waiting for one of ${line.seats} seats`); await pause(LOOK); return true; })).got;
+  const seats = Array.from({ length: most }, (_, k) => new Holder(`${line.address}-seat-${k}`));
+  const take = async (before: Ticket[]) => {
+    const first = !before.length ? 0 : most > 1 && words.class === 'quick' && before.every((t) => t.class !== 'quick') ? most - 1 : most;
+    for (const { address } of seats.slice(first)) { const leave = await listen(address, () => ''); if (leave) return leave; }
+  };
+  return (await inTheLine(join(line.folder, 'seats'), words, seats, take, () => tell(`waiting for one of ${line.seats} seats`))).got;
 }

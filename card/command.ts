@@ -26,7 +26,7 @@ export interface Edge { env: Env; /** where the caller stands */ folder: string;
 const writeTo = (stream: NodeJS.WriteStream) => (bytes: Uint8Array | string): Promise<void> => new Promise((done) => { stream.write(bytes, () => done()); });
 export const THIS_PROGRAM: Edge = { env: process.env, folder: process.cwd(), out: writeTo(process.stdout), err: writeTo(process.stderr) };
 
-const TURNS_SHOWN = 30, LINES_SHOWN = 20;
+const TURNS_SHOWN = 30, LINES_SHOWN = 20, AN_ANSWER = 3000;
 /** Written by a renderer after an error of the driver, taken away by a person. */
 const STOPPED = 'warm-start-stopped.txt';
 
@@ -106,8 +106,8 @@ export function asWords(command: string): string[] {
 
 // ---- looking
 async function status(place: Place, print: (words: string) => void): Promise<number> {
-  const at = now(), holder = await holderOf(place), seconds = (x: number) => fixed(Math.max(0, x), 0);
-  print(holder ? `at work: ${holder.who}, ${holder.what}, for ${seconds(at - holder.since)} s` : 'at work: nobody');
+  const at = now(), holder = await holderOf(place, AN_ANSWER), seconds = (x: number) => fixed(Math.max(0, x), 0);
+  print(holder ? `at work: ${holder.who}, ${holder.what}, for ${seconds(at - holder.since)} s` : holder === null ? `at work: somebody who does not answer; ${join(place.folder, 'holder')} says who` : 'at work: nobody');
   for (const t of waiting(place)) print(`waits: ${t.who}, ${t.what}, for ${seconds(at - t.came)} s${{ quick: '; a quick one', ordinary: '', behind: '; gives way to all' }[t.class]}`);
   const used = logged(place).reduce((sum, t) => sum + Math.max(0, Math.min(at, t.began + t.held) - Math.max(at - 3600, t.began)), 0) + (holder ? Math.min(3600, at - holder.since) : 0);
   print(`the last hour: ${seconds(Math.min(100, used / 36))} per cent of it somebody held the line`);
