@@ -18,6 +18,23 @@ export interface Tab {
   close: () => Promise<void>;
 }
 
+/** What was asked over the line and waits for its answer. An answered call is forgotten, or it would keep all that came with it: each picture of a page. */
+export function calls(post: (text: string) => void) {
+  let id = 0;
+  const waiting = new Map<number, (v: any) => void>();
+  return {
+    send: (method: string, params: object = {}) => new Promise<any>((r) => {
+      waiting.set(++id, r);
+      post(JSON.stringify({ id, method, params }));
+    }),
+    answered: (id: number, value: unknown) => {
+      waiting.get(id)?.(value);
+      waiting.delete(id);
+    },
+    open: () => waiting.size,
+  };
+}
+
 /** `as`: a made-up host name that points at this machine, to see a page as a visitor from elsewhere does. `bars`: with the bars of what scrolls. */
 export async function browser(profile: string, as?: string, bars = false): Promise<Tab> {
   mkdirSync(profile, { recursive: true });
@@ -38,22 +55,17 @@ export async function browser(profile: string, as?: string, bars = false): Promi
   const ws = new WebSocket(tabs.find((t) => t.type === 'page')!.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
 
-  let id = 0;
-  const waiting = new Map<number, (v: any) => void>();
+  const { send, answered } = calls((text) => ws.send(text));
   const errors: string[] = [];
   ws.addEventListener('message', (m) => {
     const d = JSON.parse(String(m.data));
-    if (d.id) waiting.get(d.id)?.(d.result ?? d.error);
+    if (d.id) answered(d.id, d.result ?? d.error);
     if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text);
     if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') {
       errors.push(String(d.params.args[0]?.value ?? d.params.args[0]?.description));
     }
     // What the browser itself refuses, such as a script the page's policy does not allow.
     if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error') errors.push(`${d.params.entry.text} ${d.params.entry.url ?? ''}`);
-  });
-  const send = (method: string, params: object = {}) => new Promise<any>((r) => {
-    waiting.set(++id, r);
-    ws.send(JSON.stringify({ id, method, params }));
   });
   const run = async (expression: string) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
   const close = async () => {

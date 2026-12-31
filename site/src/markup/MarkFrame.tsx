@@ -16,7 +16,7 @@ function Bar({ file, drawing: { begin, unfinished, undo }, says, title }: BarPro
       {undo ? <p role="status">Sent.<button type="button" onClick={undo}>Undo</button></p>
         : unfinished && (
           <button type="button" className="mk-on" title="It is not sent yet. Go on with it." onClick={unfinished.open}>
-            Your drawing{unfinished.second !== undefined && ` at ${length(Math.floor(unfinished.second))}`}
+            <span>Your drawing{unfinished.second !== undefined && ` at ${length(Math.floor(unfinished.second))}`}</span>
           </button>
         )}
       <ToFolder file={file} />

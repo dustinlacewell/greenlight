@@ -59,6 +59,9 @@ describe('a remark on a loose picture', () => {
     expect([posts.length, posts[0].rest.length]).toEqual([1, 1]);
     expect(panel()).toContain('Smaller, then');
   });
+  it('has no pen in the box: the button to draw stands under the picture', () => {
+    expect(panel()).not.toContain('sp-pen');
+  });
   it('is not said to wait for an answer', () => {
     const { film, index } = read();
     const own = film.entries.find((e) => e.note?.file === FILE)!;

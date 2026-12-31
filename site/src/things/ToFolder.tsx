@@ -19,8 +19,8 @@ export function ToFolder({ file }: { file: string }) {
   const { lost, show, name } = useFolder(file);
   if (!atHome(location.hostname)) return null;
   return (
-    <button type="button" className="to-folder" title="Show this file in its folder on this computer" onClick={show}>
-      <Icon name="folder" size={18} />{lost ? LOST : name}
+    <button type="button" className="to-folder" data-lost={lost || undefined} title="Show this file in its folder on this computer" onClick={show}>
+      <Icon name="folder" size={18} /><span>{lost ? LOST : name}</span>
     </button>
   );
 }

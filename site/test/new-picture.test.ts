@@ -1,5 +1,5 @@
 /** A picture that somebody lays into a new folder is on the site at once, and can be opened, marked and answered, though no list names the folder. */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
@@ -11,6 +11,9 @@ import { dayOf, type Behind, type HistoryDay, type HistoryMedia } from '../share
 import { fixture, PNG } from './fixture.ts';
 
 const f = fixture();
+// The fixture's talk names hours only, so its file dates it. Written now, its 02:58 would from 02:48 lie just ahead of the clock, newer than any new picture.
+const written = new Date(2026, 11, 2, 12);
+utimesSync(join(f.root, 'studio/areas/opening/quay-gate/talk.md'), written, written);
 const door: Door = { port: 0 };
 const server = serve(context(f.root), door, f.root);
 beforeAll(async () => {
