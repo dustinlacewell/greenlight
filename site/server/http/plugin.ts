@@ -4,6 +4,7 @@
  */
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import { keepRooms } from '../deliver/start.ts';
 import { openProduction, SettingsRefused } from '../production.ts';
 import { anotherRuns } from '../running.ts';
 import { whereProduction } from '../../../core/production.ts';
@@ -19,8 +20,8 @@ export function productionFiles(port: number): Plugin {
     transformIndexHtml: (html) => (refused ? withRefusal(html, refused) : withProduction(html)),
     configureServer(server) {
       if (process.env.VITEST) return;
-      let root: string;
-      try { ({ root } = openProduction()); } catch (e) {
+      let root: string, readonly: boolean;
+      try { ({ root, readonly } = openProduction()); } catch (e) {
         if (!(e instanceof SettingsRefused)) throw e;
         const why = refused = e.message;
         console.error(why);
@@ -35,7 +36,8 @@ export function productionFiles(port: number): Plugin {
       const ctx = context(root, undefined, () => !anotherRuns(root));
       const stop = ctx.live.start();
       ctx.director.begin();
-      server.httpServer?.on('close', () => { stop(); ctx.answers.stop(); ctx.director.end(); });
+      const leaveRooms = readonly ? () => {} : keepRooms(root, () => !anotherRuns(root));
+      server.httpServer?.on('close', () => { stop(); leaveRooms(); ctx.answers.stop(); ctx.director.end(); });
       // The threads read code Vite does not know of: any change on the server's side starts it anew, and the page comes again.
       server.watcher.add(join(import.meta.dirname, '../../../core'));
       server.watcher.on('change', (file) => { if (/[\\/](site[\\/](server|shared)|core)[\\/]/.test(file)) void server.restart(); });

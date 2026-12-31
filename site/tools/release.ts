@@ -12,7 +12,8 @@ import { rm } from 'node:fs/promises';
 import { createServer, type AddressInfo } from 'node:net';
 import { basename, delimiter, dirname, join, relative, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
-import { hostFile, type Host } from '../server/director/keep.ts';
+import { roomsFile } from '../server/deliver/start.ts';
+import { hostFile } from '../server/director/keep.ts';
 import { openProduction } from '../server/production.ts';
 import { FOLDER, whatRuns } from '../server/running.ts';
 import { writeWhole } from '../../core/store/whole.ts';
@@ -106,6 +107,11 @@ async function begunAnew(root: string, name: string): Promise<boolean> {
 export const goneBy = (names: string[], needed: (string | undefined)[]): string[] =>
   names.filter((name) => /^[0-9a-f]{12}$/.test(name) && !needed.includes(name));
 
+/** The copy a program of its own still runs from, by the page it wrote of itself; none, where it never ran. */
+export function runsFrom(page: string): string | undefined {
+  try { return basename((JSON.parse(readFileSync(page, 'utf8')) as { folder: string }).folder); } catch { return undefined; }
+}
+
 async function release(place: string): Promise<void> {
   const { root } = openProduction();
   const [pointer, commit] = [join(place, 'live'), (await must('the last commit', run(FOLDER, 'git rev-parse --short=12 HEAD')))];
@@ -127,9 +133,7 @@ async function release(place: string): Promise<void> {
     throw new Error(before ? `The site did not come up from ${commit}. It runs from ${before} again.` : `The site did not come up from ${commit}. Does whatever keeps it alive start it from the copy named in ${pointer}?`);
   }
   say(`live: ${commit}. The director was not disturbed. Where its own code changed, it moves over when nothing is in hand.`);
-  let host: Host | undefined;
-  try { host = JSON.parse(readFileSync(hostFile(root), 'utf8')) as Host; } catch { /* none has run yet */ }
-  for (const name of goneBy(readdirSync(place), [commit, before, host && basename(host.folder)])) await rm(join(place, name), { recursive: true, force: true });
+  for (const name of goneBy(readdirSync(place), [commit, before, runsFrom(hostFile(root)), runsFrom(roomsFile(root))])) await rm(join(place, name), { recursive: true, force: true });
 }
 
 const asked = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(import.meta.filename);

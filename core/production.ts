@@ -150,6 +150,8 @@ export const wonOf = (p: Production, area: string): string => `${p.paths.areas}/
 export const ideaOf = (p: Pick<Production, 'paths'>, piece: string): string => `${p.paths.areas}/${piece}/idea.md`;
 export const talkOf = (p: Production, place: string): string => `${p.paths.areas}/${place}/room/talk.md`;
 export const feedOf = (p: Pick<Production, 'paths'>, place: string): string => `${p.paths.areas}/${place}/room/feed.jsonl`;
+/** What a place was called together for, and who is there. */
+export const deliverableOf = (p: Pick<Production, 'paths'>, place: string): string => `${p.paths.areas}/${place}/room/deliverable.jsonl`;
 /** How far one maker has read there. */
 export const heardOf = (p: Production, place: string, who: string): string => `${p.paths.areas}/${place}/room/.heard-${who}`;
 export const toldOf = (p: Pick<Production, 'pages'>, who: string): string => `${p.pages.own}/feed/${who}.json`;
@@ -165,15 +167,18 @@ export const stockCardOf = (p: Pick<Production, 'paths'>, thing: string): string
 export const journalOf = (p: Pick<Production, 'paths'>, department: string): string => `${p.paths.departments}/${department}/journal.md`;
 
 /** Every feed there is, down to a folder below a folder of a piece. */
-export function feeds(p: Pick<Production, 'root' | 'paths'>): { place: string; page: string }[] {
+export const feeds = (p: Pick<Production, 'root' | 'paths'>): { place: string; page: string }[] => roomPages(p, 'feed.jsonl');
+/** Every place a crew was called to, or that was made for one. */
+export const deliverables = (p: Pick<Production, 'root' | 'paths'>): { place: string; page: string }[] => roomPages(p, 'deliverable.jsonl');
+function roomPages(p: Pick<Production, 'root' | 'paths'>, page: string): { place: string; page: string }[] {
   // Places down to four of them, and below each its room.
   const enter = (path: string): boolean => {
     const parts = path.split('/'), name = parts.at(-1)!;
     if (parts.at(-2) === 'room') return false;
     return name === 'room' ? parts.length > 1 : isPlace(name) && parts.length <= 4;
   };
-  return filesBelow(join(p.root, p.paths.areas), enter).filter((file) => file.endsWith('/room/feed.jsonl'))
-    .map((file) => file.slice(0, -'/room/feed.jsonl'.length)).map((place) => ({ place, page: feedOf(p, place) }));
+  return filesBelow(join(p.root, p.paths.areas), enter).filter((file) => file.endsWith(`/room/${page}`))
+    .map((file) => file.slice(0, -`/room/${page}`.length)).map((place) => ({ place, page: `${p.paths.areas}/${place}/room/${page}` }));
 }
 /** Every page of verdicts, by the name of its area. */
 export const verdictPages = (p: Production): { name: string; page: string }[] =>
@@ -187,6 +192,11 @@ export const brought = (p: Production): string[] => filesBelow(at(p, p.paths.int
 const layers = (p: Production, department: string): string[] => [join(p.craft, department), at(p, p.paths.departments, department)];
 export const departmentNames = (p: Production): string[] =>
   [...new Set([p.craft, at(p, p.paths.departments)].flatMap((top) => matching(top, '*/department.md').map((file) => file.split('/')[0])))].sort(byName);
+/** Who is called where nobody is named: the departments this production has a card for; one without any works with the shared ones. */
+export function crewNames(p: Production): string[] {
+  const own = matching(at(p, p.paths.departments), '*/department.md').map((file) => file.split('/')[0]).sort(byName);
+  return own.length ? own : departmentNames(p);
+}
 /** The pages of `handbook` or `checks`, whole paths by their names; the production's own page replaces a shared one of that name. */
 export const craftPages = (p: Production, department: string, kind: 'handbook' | 'checks'): Map<string, string> =>
   new Map(layers(p, department).flatMap((layer) => matching(join(layer, kind), '*.md').map((file) => [file, join(layer, kind, file)] as const)));

@@ -7,6 +7,7 @@
     greenlight room AREA/PIECE shown               the newest picture or film of each voice"""
 import time
 
+from greenlight.commands import _room
 from greenlight.core import pages, talk
 from greenlight.disk import Refusal, append_line, read, write
 
@@ -32,6 +33,7 @@ def run(production, args):
     elif not args.who:
         raise Refusal(f'Who are you? greenlight room {piece} {args.does} WHO')
     elif args.does == 'say':
+        _room.as_itself(production, args.who)
         say(production, page, args.who, pages.one_line(args.words or ''))
     else:
         return hear(production, piece, args.who, args.wait, args.called)

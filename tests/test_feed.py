@@ -239,5 +239,18 @@ class Moved(Feeds):
         (self.top / 'slate').mkdir()
 
 
+
+class InARoom(studio.Studio):
+    def test_an_agent_that_was_called_speaks_only_as_itself(self):
+        self.yes('new', 'area', 'harbour', 'The sea goes out and does not come back.')
+        self.set('GREENLIGHT_ROOM', 'harbour')
+        self.set('GREENLIGHT_ROOM_ME', 'light harbour-light')
+        for who in ('director', 'patron', 'Patron', 'sound'):
+            self.assertIn('speak only as yourself', self.no('room', 'harbour', 'say', who, 'Go on'))
+        self.assertIn('speak only as yourself', self.no('feed', 'follow', 'director', 'harbour'))
+        self.yes('room', 'harbour', 'say', 'light', 'It is wet')
+        self.yes('room', 'harbour', 'say', 'harbour-light', 'It is wet')
+
+
 if __name__ == '__main__':
     unittest.main()

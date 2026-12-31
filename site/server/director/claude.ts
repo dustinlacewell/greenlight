@@ -8,13 +8,16 @@ import type { CanUseTool, EffortLevel, SDKMessage, SDKUserMessage } from '@anthr
 import type { Size } from '../../shared/director.ts';
 import { PICTURE } from '../../shared/steps.ts';
 import { memoryFolder, standardFolder } from '../accounts/places.ts';
+import type { Agent, Heard as RoomHeard, Order as RoomOrder } from '../deliver/agent.ts';
 import { hooksOf, patientEnv } from '../news/hooks.ts';
 import { directorsEnv } from './env.ts';
 import { forGood } from './for-good.ts';
 import { makers } from './maker.ts';
+import { masked } from './mask.ts';
 import { mailbox } from './mailbox.ts';
 import type { Heard, Runner } from './runner.ts';
 import { tasks, type Tasks } from './tasks.ts';
+import { isLostSession, kindOfError } from './trouble.ts';
 
 /** Signs of one command's output that go into the talk; Claude Code keeps the rest in a file. What stands in a talk is paid for again at every step. */
 const MOST_SAID = '12000';
@@ -207,6 +210,72 @@ export const claude: Runner = async ({ folder, instructions, resume, model, effo
     end() { over = true; words.close(); session.close(); },
   };
 };
+
+/** Which commands of an agent's shell know that it sits in a room, and in which. */
+const ROOM = 'GREENLIGHT_ROOM';
+/** Its department and its job: the commands let it speak as nobody else (command/in-a-room.ts). */
+const ROOM_ME = 'GREENLIGHT_ROOM_ME';
+/** Between the end of a program it waited for and the turn that begins with it there is a moment, in ms. */
+const MOMENT = 8000;
+/** What is no fault of its own is tried again so much later. */
+const LATER: Partial<Record<ReturnType<typeof kindOfError>, number>> = { limit: 30 * 60_000, login: 10 * 60_000, network: 2 * 60_000, busy: 5 * 60_000 };
+const MOST_LAST_WORDS = 300;
+const readOf = (u: { input_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null }): number => u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
+
+/** One agent of a room, of the kind `maker`, for one turn: it ends when nothing it began runs any more. Nobody is asked whether it may. */
+export async function inRoom({ folder, place, department, job, words, resume, between, model, effort, neverAsks, account, compactAt }: RoomOrder & { compactAt?: number; model?: string; effort?: string; neverAsks?: boolean; account?: string }, hear: (heard: RoomHeard) => void): Promise<Agent> {
+  const { query } = await import('@anthropic-ai/claude-agent-sdk');
+  const { maker } = makers();
+  const said = mailbox<SDKUserMessage>();
+  said.put(message(words));
+  const session = query({
+    prompt: said.all,
+    options: {
+      cwd: folder, resume, ...(model ? { model } : {}), ...(effort ? { effort: effort as EffortLevel } : {}), env: { BASH_MAX_OUTPUT_LENGTH: MOST_SAID, ...directorsEnv(process.env, account), [ROOM]: place, [ROOM_ME]: `${department} ${job}` },
+      // The others are met in the room, and the director's own memory is not the crew's.
+      agent: 'maker', agents: { maker: { ...maker, tools: maker.tools.filter((tool) => tool !== 'SendMessage') } }, disallowedTools: NOT_HERE, mcpServers: {}, strictMcpConfig: true, settings: { autoMemoryEnabled: false, ...(compactAt ? { autoCompactWindow: compactAt } : {}) },
+      permissionMode: neverAsks ? 'auto' : 'default', canUseTool: nobodyAsked,
+      hooks: { PostToolBatch: [{ hooks: [async () => { const news = between(); return news ? { hookSpecificOutput: { hookEventName: 'PostToolBatch', additionalContext: news } } : {}; }] }] },
+    },
+  });
+  const held = nothingHeld();
+  const tokens = { first: 0, read: 0, written: 0 };
+  let [over, rests, beside, last] = [false, false, 0, ''];
+  let soon: ReturnType<typeof setTimeout> | undefined;
+  /** Steps of a turn whose sum didn't come. */
+  const open = new Map<string, { read: number; written: number }>();
+  const used = () => [...open.values()].reduce<typeof tokens>((sum, u) => ({ ...sum, read: sum.read + u.read, written: sum.written + u.written }), tokens);
+  const end = (how: 'rests' | 'broke', trouble?: { error: string; text: string; until?: number }) => {
+    if (over) return;
+    over = true;
+    clearTimeout(soon);
+    const later = trouble && LATER[kindOfError(trouble.error, trouble.text)];
+    const until = trouble?.until ?? (later ? Date.now() + later : undefined);
+    said.close();
+    session.close();
+    hear({ is: 'ends', how, tokens: used(), words: masked(last).slice(0, MOST_LAST_WORDS), ...(trouble ? { trouble: masked(trouble.text || trouble.error || 'it ended by itself').slice(0, 300) } : {}), ...(until ? { until } : {}), ...(trouble && isLostSession(trouble.text) ? { lost: true } : {}) });
+  };
+  const settle = () => { clearTimeout(soon); if (rests && !beside) soon = setTimeout(() => { if (rests && !beside) end('rests'); }, MOMENT); };
+  const take = (h: Heard) => {
+    if (over) return;
+    if (h.is === 'session') hear({ is: 'session', id: h.id });
+    else if (h.is === 'rests') { rests = true; if (beside) hear({ is: 'waits' }); else end('rests'); }
+    else if (h.is === 'trouble') end('broke', h);
+    else if (h.is === 'atWork') { beside = h.list.length; settle(); }
+    else { if (h.is === 'says') last = h.words; if (h.is === 'works' || h.is === 'does' || h.is === 'says') { rests = false; clearTimeout(soon); hear({ is: 'works' }); } }
+  };
+  void (async () => {
+    try {
+      for await (const m of session) {
+        if (m.type === 'assistant') { const read = readOf(m.message.usage); tokens.first ||= read; open.set(m.message.id, { read, written: m.message.usage.output_tokens }); }
+        if (m.type === 'result') { open.clear(); tokens.read += readOf(m.usage); tokens.written += m.usage.output_tokens; }
+        for (const h of told(m, held)) take(h);
+      }
+      end('broke', { error: '', text: 'its program ended' });
+    } catch (e) { end('broke', { error: '', text: (e as Error).message }); }
+  })();
+  return { tell(more) { if (over) return false; rests = false; clearTimeout(soon); said.put(message(more)); return true; }, end() { over = true; clearTimeout(soon); said.close(); session.close(); return used(); } };
+}
 
 const ONCE_PATIENCE = 60_000;
 export interface Once { system: string; words: string; model: string; account?: string; cwd: string }
