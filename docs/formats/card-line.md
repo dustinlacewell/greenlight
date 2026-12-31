@@ -29,7 +29,7 @@ The holder:
  "since": 1800000020.5, "process": 4720, "programs": [{"process": 4711, "began": "134431454168692478"}, {"process": 4720, "began": "134431454179312250"}]}
 ```
 
-- `class`: `quick`, `ordinary`, `behind`, or `inside` for a ticket that is no place in the line. A page of the older line in Python has none; the site takes it from its `guess` and `behind`.
+- `class`: `quick`, `ordinary`, `behind`, or `inside` for a ticket that is no place in the line. A page of an older line has none; the site takes it from its `guess` and `behind`.
 - `came`, `since`: since when it waits and since when it works, in seconds since 1970.
 - `process`: the job, or the program that takes its own turns. `programs`: all that must have ended before the next one may begin. `group`, elsewhere than on Windows: the process group of the job.
 

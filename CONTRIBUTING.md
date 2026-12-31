@@ -23,15 +23,17 @@ The command and the site never call each other. They share files, and `docs/form
 
 ## Code
 
-- Python: the standard library only. Text and rules in `core/`, folders only in `production.py`, one file for each command.
+- TypeScript that Node runs as it is. `core/` and `command/` lean on nothing but Node. Text and rules stand in `core/`, one file for each command in `command/commands/` ([how one is written](command/README.md)).
 - A command prints plain sentences, and leaves with a code other than 0 when it says no.
 - Every rule has a test.
 
 ```
-python -m unittest discover -s tests
+cd site
+pnpm install
+pnpm test
 ```
 
-It takes less than a minute. The tests of films are left out where ffmpeg is missing. The site has its own: `pnpm test` in `site/`.
+They are the tests of the command and of the site. Those of films are left out where ffmpeg is missing. Those of the line for the graphics card need Python, because renderers in Python stand in that line, too; no card is used.
 
 ## Language
 

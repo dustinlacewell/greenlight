@@ -10,8 +10,6 @@ greenlight talk next --word WORD [--got N] [--wait SECONDS]   what waits; 75 sec
 greenlight talk say --word WORD [--got N] [--last] ["..."]    a message on the page; without words it is read from what is piped in
 ```
 
-`greenlight` must be the one written in TypeScript (`node command/main.ts`); the Python does not know `talk`.
-
 ## The files
 
 In `cache/greenlight/director/`, of one computer; none of them is part of the production. Times are epoch milliseconds.

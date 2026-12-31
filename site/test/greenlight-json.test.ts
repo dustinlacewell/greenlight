@@ -1,4 +1,4 @@
-/** ../cases/settings.json: the same files are read here by the site and by the command in tests/test_settings.py. */
+/** ../cases/settings.json: what greenlight.json may say, and what is refused. */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';

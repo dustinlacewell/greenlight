@@ -10,7 +10,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { createServer, type AddressInfo } from 'node:net';
-import { basename, delimiter, dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { hostFile, type Host } from '../server/director/keep.ts';
 import { openProduction } from '../server/production.ts';
@@ -18,7 +18,6 @@ import { FOLDER, whatRuns } from '../server/running.ts';
 import { writeWhole } from '../../core/store/whole.ts';
 
 const SHARDS = 4;
-const GROUPS = 4;
 const PATIENCE = 40_000;
 type Env = Record<string, string | undefined>;
 interface Ran { code: number; out: string }
@@ -50,20 +49,16 @@ async function copyOf(commit: string, copy: string): Promise<void> {
   await rm(`${copy}.tar`, { force: true });
   await must('its packages', run(join(copy, 'site'), 'pnpm install --frozen-lockfile --prefer-offline', bare()));
 }
-const dealt = <T>(all: T[], hands: number): T[][] => Array.from({ length: hands }, (_, i) => all.filter((_, n) => n % hands === i)).filter((hand) => hand.length);
 /** Every part is heard to its end: none is left running in the copy when another fails, and one run names all that is wrong. */
 export async function heardOut(parts: Promise<unknown>[]): Promise<void> {
   const wrong = (await Promise.allSettled(parts)).flatMap((part) => part.status === 'rejected' ? [(part.reason as Error).message] : []);
   if (wrong.length) throw new Error(wrong.join('\n\n'));
 }
 async function tested(copy: string): Promise<void> {
-  const [site, tests] = [join(copy, 'site'), join(copy, 'tests')];
-  const python = process.platform === 'win32' ? 'python' : 'python3';
+  const site = join(copy, 'site');
   await heardOut([
     must('the types', run(site, 'npx tsc --noEmit -p .', bare())),
-    ...dealt(readdirSync(tests).filter((name) => /^test_\w+\.py$/.test(name)), GROUPS).map((files, i) =>
-      must(`the tests of the command, part ${i + 1} of ${GROUPS}`, run(tests, `${python} -m unittest ${files.map((name) => name.slice(0, -3)).join(' ')}`, { ...bare(), PYTHONPATH: [join(copy, 'src'), tests].join(delimiter) }))),
-    ...Array.from({ length: SHARDS }, (_, i) => must(`the tests of the site, part ${i + 1} of ${SHARDS}`, run(site, `npx vitest run --testTimeout=30000 --hookTimeout=30000 --shard=${i + 1}/${SHARDS}`, bare()))),
+    ...Array.from({ length: SHARDS }, (_, i) => must(`the tests, part ${i + 1} of ${SHARDS}`, run(site, `npx vitest run --testTimeout=30000 --hookTimeout=30000 --shard=${i + 1}/${SHARDS}`, bare()))),
   ]);
   await must('the page', run(site, 'npx vite build', bare()));
 }

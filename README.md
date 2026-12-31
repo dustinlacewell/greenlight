@@ -17,12 +17,14 @@ Everything is a plain text file in your own folder. There is no account and no d
 
 ## Install
 
-Python 3.10 or newer, and Node 24 or newer. ffmpeg, for everything that opens a film. Then, in a checkout of this repository:
+Node 24 or newer. ffmpeg, for everything that opens a film. Then, in a clone of this repository:
 
 ```
-pip install .
+npm install -g .
 greenlight help
 ```
+
+npm lays only a link to the clone, so keep the folder where it is. `git pull` in it brings the newest version.
 
 The site needs pnpm, too:
 
@@ -112,13 +114,14 @@ GREENLIGHT_PRODUCTION=../../try-film pnpm dev
 
 It opens at http://127.0.0.1:8791 and needs no build. `GREENLIGHT_PORT=8792` gives it another port, so that it can stand beside a site that runs with `pnpm start`, also on the same production. A change in `src/` shows at once; a change in `server/` or `shared/` starts the server anew. The director's own program moves over only when nothing is in hand.
 
-**The command.** `pip install -e .` in the checkout, and `greenlight` runs from the files you edit. It is moving to TypeScript, command by command: `node command/main.ts` runs what has moved, and [command/README.md](command/README.md) says how one is written.
+**The command.** After `npm install -g .` in the clone `greenlight` runs from the files you edit, without a build. `node command/main.ts` is the same command. [command/README.md](command/README.md) says how one is written.
 
 **The tests:**
 
 ```
-python -m unittest discover -s tests
-cd site && pnpm test && pnpm build
+cd site
+pnpm test
+pnpm build
 ```
 
 In PowerShell a setting goes before the command: `$env:GREENLIGHT_PRODUCTION = 'path/to/my-film'; pnpm dev`.

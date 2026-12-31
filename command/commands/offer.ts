@@ -59,7 +59,7 @@ function refuseWhatSticks(p: Production, name: string, department: string, text:
 /** An installed copy lies in a folder `greenlight` too, and what is written there is lost. */
 function mustBeCheckout(craft: string): void {
   const top = dirname(craft);
-  const installed = basename(top) === 'greenlight' && !['pyproject.toml', '.git'].some((mark) => isFile(join(top, mark)) || isFolder(join(top, mark)));
+  const installed = basename(top) === 'greenlight' && !isFile(join(top, '.git')) && !isFolder(join(top, '.git'));
   if (!isFile(join(craft, 'production/department.md')) || installed) {
     throw new Refused('Where is your checkout of Greenlight? greenlight offer PAGE --to PATH/TO/greenlight/craft');
   }

@@ -1,4 +1,4 @@
-/** The cases of ../cases: the same pages are read here by the site and by the command in tests/test_cases.py. */
+/** The cases of ../cases: pages, and what is to be read from them. */
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

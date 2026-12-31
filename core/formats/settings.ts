@@ -1,6 +1,6 @@
 /**
  * What greenlight.json may say (docs/greenlight-json.md), and the one sentence for what neither half can use.
- * Its twin is src/greenlight/core/settings.py; cases/settings.json holds them to each other. Pure.
+ * cases/settings.json shows what is taken and what is refused. Pure.
  */
 import { FOLDERS, insidePath, type Folders } from './folders.ts';
 import { jsonText } from './json.ts';

@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 /** The command `greenlight`: finds the production, hands it to one file of commands/, says what went wrong. */
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { text } from 'node:stream/consumers';
 import { setTimeout } from 'node:timers/promises';
@@ -33,14 +32,12 @@ async function help(name: string | undefined, world: World): Promise<number> {
   const sentence = SENTENCES.get(name ?? '');
   if (!sentence) { world.say(overview()); return 0; }
   const found = await load(name!);
-  if (!found) { world.warn(notYet(name!)); return 1; }
   world.say(helpPage(name!, `${sentence}\n\n${found.about}`, found.takes));
   return 0;
 }
 
 async function run(name: string, typed: string[], world: World): Promise<number> {
   const command = await load(name);
-  if (!command) throw new Refused(notYet(name));
   const at = command.takesACommand ? typed.indexOf('--') : -1;
   const [own, behind] = at < 0 ? [typed, []] : [typed.slice(0, at), typed.slice(at + 1)];
   try {
@@ -57,17 +54,15 @@ async function run(name: string, typed: string[], world: World): Promise<number>
   }
 }
 
-/** Nothing: it has no file yet. */
-async function load(name: string): Promise<Command | undefined> {
+/** `name` stands in list.ts. */
+async function load(name: string): Promise<Command> {
   const file = join(import.meta.dirname, 'commands', `${name}.ts`);
-  if (!existsSync(file)) return undefined;
   return (await import(/* @vite-ignore */ pathToFileURL(file).href) as { default: Command }).default;
 }
-const notYet = (name: string): string => `\`greenlight ${name}\` has not been moved here yet. The Python has it: python -m greenlight ${name}`;
 
 // ---- at the edge
 
-/** GREENLIGHT_NOW lets the clock stand still, so that two runs can be compared (site/tools/both.ts). */
+/** GREENLIGHT_NOW lets the clock stand still, so that a run can be repeated. */
 function clockOf(env: World['env']): () => Date {
   const fixed = env['GREENLIGHT_NOW'];
   return fixed ? () => new Date(fixed) : () => new Date();
