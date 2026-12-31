@@ -10,16 +10,17 @@ import { Act } from '../../console/Act.tsx';
 import { tipOf } from '../../console/tip/tip.ts';
 import { Signal } from '../../console/Badge.tsx';
 import { Icon, type IconName } from '../../deck/icons.tsx';
+import { WhoSign } from '../../departments/WhoSign.tsx';
 import { FIRST } from '../agents/address.ts';
 import { useOutput } from './useAtWork.ts';
 import { lasts, lastWords, nextWords, whoIs, whoseOf } from './work.ts';
 
-interface RowProps { sign?: IconName; letters?: string; name: ReactNode; /** the whole of it, for when it is cut */ told: string; under?: string; at: string; dim?: boolean; stop?: { says: string; go: () => void }; /** missing: it opens elsewhere */ open?: boolean; onOpen: () => void; /** what stands under it while it is open */ children?: ReactNode }
-const Row = ({ sign, letters, name, told, under, at, dim, stop, open, onOpen, children }: RowProps) => (
+interface RowProps { sign: ReactNode; name: ReactNode; /** the whole of it, for when it is cut */ told: string; under?: string; at: string; dim?: boolean; stop?: { says: string; go: () => void }; /** missing: it opens elsewhere */ open?: boolean; onOpen: () => void; /** what stands under it while it is open */ children?: ReactNode }
+const Row = ({ sign, name, told, under, at, dim, stop, open, onOpen, children }: RowProps) => (
   <li className={`${dim ? 'is-dim' : ''}${open ? ' is-open' : ''}`}>
     <div className="dt-work-line">
       <button type="button" className="dt-work-open" aria-expanded={open} aria-haspopup={open === undefined ? 'dialog' : undefined} onClick={onOpen} data-tip={tipOf(told, under || undefined)} data-tip-cut="">
-        <i className="dt-work-sign" aria-hidden="true">{sign ? <Icon name={sign} size={18} /> : letters}</i>
+        <i className="dt-work-sign" aria-hidden="true">{sign}</i>
         <span><b>{name}</b>{under && <small>{under}</small>}</span>
         <time>{at}</time>
       </button>
@@ -28,6 +29,7 @@ const Row = ({ sign, letters, name, told, under, at, dim, stop, open, onOpen, ch
     {open && <div className="dt-work-more">{children}</div>}
   </li>
 );
+const signed = (name: IconName) => <Icon name={name} size={18} />;
 const Fact = ({ name, children }: { name: string; children: ReactNode }) => <p><b>{name}</b><span>{children}</span></p>;
 function OutputOf({ id }: { id: string }) {
   const output = useOutput(id);
@@ -46,16 +48,16 @@ export function WorkPanel({ doing, works, since, at, names, now, onStop, onAgent
   const maker = (m: Maker) => {
     const who = whoIs(m, names);
     return (
-      <Row key={m.id} onOpen={() => onAgent(m.id)} sign={who.sign} letters={who.letters} name={<>{who.name}{who.more > 0 && <em>+{who.more}</em>}</>} told={m.did ? `${who.all}: ${m.what}` : who.all} under={m.did ?? m.what} at={lasts(m.since, now)} stop={stops(m.id, m.what)} />
+      <Row key={m.id} onOpen={() => onAgent(m.id)} sign={<WhoSign who={who} size={18} />} name={<>{who.name}{who.more > 0 && <em>+{who.more}</em>}</>} told={m.did ? `${who.all}: ${m.what}` : who.all} under={m.did ?? m.what} at={lasts(m.since, now)} stop={stops(m.id, m.what)} />
     );
   };
   const runs = (r: Runs) => (
-    <Row key={r.id} {...row(r.id)} sign={r.kind === 'card' ? 'cube' : 'command'} name={r.what} told={r.what} under={[whoseOf(r, at.makers, names), r.state === 'waits' && 'queued'].filter(Boolean).join(', ')} at={lasts(r.since, now)} dim={r.state === 'waits'} stop={r.stops ? stops(r.id, r.what) : undefined}>
+    <Row key={r.id} {...row(r.id)} sign={signed(r.kind === 'card' ? 'cube' : 'command')} name={r.what} told={r.what} under={[whoseOf(r, at.makers, names), r.state === 'waits' && 'queued'].filter(Boolean).join(', ')} at={lasts(r.since, now)} dim={r.state === 'waits'} stop={r.stops ? stops(r.id, r.what) : undefined}>
       {r.output ? <OutputOf id={r.id} /> : <Fact name="Output">None</Fact>}
     </Row>
   );
   const plan = (p: Planned) => (
-    <Row key={p.id} {...row(p.id)} sign="clock" name={p.title} told={p.title} under={p.whenWords} at={nextWords(p, now)} dim={p.paused}>
+    <Row key={p.id} {...row(p.id)} sign={signed('clock')} name={p.title} told={p.title} under={p.whenWords} at={nextWords(p, now)} dim={p.paused}>
       <Fact name="Task">{p.words}</Fact>{p.last && <Fact name="Last">{lastWords(p, now)}</Fact>}
     </Row>
   );

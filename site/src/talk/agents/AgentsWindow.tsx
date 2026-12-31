@@ -1,7 +1,7 @@
 /** Every agent of the director in one window: at the side those at work and those lately done, beside them all that the chosen one did. */
 import type { Agent } from '../../../shared/agent.ts';
-import { Icon } from '../../deck/icons.tsx';
 import { useNames } from '../../departments/useNames.ts';
+import { WhoSign } from '../../departments/WhoSign.tsx';
 import { useNow } from '../../ui/useNow.ts';
 import { Window } from '../../window/Window.tsx';
 import { whoIs } from '../panel/work.ts';
@@ -26,7 +26,7 @@ function Opened({ id, onStop }: { id: string; onStop: (id: string) => void }) {
     return (
       <li key={a.id}>
         <button type="button" aria-current={a.id === chosen?.id ? 'page' : undefined} onClick={() => agentWindow.show(a.id)} data-tip={a.what} data-tip-cut="">
-          <i className="ag-sign" aria-hidden="true">{who.sign ? <Icon name={who.sign} size={17} /> : who.letters}</i>
+          <i className="ag-sign" aria-hidden="true"><WhoSign who={who} size={17} /></i>
           <span><b>{a.what}</b><small>{who.name}{who.more > 0 && ` +${who.more}`}</small></span>
           <time>{whenWords(a, now)}</time>
         </button>

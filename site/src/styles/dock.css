@@ -82,6 +82,7 @@
 .dt-work li em { margin-left: 7px; font-size: 12px; font-style: normal; font-weight: 400; color: var(--faint); }
 .dt-work li small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--dim); }
 .dt-work li.is-dim { opacity: .62; }
+.dept-face.is-sign { width: 26px; border-radius: 6px; }
 .dt-work-sign { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-deep); background: none; font-size: 12.5px; font-style: normal; font-weight: 600; color: var(--legend); }
 
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {

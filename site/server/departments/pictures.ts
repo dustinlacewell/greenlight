@@ -3,7 +3,7 @@ import { DIR, long, outputOf } from '../../shared/folders.ts';
 import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { kindOf } from '../../../core/formats/kinds.ts';
-import { files, mtime } from '../read/studio-disk.ts';
+import { files, list, mtime } from '../read/studio-disk.ts';
 import type { Dept } from './house.ts';
 import type { Pic } from './shapes.ts';
 
@@ -13,6 +13,12 @@ const stem = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 
 const imagesIn = (root: string, folder: string): Pic[] => files(root, folder).filter((f) => kindOf(f) === 'image').map((path) => ({ path, mtime: mtime(root, path) }));
 export const picturesUnder = imagesIn;
+/** A picture it was given by name, straight in its own folder: `face.png`, `cover.jpg`. */
+export function ownPicture(root: string, d: Pick<Dept, 'id'>, name: 'face' | 'cover'): Pic | undefined {
+  const folder = `${DIR.departments}/${d.id}`;
+  const file = list(root, folder).files.find((f) => kindOf(f) === 'image' && f.replace(/\.[^.]+$/, '') === name);
+  return file ? { path: `${folder}/${file}`, mtime: mtime(root, `${folder}/${file}`) } : undefined;
+}
 const newest = (pics: Pic[]): Pic[] => [...pics].sort((a, b) => b.mtime - a.mtime);
 
 /** Of one work: in its folder, and in the output at the same place. Newest first. */

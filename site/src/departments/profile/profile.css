@@ -5,6 +5,8 @@
 .pf-cover .thumb { display: block; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; background: none; }
 .pf-cover .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .pf-cover:hover { filter: brightness(1.06); }
+.pf-face { position: relative; width: 112px; border-radius: 22px; box-shadow: 0 0 0 4px var(--panel), var(--stands); }
+.pf-cover + .pf-face { margin-top: -76px; margin-bottom: var(--s2); }
 .pf-head h1 { margin: 0; font-size: var(--t5); font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
 .pf-head p { font-size: var(--t3); line-height: 1.4; }
 .pf-now { display: flex; align-items: center; min-width: 0; color: var(--dim); }
@@ -18,6 +20,8 @@
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .home > .hm-main > .dp-crumbs { padding: 0 var(--s3); }
   .pf-head { margin: 0; padding: var(--s3); border-radius: 0; }
+  .pf-face { width: 88px; border-radius: 18px; }
+  .pf-cover + .pf-face { margin-top: -56px; }
   .pf-cover { height: 160px; margin: calc(var(--s3) * -1) calc(var(--s3) * -1) var(--s2); }
   .pf-now { align-items: baseline; }
   .pf-now span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }

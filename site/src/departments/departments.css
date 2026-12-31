@@ -17,6 +17,8 @@
 .col-main .dp-cards { grid-template-columns: repeat(auto-fill, minmax(max(300px, 25% - 16px), 1fr)); gap: 26px 16px; }
 .dp-card { display: block; }
 .dp-card b { display: block; padding: 9px 3px 0; font-size: 17px; line-height: 1.3; }
+.dp-card b .dept-face { width: 24px; margin-right: 8px; border-radius: 6px; vertical-align: -6px; }
+.dept-face { display: inline-block; aspect-ratio: 1; object-fit: cover; }
 .ed-card.dp-card > span { display: block; padding: 0 3px; font-size: var(--t2); line-height: 1.45; color: var(--dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ed-card.dp-card > .blank + span { padding-top: 11px; }
 .dp-known { margin: 34px 0 0; }

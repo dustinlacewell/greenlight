@@ -5,13 +5,13 @@ import { lettersOf, nameFrom, signOf } from '../../departments/signs.ts';
 import type { IconName } from '../../deck/icons.tsx';
 import { hour } from '../../ui/format.ts';
 
-export interface Who { name: string; sign?: IconName; letters: string; /** the others it works for */ more: number; all: string }
+export interface Who { /** the department, for its face */ id?: string; name: string; sign?: IconName; letters: string; /** the others it works for */ more: number; all: string }
 /** The leading department of a maker; none: a helper. `names`: how the departments are called. */
 export function whoIs({ departments }: Pick<Maker, 'departments'>, names: Record<string, string>): Who {
   const [first] = departments;
   if (!first) return { name: 'Helper', sign: 'person', letters: 'H', more: 0, all: 'Helper' };
   const called = departments.map((d) => names[d] ?? nameFrom(d));
-  return { name: called[0], sign: signOf(first), letters: lettersOf(called[0]), more: called.length - 1, all: called.join(', ') };
+  return { id: first, name: called[0], sign: signOf(first), letters: lettersOf(called[0]), more: called.length - 1, all: called.join(', ') };
 }
 
 /** Who left it running, by department like the makers themselves; nothing where only a bare name is known. */

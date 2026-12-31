@@ -13,7 +13,8 @@ export interface Said { path: string; text: string; links: Links }
 
 /** `next`: the rung its own journal names. `last`: what it worked on, ended `at`. Who is at work now is told with the efforts. */
 export interface Doing { kind: 'next' | 'last'; says: string; at?: number }
-export interface Row { id: string; name: string; question: string; picture?: Pic }
+/** `face`: its own small picture, `face.png` in its folder. */
+export interface Row { id: string; name: string; question: string; picture?: Pic; face?: Pic }
 export interface AllRooms { rows: Row[]; fields: number; pages: number }
 
 export interface Told { name: string; says: string }
@@ -24,7 +25,8 @@ export interface FieldName { id: string; name: string; pages: number }
 export interface Room {
   id: string; name: string; question: string;
   doing?: Doing;
-  /** the one picture it is known by */
+  face?: Pic;
+  /** the one picture it is known by: `cover.png` in its folder, else what it does best */
   best?: Pic & { name?: string };
   counts: Record<Exclude<PartId, 'who'>, number>;
   fields: FieldName[];

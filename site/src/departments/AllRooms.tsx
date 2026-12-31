@@ -6,6 +6,7 @@ import { PartHead } from '../ui/PartHead.tsx';
 import { usePhone } from '../ui/useNarrow.ts';
 import { roomAt } from './address.ts';
 import { door, useDoor } from './data.ts';
+import { DeptFace } from './DeptFace.tsx';
 import { Go } from './Go.tsx';
 import { Results } from './Results.tsx';
 import { SearchField } from './SearchField.tsx';
@@ -17,7 +18,7 @@ const One = ({ d }: { d: Row }) => (
   <li>
     <Go to={roomAt(d.id)} className="ed-card dp-card" title={d.question}>
       {d.picture ? <i><Face film={mediaOfPic(d.picture)} /></i> : <Blank>{d.name}</Blank>}
-      {d.picture && <b>{d.name}</b>}
+      {d.picture && <b>{d.face && <DeptFace face={d.face} />}{d.name}</b>}
       {d.question && <span>{d.question}</span>}
     </Go>
   </li>

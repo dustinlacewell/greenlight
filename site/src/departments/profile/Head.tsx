@@ -8,6 +8,7 @@ import { AliveDot } from '../../ui/AliveDot.tsx';
 import { hours } from '../../ui/format.ts';
 import { Thumb } from '../../ui/Thumb.tsx';
 import { mediaOfPic } from '../shot-of.ts';
+import { DeptFace } from '../DeptFace.tsx';
 import type { onNow } from './of.ts';
 
 export function Head({ room, now }: { room: Room; now: ReturnType<typeof onNow> }) {
@@ -20,6 +21,7 @@ export function Head({ room, now }: { room: Room; now: ReturnType<typeof onNow> 
           <Thumb path={best.path} v={best.mtime} width={1600} bare />
         </OpenLink>
       )}
+      {room.face && <DeptFace face={room.face} className="pf-face" width={240} />}
       <h1>{room.name}</h1>
       {room.question && <p>{room.question}</p>}
       {now && <p className="pf-now">{now.live && <AliveDot />}<span>{hours(now.says)}</span></p>}

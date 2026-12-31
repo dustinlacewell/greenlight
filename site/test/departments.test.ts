@@ -135,6 +135,13 @@ describe('the doors', () => {
     expect((await ask('/sound/tools')).shelves[0].tools[0]).toMatchObject({ name: 'Bell', what: 'A bell', picture: { path: 'studio/stock/sound/bell/proof.png' } });
     expect((await ask('/research/sea')).finds[0]).toMatchObject({ name: 'A song', path: 'studio/knowledge/sea/a/deep/cranes.md' });
   });
+  it('knows a department by the face and the cover it was given', async () => {
+    f.put('studio/departments/drums/department.md', '# Drums\n');
+    f.put('studio/departments/drums/face.png', PNG);
+    f.put('studio/departments/drums/cover.png', PNG);
+    expect(await ask('/drums')).toMatchObject({ face: { path: 'studio/departments/drums/face.png' }, best: { path: 'studio/departments/drums/cover.png' } });
+    expect(await ask('/sound')).not.toHaveProperty('face');
+  });
   it('says what it says to the others, in its own words; the orders stand apart', async () => {
     const talks = await ask('/sound/talks');
     expect(talks.says).toHaveLength(1);
