@@ -2,7 +2,6 @@
  * What goes on at this moment, read from the disk when Cooking asks (/api/card). The
  * line of the card is only read, never locked. Where the board and the disk differ, the disk is told.
  */
-import { departmentIds } from './studio-facts.ts';
 import { DIR, pages, short } from '../../shared/folders.ts';
 import { filmTree } from './film-tree.ts';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -11,7 +10,7 @@ import { join } from 'node:path';
 import type { CardJob, Maker, Pic, RightNow } from '../../shared/right-now.ts';
 import type { BoardRow } from '../../shared/types.ts';
 import { jobKey, lastFirst, sureness, type Note } from '../model/card-pictures.ts';
-import { answers, countIn, deptOf, howMany, nameOf, readyAt, said, talksFor, tokens, workWords } from '../model/right-now-words.ts';
+import { answers, countIn, howMany, nameOf, readyAt, said, talksFor, tokens, workWords } from '../model/right-now-words.ts';
 import type { Ticket } from '../model/line-order.ts';
 import type { TalkRow } from '../model/studio-talks.ts';
 import { readBoard } from './board.ts';
@@ -112,7 +111,7 @@ async function makers(root: string, now: number, all: string[], look: Eye, thing
     const last = Math.max(0, ...times);
     const sign = last > since - 5 * 60_000 ? last : undefined;
     return { work, words, maker: {
-      key: talk?.page ?? `${row.who}|${row.began}`, dept: deptOf(row, talk, departmentIds(root)), ...workWords(row, talk),
+      key: talk?.page ?? `${row.who}|${row.began}`, ...workWords(row, talk),
       thing: (work && thing(work)) ?? thing(`areas/${row.scene}`), since, due: row.began + row.limit * 60_000,
       sign, back: talk && backAt(root, talk, sign), picture: await look.newest(folders),
       talk: talk && { path: `${DIR.record}/${talk.page}`, title: talk.title },

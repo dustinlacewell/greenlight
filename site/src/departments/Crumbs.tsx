@@ -1,8 +1,8 @@
 /** The way back to where one was, and on a phone the way up, on every page. */
 import type { Room } from '../../server/departments/shapes.ts';
-import { DEPARTMENTS, fieldAt, RESEARCH, roomAt, type At } from './address.ts';
+import { DEPARTMENTS, fieldAt, keepsAt, RESEARCH, roomAt, type At } from './address.ts';
 import { Go, cameFrom } from './Go.tsx';
-import { KNOWN, partRow } from './names.ts';
+import { KEEPS, KNOWN, partRow } from './names.ts';
 
 const readable = (id: string) => (id.charAt(0).toUpperCase() + id.slice(1)).replaceAll('-', ' ');
 
@@ -20,11 +20,14 @@ export function stepsOf(at: At, room: Pick<Room, 'id' | 'name' | 'fields'> | und
   return out;
 }
 
-interface Props { at: At; room?: Room; words: string; nameOf?: (id: string) => string; phone: boolean; /** the step above is its own parts */ front?: boolean }
+interface Props { at: At; room?: Room; words: string; nameOf?: (id: string) => string; phone: boolean; /** the list of its parts stands */ keeps?: boolean }
 
-export function Crumbs({ at, room, words, nameOf, phone, front }: Props) {
+export function Crumbs({ at, room, words, nameOf, phone, keeps }: Props) {
   const came = cameFrom();
-  const all = [...stepsOf(at, room, words, nameOf), ...(front && room ? [{ to: roomAt(room.id), name: room.name }] : [])];
+  const steps = stepsOf(at, room, words, nameOf);
+  // A phone has the list of the parts between the feed and each of them.
+  const list = phone && at.dept && (words ? undefined : keeps ? { to: roomAt(at.dept), name: room?.name ?? '' } : at.part !== 'who' && !at.rest ? { to: keepsAt(at.dept), name: KEEPS } : undefined);
+  const all = list ? [...steps, list] : steps;
   // On the desk all of them stand in the column at the left, always; a phone goes one step back.
   const up = phone ? all.at(-1) : undefined;
   const back = came && !all.some((s) => s.name === came) && came !== room?.name;

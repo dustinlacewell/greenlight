@@ -1,7 +1,8 @@
 /**
  * The addresses of the departments. Every page has its own, so that Back works and a link can be sent. Pure.
  *   /departments                                     all of them
- *   /departments/<id>[/<part>[/<what is open>]]      one of them; on a phone its parts, and /who its front
+ *   /departments/<id>[/<part>[/<what is open>]]      one of them; without a part its feed, ?day=2026-12-27 from a day on
+ *   /departments/<id>/keeps                          its parts, on a phone
  *   /departments/<id>/talks/orders                   what the director gave it to do
  *   /departments/research[/<field>[/<page>]]         all that was found out, whoever dug it
  */
@@ -22,9 +23,10 @@ const on = (...parts: string[]) => [DEPARTMENTS, ...parts.filter(Boolean).map((p
 const bare = (path: string) => path.replace(/\.md$/, '');
 
 export const roomAt = (id: string, part: At['part'] = 'who', rest = '') => (part === 'who' || part === 'list' ? on(id) : on(id, part, rest));
-/** The front of a department, where its own address shows its parts first. */
-export const frontAt = (id: string) => on(id, 'who');
-export const isFront = (pathname: string) => /^\/departments\/[^/]+\/who\/?$/.test(pathname);
+export const feedFrom = (id: string) => (day?: string): string => (day ? `${on(id)}?day=${day}` : on(id));
+/** The list of its parts, which has a page of its own only on a phone. */
+export const keepsAt = (id: string) => on(id, 'keeps');
+export const isKeeps = (pathname: string) => /^\/departments\/[^/]+\/keeps\/?$/.test(pathname);
 export const fieldAt = (field: string, dept?: string, page = '') => (dept ? on(dept, 'research', field, page) : on('research', field, page));
 /** `dept`: one of them; `research` is all of them. */
 export const searchAt = (words: string, dept?: string) => `${dept ? on(dept) : DEPARTMENTS}${words ? `?q=${encodeURIComponent(words)}` : ''}`;

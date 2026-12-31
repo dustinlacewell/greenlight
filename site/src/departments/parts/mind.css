@@ -1,0 +1,33 @@
+/* At the top of how a department thinks: what it can't do yet, what it tries next, what it argues about. */
+@layer pages {
+.mind > section { margin-bottom: var(--s6); }
+.mind h2 { margin-bottom: var(--s3); }
+.mind-lacks { display: grid; grid-template-columns: minmax(0, 17fr) minmax(0, 10fr); gap: var(--s6); }
+.mind-lacks ol { margin: 0; padding: 0; list-style: none; }
+.mind-lacks li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--line); line-height: 1.45; }
+.mind-lacks li span { color: var(--dim); }
+.mind-rung p { margin: 0 0 var(--s3); font-size: var(--t4); line-height: 1.4; }
+.mind-rung a, .mind-more { color: var(--press); }
+:is(.mind-rung a, .mind-more):hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.mind-asks { margin: 0 0 var(--s4); font-size: var(--t5); font-weight: 600; line-height: 1.25; }
+.mind-sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+.mind-sides > div { padding: var(--s4); border-radius: 12px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
+.mind-sides .heart-on { margin-bottom: var(--s3); }
+.mind-sides .plate .thumb { aspect-ratio: 2 / 1; }
+.mind-sides h3 { margin: 0 0 var(--s1); font-size: var(--t4); color: var(--text); }
+.mind-sides p { margin: 0; line-height: 1.5; }
+.mind-since { margin: var(--s4) 0 0; }
+.mind-since li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s4); padding: var(--s2) 0; line-height: 1.45; }
+.mind-since span { color: var(--dim); }
+.mind-more { display: inline-flex; align-items: center; min-height: 36px; margin-top: var(--s2); }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .mind > section { margin-bottom: var(--s5); }
+  .mind-lacks { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+  .mind-lacks li, .mind-since li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .mind-sides { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+  .mind-asks { font-size: var(--t4); }
+  .mind-more, .mind-rung a { display: flex; align-items: center; min-height: 44px; }
+}
+}

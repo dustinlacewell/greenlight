@@ -1,0 +1,27 @@
+/* The first page of a department (src/departments/profile): its head over the feed, and what was loved beside it. The rest is Home's (styles/home.css). */
+@layer pages {
+.pf-head { display: grid; gap: var(--s1); margin-top: 18px; padding: var(--s4); border-radius: 20px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); overflow: hidden; }
+.pf-cover { display: block; height: 200px; margin: calc(var(--s4) * -1) calc(var(--s4) * -1) var(--s2); background: var(--well) var(--face) center / cover; }
+.pf-cover .thumb { display: block; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; background: none; }
+.pf-cover .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pf-cover:hover { filter: brightness(1.06); }
+.pf-head h1 { margin: 0; font-size: var(--t5); font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+.pf-head p { font-size: var(--t3); line-height: 1.4; }
+.pf-now { display: flex; align-items: center; min-width: 0; color: var(--dim); }
+.pf-now span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pf-loved { padding: var(--s4) var(--s2) var(--s3); border-radius: 16px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
+.pf-loved ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); margin: 0; padding: 0 var(--s2) var(--s1); list-style: none; }
+.pf-loved .thumb { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; }
+.pf-loved a:hover img { filter: brightness(1.1); }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .home > .hm-main > .dp-crumbs { padding: 0 var(--s3); }
+  .pf-head { margin: 0; padding: var(--s3); border-radius: 0; }
+  .pf-cover { height: 160px; margin: calc(var(--s3) * -1) calc(var(--s3) * -1) var(--s2); }
+  .pf-now { align-items: baseline; }
+  .pf-now span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+  .pf-keeps { display: flex; align-items: center; justify-content: space-between; min-height: 54px; margin-bottom: var(--s2); padding: 0 var(--s3); border-top: 1px solid var(--hair); background: var(--grain), var(--lit), var(--panel); font-weight: 600; }
+  .pf-keeps::after { content: '›'; font-size: var(--t4); font-weight: 400; color: var(--faint); }
+}
+}

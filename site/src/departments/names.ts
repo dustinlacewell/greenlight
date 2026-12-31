@@ -2,7 +2,7 @@
 import type { PartId } from '../../server/departments/shapes.ts';
 
 export const PARTS: { id: PartId; name: string; empty: string }[] = [
-  { id: 'who', name: 'Who they are', empty: '' },
+  { id: 'who', name: 'Feed', empty: '' },
   { id: 'research', name: 'Research', empty: 'No field of research belongs to this department yet.' },
   { id: 'handbook', name: 'Handbook', empty: 'No handbook yet.' },
   { id: 'techniques', name: 'Techniques', empty: 'No techniques written down yet.' },
@@ -12,6 +12,8 @@ export const PARTS: { id: PartId; name: string; empty: string }[] = [
   { id: 'work', name: 'Work', empty: 'No work listed yet.' },
   { id: 'talks', name: 'Talks', empty: 'No talks yet.' },
 ];
+/** On a phone, the page of all its parts. */
+export const KEEPS = 'All they keep';
 /** All that was found out, and what the list of it is called. */
 export const KNOWN = 'What we know';
 /** The page behind the talks. */

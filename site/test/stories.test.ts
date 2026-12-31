@@ -3,7 +3,6 @@ import type { Beat, Story } from '../shared/history.ts';
 import { craftWords } from '../server/departments/craft-words.ts';
 import { facing, namedItems, quarrelOf, skillsOf, techniqueOf } from '../server/departments/skills.ts';
 import { saysOf } from '../server/model/history/stories.ts';
-import { byWorth } from '../src/departments/front/worth.ts';
 import { historyAt, readAt, tabOf } from '../src/history/address.ts';
 import { parse } from '../src/route.ts';
 import { keysOf, split, standsAt, waits } from '../src/history/stories/steps.ts';
@@ -73,10 +72,10 @@ const JOURNAL = `# Matter
 
 **First blow:** a stranger took the ruled one. **The test that settles it:** \`open/grown.md\`.
 `;
-describe('the front of a department', () => {
+describe('what a department says of itself', () => {
   it('reads its skills with their best piece, the mark and the words', () => {
     const [buoy, timber] = skillsOf(JOURNAL);
-    expect(buoy).toEqual({ name: 'Buoy', more: 'Cut metal', part: 'buoy', best: ['gem-1.png'], words: 'LIKE A REAL TIDE' });
+    expect(buoy).toEqual({ name: 'Buoy', part: 'buoy', best: ['gem-1.png'], words: 'LIKE A REAL TIDE' });
     expect(timber).toMatchObject({ name: 'Timber', grade: 'liked', best: ['vein.png'] });
   });
   it('finds the technique of a skill by its name, then by its first picture, and never by a word in passing', () => {
@@ -99,10 +98,6 @@ describe('the front of a department', () => {
     expect(facing(sides, [ruled, grown])).toEqual([grown, ruled]);
     expect(facing(sides, [ruled])).toBeUndefined();
     expect(facing(sides, [{ path: 'x/a.png' }, { path: 'x/b.png' }])).toBeUndefined();
-  });
-  it('puts first what was praised and can be looked at', () => {
-    const picture = { path: 'a.png', mtime: 1 };
-    expect(byWorth([{ name: 'bare', grade: 'loved' }, { name: 'plain', picture }, { name: 'loved', picture, grade: 'loved' }]).map((s) => s.name)).toEqual(['loved', 'plain', 'bare']);
   });
   it('reads named items', () => { expect(namedItems('1. **Hold nearer.** 73 squares are empty.\n2. no name')).toEqual([{ name: 'Hold nearer', says: '73 squares are empty.' }]); });
 });

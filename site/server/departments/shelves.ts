@@ -3,10 +3,12 @@ import { DIR } from '../../shared/folders.ts';
 import { read } from '../read/studio-disk.ts';
 import { facesOf } from './craft.ts';
 import { type Dept } from './house.ts';
-import { journalOf } from './journal.ts';
+import { chapter as chapterOf, journalOf } from './journal.ts';
 import { leavesOf } from './leaves.ts';
 import { line } from './research.ts';
 import { said } from './said.ts';
+import { quarrelIn } from './quarrel.ts';
+import { namedItems } from './skills.ts';
 import type { PageLine, PartId, Shelf, Shelves, Thinking } from './shapes.ts';
 import { nameOf } from './words.ts';
 
@@ -60,9 +62,12 @@ export function thoughts(pages: PageLine[], home: string): Shelf[] {
 export async function thinkingOf(root: string, d: Dept): Promise<Thinking> {
   const home = `${DIR.departments}/${d.id}`;
   const journal = read(root, `${home}/journal.md`);
+  const { next, argument } = journalOf(journal ?? '');
+  const quarrel = quarrelIn(root, d, journal ?? '');
   return {
     journal: journal !== undefined,
-    argument: said(root, `${home}/journal.md`, journal && journalOf(journal).argument),
+    lacks: namedItems(chapterOf(journal ?? '', /can.t do yet/i) ?? '').slice(0, 3), ...(next ? { rung: next } : {}),
+    ...(quarrel ? { quarrel } : { argument: said(root, `${home}/journal.md`, argument) }),
     shelves: thoughts((await leavesOf(root, home)).map(line), home),
   };
 }

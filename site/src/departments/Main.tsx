@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import type { Room } from '../../server/departments/shapes.ts';
 import { PartHead } from '../ui/PartHead.tsx';
 import { pathOf, type At, type Whose } from './address.ts';
-import { Front } from './front/Front.tsx';
 import { ORDERS, partRow } from './names.ts';
 import { BookPart } from './parts/BookPart.tsx';
 import { FieldPart } from './parts/FieldPart.tsx';
@@ -35,7 +34,6 @@ export function RoomMain({ room, at }: { room: Room; at: At }) {
   if (path) return <PagePart path={path} whose={whose} />;
   if (at.part === 'research' && at.rest) return <FieldPart key={at.rest} field={at.rest} whose={whose} />;
   if (at.part === 'talks' && at.rest) return <><PartHead name={ORDERS} /><TalksPart whose={whose} orders /></>;
-  if (at.part === 'who') return <Front room={room} whose={whose} />;
   return <><PartHead name={partRow(at.part as 'who').name} count={room.counts[at.part as 'talks'] || undefined} /><Shelf room={room} whose={whose} part={at.part} /></>;
 }
 

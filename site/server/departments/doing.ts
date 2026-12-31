@@ -1,4 +1,4 @@
-/** What a department is on: a maker of its at work now, else the next rung its journal names, else its last talk. */
+/** What a department is on: the next rung its journal names, else its last talk. */
 import { DIR, long } from '../../shared/folders.ts';
 import type { TalkRow } from '../model/studio-talks.ts';
 import { mtime, read } from '../read/studio-disk.ts';
@@ -30,10 +30,7 @@ function about(root: string, row: TalkRow, d: Dept): string {
   return upper(row.title.replace(name, '').trim());
 }
 
-export interface Live { dept?: string; what: string; back?: number }
-export function doingOf(root: string, d: Dept, live: Live[], talks: TalkRow[]): Doing | undefined {
-  const now = live.find((m) => m.dept === d.name && !m.back);
-  if (now) return { kind: 'live', says: now.what };
+export function doingOf(root: string, d: Dept, talks: TalkRow[]): Doing | undefined {
   const next = journalOf(read(root, `${DIR.departments}/${d.id}/journal.md`) ?? '').next;
   if (next) return { kind: 'next', says: next };
   const last = talks.filter((t) => isOf(t.title, d)).sort((a, b) => b.last.localeCompare(a.last))[0];

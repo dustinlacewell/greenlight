@@ -99,12 +99,11 @@ test('a lock without a name counts as a stranger only when it stays', async () =
 });
 
 test('a maker of the board gets the folder its words name, and the hour of its last change', async () => {
-  put('studio/departments/timber/department.md', '# Timber\n');
   put('studio/output/opening/timber/1.png', PNG, NOW - 25 * MIN);
   put('studio/output/opening/chain/1.png', PNG, NOW - MIN);
   board('| opening | look | timber maker: the wall as timber | 12-27 00:00 | 20 | stills |');
   const [m] = (await rightNow(root, NOW)).makers;
-  expect(m).toMatchObject({ what: 'The wall as timber', hands: 'Stills', dept: 'Timber', sign: NOW - 25 * MIN, picture: { path: 'studio/output/opening/timber/1.png' } });
+  expect(m).toMatchObject({ what: 'The wall as timber', hands: 'Stills', sign: NOW - 25 * MIN, picture: { path: 'studio/output/opening/timber/1.png' } });
 });
 
 test('small readings', () => {

@@ -4,7 +4,6 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { bestOf, forVisitors } from '../server/departments/best.ts';
 import { departmentsAnswer } from '../server/departments/answer.ts';
 import { isOf } from '../server/departments/doing.ts';
-import { beyond } from '../server/departments/house.ts';
 import { journalOf } from '../server/departments/journal.ts';
 import { keeper } from '../server/departments/keep.ts';
 import { mentions, places } from '../server/departments/links.ts';
@@ -43,12 +42,9 @@ describe('best finds', () => {
 describe('the journal', () => {
   it('finds its chapters by their names', () => {
     const j = journalOf('# J\n\n## 1. What we are after\nLight.\n\n## 4. The next rung: steer by ear\nSo.\n- [x] asked\n\n## 5. The argument: store or aim?\nBoth.\n\n## 6. The last five\n- **One:** a.\n- **Two:** b.\n');
-    expect(j).toMatchObject({ after: 'Light.', next: 'Steer by ear', argument: '**Store or aim?**\n\nBoth.', look: '- **One:** a.\n- **Two:** b.' });
+    expect(j).toEqual({ next: 'Steer by ear', argument: '**Store or aim?**\n\nBoth.' });
     expect(journalOf('## 4. The next rung\n**Ripples upon waves.** A skin.').next).toBe('Ripples upon waves');
-    expect(journalOf('nothing')).toMatchObject({ next: undefined, look: undefined });
-  });
-  it('leaves of the charter what is not said elsewhere', () => {
-    expect(beyond('# Light\n\n**Its question:** Where?\n\n**Digs in:**\n- `knowledge/light`\n\n## Learned\nMuch.')).toBe('## Learned\nMuch.');
+    expect(journalOf('nothing')).toEqual({});
   });
 });
 
@@ -134,18 +130,24 @@ describe('the doors', () => {
 
   it('sends the list, a department, each of its parts and a field', async () => {
     expect((await ask('')).rows.map((r: { name: string }) => r.name)).toContain('Sound');
-    expect(await ask('/sound')).toMatchObject({ question: 'What does it do?', hands: 'a track.', counts: { techniques: 1, research: 2, tools: 1 }, fields: [{ name: 'Sea' }] });
-    expect((await ask('/sound')).journal).toBeUndefined();
+    expect(await ask('/sound')).toMatchObject({ question: 'What does it do?', counts: { techniques: 1, research: 2, tools: 1 }, fields: [{ name: 'Sea' }] });
     for (const part of ['research', 'handbook', 'techniques', 'masters', 'thinking', 'tools', 'work', 'talks']) expect(await ask(`/sound/${part}`), part).toBeDefined();
     expect((await ask('/sound/tools')).shelves[0].tools[0]).toMatchObject({ name: 'Bell', what: 'A bell', picture: { path: 'studio/stock/sound/bell/proof.png' } });
     expect((await ask('/research/sea')).finds[0]).toMatchObject({ name: 'A song', path: 'studio/knowledge/sea/a/deep/cranes.md' });
   });
   it('says what it says to the others, in its own words; the orders stand apart', async () => {
-    const [says, talks] = [(await ask('/sound')).says, await ask('/sound/talks')];
+    const talks = await ask('/sound/talks');
     expect(talks.says).toHaveLength(1);
     expect(talks.says[0]).toMatchObject({ others: ['Light'], count: 2, said: [{ text: 'The low note must come before the wall is seen.' }] });
     expect(talks.orders).toEqual([]);
-    expect(says).toMatchObject({ room: talks.says[0].room });
+  });
+  it('sends with its thinking what it can\'t do yet, what it tries next and its open argument', async () => {
+    expect(await ask('/sound/thinking')).toMatchObject({ journal: false, lacks: [] });
+    const journal = (argument: string) => f.put('studio/departments/horn/journal.md', `# J\n\n## 3. What we can't do yet\n1. **Rain.** It hisses.\n\n## 4. The next rung: a wet roof\nSo.\n\n## 5. The argument: near or far?\n${argument}\n`);
+    f.put('studio/departments/horn/department.md', '# Horn\n');
+    journal('**Near.** One hears the drop.\n\n**Far.** One hears the roof.');
+    expect(await ask('/horn/thinking')).toMatchObject({ journal: true, lacks: [{ name: 'Rain', says: 'It hisses.' }], rung: 'A wet roof', quarrel: { question: 'Near or far?', sides: [{ name: 'Near' }, { name: 'Far' }] } });
+    expect((await ask('/horn')).doing).toEqual({ kind: 'next', says: 'A wet roof' });
   });
   it('sends a page with the titles of what it names', async () => {
     const got = await page('studio/departments/sound/techniques/how-to-ring.md');

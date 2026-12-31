@@ -9,12 +9,12 @@ export function front(written: string): Front {
 }
 export const heading = (body: string): string | undefined => /^# +(.+)$/m.exec(body)?.[1].replace(/[`*]/g, '').trim();
 
-export interface Charter { question: string; owns: string; hands: string; digs: string[] }
+export interface Charter { question: string; digs: string[] }
 export function charter(text: string): Charter {
   const { body } = front(text);
   const line = (name: string) => new RegExp(`^\\*\\*${name}:\\*\\*[ \\t]*(.+)$`, 'm').exec(body)?.[1].trim() ?? '';
   const digs = /^\*\*Digs in:\*\*[ \t]*\r?\n((?:[ \t]*-.*(?:\r?\n|$))+)/m.exec(body)?.[1] ?? '';
-  return { question: line('Its question'), owns: line('Owns'), hands: line('Hands over'), digs: [...digs.matchAll(/`knowledge\/([\w-]+)\/?`/g)].map((m) => m[1]) };
+  return { question: line('Its question'), digs: [...digs.matchAll(/`knowledge\/([\w-]+)\/?`/g)].map((m) => m[1]) };
 }
 
 /** `- areas/harbour/first-boat | three ways to tip a boat` */

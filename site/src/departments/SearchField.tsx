@@ -7,7 +7,7 @@ const PAUSE = 130;
 /** The field goes on in another place when the first letter leads to another page: the hand stays in it. */
 let handedOn = false;
 
-export function SearchField({ dept, words, label }: { dept?: string; words: string; label: string }) {
+export function SearchField({ dept, words, label, rests }: { dept?: string; words: string; label: string; /** where it leads when it is empty again */ rests?: string }) {
   const [typed, setTyped] = useState(words);
   const field = useRef<HTMLInputElement>(null);
   const due = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -19,7 +19,7 @@ export function SearchField({ dept, words, label }: { dept?: string; words: stri
   }, []);
   const ask = (next: string) => {
     clearTimeout(due.current);
-    const to = searchAt(next.trim(), dept);
+    const to = next.trim() || !rests ? searchAt(next.trim(), dept) : rests;
     if (to === address()) return;
     handedOn = document.activeElement === field.current && !(dept ? address().startsWith(searchAt('', dept)) : /^\/departments\/?(\?|$)/.test(address()));
     // Each letter is another address, and only the first of them a step for Back.

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { above, addressOf, fieldAt, frontAt, isFront, parseAt, pathOf, roomAt, searchAt, THESIS } from '../src/departments/address.ts';
+import type { EffortRow } from '../shared/effort.ts';
+import { above, addressOf, feedFrom, fieldAt, isKeeps, keepsAt, parseAt, pathOf, roomAt, searchAt, THESIS } from '../src/departments/address.ts';
 import { stepsOf } from '../src/departments/Crumbs.tsx';
+import { onNow, workOf } from '../src/departments/profile/of.ts';
 import { marked } from '../src/departments/found.ts';
 import { blocksOf, cells } from '../src/departments/reading/blocks.ts';
 import { inlineOf, wordsIn } from '../src/ui/inline.ts';
@@ -32,15 +34,32 @@ describe('addresses', () => {
     expect(above(parseAt(fieldAt('')))).toBe('/departments');
     expect(above(parseAt('/departments'))).toBeUndefined();
   });
-  it('the front has an address of its own, for a phone', () => {
-    expect([isFront(frontAt('sound')), isFront(roomAt('sound'))]).toEqual([true, false]);
-    expect(parseAt(frontAt('sound'))).toEqual(parseAt(roomAt('sound')));
+  it('its feed from a day on, and for a phone the list of its parts', () => {
+    expect([feedFrom('sound')(), feedFrom('sound')('2026-12-27')]).toEqual([roomAt('sound'), '/departments/sound?day=2026-12-27']);
+    expect([isKeeps(keepsAt('sound')), isKeeps(roomAt('sound'))]).toEqual([true, false]);
+    expect(parseAt(keepsAt('sound'))).toEqual(parseAt(roomAt('sound')));
   });
   it('a search', () => expect([searchAt('a & b', 'sound'), searchAt('')]).toEqual(['/departments/sound?q=a%20%26%20b', '/departments']));
   it('the way to a page is named in words', () => {
     const room = { id: 'sound', name: 'Sound', fields: [{ id: 'sea', name: 'Sea', pages: 3 }] };
     expect(stepsOf(parseAt('/departments/sound/research/sea/a/x'), room, '').map((s) => s.name)).toEqual(['Departments', 'Sound', 'Research', 'Sea']);
     expect(stepsOf(parseAt('/departments/research/sea/a/x'), undefined, '', () => 'Sea').map((s) => s.name)).toEqual(['Departments', 'What we know', 'Sea']);
+  });
+});
+
+describe('the head of a department', () => {
+  const hand = (who: string, since: number, ...depts: string[]) => ({ key: who, who, depts, does: `${who} does it`, since });
+  const row = (id: string, state: EffortRow['state'], ...hands: EffortRow['hands']): EffortRow => ({ id, name: id, state, now: '', shots: [], hands, waits: [], has: { media: 0, talk: 0, words: 0 } });
+  const rows = [row('pier', 'working', hand('a', 1, 'sound'), hand('b', 5, 'light')), row('net', 'working', hand('c', 3, 'light', 'sound')), row('sail', 'paused', hand('d', 9, 'sound'))];
+  it('counts only its own hands', () => {
+    expect(workOf(rows, 'sound').map((r) => [r.id, r.hands.map((h) => h.who)])).toEqual([['pier', ['a']], ['net', ['c']]]);
+    expect(workOf(rows, 'timber')).toEqual([]);
+  });
+  it('says what it is on now, else what comes next or was last', () => {
+    expect(onNow(workOf(rows, 'sound'), { kind: 'next', says: 'A bell' })).toEqual({ says: 'net: c does it', live: true });
+    expect(onNow([], { kind: 'next', says: 'A bell' })).toEqual({ says: 'Next: A bell', live: false });
+    expect(onNow([], { kind: 'last', says: 'A bell' })).toEqual({ says: 'Last: A bell', live: false });
+    expect(onNow([])).toBeUndefined();
   });
 });
 

@@ -53,14 +53,6 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** "Boat builder: the hull tips" is, for them, "The hull tips". */
 export const nameOf = (title: string): string => cap(title.replace(/^[^:]{1,40}:\s*/, '').trim() || title);
 
-/** The department: the one whose book the maker was given, else the one whose first word the board or the talk says. `ids`: all there are. */
-export function deptOf(row: Pick<BoardRow, 'who' | 'scene' | 'stage'>, talk?: Pick<TalkRow, 'title' | 'works'>, ids: string[] = []): string | undefined {
-  if (row.stage === 'handbook') return said(row.who);
-  const book = talk?.works.map((w) => /^departments\/([\w-]+)/.exec(w)?.[1]).find((d) => d && d !== 'production');
-  const by = (text = '') => { const words = tokens(text); return ids.find((id) => tokens(id.split('-')[0]).some((w) => words.includes(w))); };
-  const id = book ?? by(row.who) ?? by(talk?.title);
-  return id && cap(id.replaceAll('-', ' '));
-}
 /** Without the crew's signs. */
 export const said = (words: string): string => cap(words.replace(/\s*\([A-Z]\d+\)/g, '').replace(/[*`]/g, '')
   .replace(/[:,]? an? (yes|no) of \d\d:\d\d/i, '').replace(/^the patron:\s*/i, '').replace(/\bthe patron\b/gi, 'you').trim());

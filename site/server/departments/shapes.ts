@@ -11,41 +11,21 @@ export type Links = Record<string, Target>;
 /** A piece of a page in its writer's words, with where its links lead. */
 export interface Said { path: string; text: string; links: Links }
 
-/** `live`: somebody is at it now. `next`: the rung its own journal names. `last`: what it worked on, ended `at`. */
-export interface Doing { kind: 'live' | 'next' | 'last'; says: string; at?: number }
+/** `next`: the rung its own journal names. `last`: what it worked on, ended `at`. Who is at work now is told with the efforts. */
+export interface Doing { kind: 'next' | 'last'; says: string; at?: number }
 export interface Row { id: string; name: string; question: string; picture?: Pic }
 export interface AllRooms { rows: Row[]; fields: number; pages: number }
 
-/** One thing it can do, with its best piece and what the patron said of that. `at`: the page that tells how. */
-export interface Skill { name: string; more?: string; picture?: Pic; words?: string; grade?: Grade; at?: string }
-/** A picture it brought to the others: `row` and `at` lead to the message. */
-export interface Bench { picture: Pic; ts: number; says?: string; room: string; day: string; row: string; at: number }
 export interface Told { name: string; says: string }
 /** Its open argument: two sides, and what happened since. `page`: where it is told at length. */
 export interface Quarrel { question?: string; sides: Told[]; since: Told[]; page?: string; pictures?: Pic[] }
 
 export interface FieldName { id: string; name: string; pages: number }
 export interface Room {
-  id: string; name: string; question: string; owns: string; hands: string;
+  id: string; name: string; question: string;
   doing?: Doing;
-  /** the path of its journal; absent where it keeps none */
-  journal?: string;
-  after?: Said;
-  cannot?: Said;
-  look?: Said;
-  /** one of each field it digs in */
-  finds: Find[];
-  /** what else its first page says */
-  more?: Said;
-  /** what it said last to the others */
-  says?: Saying;
   /** the one picture it is known by */
-  best?: Pic & { words?: string; grade?: Grade; name?: string };
-  skills: Skill[];
-  bench: Bench[];
-  lacks: Told[];
-  rung?: string;
-  quarrel?: Quarrel;
+  best?: Pic & { name?: string };
   counts: Record<Exclude<PartId, 'who'>, number>;
   fields: FieldName[];
 }
@@ -56,7 +36,8 @@ export interface Shelf { name: string; pages: PageLine[] }
 export interface Shelves { shelves: Shelf[] }
 /** The pages one goes through: a part of a department with all its shelves, or a chapter. */
 export interface Among extends Shelves { name: string }
-export interface Thinking extends Shelves { argument?: Said; journal: boolean }
+/** `lacks`: what it can't do yet; `rung`: what it tries next; `argument`: its open argument in its own words, where no two sides are found in it. */
+export interface Thinking extends Shelves { lacks: Told[]; rung?: string; quarrel?: Quarrel; argument?: Said; journal: boolean }
 
 export interface Find { name: string; says: string; path?: string; /** the name of the field, where finds of several stand together */ field?: string }
 export interface FieldCard extends FieldName { finds: Find[] }

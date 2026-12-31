@@ -25,9 +25,6 @@
 .desk .dp-crumbs .dp-back, .dp-back { flex: none; max-width: 420px; padding: 0; border: 0; background: none; color: var(--press); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .desk .dp-crumbs .dp-back:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
 
-.dp-doing { display: block; font-size: var(--t3); line-height: 1.35; }
-.dp-doing small { display: flex; align-items: center; gap: var(--s1); font-size: var(--t2); color: var(--faint); }
-
 /* The fields as cards of words. */
 .dp-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--s3); }
 .dp-field { display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; gap: var(--s2) var(--s3); height: 100%; min-height: 116px; padding: 14px var(--s4) var(--s4); border-radius: 12px; background: var(--grain), var(--lit), var(--panel); box-shadow: var(--stands); }
@@ -73,7 +70,6 @@ a.dp-line:hover { background: var(--touch); }
 .dp-line b { display: block; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .dp-line span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--t2); line-height: 1.4; color: var(--dim); }
 .dp-argument { max-width: 780px; }
-.dp-argument + .part-group { margin-top: 34px; }
 .part-group > h2 small a { color: var(--press); }
 
 /* What was found. */
@@ -97,7 +93,6 @@ a.dp-line:hover { background: var(--touch); }
 .dp-known { margin-top: var(--s5); }
   .dp-home { margin: var(--s1) 0 var(--s4); }
   .dp-home h1 { margin: 0; font-size: var(--t5); }
-  .dp-home p { margin: var(--s1) 0 0; line-height: 1.4; color: var(--dim); }
   .dp-say { padding: var(--s5) 0 0; }
   .dp-crumbs { align-items: center; min-height: 0; margin: 0; gap: var(--s3); }
   .dp .dp-back { min-width: 0; min-height: 44px; flex: 0 1 auto; font-size: var(--t2); }

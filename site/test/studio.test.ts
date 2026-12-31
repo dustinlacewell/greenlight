@@ -41,8 +41,8 @@ afterAll(() => f.remove());
 
 describe('the pages, read', () => {
   it('a charter and a work list', () => {
-    const c = charter('**Its question:** Where?\n\n**Owns:** frame.\n\n**Digs in:**\n- `knowledge/light`\n- `knowledge/motion`\n\n## Learned\n- `knowledge/no`\n');
-    expect([c.question, c.owns, c.digs]).toEqual(['Where?', 'frame.', ['light', 'motion']]);
+    const c = charter('**Its question:** Where?\n\n**Digs in:**\n- `knowledge/light`\n- `knowledge/motion`\n\n## Learned\n- `knowledge/no`\n');
+    expect([c.question, c.digs]).toEqual(['Where?', ['light', 'motion']]);
     expect(charter('**Digs in:**\n- nothing yet: never researched\n').digs).toEqual([]);
     expect(workRows('- areas/a | one\n- ../x | no\n- stock/b/ | two\n')).toEqual([{ path: 'areas/a', words: 'one' }, { path: 'stock/b', words: 'two' }]);
   });

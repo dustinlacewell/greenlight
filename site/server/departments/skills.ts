@@ -4,17 +4,17 @@ import { chapter } from './journal.ts';
 import { upper } from './words.ts';
 
 /** `best`: files as the journal names them. `part`: where the skill lies, as named there. */
-export interface SkillRow { name: string; more?: string; part?: string; best: string[]; words?: string; grade?: Grade }
+export interface SkillRow { name: string; part?: string; best: string[]; words?: string; grade?: Grade }
 
 const MEDIA = /[\w./-]+\.(?:png|jpe?g|webp|mp4|webm)\b/gi;
 const bare = (text: string) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
 const cells = (line: string) => line.replace(/^\s*\||\|\s*$/g, '').split('|').map((c) => c.trim());
 
-/** "Fog: near and far are one wall": the name, and what is said of it. A name of many words breaks at its first comma. */
-function named(cell: string): Pick<SkillRow, 'name' | 'more'> {
+/** "Fog: near and far are one wall" is called "Fog". A name of many words breaks at its first comma. */
+function named(cell: string): string {
   const said = bare(cell);
   const cut = /^(.{4,70}?)(?:: | \(|; )(.+?)\)?$/.exec(said) ?? (said.length > 60 ? /^(.{12,60}?), (.+)$/.exec(said) : null);
-  return cut ? { name: upper(cut[1]), more: upper(cut[2]) } : { name: upper(said) };
+  return upper(cut?.[1] ?? said);
 }
 
 export function skillsOf(journal: string): SkillRow[] {
@@ -26,7 +26,7 @@ export function skillsOf(journal: string): SkillRow[] {
     // Words in quotation marks that only name a mark are the mark.
     const quote = words && words.toLowerCase() !== grade ? { words } : {};
     const part = /[`(]([\w./-]+)[`)]/.exec(r[1] ?? '')?.[1];
-    return { ...named(r[0]), ...(part ? { part } : {}), best: best.match(MEDIA) ?? [], ...quote, ...(grade ? { grade } : {}) };
+    return { name: named(r[0]), ...(part ? { part } : {}), best: best.match(MEDIA) ?? [], ...quote, ...(grade ? { grade } : {}) };
   });
 }
 

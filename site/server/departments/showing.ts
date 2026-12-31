@@ -1,18 +1,15 @@
-/** What a department is known by: its skills with their best pieces, and what lies on its bench. Finds the pictures the journal only names. */
+/** What a department can do, each with its best piece, and the last it brought to the others. Finds the pictures the journal only names. */
 import { DIR } from '../../shared/folders.ts';
-import { roomKey, roomOf, stretches } from '../model/history/rooms.ts';
-import { saysOf } from '../model/history/stories.ts';
-import { plainPlace } from '../model/studio-words.ts';
-import { dayOf } from '../../shared/history.ts';
 import { namer, roomsIn } from '../read/history-rooms.ts';
 import { dailiesBeside } from '../read/beside.ts';
 import { departmentsIn } from '../read/studio-facts.ts';
 import { looked } from '../read/looked.ts';
 import { files, list, mtime, read } from '../read/studio-disk.ts';
+import type { Grade } from '../../../core/formats/verdicts.ts';
 import { kindOf } from '../../../core/formats/kinds.ts';
 import { type Dept } from './house.ts';
 import { leavesOf } from './leaves.ts';
-import type { Bench, Pic, Skill } from './shapes.ts';
+import type { Pic } from './shapes.ts';
 import { skillsOf, techniqueOf, type SkillRow } from './skills.ts';
 
 const seen = (path: string) => ['image', 'video'].includes(kindOf(path) ?? '');
@@ -26,7 +23,7 @@ function stockOf(root: string, part: string): string | undefined {
 
 /** Where the pictures of the film lie, and among them the one a journal means: the newest that ends so. */
 const lying = (root: string): string[] => [DIR.output, ...dailiesBeside()].flatMap((at) => files(root, at)).filter(seen);
-function meant(root: string, all: string[], row: SkillRow, stock?: string): string | undefined {
+function meant(root: string, all: string[], row: Pick<SkillRow, 'best'>, stock?: string): string | undefined {
   for (const said of row.best) {
     const own = stock && `${DIR.stock}/${stock}/${said}`;
     if (own && list(root, `${DIR.stock}/${stock}`).files.includes(said)) return own;
@@ -37,35 +34,37 @@ function meant(root: string, all: string[], row: SkillRow, stock?: string): stri
   return stock && list(root, `${DIR.stock}/${stock}`).files.includes('proof.png') ? `${DIR.stock}/${stock}/proof.png` : undefined;
 }
 
+/** One thing it can do, with its best piece and what the patron said of that. `at`: the technique that tells how. */
+export interface Skill { name: string; picture?: Pic; words?: string; grade?: Grade; at?: string }
 export async function skillsIn(root: string, d: Dept): Promise<Skill[]> {
   const journal = read(root, `${DIR.departments}/${d.id}/journal.md`);
   if (!journal) return [];
   const [rows, all, pages] = [skillsOf(journal), lying(root), await leavesOf(root, `${DIR.departments}/${d.id}/techniques`)];
-  return rows.map((row) => {
-    const stock = row.part && stockOf(root, row.part);
-    const path = meant(root, all, row, stock || undefined);
-    const page = techniqueOf(pages, { name: row.name, picture: path, stock: stock || undefined });
-    const at = page?.path ?? (stock ? `${DIR.stock}/${stock}/card.md` : undefined);
-    const { best: _, part: __, ...said } = row;
+  return rows.map(({ best, part, ...said }) => {
+    const stock = part && stockOf(root, part);
+    const path = meant(root, all, { best }, stock || undefined);
+    const at = techniqueOf(pages, { name: said.name, picture: path, stock: stock || undefined })?.path;
     return { ...said, ...(path ? { picture: pic(root, path) } : {}), ...(at ? { at } : {}) };
   });
 }
 
-/** The newest pictures it brought to the others, one of each message, with what it said of them. */
-export async function benchOf(root: string, d: Dept, most: number): Promise<Bench[]> {
+const MARKS = ['refused', 'mixed', 'liked', 'loved'];
+/** What the patron praised in words or with a heart, else what they liked, else the first with a picture. */
+export function bestOf(skills: Skill[]): (Pic & { name: string }) | undefined {
+  const worth = (s: Skill) => (s.grade ? MARKS.indexOf(s.grade) : s.words ? 3 : 1);
+  const best = skills.filter((s) => s.picture).reduce<Skill | undefined>((a, b) => (a && worth(a) >= worth(b) ? a : b), undefined);
+  return best && { ...best.picture!, name: best.name };
+}
+
+/** The newest picture it brought to the others. */
+export async function lastBrought(root: string, d: Dept): Promise<Pic | undefined> {
   const { folders, holds } = await looked(root);
   const depts = departmentsIn(root);
-  const rooms = roomsIn(root, folders.filter((f) => holds(f, 'talk.md')), (path) => plainPlace(roomOf(path)));
+  const rooms = roomsIn(root, folders.filter((f) => holds(f, 'talk.md')), (path) => path);
   const named = namer(root);
-  const own = rooms.flatMap((room) => stretches(room.said).flatMap((some) => some.flatMap((s, at) => (depts.ofWho(s.who).includes(d.id) ? [{ room, s, at, row: roomKey(room.path, some), day: dayOf(some[0].ts) }] : []))))
-    .sort((a, b) => b.s.ts - a.s.ts);
-  const out: Bench[] = [];
-  for (const { room, s, at, row, day } of own) {
+  const own = rooms.flatMap((room) => room.said.flatMap((s) => (depts.ofWho(s.who).includes(d.id) ? [{ room, s }] : []))).sort((a, b) => b.s.ts - a.s.ts);
+  for (const { room, s } of own) {
     const file = named(room, s).find((n) => n.shot && !n.later && seen(n.shot.path))?.shot;
-    if (!file || out.some((b) => b.picture.path === file.path)) continue;
-    const says = saysOf(s.text, depts.voices);
-    out.push({ picture: { path: file.path, mtime: file.mtime }, ts: s.ts, room: room.title, day, row, at, ...(says ? { says } : {}) });
-    if (out.length === most) break;
+    if (file) return { path: file.path, mtime: file.mtime };
   }
-  return out;
 }

@@ -35,9 +35,9 @@ export const Column = ({ name, up, search, foot, help, ...rows }: Props) => (
 );
 
 /** `at`: the address of the page in it, so that Back finds it where it was left. */
-interface RoomProps { at: string; /** none on a phone, where one thing is open at a time */ side?: ReactNode; children: ReactNode }
-export function Room({ at, side, children }: RoomProps) {
+interface RoomProps { at: string; /** none on a phone, where one thing is open at a time */ side?: ReactNode; /** what is in it scrolls by itself */ free?: boolean; children: ReactNode }
+export function Room({ at, side, free, children }: RoomProps) {
   const main = useRef<HTMLDivElement>(null);
   useScroll(main, at);
-  return <div className={side ? 'col-room' : 'col-room alone'}>{side}<div className="col-main" ref={main}>{children}</div></div>;
+  return <div className={side ? 'col-room' : 'col-room alone'}>{side}{free ? children : <div className="col-main" ref={main}>{children}</div>}</div>;
 }

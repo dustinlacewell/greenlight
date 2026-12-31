@@ -23,7 +23,6 @@ export interface CardJob {
 
 export interface Maker {
   key: string;
-  dept?: string;
   what: string;
   /** what it must hand over, where that says more */
   hands?: string;

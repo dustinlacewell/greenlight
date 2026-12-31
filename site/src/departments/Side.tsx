@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { FieldName, Fields as Got, Room } from '../../server/departments/shapes.ts';
 import { SayOn } from '../things/SayOn.tsx';
 import { Column, type ColumnRow } from '../ui/Column.tsx';
-import { DEPARTMENTS, fieldAt, frontAt, roomAt, type At } from './address.ts';
+import { DEPARTMENTS, fieldAt, roomAt, type At } from './address.ts';
 import { door, useDoor } from './data.ts';
 import { Go } from './Go.tsx';
 import { PARTS } from './names.ts';
@@ -30,9 +30,8 @@ export function KnownFields() {
   return fields ? <Fields fields={fields} on={fieldIn(at)} /> : null;
 }
 
-/** On a phone they are the first page of a department, and its front is one of them. */
-export const partRows = (room: Room, phone = false): ColumnRow[] =>
-  PARTS.map(({ id, name }) => ({ id, name, to: phone && id === 'who' ? frontAt(room.id) : roomAt(room.id, id), count: id === 'who' ? undefined : room.counts[id] }));
+export const partRows = (room: Room): ColumnRow[] =>
+  PARTS.map(({ id, name }) => ({ id, name, to: roomAt(room.id, id), count: id === 'who' ? undefined : room.counts[id] }));
 
 export function RoomSide({ room, at, words }: { room: Room; at: At; words: string }) {
   const field = fieldIn(at);
