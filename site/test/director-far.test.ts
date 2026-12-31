@@ -146,6 +146,7 @@ describe('the site and the director\'s program', () => {
 
 describe('the program itself', () => {
   it('begins, takes the line of its production, and says where it runs from', async () => {
+    f.put('greenlight.json', '{}');
     const child = spawn(process.execPath, [join(SITE, 'server/director/host.ts'), 'v-test'], { cwd: f.root, env: hostsEnv(process.env, f.root), stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
