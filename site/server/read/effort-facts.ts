@@ -27,8 +27,8 @@ import { shotAt } from './shot-at.ts';
 import { read } from './studio-disk.ts';
 import { came, front } from './studio-parse.ts';
 import { pageTurns } from '../../../core/formats/record.ts';
+import { voices } from '../../../core/formats/talk.ts';
 import { rows } from './studio-record.ts';
-import { readTalk } from './talk.ts';
 import { readTimeline } from '../../../core/formats/timeline.ts';
 
 const KEEP = 2500;
@@ -85,7 +85,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function pageLine(root: string, path: string): TalkLine {
   const text = read(root, path) ?? '';
   const { mtimeMs } = statSync(join(root, path));
-  return { path, title: cap(/^# (?:Talk: )?(.+)$/m.exec(text)?.[1] ?? 'The makers to each other'), start: mtimeMs, last: Math.round(mtimeMs), turns: readTalk(text).length, among: true };
+  return { path, title: cap(/^# (?:Talk: )?(.+)$/m.exec(text)?.[1] ?? 'The makers to each other'), start: mtimeMs, last: Math.round(mtimeMs), turns: voices(text).length, among: true };
 }
 
 const LINES = 40;
@@ -122,6 +122,6 @@ function talkAnswer(root: string, path: string): Part | undefined {
   if (!recorded && !(isIn(path, DIR.areas) && path.endsWith('/talk.md'))) return;
   const text = read(root, path);
   if (text === undefined) return;
-  const all: TalkTurn[] = recorded ? chat(pageTurns(front(text).body)) : among(readTalk(text));
+  const all: TalkTurn[] = recorded ? chat(pageTurns(front(text).body)) : among(voices(text));
   return part({ turns: all });
 }

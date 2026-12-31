@@ -1,7 +1,7 @@
 /** One message of a room or of a talk with a maker, as a page shows it. */
 import { dayOf, hourOf, type Message } from '../../shared/history.ts';
 import { plainly } from '../model/chat.ts';
-import type { Spoken } from '../model/history/rooms.ts';
+import type { Spoken } from '../../../core/formats/talk.ts';
 import { roomRows, type HistoryFacts, type Room } from '../model/history/rows.ts';
 
 export function toldOfRoom(facts: HistoryFacts, room: Room, s: Spoken): Message {

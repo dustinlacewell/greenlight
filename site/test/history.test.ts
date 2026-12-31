@@ -8,7 +8,8 @@ import { departmentsOf } from '../server/model/history/departments.ts';
 import { isTry } from '../server/model/history/media.ts';
 import { placesOf } from '../server/model/history/places.ts';
 import { programOf } from '../server/model/history/programs.ts';
-import { firstLine, spoken, stretches } from '../server/model/history/rooms.ts';
+import { spoken } from '../../core/formats/talk.ts';
+import { firstLine, stretches } from '../server/model/history/rooms.ts';
 import { filesOf, orders, rowsOf, worksOf, type HistoryFacts } from '../server/model/history/rows.ts';
 import type { TalkRow } from '../server/model/studio-talks.ts';
 

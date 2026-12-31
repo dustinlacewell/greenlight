@@ -1,49 +1,9 @@
-/** The talk of a room: who said what at which moment, and the stretches it falls into. Pure. */
+/** The talk of a room as the history tells it: the stretches it falls into, and the line each is known by. Pure. */
 import { areaPart } from '../../../shared/folders.ts';
 import { dayOf, hourOf } from '../../../shared/history.ts';
-import { unix } from '../../../../core/formats/text.ts';
-
-export interface Spoken { ts: number; who: string; text: string }
-
-const HEADS: [RegExp, (m: RegExpExecArray) => { who: string; h: number; min: number }][] = [
-  [/^\*\*(\d\d):(\d\d) ([^:*]+):\*\* ?/, (m) => ({ who: m[3], h: +m[1], min: +m[2] })],
-  [/^\*\*([^*,]+), (\d{1,2}):(\d\d) ([AP])M\.\*\* ?/, (m) => ({ who: m[1], h: (+m[2] % 12) + (m[4] === 'P' ? 12 : 0), min: +m[3] })],
-  [/^## +([^\n,]+), (\d\d):(\d\d)\s*/, (m) => ({ who: m[1], h: +m[2], min: +m[3] })],
-];
+import type { Spoken } from '../../../../core/formats/talk.ts';
 
 const MINUTE = 60_000;
-/** The clock of the page and of the disk may be a little apart. */
-const GRACE = 10 * MINUTE;
-
-/** The heading a day begins with: "# 2026-12-02". */
-export const DAY_HEAD = /^# (\d{4})-(\d\d)-(\d\d)\s*$/;
-
-/**
- * `last`: when the page was last written. A turn has the day of the heading above it. Without one the page names hours
- * only: an hour that lies after the next one was the day before.
- */
-export function spoken(text: string, last: number): Spoken[] {
-  const said: { who: string; h: number; min: number; text: string; day?: number[] }[] = [];
-  let day: number[] | undefined;
-  for (const line of unix(text).split('\n')) {
-    const begins = DAY_HEAD.exec(line);
-    if (begins) { day = begins.slice(1).map(Number); continue; }
-    const head = HEADS.flatMap(([form, of]) => { const m = form.exec(line); return m ? [{ ...of(m), text: line.slice(m[0].length) }] : []; })[0];
-    if (head) said.push({ ...head, who: head.who.trim(), day });
-    else if (said.length) said[said.length - 1].text += `\n${line}`;
-  }
-  let after = last;
-  const out: Spoken[] = [];
-  for (const s of said.reverse()) {
-    const at = s.day ? new Date(s.day[0], s.day[1] - 1, s.day[2]) : new Date(after);
-    at.setHours(s.h, s.min, 0, 0);
-    while (!s.day && at.getTime() > after + GRACE) at.setDate(at.getDate() - 1);
-    after = at.getTime();
-    out.push({ ts: after, who: s.who, text: s.text.trim() });
-  }
-  return out.reverse().filter((s) => s.text);
-}
-
 const SILENCE = 12 * MINUTE;
 const LONGEST = 60 * MINUTE;
 /** What was said without a long silence is one stretch. It is no longer than an hour and ends with its day, so that a long night can be read. */

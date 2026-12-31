@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { effortsOf } from '../server/model/board-efforts.ts';
 import { readFirstSight } from '../server/read/first-sight.ts';
-import { readTalk } from '../server/read/talk.ts';
+import { voices } from '../../core/formats/talk.ts';
 import { areaOrder, readWay } from '../../core/formats/way.ts';
 import type { BoardRow } from '../shared/types.ts';
 
@@ -27,7 +27,7 @@ describe('first sight', () => {
 });
 
 it('a talk of a room is cut at its voices', () => {
-  expect(readTalk('---\nwhat: x\n---\n# Quay\n\n**11:02 light:** The lamp first.\nThen the fog.\n\n**11:04 the director:** Yes.\n')).toEqual([
+  expect(voices('---\nwhat: x\n---\n# Quay\n\n**11:02 light:** The lamp first.\nThen the fog.\n\n**11:04 the director:** Yes.\n')).toEqual([
     { who: 'light', time: '11:02', body: 'The lamp first.\nThen the fog.' }, { who: 'the director', time: '11:04', body: 'Yes.' }]);
 });
 
