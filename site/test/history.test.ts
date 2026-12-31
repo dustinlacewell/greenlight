@@ -41,6 +41,10 @@ describe('the talk of a room', () => {
     expect(spoken('**The form maker, 1:36 AM.** It stands.', at('2026-12-27 02:00')).map((s) => [s.who, hourOf(s.ts)])).toEqual([['The form maker', '01:36']]);
     expect(spoken('## Matter, 14:05\nIt stands.', at('2026-12-27 15:00')).map((s) => [s.who, hourOf(s.ts)])).toEqual([['Matter', '14:05']]);
   });
+  it('gives nobody the words of another when the bold goes on after the hour', () => {
+    const said = spoken('**Light, 1:36 AM.** It stands.\n**The sound maker, 1:53 AM. a: ready,** the sheet.', at('2026-12-27 02:00'));
+    expect(said.map((s) => [s.who, s.text])).toEqual([['Light', 'It stands.'], ['The sound maker', 'a: ready, the sheet.']]);
+  });
   it('is parted by a silence, by an hour, and by midnight', () => {
     const say = (...hours: string[]) => hours.map((h) => ({ ts: at(h), who: 'light', text: 'x' }));
     expect(stretches(say('2026-12-27 20:00', '2026-12-27 20:05', '2026-12-27 20:30')).map((s) => s.length)).toEqual([2, 1]);

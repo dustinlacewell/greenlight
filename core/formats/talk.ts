@@ -39,7 +39,7 @@ export interface Voice { who: string; time: string; body: string }
 
 const WRITTEN = /^\*\*(\d{1,2}:\d\d) ([^:*\n]{1,40}):\*\* *(.*)$/;
 /** "## who, hh:mm" or "**who, 3.**" */
-const HEADED = /^(?:## +([^\n]+)|\*\*([a-zA-Z][\w -]{1,20}), ([^*\n]{1,40})\*\*[ :]*(.*))$/;
+const HEADED = /^(?:## +([^\n]+)|\*\*([a-zA-Z][\w -]{1,39}), ([^*\n]{1,40})\*\*[ :]*(.*))$/;
 
 function headOf(line: string): { who: string; time: string; rest: string } | undefined {
   const turn = WRITTEN.exec(line);
@@ -60,15 +60,18 @@ export function voices(page: string): Voice[] {
 
 export interface Spoken { ts: number; who: string; text: string }
 
-const TIMED: [RegExp, (m: RegExpExecArray) => { who: string; h: number; min: number }][] = [
+const TIMED: [RegExp, (m: RegExpExecArray) => { who: string; h: number; min: number; bold?: string }][] = [
   [/^\*\*(\d\d):(\d\d) ([^:*]+):\*\* ?/, (m) => ({ who: m[3], h: +m[1], min: +m[2] })],
-  [/^\*\*([^*,]+), (\d{1,2}):(\d\d) ([AP])M\.\*\* ?/, (m) => ({ who: m[1], h: (+m[2] % 12) + (m[4] === 'P' ? 12 : 0), min: +m[3] })],
+  // the bold may go on after the hour: those words were said, too
+  [/^\*\*([^*,]+), (\d{1,2}):(\d\d) ([AP])M\.(?:\*\* ?| +([^*\n]+)\*\*)/, (m) => ({ who: m[1], h: (+m[2] % 12) + (m[4] === 'P' ? 12 : 0), min: +m[3], bold: m[5] })],
   [/^## +([^\n,]+), (\d\d):(\d\d)\s*/, (m) => ({ who: m[1], h: +m[2], min: +m[3] })],
 ];
 function timedHeadOf(line: string): { who: string; h: number; min: number; rest: string } | undefined {
   for (const [form, of] of TIMED) {
     const m = form.exec(line);
-    if (m) return { ...of(m), rest: line.slice(m[0].length) };
+    if (!m) continue;
+    const { bold = '', ...head } = of(m);
+    return { ...head, rest: bold + line.slice(m[0].length) };
   }
 }
 

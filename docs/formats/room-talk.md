@@ -15,6 +15,7 @@
 ```
 
 - **A turn** is one paragraph: `**HH:MM WHO:** WORDS`. Turns are divided by an empty line. WORDS has no line breaks. An empty line and a turn are written in one go, so two who speak at once do not mix.
+- **By hand** a turn may also be headed `## WHO, HH:MM` or `**WHO, 1:36 AM.**`. The site reads these; `hear` and `shown` know only the command's form.
 - **A day** begins with a heading `# DAY`. A talk without one is dated by its file.
 - WHO is a department, a job (`light-2` answers to `light`) or `director`.
 - **To call somebody** put their name and a colon at the start of a sentence: `light: ...`, `light, sound: ...`, `all: ...`. The director's words are for everybody.

@@ -31,6 +31,11 @@ it('a talk of a room is cut at its voices', () => {
     { who: 'light', time: '11:02', body: 'The lamp first.\nThen the fog.' }, { who: 'the director', time: '11:04', body: 'Yes.' }]);
 });
 
+it('a long name in bold is a voice of its own', () => {
+  expect(voices('**Light, 1:36 AM.** It stands.\n\n**The sound maker to the light maker, 1:40 AM.** Thank you.').map((v) => [v.who, v.body])).toEqual([
+    ['Light', 'It stands.'], ['The sound maker to the light maker', 'Thank you.']]);
+});
+
 describe('the board, as what is worked on', () => {
   const row = (scene: string, who: string, due = '', closed = false): BoardRow => ({ scene, stage: 'make', who, began: 0, limit: 30, due, closed });
   const facts = { rows: [], next: [], waiting: [], shots: [{ id: 'harbour/quay', name: 'The quay' }], areas: [{ id: 'market', name: 'The market' }], departments: ['light'] };
