@@ -27,11 +27,12 @@ packages = [
   "greenlight.node",
 ]
 
-# craft/ lies at the top of the repository, where people look for it, and is installed inside the package.
+# craft/ and template/ lie at the top of the repository, where people look for them, and are installed inside the package.
 # So are the commands that are TypeScript by now, with what they need.
 [tool.setuptools.package-dir]
 "greenlight" = "src/greenlight"
 "greenlight.craft" = "craft"
+"greenlight.template" = "template"
 "greenlight.node" = "."
 
 [tool.setuptools.package-data]

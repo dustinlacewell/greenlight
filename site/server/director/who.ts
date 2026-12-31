@@ -1,6 +1,6 @@
 /**
  * What the director is told of itself before all else. How to direct stands in greenlight's own page for it
- * (src/greenlight/template/director-agent.md): it is read there, never written a second time here. What this one film
+ * (template/director-agent.md): it is read there, never written a second time here. What this one film
  * wants its director to know stands in pages of the film (`director.read_whole` in the settings), handed over whole: they
  * are part of what it is told, so it still knows them after its memory was cut.
  */
@@ -10,7 +10,7 @@ import { HOLDS } from '../../../core/rules/outside.ts';
 import { inside } from '../base/inside.ts';
 
 const FILE = 'director-agent.md';
-const TEMPLATE = join(import.meta.dirname, '..', '..', '..', 'src', 'greenlight', 'template', FILE);
+const TEMPLATE = join(import.meta.dirname, '..', '..', '..', 'template', FILE);
 const read = (path: string): string => { try { return readFileSync(path, 'utf8').replaceAll('\r\n', '\n'); } catch { return ''; } };
 
 /** What stands below the line of that page. Pure. */

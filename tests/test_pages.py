@@ -39,7 +39,7 @@ class Repository(unittest.TestCase):
         self.assertEqual(lost, [])
 
     def test_every_command_that_a_page_names_exists(self):
-        for page in [*markdown('craft', 'docs', 'src/greenlight/template'), *studio.TOP.glob('*.md')]:
+        for page in [*markdown('craft', 'docs', 'template'), *studio.TOP.glob('*.md')]:
             if 'future-work' in page.parts:      # proposals speak of commands that are not built
                 continue
             for name in re.findall(r'`greenlight ([a-z-]+)', text(page)):

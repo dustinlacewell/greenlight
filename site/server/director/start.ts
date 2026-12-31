@@ -17,7 +17,7 @@ const SITE = join(import.meta.dirname, '..', '..');
 /** From the folder of the site. */
 const HOST = 'server/director/host.ts';
 /** What makes the program too, although it is not imported: the packages it runs with, and the page that tells the director how to direct. */
-const BESIDE = ['pnpm-lock.yaml', '../src/greenlight/template/director-agent.md'];
+const BESIDE = ['pnpm-lock.yaml', '../template/director-agent.md'];
 const MOST_LOG = 1_000_000;
 
 /**
