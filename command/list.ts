@@ -4,6 +4,7 @@ export const MOMENTS: Readonly<Record<string, Readonly<Record<string, string>>>>
     init: 'Lay down a new production in a folder.',
     new: 'Lay down a folder with the pages it needs.',
     'take-in': 'Take a kit into this production: parts and guides that somebody handed to you, each where it is found and used.',
+    peer: 'Read what another production shares, find it, and take a copy of it.',
     place: 'Is everything where the pages say it is?',
   },
   'start a job': {

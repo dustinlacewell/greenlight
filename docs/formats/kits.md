@@ -64,4 +64,5 @@ A file that is no longer in the kit is named, never deleted.
 
 - `files`: what this kit laid down or found there with the same content. A place begins with `stock/` or `departments/`, wherever the production keeps those two folders.
 - The sign behind it: the first 12 of the SHA-1 of the bytes, of a text with LF at its line ends.
+- `peer-NAME.json` beside it is the same list for [a peer](peers.md). There `taken` says when each thing was last taken.
 - Without this list every file that differs from the kit counts as yours. Keep it in git with the rest.

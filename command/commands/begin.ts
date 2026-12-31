@@ -11,6 +11,7 @@ import { command } from '../command.ts';
 import { follow } from '../feeds.ts';
 import { PARTS } from '../handing.ts';
 import { materialsFor } from '../materials.ts';
+import { lookAgain } from '../peers.ts';
 
 const about = `    greenlight begin JOB AREA/PIECE DEPARTMENT [DEPARTMENT ...]
     greenlight begin JOB - production          work on the production itself
@@ -40,6 +41,7 @@ export default command({
     }
     await noteBegun(desk, job, where, departments);
     if (where !== '-') await follow(desk, job, where, departments);
+    if (where !== '-') for (const line of await lookAgain(desk)) desk.warn(line);
     const lists = await materialsFor(p, job, where, departments, task);
     const text = fitted(PARTS.flatMap((part) => part({ production: p, job, where, departments, lists })), roomFor(departments.length));
     const copy = `${p.pages.own}/begin/${job}.txt`;

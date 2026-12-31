@@ -41,6 +41,7 @@ The command is being moved from Python to TypeScript, command by command. `core/
    Craft and film stay apart there, too: a page of a department holds no word of any one film, and what holds for this film alone lies in one page beside its vision, `studio/vision/departments/DEPARTMENT.md`. `begin` lists what is relevant in both. So the craft can go on to the next film, and be offered, as it is.
 4. **Craft climbs back.** `greenlight offer PAGE` copies a page of a production into `craft/`, ready for a pull request, after a check that nothing of the film is in it. This is how one production makes the next one better.
 5. **Parts travel as a kit.** What Greenlight itself never holds, like renderers and sound makers, goes from hand to hand as a folder with a `kit.json` ([its format](formats/kits.md)). `greenlight take-in KIT` lays it into the stock and the handbooks of a production. Nothing of a kit is run, and nothing is written over.
+6. **Peers read each other's shelves.** A production names in `share` what others may read; they find it, and take a copy with the steps of a kit ([peers](formats/peers.md)). What names the film stays in the house, and nobody writes into another's.
 
 ## Rules for the code
 

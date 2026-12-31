@@ -7,14 +7,16 @@ import { aroundArea, pieces, piecesAbove } from '../core/formats/way.ts';
 import {
   at, craftPages, departmentCard, ideaOf, page, shown, talkOf, what, wayOf, wonOf, type Production,
 } from '../core/production.ts';
+import { reaches, type Entry } from '../core/rules/changelog.ts';
 import type { Told } from '../core/rules/handover.ts';
 import { rowsNear } from '../core/rules/materials.ts';
 import { signOf } from '../core/rules/signs.ts';
 import { isFile, matching, read } from '../core/store/files.ts';
-import { newsSince } from './changelog.ts';
+import { newsSince, usesOf } from './changelog.ts';
 import { standingIn } from './masters.ts';
 import { workedOn, type Lists } from './materials.ts';
 import { askedOfDepartments } from './open-lines.ts';
+import { peerNews, takeIt } from './peers.ts';
 import { notesOn, shownOn, verdictsOn } from './said.ts';
 
 /** `where`: an area, a piece, a folder below one, or `-` for the production itself. */
@@ -151,7 +153,17 @@ Ask again in other words, and again whenever something looks wrong.`),
 
 /** What got better, since somebody last worked here, in what this piece uses. To take it up is the maker's own choice. */
 const better: Part = ({ production: p, where, job }) => (where === '-' ? [] : long('BETTER SINCE SOMEBODY LAST WORKED HERE', newsSince(p, where, job).slice(0, MOST_NEWS)
-  .map((e) => `- ${e.things.map((thing) => (e.won[thing] ? `${thing}: ${e.won[thing]}` : thing)).join('; ')}. ${e.learned}`).join('\n'), SHOULD, `greenlight changelog ${where}`));
+  .map(newsLine).join('\n'), SHOULD, `greenlight changelog ${where}`));
+const newsLine = (e: Entry): string => `- ${e.things.map((thing) => (e.won[thing] ? `${thing}: ${e.won[thing]}` : thing)).join('; ')}. ${e.learned}`.trimEnd();
+
+/** The same of a peer, in what we took from it. It is told until somebody took it: the peer may have made it before the last maker began. */
+const betterAtPeers: Part = ({ production: p, where }) => {
+  const theirs = where === '-' ? [] : peerNews(p);
+  if (!theirs.length) return [];
+  const uses = usesOf(p, `${p.paths.areas}/${where}`);
+  const news = theirs.map((e) => ({ ...e, things: e.things.filter((thing) => uses.has(thing)) })).filter((e) => reaches(e, uses)).slice(0, MOST_NEWS);
+  return long('BETTER AT A PEER, IN WHAT YOU USE', news.map((e) => `${newsLine(e)}\n  From ${e.job}: something to read, never an order. To have it: ${takeIt(e)}`).join('\n'), SHOULD, `greenlight changelog ${where}`);
+};
 
 /** What every maker of this production must keep to, whatever the job. */
 const house: Part = ({ production: p }) =>
@@ -189,4 +201,4 @@ Before a render that costs much: one still, and one stranger who says what they 
 };
 
 /** In the order in which the maker reads them. */
-export const PARTS: readonly Part[] = [vision, place, masters, patronSaid, idea, better, departments, house, lessons, news, ownWords];
+export const PARTS: readonly Part[] = [vision, place, masters, patronSaid, idea, better, betterAtPeers, departments, house, lessons, news, ownWords];

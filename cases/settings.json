@@ -34,6 +34,8 @@
   {"why": "a number in a list of names", "page": "{\"not_pieces\": [\"code\", 3]}", "read": {"refused": "not_pieces in greenlight.json must be a list of texts, like [\"code\"]; it holds 3."}},
   {"why": "a group that is no group", "page": "{\"paths\": \"studio\"}", "read": {"refused": "paths in greenlight.json must be an object, like {\"output\": \"studio/output\"}; it is \"studio\"."}},
   {"why": "of two faults the same one is told", "page": "{\"site\": {\"port\": \"many\"}, \"name\": true}", "read": {"refused": "name in greenlight.json must be text, like \"My film\"; it is true."}},
+  {"why": "what is shared is written one way, and peers lie anywhere", "page": "{\"share\": [\"./stock/sound/\"], \"peers\": {\"next-door\": \"D:/next\"}}", "read": {"settings": {"share": ["stock/sound"], "peers": {"next-door": "D:/next"}}}},
+  {"why": "a peer has one folder", "page": "{\"peers\": {\"next-door\": [\"D:/next\"]}}", "read": {"refused": "peers in greenlight.json must be an object of texts, like {\"next-door\": \"C:/films/next-door\"}; it holds a list."}},
   {"why": "a list instead of settings", "page": "[]", "read": {"refused": "greenlight.json must hold one object, like {\"name\": \"My film\"}."}},
   {"why": "a comma too much", "page": "{\"name\": \"Low Tide\",}", "read": {"refused": "greenlight.json is not valid JSON: look for a comma, quote or bracket that is missing or too much."}},
   {"why": "a number JSON does not know", "page": "{\"strangers\": NaN}", "read": {"refused": "greenlight.json is not valid JSON: look for a comma, quote or bracket that is missing or too much."}}

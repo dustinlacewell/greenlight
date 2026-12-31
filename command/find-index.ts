@@ -23,10 +23,10 @@ const CORE = join(import.meta.dirname, '..', 'core');
 /** When the way of cutting changes, everything is cut anew. */
 const RULES = ['formats/passages.ts', 'rules/search.ts'].map((file) => markOf(join(CORE, file))).join('');
 
-/** What `act` finds in the index of these files, brought up to date. What it reads belongs together, whatever others write. */
-export async function withIndex<T>(p: Production, files: ReadonlyMap<string, string>, act: (index: Index) => T): Promise<T> {
+/** What `act` finds in the index of these files, brought up to date. What it reads belongs together, whatever others write. `name`: of the index; what is searched apart has one of its own. */
+export async function withIndex<T>(p: Production, files: ReadonlyMap<string, string>, act: (index: Index) => T, name = 'find.db'): Promise<T> {
   const { DatabaseSync } = await sqlite();
-  const home = at(p, p.pages.own, 'find.db');
+  const home = at(p, p.pages.own, name);
   mkdirSync(dirname(home), { recursive: true });
   const book = new DatabaseSync(home, { timeout: PATIENCE });
   try {

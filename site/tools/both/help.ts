@@ -1,7 +1,7 @@
 import type { Runs } from './runs.ts';
 
 /** What is said before any command is reached. The call is typed without a name, so this file is found under `help`. */
-const MORE = 'the overview names `elements` and `talk`, which the Python never got';
+const MORE = 'the overview names `elements`, `peer` and `talk`, which the Python never got';
 
 const runs: Runs = () => [
   { typed: [], wanted: { stdout: MORE } },

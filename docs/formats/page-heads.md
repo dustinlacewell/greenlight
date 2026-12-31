@@ -19,9 +19,11 @@ from: the light department, 2 March 2027
 | `basis` | How we know: `seen`, `checked`, `computed`, `recorded`, `argued` or `memory`. Several with commas. |
 | `from` | Who wrote it, or which command. |
 
-## One line more
+## Two lines more
 
 The page of a department, `departments/NAME/department.md`, may have a line `was: light, matter`: the names under which it, or what was merged into it, worked before, with commas between. What was begun, said and made under an old name then stands with the department of today. A name that a department has today goes before the same name in a `was`.
+
+The card of a thing in stock, `card.md`, and the page of a department may have a line `stays: drafts, *.wav`: what of that folder [no peer](peers.md) gets to see, or `all of it`.
 
 ## For readers
 

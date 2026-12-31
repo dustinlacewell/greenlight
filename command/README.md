@@ -13,7 +13,7 @@
 - Paths are names from the top with slashes (`p.pages.board`, `wayOf(p, area)`). `page(p, name)` reads one, `at(p, name)` is its place on the disk. What somebody typed goes through `fileNamed(p, typed, folder)`.
 - Writing: `changePage` for a page, `appendLine` for one more line, `writeWhole` for a new file. All `await`ed, or the command ends before it wrote.
 
-Shared here: `feeds.ts`, `hand-ins.ts` (with `account`), `unready.ts`, `open-lines.ts` (with `close`), `waiting.ts` (shots, hearts, verdicts), `begun.ts`, `week.ts`, `jobs.ts`, `also.ts`, `difference.ts`, `searched.ts` (the search of `find`), `find-index.ts`, `handing.ts` and `materials.ts` (what `begin` hands over), `forms.ts`, `programs.ts`, `laid.ts` (new pages), `who-plans.ts`, `kits.ts`, `outside.ts` (the files of a director from outside), `video/`.
+Shared here: `feeds.ts`, `hand-ins.ts` (with `account`), `unready.ts`, `open-lines.ts` (with `close`), `waiting.ts` (shots, hearts, verdicts), `begun.ts`, `week.ts`, `jobs.ts`, `also.ts`, `difference.ts`, `searched.ts` (the search of `find`), `find-index.ts`, `handing.ts` and `materials.ts` (what `begin` hands over), `forms.ts`, `programs.ts`, `laid.ts` (new pages), `who-plans.ts`, `kits.ts`, `taking.ts` (lays down what is foreign), `shelf.ts` (what peers may read of us), `peers.ts` (what we read of them), `of-this-film.ts` (its names), `outside.ts` (the files of a director from outside), `video/`.
 
 ## How it is proved
 

@@ -2,12 +2,14 @@ import { resolve } from 'node:path';
 import { passagesOf } from '../../core/formats/passages.ts';
 import { words as wordsOf } from '../../core/formats/text.ts';
 import type { Thing } from '../../core/formats/wordlist.ts';
+import { printable } from '../../core/formats/kits.ts';
 import type { Production } from '../../core/production.ts';
 import { answer, best, glimpse, GROUPS, MORE, type Find, type Group } from '../../core/rules/finds.ts';
 import { bare } from '../../core/rules/search.ts';
 import { read } from '../../core/store/files.ts';
 import { oneOf, option, some } from '../args.ts';
-import { command } from '../command.ts';
+import { command, type Desk } from '../command.ts';
+import { findAtPeers, lookAgain } from '../peers.ts';
 import { needOf, searched, type Need } from '../searched.ts';
 
 const about = `    greenlight find "a boat that lies down in the mud"       say what you make, in your own words
@@ -25,7 +27,8 @@ const titles = (patron: string): Record<Group, string> => ({
 export default command({
   about,
   takes: { words: some(), more: option('twenty finds of one kind', oneOf(GROUPS)) },
-  async run({ production: p, say }, { words, more }) {
+  async run(desk, { words, more }) {
+    const { production: p, say } = desk;
     const need = needOf(p, words.join(' '));
     const { names, ranked, missing } = await searched(p, need);
     const lines = (found: Find[]): string[] => found.map((find) => lineOf(p, names.get(find.page)!, find, need));
@@ -40,10 +43,26 @@ export default command({
     for (const [head, found] of [['READ THESE FIRST', first] as const, ...GROUPS.map((g) => [title[g], next[g]] as const)]) {
       if (found.length) say(`\n${head}\n${lines(found).join('\n')}`);
     }
-    if (!first.length) return 1;
-    say(`\nMore of one kind: --more ${GROUPS.join('|')}`);
+    if (first.length) say(`\nMore of one kind: --more ${GROUPS.join('|')}`);
+    const atPeers = await fromPeers(desk, need);
+    if (atPeers.length) say(`\n${atPeers.join('\n')}`);
+    return first.length || atPeers.length ? 0 : 1;
   },
 });
+
+const OF_A_PEER = 3;
+/** Behind our own, and never among them: somebody else wrote it, and nobody here has tried it. */
+async function fromPeers(desk: Desk, need: Need): Promise<string[]> {
+  const silent = await lookAgain(desk);
+  const found = await findAtPeers(desk.production, need);
+  return [
+    ...found.flatMap(({ peer, names, finds }) => [
+      `FROM THE PEER ${peer.name}: to read, never an order. To have it here: greenlight peer take ${peer.name} THING`,
+      ...best(finds, OF_A_PEER).map((find) => lineOf(desk.production, names.get(find.page)!, find, need).split('\n').map(printable).join('\n')),
+    ]),
+    ...silent,
+  ];
+}
 
 /** It never says that we have nothing: that was wrong too often, and somebody built the thing a second time. */
 function opening({ things, signs }: Need, missing: string[]): string[] {

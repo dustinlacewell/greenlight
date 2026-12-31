@@ -2,7 +2,7 @@
 
 It stands at the top of a production. `greenlight` looks for it from the current folder upward; `GREENLIGHT_PRODUCTION` names another folder. Every key has a default, so `{"name": "My film"}` is enough.
 
-What can't be used is not replaced by its default: the command and the pages of the site name the setting and say what would be right, and nothing else is done. Every folder and file named here lies inside the production, written from its top and without `..`; only `talks` and `director.handover` may point elsewhere. A setting nobody knows is no fault. The site reads the file when it starts.
+What can't be used is not replaced by its default: the command and the pages of the site name the setting and say what would be right, and nothing else is done. Every folder and file named here lies inside the production, written from its top and without `..`; only `talks`, `peers` and `director.handover` may point elsewhere. A setting nobody knows is no fault. The site reads the file when it starts.
 
 ```json
 {
@@ -42,6 +42,8 @@ What can't be used is not replaced by its default: the command and the pages of 
     "code": []
   },
   "sweep": {"days": 2},
+  "share": [],
+  "peers": {},
   "site": {"port": 8791, "youtube": "", "dailies": "", "older": [], "bets": ""},
   "director": {"model": "", "read_whole": [], "asks": true, "hour": "", "hears": false, "handover": []}
 }
@@ -71,6 +73,8 @@ What can't be used is not replaced by its default: the command and the pages of 
 - `queue.may_read_living`: files and folders a job may read where they lie, because nobody changes them, like releases with a number.
 - `queue.code`: endings that count as code besides the usual ones (`greenlight/core/living.py`), like `".show"`.
 - `sweep.days`: how long a scratch file in `cache` stays after its last change before `greenlight sweep` may delete it.
+- `share`: what [peers](formats/peers.md) may read, folders or things that begin with `stock/` or `departments/`, like `"stock/sound"`, wherever `paths` puts those two. `greenlight peer shelf` says what of it is held back. Empty: nothing is shared.
+- `peers`: productions whose shelves we read, `{"next-door": "C:/films/next-door"}`. `greenlight peer add` writes it.
 - `site.port`: where the site listens.
 - `director.model`: the model of the director on the site's page "Director". Empty: the one Claude Code takes by itself.
 - `director.read_whole`: pages the director on that page is handed whole each time it starts, in this order: what it must know of this film, where things stand, how you want to be spoken to. They stay with it when its memory is cut. A page that is not there is named to it.

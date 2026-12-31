@@ -41,7 +41,7 @@ SHAPE = (
     ('find.also', 'paths', '["studio/*.py"]'),
     ('find.not', 'paths', '["studio/knowledge"]'),
     ('also', 'group', '{"clock": {}, "show": []}'),
-    ('also.clock', 'commands', '{"BETS": "python bets.py"}'),
+    ('also.clock', 'named', '{"BETS": "python bets.py"}'),
     ('also.show', 'texts', '["python look.py {file}"]'),
     ('queue', 'group', '{"seats": 4}'),
     ('queue.seats', ('whole', 1), '4'),
@@ -57,6 +57,8 @@ SHAPE = (
     ('queue.code', 'texts', '[".show"]'),
     ('sweep', 'group', '{"days": 2}'),
     ('sweep.days', ('number', 0), '2'),
+    ('share', 'paths', '["stock/sound"]'),
+    ('peers', 'named', '{"next-door": "C:/films/next-door"}'),
     ('site', 'group', '{"port": 8791}'),
     ('site.port', ('whole', 1, 65535), '8791'),
     ('site.youtube', 'path?', '"production/youtube.json"'),
@@ -72,7 +74,7 @@ SHAPE = (
     ('director.handover', 'texts', '["C:/notes/how-we-work.md"]'),
 )
 RIGHT = {
-    'group': 'an object', 'name': 'text', 'text': 'text', 'texts': 'a list of texts', 'commands': 'an object of texts', 'yes': 'true or false',
+    'group': 'an object', 'name': 'text', 'text': 'text', 'texts': 'a list of texts', 'named': 'an object of texts', 'yes': 'true or false',
     'time': 'a time, or empty', 'folder': 'a folder inside the production', 'folder?': 'a folder inside the production, or empty',
     'path': 'a path inside the production', 'path?': 'a path inside the production, or empty', 'paths': 'a list of paths inside the production',
 }
@@ -150,11 +152,11 @@ def taken(kind, value):
         return listed(value, inside_path)
     if kind == 'texts':
         return listed(value, lambda item: item if isinstance(item, str) else None)
-    commands = only(value if isinstance(value, dict) else None)
-    for command in commands.values():
-        if not isinstance(command, str):
-            raise Wrong(command, True)
-    return commands
+    named = only(value if isinstance(value, dict) else None)
+    for text in named.values():
+        if not isinstance(text, str):
+            raise Wrong(text, True)
+    return named
 
 
 def right(kind):

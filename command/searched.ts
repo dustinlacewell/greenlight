@@ -22,12 +22,20 @@ export function needOf(p: Production, words: string): Need {
 function search(p: Production, index: Index, need: Need): Searched {
   const names = index.pages();
   const kinds = groupsOf(p, names);
+  return { names, ranked: ranked(index, need, kinds, lifts(named(p, need, names))), missing: unheard(index, need.words, kinds) };
+}
+
+/** Pages of somebody else, by the names they are told by, searched apart: they weigh nothing in the search of our own. */
+export const searchedApart = (p: Production, need: Need, files: ReadonlyMap<string, string>, index: string): Promise<Pick<Searched, 'names' | 'ranked'>> =>
+  withIndex(p, files, (its) => {
+    const names = its.pages();
+    return { names, ranked: ranked(its, need, new Map([...names.keys()].map((page) => [page, 'craft'])), new Map()) };
+  }, index);
+
+function ranked(index: Index, need: Need, kinds: ReadonlyMap<number, Group>, lifted: ReadonlyMap<number, number>): Find[] {
   const others = bare([...need.things.flatMap((t) => t.names), ...need.signs.map((s) => s.cause)].join(' '));
   const words = asked(bare(need.words), others);
-  const ranked = rank({
-    spots: index.spots(), kinds, passages: index.inPassages(words), pages: index.inPages(words), heads: index.inHeads(words), lifted: lifts(named(p, need, names)),
-  });
-  return { names, ranked, missing: unheard(index, need.words, kinds) };
+  return rank({ spots: index.spots(), kinds, passages: index.inPassages(words), pages: index.inPages(words), heads: index.inHeads(words), lifted });
 }
 
 /** The pages the word list names, as the index knows them. */

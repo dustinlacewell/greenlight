@@ -12,5 +12,6 @@ Where it is told:
 - `greenlight begin` hands a maker what got better, since somebody last began there, in the things this place uses.
 - `greenlight hand-in` says which pieces and parts use what was just changed.
 - `greenlight changelog` shows all of it; with a thing or a piece behind it: what happened to it, what got better in the things it uses, and what uses it.
+- What [a peer](peers.md) made better in a thing we took from it is told in the first and the last of these places, too, with its name.
 
 Limits: what a program opens by a path that it puts together while it runs is not seen. Talk in a `room/` is no use of a thing. A thing that was moved or renamed keeps its old name in older entries.

@@ -42,7 +42,7 @@ export const options: List = of('options');
 /** Two words behind it. */
 export const pair = (help = '', looks: Looks = {}): Taken<[string, string] | undefined> => of('pair')(help, text, looks);
 
-/** A command that does several things: its first word chooses which, and each takes its own. */
+/** A command that does several things: its first word chooses which, and each takes its own. The way '' is the one without a word. */
 export interface Ways<W extends Record<string, Takes>> { ways: W }
 export type Declared = Takes | Ways<Record<string, Takes>>;
 export type Given<D> = D extends Ways<infer W> ? { [K in keyof W]: { way: K } & Args<W[K]> }[keyof W] : D extends Takes ? Args<D> : never;
@@ -61,8 +61,9 @@ export const asksForHelp = (typed: readonly string[]): boolean =>
 export function parse<D extends Declared>(declared: D, typed: readonly string[]): Given<D> {
   if (!hasWays(declared)) return parseOne(declared as Takes, typed) as Given<D>;
   const ways = Object.keys(declared.ways);
-  const [way, ...rest] = typed;
-  if (!way || !ways.includes(way)) throw new Misused(way ? `it does not know \`${way}\`: ${ways.join(', ')}` : `which? ${ways.join(', ')}`);
+  const [way = '', ...rest] = typed;
+  const known = ways.filter(Boolean).join(', ');
+  if (!ways.includes(way)) throw new Misused(way ? `it does not know \`${way}\`: ${known}` : `which? ${known}`);
   return { way, ...parseOne(declared.ways[way], rest) } as Given<D>;
 }
 
@@ -154,7 +155,7 @@ const usageLine = (name: string, takes: Takes): string => {
   return ['greenlight', name, ...all.filter((t) => !isNamed(t)).map(usageOf), ...all.filter(isNamed).map(usageOf)].join(' ');
 };
 export const usage = (name: string, declared: Declared): string[] =>
-  (hasWays(declared) ? Object.entries(declared.ways).map(([way, takes]) => usageLine(`${name} ${way}`, takes)) : [usageLine(name, declared)]);
+  (hasWays(declared) ? Object.entries(declared.ways).map(([way, takes]) => usageLine(`${name} ${way}`.trim(), takes)) : [usageLine(name, declared)]);
 
 /** How it is called, what it is for, and what each part means. */
 export function helpPage(name: string, about: string, declared: Declared): string {

@@ -3,6 +3,7 @@
  * Its twin is src/greenlight/core/settings.py; cases/settings.json holds them to each other. Pure.
  */
 import { FOLDERS, insidePath, type Folders } from './folders.ts';
+import { jsonText } from './json.ts';
 
 /** Every setting, as it is once each that was not written has its default. */
 export interface Whole {
@@ -21,16 +22,21 @@ export interface Whole {
   find: { also: string[]; not: string[] };
   also: { clock: Record<string, string>; show: string[] };
   sweep: { days: number };
+  /** folders that peers may read, like `stock/sound` (docs/formats/peers.md) */
+  share: string[];
+  /** the folder of each production whose shelf we read */
+  peers: Record<string, string>;
 }
 /** What is written there and was checked. A setting that is not written is not there. */
-export type Settings = { [K in keyof Whole]?: Whole[K] extends unknown[] | string | number ? Whole[K] : Partial<Whole[K]> } & {
+export type Settings = { [K in Exclude<keyof Whole, 'peers'>]?: Whole[K] extends unknown[] | string | number ? Whole[K] : Partial<Whole[K]> } & {
+  peers?: Whole['peers'];
   site?: { port?: number; youtube?: string; dailies?: string; older?: string[]; bets?: string };
   director?: { model?: string; read_whole?: string[]; asks?: boolean; hour?: string; hears?: boolean; handover?: string[] };
 };
 export type Read = { settings: Settings } | { refused: string };
 
 /** `?`: empty has a meaning of its own. `name`: empty stands for the default. */
-type Kind = 'group' | 'name' | 'text' | 'texts' | 'commands' | 'yes' | 'time' | 'folder' | 'folder?' | 'path' | 'path?' | 'paths'
+type Kind = 'group' | 'name' | 'text' | 'texts' | 'named' | 'yes' | 'time' | 'folder' | 'folder?' | 'path' | 'path?' | 'paths'
   | readonly ['whole' | 'number', number, number?];
 type Loose = Record<string, unknown>;
 
@@ -68,7 +74,7 @@ const SHAPE: readonly (readonly [string, Kind, string])[] = [
   ['find.also', 'paths', '["studio/*.py"]'],
   ['find.not', 'paths', '["studio/knowledge"]'],
   ['also', 'group', '{"clock": {}, "show": []}'],
-  ['also.clock', 'commands', '{"BETS": "python bets.py"}'],
+  ['also.clock', 'named', '{"BETS": "python bets.py"}'],
   ['also.show', 'texts', '["python look.py {file}"]'],
   ['queue', 'group', '{"seats": 4}'],
   ['queue.seats', ['whole', 1], '4'],
@@ -80,6 +86,8 @@ const SHAPE: readonly (readonly [string, Kind, string])[] = [
   ['queue.code', 'texts', '[".show"]'],
   ['sweep', 'group', '{"days": 2}'],
   ['sweep.days', ['number', 0], '2'],
+  ['share', 'paths', '["stock/sound"]'],
+  ['peers', 'named', '{"next-door": "C:/films/next-door"}'],
   ['site', 'group', '{"port": 8791}'],
   ['site.port', ['whole', 1, 65_535], '8791'],
   ['site.youtube', 'path?', '"production/youtube.json"'],
@@ -132,7 +140,7 @@ function taken(kind: Kind, v: unknown): Taken {
     case 'folder?': case 'path?': return as(v === '' ? '' : insidePath(v));
     case 'paths': return list(v, insidePath);
     case 'texts': return list(v, (x) => (isText(x) ? x : undefined));
-    case 'commands': {
+    case 'named': {
       if (!isObject(v)) return { found: v };
       const bad = Object.values(v).find((x) => !isText(x));
       return bad === undefined ? { as: v } : { found: bad, holds: true };
@@ -146,7 +154,7 @@ function right(kind: Kind): string {
     return `a ${sort === 'whole' ? 'whole number' : 'number'} from ${least}${most === undefined ? '' : ` to ${most}`}`;
   }
   return {
-    group: 'an object', name: 'text', text: 'text', texts: 'a list of texts', commands: 'an object of texts', yes: 'true or false', time: 'a time, or empty',
+    group: 'an object', name: 'text', text: 'text', texts: 'a list of texts', named: 'an object of texts', yes: 'true or false', time: 'a time, or empty',
     folder: 'a folder inside the production', 'folder?': 'a folder inside the production, or empty',
     path: 'a path inside the production', 'path?': 'a path inside the production, or empty', paths: 'a list of paths inside the production',
   }[kind];
@@ -179,9 +187,24 @@ export function readSettings(text: string): Read {
   return { settings: all as Settings };
 }
 
-const DEFAULTS: Omit<Whole, 'week' | 'paths' | 'find' | 'also' | 'sweep'> = { name: 'the film', patron: 'the patron', strangers: 3, since: '', not_pieces: [], talks: [], read_whole: [] };
+const DEFAULTS: Omit<Whole, 'week' | 'paths' | 'find' | 'also' | 'sweep'> = { name: 'the film', patron: 'the patron', strangers: 3, since: '', not_pieces: [], talks: [], read_whole: [], share: [], peers: {} };
 /** A group is filled up key by key. */
 export const withDefaults = (s: Settings): Whole => ({
   ...DEFAULTS, ...s, week: { starts: '', ends: '', from: 0, aim: 96, ...s.week }, paths: { ...FOLDERS, ...s.paths },
   find: { also: [], not: [], ...s.find }, also: { clock: {}, show: [], ...s.also }, sweep: { days: 2, ...s.sweep },
 });
+
+/** The page of settings with these peers in it. Only their group is written anew: the rest is somebody's own page and keeps its looks. */
+export function withPeers(text: string, peers: Whole['peers']): string {
+  const page = text.replace(/^\uFEFF/, '');
+  const wanted = { ...JSON.parse(page.trim() || '{}') as Loose, peers };
+  const group = `"peers": ${jsonText(peers, { indent: 2 }, 1)}`;
+  const fits = (made: string): boolean => {
+    try { return JSON.stringify(JSON.parse(made)) === JSON.stringify(wanted); } catch { return false; }
+  };
+  const tries = [
+    page.replace(/"peers"\s*:\s*\{[^{}]*\}/, () => group),
+    page.replace(/\s*\}\s*$/, () => `,\n  ${group}\n}\n`),
+  ];
+  return tries.find(fits) ?? `${jsonText(wanted, { indent: 2 })}\n`;
+}
