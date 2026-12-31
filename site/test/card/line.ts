@@ -46,7 +46,7 @@ export class TestLine {
   get rows() { return logged(this.place); }
   /** What stands in `holder`. */
   get page(): Partial<Page> { return this.json('cache/greenlight/queue/card/holder'); }
-  holder(): Promise<Page | undefined> { return holderOf(this.place); }
+  holder(): Promise<Page | null | undefined> { return holderOf(this.place); }
   get waiting(): string[] { return waiting(this.place).map((t) => t.who); }
 
   start(program: string, args: string[], env: NodeJS.ProcessEnv = {}): Going {

@@ -52,14 +52,14 @@ if NT:
     _k.CreateFileW.restype = _k.OpenProcess.restype = ctypes.c_void_p
 
 def _began(number):
-    """When the system started this program; None: it does not run any more"""
+    """When the system started this program; None: it has ended for good. Windows takes its exit code first and its memory last, and only then speaks its handle"""
     if not NT:
         return next((began for _, _, began in _rows(number)), None)
-    h, t = ctypes.c_void_p(_k.OpenProcess(0x1000, False, number)), (ctypes.c_uint64 * 4)()       # PROCESS_QUERY_LIMITED_INFORMATION
+    h, t = ctypes.c_void_p(_k.OpenProcess(0x101000, False, number)), (ctypes.c_uint64 * 4)()       # SYNCHRONIZE, PROCESS_QUERY_LIMITED_INFORMATION
+    runs = h and _k.WaitForSingleObject(h, 0) == 258 and _k.GetProcessTimes(h, *(ctypes.byref(t, 8 * i) for i in range(4)))      # WAIT_TIMEOUT
     if h:
-        _k.GetProcessTimes(h, *(ctypes.byref(t, 8 * i) for i in range(4)))
         _k.CloseHandle(h)
-    return str(t[0]) if t[0] and not t[1] else None
+    return str(t[0]) if runs else None
 
 def _rows(only=None):
     """Elsewhere than on Windows: number, group and beginning of each"""

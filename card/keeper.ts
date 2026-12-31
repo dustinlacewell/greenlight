@@ -14,7 +14,7 @@ import { appendLine } from '../core/store/append.ts';
 import { JobFolder, type Start, type Task } from './job.ts';
 import { goInside, pause, sit, takeTurn } from './line.ts';
 import { HOLDS, SITS } from './place.ts';
-import { beganOf, gathered, type System, WINDOWS } from './system.ts';
+import { gathered, type System, WINDOWS } from './system.ts';
 
 /** A shell that waits for a word from us, and then becomes the job. If we are gone, it never does. */
 const GATE = ['-c', 'read -r go <&3 && exec 3<&- && exec "$@"', 'job'];
@@ -35,7 +35,7 @@ async function keep(): Promise<void> {
 }
 
 /** Where the job stands, once it is its time: what it must know of that, and what gives it back. */
-interface Stands { env: Start['env']; names?(child: number): void; end(how: 'done' | 'failed'): Promise<void> | void }
+interface Stands { env: Start['env']; names?(child: number): Promise<void>; end(how: 'done' | 'failed'): Promise<void> | void }
 async function itsPlace({ place, words, way }: Task, system: System): Promise<Stands> {
   const sits = { [SITS]: place.folder, [HOLDS]: undefined };
   if ('free' in way) return { env: {}, end() {} };
@@ -43,16 +43,21 @@ async function itsPlace({ place, words, way }: Task, system: System): Promise<St
   const leave = 'inside' in way && await goInside(place, words, way.inside);
   if (leave) return { env: {}, end: leave };
   const turn = await takeTurn(place, words, system, say);
-  return { env: { [HOLDS]: `${place.folder}|${turn.ticket}` }, names: (child) => turn.names({ process: child, began: WINDOWS ? undefined : beganOf(child) }, WINDOWS ? undefined : child), end: turn.end };
+  return { env: { [HOLDS]: `${place.folder}|${turn.ticket}` }, end: turn.end, async names(child) {
+    const program = await system.known(child);
+    if (program) turn.names(program, WINDOWS ? undefined : child);
+  } };
 }
 
 /** Its exit code, when nothing of it runs any more. */
 async function run(start: Start, system: System, { names }: Stands): Promise<number> {
   const child = begin(start), ended = endOf(child);
   if (!child.pid) return (files.code = await ended);
-  names?.(child.pid);
+  await names?.(child.pid);
   letGo(child);
+  const looks = WINDOWS ? setInterval(() => void system.left(child.pid!), A_MOMENT) : undefined; // so that it knows also who will be just ending when the job ends
   const code = await ended;
+  clearInterval(looks);
   await untilNothingIsLeft(() => system.left(child.pid!), code);
   return code;
 }
