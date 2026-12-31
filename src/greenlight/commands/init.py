@@ -8,10 +8,10 @@ from pathlib import Path
 
 from greenlight.commands import new
 from greenlight.disk import Refusal, read, write
-from greenlight.production import DEFAULTS, SETTINGS, Production
+from greenlight.production import DEFAULTS, PACKAGE, SETTINGS, Production, checkout
 
 WITHOUT_PRODUCTION = True
-TEMPLATE = Path(__file__).resolve().parent.parent / 'template'
+TEMPLATE = (checkout() or PACKAGE) / 'template'
 FIRST_AREA = 'opening', 'The first minute: what does somebody see before they know anything?'
 RENAMED = {'gitignore': '.gitignore'}   # a file with a dot is easily lost when the package is built
 

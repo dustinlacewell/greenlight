@@ -20,3 +20,6 @@ export function showing(kind: MediaKind, away: boolean, upload?: OnYoutube): Sho
 
 /** It plays inside the page, so it can be stopped and asked for its second. */
 export const playsHere = ({ how }: Showing): boolean => how === 'file' || how === 'player';
+
+/** Whether the bar under a file has the button to draw on it: a picture always, a film where it plays here. */
+export const drawsUnder = (kind: MediaKind, shown: Showing): boolean => kind === 'image' || (kind === 'video' && playsHere(shown));

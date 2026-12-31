@@ -40,7 +40,7 @@ describe('the version of the director\'s program', () => {
 
   it('is another one with other packages, and with another page on how to direct', () => {
     const seen = new Set([versionOf('', site)]);
-    for (const file of ['pnpm-lock.yaml', '../src/greenlight/template/director-agent.md']) {
+    for (const file of ['pnpm-lock.yaml', '../template/director-agent.md']) {
       put(file, 'one');
       seen.add(versionOf('', site));
       put(file, 'two');

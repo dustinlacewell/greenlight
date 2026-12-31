@@ -10,7 +10,7 @@ import { HeartBar } from '../heart/Heart.tsx';
 import { AtField } from './AtField.tsx';
 import { AwayFilm } from './AwayFilm.tsx';
 import { useShowing } from './away.ts';
-import { playsHere } from './showing.ts';
+import { drawsUnder } from './showing.ts';
 import { LocalStage } from './LocalStage.tsx';
 import { NoteTimes } from './NoteTimes.tsx';
 import type { Playback } from './playback.ts';
@@ -50,8 +50,7 @@ export function Player({ media, notes, mark, onMark, start, still, onPlayback }:
   // A film that is still loading does not know its second yet.
   const stop = () => { held.current?.pause(); return held.current?.duration() ? held.current.time() : start; };
   const screen = useShowing()(media);
-  const draw = media.kind === 'video' && playsHere(screen) && <MarkFrame file={media.path} stop={stop} />;
-  const drawPicture = media.kind === 'image' && <MarkPicture file={media.path} />;
+  const draw = drawsUnder(media.kind, screen) && (media.kind === 'image' ? <MarkPicture file={media.path} /> : <MarkFrame file={media.path} stop={stop} />);
   return (
     <>
       {screen.how === 'file' ? (
@@ -63,7 +62,7 @@ export function Player({ media, notes, mark, onMark, start, still, onPlayback }:
           </AwayFilm>
         </div>
       )}
-      {draw || drawPicture || (screen.how !== 'file' && <HeartBar file={media.path} main />)}
+      {draw || (screen.how !== 'file' && <HeartBar file={media.path} main />)}
       {playback && <NoteTimes notes={notes} file={media.path} onJump={playback.seek} />}
     </>
   );

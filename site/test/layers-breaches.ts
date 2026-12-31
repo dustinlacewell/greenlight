@@ -27,6 +27,8 @@ const RULES: [string, (e: Edge) => boolean][] = [
   ['formats and rules touch no disk, no process and no net', (e) => PURE(e.from) && /^node:(fs|child_process|net|http)/.test(e.to)],
   ['store knows no rule', (e) => within('../core/store')(e.from) && within('../core/rules')(e.to)],
   ['the command does not know the site', (e) => COMMAND(e.from) && SITE(e.to)],
+  // It is started as it lies in the checkout, where nothing was installed.
+  ['the command needs no package', (e) => COMMAND(e.from) && !SITE(e.to) && !/^(node:|\.\.\/)/.test(e.to)],
   ['the site does not know the command', (e) => SITE(e.from) && COMMAND(e.to)],
   ['no command leans on another', (e) => within('../command/commands')(e.from) && within('../command/commands')(e.to)],
 ];

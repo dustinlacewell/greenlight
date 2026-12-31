@@ -49,3 +49,46 @@ it('follows no link, neither out of the kit nor out of the production', async ()
   put('kit/kit.json', '{"name": "x", "stock": ["../up"]}');
   expect((await call('take-in', 'kit')).err).toBe('kit.json names `../up` under `stock`, and that leads out of the kit');
 });
+
+it('leaves alone what has the name of one of its files, and says where a department is missing', async () => {
+  const { call, put, read, kit, there } = kitted();
+  put(CARD, 'mine');
+  kit({ departments: { umbrellas: ['ropes.md'] } });
+  const { code, out } = await call('take-in', 'kit');
+  expect(code).toBe(1);
+  expect(out).toContain('studio/stock/rope/card.md: something of yours has this name');
+  expect(out).toContain('greenlight new department umbrellas');
+  expect([read(CARD), there('studio/stock/rope/rope.bin'), there('studio/departments/umbrellas')]).toEqual(['mine', true, false]);
+  expect(Object.keys(JSON.parse(read(LIST)).files)).toEqual(['stock/rope/rope.bin']);
+});
+
+it('takes line ends for no change, takes up a run that broke off, and refuses a list it cannot read', async () => {
+  const { call, put, read } = kitted();
+  await call('take-in', 'kit');
+  put(CARD, PAGE.replaceAll('\n', '\r\n'));
+  put('kit/rope/card.md', `${PAGE}newer\n`);
+  expect(await call('take-in', 'kit')).toMatchObject({ code: 0, out: expect.stringContaining('replaced an older one') });
+  expect(read(CARD)).toBe(`${PAGE}newer\n`);
+  put(LIST, '{"files"');
+  expect(await call('take-in', 'kit')).toMatchObject({ code: 1, err: expect.stringContaining('cannot be read') });
+});
+
+it('names a page that others cannot use', async () => {
+  const { call, put } = kitted();
+  put('kit/ropes.md', '# Ropes\n');
+  expect(await call('take-in', 'kit', '--look')).toMatchObject({ code: 1, out: expect.stringContaining('studio/departments/sound/handbook/ropes.md has no head') });
+});
+
+it.each([
+  ['sends two files to departments/sound/handbook/ropes.md', { departments: { sound: ['ropes.md', 'other/ropes.md'] } }],
+  ['it is not in the kit', { stock: ['thunder'] }],
+  ['end with .md', { departments: { sound: ['rope/rope.bin'] } }],
+  ['keeps its lists', { stock: ['kits'] }],
+  ['names nothing', { stock: [], departments: {} }],
+])('refuses a whole kit: %s', async (words, more) => {
+  const { call, put, kit, there } = kitted();
+  put('kit/other/ropes.md', `${PAGE}another\n`);
+  kit(more);
+  expect(await call('take-in', 'kit')).toMatchObject({ code: 1, err: expect.stringContaining(words) });
+  expect(there(CARD)).toBe(false);
+});

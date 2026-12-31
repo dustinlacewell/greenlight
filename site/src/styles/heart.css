@@ -40,6 +40,14 @@
 .playrow.playrow.playrow > .heart { grid-area: 1 / 3; justify-self: end; }
 .mk-bar > .to-folder, .mk-bar > .heart { margin-left: auto; }
 .mk-bar > .to-folder + .heart { margin-left: 0; }
+/* On a phone the button to draw stands whole: the way to the folder is its sign alone, and what is unfinished gives way. */
+.mk-bar > .to-folder[data-lost] { color: var(--v-refused); }
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .mk-bar > .to-folder { justify-content: center; min-width: 44px; }
+  .mk-bar > .to-folder > span { display: none; }
+  .mk-bar > .mk-on { min-width: 0; }
+  .mk-bar > .mk-on > span { overflow: hidden; text-overflow: ellipsis; }
+}
 .rail > .heart { align-self: center; justify-self: center; }
 
 /* The way to the folder of a film: the same round, beside the heart. */

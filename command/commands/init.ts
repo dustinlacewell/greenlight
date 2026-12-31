@@ -15,7 +15,7 @@ const about = `    greenlight init my-film --name "My film"
 Nothing that is there already is written over.`;
 
 /** The pages a new production begins with. */
-const TEMPLATE = join(import.meta.dirname, '../../src/greenlight/template');
+const TEMPLATE = join(import.meta.dirname, '../../template');
 /** A file with a dot is easily lost when the package is built. */
 const RENAMED: Record<string, string> = { gitignore: '.gitignore' };
 const FIRST_AREA = { name: 'opening', sentence: 'The first minute: what does somebody see before they know anything?' };

@@ -13,7 +13,9 @@ import { production } from '../production.ts';
 import { postsOf, saidOfFile } from '../room/spoken.ts';
 import { StageContext } from '../room/use.ts';
 import { Write } from '../room/Write.tsx';
+import { useShowing } from '../shot/away.ts';
 import type { Playback } from '../shot/playback.ts';
+import { drawsUnder } from '../shot/showing.ts';
 import { threadsIn } from '../threads/useThreads.ts';
 import { Folded } from '../ui/Folded.tsx';
 import { countOf } from '../ui/format.ts';
@@ -59,6 +61,8 @@ export function FilePanel({ facts, around, lost, lead, playback, mark, onUnmark,
 function FileBox({ facts: { media, thing }, playback, mark, onUnmark, cell }: Pick<Props, 'facts' | 'playback' | 'mark' | 'onUnmark' | 'cell'>) {
   const { film, index, steering } = useHere();
   const phone = usePhone();
+  // Of one still of a sheet there is no button under it, and nothing to draw on.
+  const under = !cell && drawsUnder(media.kind, useShowing()(media));
   const box = `note:${media.path}`;
   const [stage] = useState(() => new FileStage(media, box, media.kind !== 'audio' && !cell));
   stage.player = playback;
@@ -68,7 +72,7 @@ function FileBox({ facts: { media, thing }, playback, mark, onUnmark, cell }: Pi
   return (
     <StageContext.Provider value={stage}>
       <Write film={film} index={index} box={box} subject={{ ...subjectOfFile(media.path, index), media, thing }} steering={steering} phone={phone}
-        onSent={() => onUnmark?.()} stay point={point} onUnpoint={chosen && onUnmark} />
+        onSent={() => onUnmark?.()} stay penUnder={under} point={point} onUnpoint={chosen && onUnmark} />
     </StageContext.Provider>
   );
 }
