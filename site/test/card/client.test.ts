@@ -7,7 +7,7 @@ const LONG = 90_000;
 let line: TestLine;
 const begin = (queue: object = {}): TestLine => (line = new TestLine(queue));
 afterEach(() => line.end(), LONG);
-const beats = (name: string): number => line.read('beats.txt').split('\n').filter((row) => row.startsWith(`${name} `)).length;
+const beats = (name: string): number => line.beats().split('\n').filter((row) => row.startsWith(`${name} `)).length;
 const isAtWork = (name: string) => until(() => beats(name), `${name} is at work`);
 const waits = (who: string) => until(() => line.waiting.includes(who), `${who} waits`);
 const TURN = (name: string, does: string, more = '') => `${BEATS}from greenlight_card import line\nwith line().turn("${name}","x"${more}) as t: ${does}`;
@@ -61,7 +61,7 @@ describe('a program that takes its own turns', () => {
   it('a program that works inside a turn keeps the line shut when that turn is over', async () => {
     begin();
     const inner = JSON.stringify(TURN('inner', 'works("inner")'));
-    const outer = line.python(TURN('outer', `\n subprocess.Popen([sys.executable,"-c",${inner}])\n while not os.path.exists("beats.txt"): time.sleep(.01)`));
+    const outer = line.python(TURN('outer', `\n subprocess.Popen([sys.executable,"-c",${inner}])\n while not any(n.startswith("beats-") for n in os.listdir(".")): time.sleep(.01)`));
     await isAtWork('inner');
     const next = line.python(TURN('next', 'works("next","")'));
     await until(() => next.said().err.includes('a program still works inside the turn of'), 'the next one waits');

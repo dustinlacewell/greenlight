@@ -1,6 +1,6 @@
 /** A production in a temporary folder with a line of its own, and programs that work in it. Nothing here touches a real one, and only programs of the test are ever ended. */
 import { type ChildProcess, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import type { CardArgs } from '../../../card/command.ts';
@@ -42,6 +42,8 @@ export class TestLine {
     return full;
   }
   read(path: string): string { try { return readFileSync(join(this.top, path), 'utf8'); } catch { return ''; } }
+  /** The rows of all programs. */
+  beats(): string { return readdirSync(this.top).filter((name) => name.startsWith('beats-')).map((name) => this.read(name)).join(''); }
   json(path: string): any { const text = this.read(path).trim(); return text ? JSON.parse(text) : {}; }
   get rows() { return logged(this.place); }
   /** What stands in `holder`. */
@@ -72,15 +74,15 @@ export class TestLine {
   }
 }
 
-/** Programs write rows `NAME TIME` into `beats.txt` again and again while they are at work. */
+/** Programs write rows `NAME TIME` again and again while they are at work, each into a file of its own: on Windows two that append to one file tear each other's rows. */
 export const BEATS = `import os,sys,time,subprocess
-def beat(name): open("beats.txt","a").write(f"{name} {time.time()}\\n")
+def beat(name): open(f"beats-{os.getpid()}.txt","a").write(f"{name} {time.time()}\\n")
 def works(name,until="go",least=0):
     end=time.time()+least
     while beat(name) or time.time()<end or (until and not os.path.exists(until)): time.sleep(.01)
 `;
 /** The spans of work, in the order they began. A name that comes back begins a new one. */
 export function spans(line: TestLine): string[] {
-  const names = line.read('beats.txt').split('\n').filter(Boolean).map((row) => row.split(' ')).sort((a, b) => Number(a[1]) - Number(b[1])).map(([name]) => name);
+  const names = line.beats().split('\n').filter(Boolean).map((row) => row.split(' ')).sort((a, b) => Number(a[1]) - Number(b[1])).map(([name]) => name);
   return names.filter((name, i) => name !== names[i - 1]);
 }
