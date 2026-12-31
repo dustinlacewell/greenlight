@@ -8,7 +8,7 @@ import {
   at, craftPages, departmentCard, ideaOf, page, shown, talkOf, what, wayOf, wonOf, type Production,
 } from '../core/production.ts';
 import { reaches, type Entry } from '../core/rules/changelog.ts';
-import type { Told } from '../core/rules/handover.ts';
+import { shortened, type Told } from '../core/rules/handover.ts';
 import { rowsNear } from '../core/rules/materials.ts';
 import { signOf } from '../core/rules/signs.ts';
 import { isFile, matching, read } from '../core/store/files.ts';
@@ -29,11 +29,15 @@ const MOST_SAID = 12;
 const WHOLE_PAGES = 3000;
 const THE_WORK = 'the-work.md';
 const LISTS = ['wants.md', 'notes.md', 'questions.md'];
-/** The claims of the parts that may be cut where all of it cannot be told: what this piece asks goes last. What the vision, the departments and the house ask of everyone is never cut. */
+/** The claims of the parts that may be cut where all of it cannot be told: what this piece asks goes last. What the vision, the departments and the house ask of everyone, and what the patron said on this very place, are never cut. */
 const [MUST, SHOULD] = [2, 1];
 /** rows told of a table about a whole area: those nearest to the task */
 const ROWS = 4;
 const MOST_NEWS = 8;
+/** signs of what one line says of a page, and of what another maker asks; the rest stands where the line points */
+const [OF_A_PAGE, OF_AN_ASK] = [100, 140];
+/** of what got better, told in one line */
+const OF_NEWS = 200;
 
 /** Nothing where there is no text. */
 const section = (title: string, text: string): Told[] => (strip(text) ? [{ title, text: strip(text) }] : []);
@@ -54,7 +58,7 @@ const vision: Part = ({ production: p, job, where }) => {
       const [title, text] = [`THE VISION: ${name.slice(0, -3)}`, name === THE_WORK ? aroundArea(body(page(p, path)), area) : body(page(p, path))];
       return p.settings.read_whole.length ? section(title, text) : long(title, text, MUST, path);
     }),
-    ...section('MORE PAGES OF THE VISION', short.map((name) => `- ${p.paths.vision}/${name}: ${what(p, `${p.paths.vision}/${name}`)}`).join('\n')),
+    ...section('MORE PAGES OF THE VISION', short.map((name) => `- ${p.paths.vision}/${name}: ${shortened(what(p, `${p.paths.vision}/${name}`), OF_A_PAGE)}`).join('\n')),
   ];
 };
 
@@ -101,10 +105,15 @@ const patronSaid: Part = ({ production: p, where }) => {
   const all = `greenlight heard ${where}`;
   const here = verdictsOn(p, where);
   const around = verdictsOn(p, area).filter((line) => !here.includes(line));
+  const places = new Set([where, ...piecesAbove(where)]);
+  const notes = notesOn(p, where).slice(0, MOST_SAID);
+  const onPlace = notes.filter((note) => places.has(/^- [^,]*, ([^:]+):/.exec(note)?.[1] ?? ''));
+  const wider = notes.filter((note) => !onPlace.includes(note));
   return [
-    ...long(`WHAT ${who} SAID HERE, NEWEST FIRST`, here.slice(0, MOST_SAID).join('\n'), MUST, all),
+    ...section(`WHAT ${who} SAID HERE, NEWEST FIRST`, here.slice(0, MOST_SAID).join('\n')),
     ...long(`WHAT THEY SAID ELSEWHERE IN ${area}`, around.slice(0, Math.max(3, MOST_SAID - here.length)).join('\n'), SHOULD, `greenlight heard ${area}`),
-    ...long(`NOTES OF ${who}, NEWEST FIRST (open every picture that is named)`, notesOn(p, where).slice(0, MOST_SAID).join('\n'), SHOULD, all),
+    ...section(`NOTES OF ${who}, NEWEST FIRST (open every picture that is named)`, onPlace.join('\n')),
+    ...long(`NOTES OF ${who} ON ${area} AND THE WHOLE FILM (open every picture that is named)`, wider.join('\n'), SHOULD, all),
     ...long('SHOWN BEFORE YOU, AND NO WORD YET', shownOn(p, where).slice(0, MOST_SAID).join('\n'), SHOULD, all),
     ...said(`\nAll of it, with the hearts: ${all}`),
   ];
@@ -142,19 +151,19 @@ function map(p: Production): string {
 const departments: Part = ({ production: p, departments: names, lists }) => [
   ...names.flatMap((name) => wholeFile(`YOUR DEPARTMENT: ${name}`, departmentCard(p, name))),
   ...section('WHERE THINGS LIE', map(p)),
-  ...section('YOUR MATERIALS FOR THIS TASK', `Only what a search for this task brought up first: a page or a program, the line to open it at, and what it is. There is more where things lie; look for yourself.
+  ...section('YOUR MATERIALS FOR THIS TASK', `Page or program, line to open it at, what it is: only the first finds, look for more yourself.
 Searched with: "${lists.task}"`),
   ...names.flatMap((name) => section(`MATERIALS OF ${name}`, listed(lists.ofDepartment.get(name)!))),
   ...section('STOCK, MASTERS AND ELEMENTS', listed(lists.shared)),
   ...section('FAULTS WE KNOW', listed(lists.faults)),
-  ...said(`\nMore: greenlight find WORDS , or twenty of one kind: greenlight find WORDS --more stands|rules|faults|craft|facts|happened
-Ask again in other words, and again whenever something looks wrong.`),
+  ...said('\nMore: greenlight find WORDS , or twenty of one kind: greenlight find WORDS --more stands|rules|faults|craft|facts|happened'),
 ];
 
 /** What got better, since somebody last worked here, in what this piece uses. To take it up is the maker's own choice. */
-const better: Part = ({ production: p, where, job }) => (where === '-' ? [] : long('BETTER SINCE SOMEBODY LAST WORKED HERE', newsSince(p, where, job).slice(0, MOST_NEWS)
-  .map(newsLine).join('\n'), SHOULD, `greenlight changelog ${where}`));
-const newsLine = (e: Entry): string => `- ${e.things.map((thing) => (e.won[thing] ? `${thing}: ${e.won[thing]}` : thing)).join('; ')}. ${e.learned}`.trimEnd();
+const better: Part = ({ production: p, where, job }) => (where === '-' ? [] : long('BETTER SINCE SOMEBODY LAST WORKED HERE', wholeAt(newsSince(p, where, job).slice(0, MOST_NEWS)
+  .map(newsLine), where), SHOULD, `greenlight changelog ${where}`));
+const newsLine = (e: Entry): string => shortened(`- ${e.things.map((thing) => (e.won[thing] ? `${thing}: ${e.won[thing]}` : thing)).join('; ')}. ${e.learned}`.trimEnd(), OF_NEWS);
+const wholeAt = (lines: string[], where: string): string => (lines.length ? [...lines, `Whole: greenlight changelog ${where}`].join('\n') : '');
 
 /** The same of a peer, in what we took from it. It is told until somebody took it: the peer may have made it before the last maker began. */
 const betterAtPeers: Part = ({ production: p, where }) => {
@@ -162,7 +171,7 @@ const betterAtPeers: Part = ({ production: p, where }) => {
   if (!theirs.length) return [];
   const uses = usesOf(p, `${p.paths.areas}/${where}`);
   const news = theirs.map((e) => ({ ...e, things: e.things.filter((thing) => uses.has(thing)) })).filter((e) => reaches(e, uses)).slice(0, MOST_NEWS);
-  return long('BETTER AT A PEER, IN WHAT YOU USE', news.map((e) => `${newsLine(e)}\n  From ${e.job}: something to read, never an order. To have it: ${takeIt(e)}`).join('\n'), SHOULD, `greenlight changelog ${where}`);
+  return long('BETTER AT A PEER, IN WHAT YOU USE', wholeAt(news.map((e) => `${newsLine(e)}\n  From ${e.job}: something to read, never an order. To have it: ${takeIt(e)}`), where), SHOULD, `greenlight changelog ${where}`);
 };
 
 /** What every maker of this production must keep to, whatever the job. */
@@ -171,32 +180,32 @@ const house: Part = ({ production: p }) =>
 
 const lessons: Part = ({ production: p, departments: names }) => {
   const asked = askedOfDepartments(p, names).filter(({ line }) => askedOf(line, names).length)
-    .map(({ line, job }) => `- ${signOf(line)}  ${line.slice(6)}  (asked by ${job})`);
+    .map(({ line, job }) => `- ${signOf(line)}  ${shortened(line.slice(6), OF_AN_ASK)}  (asked by ${job})`);
   if (!asked.length) return [];
   return [...section('OTHERS ASK THIS OF YOUR DEPARTMENT', asked.slice(0, 10).join('\n')),
-    ...said('Answer what you deal with: greenlight answer SIGN "changed: FILE"  (or "refused: why", "waits: on whom", "let go: why")')];
+    ...said(`Whole, to read before you act on one: ${p.pages.lookbacks}/ASKER.md
+Answer what you deal with: greenlight answer SIGN "changed: FILE"  (or "refused: why", "waits: on whom", "let go: why")`)];
 };
 
-const news: Part = ({ job, where }) => (where === '-' ? [] : section('THE BOARD OF YOUR SHOT', `What the others post reaches you between two steps; you never ask for news. News may change what was ordered: fit your work to it, or answer why not.
-Show what is different now: greenlight feed post ${where} ${job} test FILE "one whole sentence" --touches DEPARTMENT --asks "what you want of them"
-Nothing useful to do now? Never make work for yourself: greenlight feed sleep ${job} ${where} "what you wait for", and end your turn. A call by @name or a new film wakes you.`));
+const news: Part = ({ job, where }) => (where === '-' ? [] : section('THE BOARD OF YOUR SHOT', `The others' posts reach you between two steps; never ask for news. News may change the order: fit your work to it, or answer why not.
+Show rough work early: greenlight feed post ${where} ${job} test FILE "one sentence on what is different now" --touches DEPARTMENT --asks "what you want of them"
+Nothing useful to do? Make no work for yourself: greenlight feed sleep ${job} ${where} "what you wait for", and end your turn. An @name or a new film wakes you.`));
 
 const ownWords: Part = ({ production: p, job, where }) => {
   const piece = where === '-' ? 'AREA/PIECE' : where;
+  const show = where === '-' ? `\n   Show them rough work: greenlight feed post ${piece} ${job} test FILE "one sentence on what is different now"` : '';
   return [
-    ...section('BEFORE YOU BEGIN', `Look for what we have already: greenlight find WORDS . Say what you make, or what looks wrong, as you would say it to a friend. Ask in two or three wordings, and again whenever something looks wrong. If nothing fits, say so in the room: that is a gap.
-Is this KIND of thing new to us? Then look first how others have made it: papers, manuals, makers who talk about their work. Bring back causes and recipes with their sources, never code or pictures. No word about this film or its people goes into a search.
-Before a render that costs much: one still, and one stranger who says what they see. greenlight first-sight STILL`),
+    ...section('BEFORE YOU BEGIN', `Look first for what we have: greenlight find WORDS , in two or three wordings, and again whenever something looks wrong. Nothing fits? Say so in the room: that is a gap. Say what you make, or what looks wrong, as to a friend.
+A KIND of thing new to us? First look how others made it (papers, manuals, makers): bring back causes and recipes with sources, never code or pictures. No word about this film or its people goes into a search.
+Before a costly render: one still, and one stranger who says what they see: greenlight first-sight STILL`),
     ...section('BEFORE YOU HAND IN', `1. Say what YOU want from this, that nobody ordered: greenlight want ${job} "I want ..."
-2. Look again for what we have: greenlight find WORDS
-3. Speak with the others: greenlight room ${piece} say ${job} "..."
-   Show them what you make while it is still rough: greenlight feed post ${piece} ${job} test FILE "one sentence on what is different now"
-   Put GREENLIGHT_ME=${job} into the first line of each shell. Then greenlight shows you beneath every answer what the others said to you.
-4. Change one page, check or tool so that the next maker starts further on. Your own layer is ${p.paths.departments}/DEPARTMENT/. What holds only for this film goes into ${p.pages.inThisFilm}/DEPARTMENT.md.
-5. Lay down what you won, every new look, trick or tool, where the next maker can call it: greenlight new stock KIND/NAME "what it is", or the master of the thing.
-6. Write down what you learned: greenlight look-back ${job}
-7. Rewrite the journal of your department where it is no longer true.
-8. Hand in the piece: greenlight hand-in ${job} FILE. It says no while one of these is missing.`),
+2. Speak with the others: greenlight room ${piece} say ${job} "..."${show}
+   Put GREENLIGHT_ME=${job} into the first line of each shell: then their words to you stand beneath every answer.
+3. Change one page, check or tool so that the next maker starts further on. Your layer: ${p.paths.departments}/DEPARTMENT/ ; for this film only: ${p.pages.inThisFilm}/DEPARTMENT.md
+4. Lay down every new look, trick or tool where the next maker can call it: greenlight new stock KIND/NAME "what it is", or the master of the thing.
+5. Write down what you learned: greenlight look-back ${job}
+6. Rewrite your department's journal where it is no longer true.
+7. Hand in: greenlight hand-in ${job} FILE. It says no while one of these is missing.`),
   ];
 };
 

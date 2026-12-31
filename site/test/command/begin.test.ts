@@ -96,3 +96,14 @@ it('says so where nothing was found', async () => {
   const { out } = await call('begin', 'xylophone', '-', 'light');
   expect(out).toContain('===== FAULTS WE KNOW =====\nNothing was found: that is a gap.');
 });
+
+it("hands the owner's words on the place over whole, and cuts other texts first", async () => {
+  const { call, put } = studio();
+  const notes = Array.from({ length: 12 }, (_, k) => `- [ ] 2026-12-01 12:00 | ${PIECE} | note ${k} ${'slower and darker '.repeat(40)}`).join('\n');
+  put('studio/vision/notes.md', `# Notes\n\n${notes}\n`);
+  put('studio/areas/harbour/won.md', `# Won\n\n${'It must stay as it is. '.repeat(1500)}\n`);
+  const { out } = await call('begin', 'boat', PIECE, 'sound');
+  expect(out).toContain('note 0 ');
+  expect(out).toContain('note 11 ');
+  expect(out).toContain('[Cut here. The rest: studio/areas/harbour/won.md');
+});

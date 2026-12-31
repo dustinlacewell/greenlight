@@ -4,12 +4,12 @@
 
 What the maker is handed:
 
-- **Whole:** the pages in `read_whole`, the piece's own page, what the patron said there, what was won, the master the piece works on, the card of each department, the rules of the house, open requests, and how to hand in.
+- **Whole:** the pages in `read_whole`, the piece's own page, the patron's verdicts and notes on that place, what was won, the master the piece works on, the card of each department, the rules of the house, open requests, and how to hand in.
 - **As a list:** the materials for this task. For each department about a dozen of its pages and programs, and the best section of its journal and of its page in this film; then stock parts, masters and elements; then known faults. Each line is `PATH:LINE` and one sentence on what it is. A list with nothing in it says so: that is a gap.
 
 The materials are found by the search of `greenlight find`. It is asked with the name of the job, what [the board](board.md) says the job hands over, what the piece's page says it is, and the words behind `--for`. A stock part that programs of this place or its area already call comes further up: nobody writes into an order which tools a job needs.
 
-A handover for one department has at most 26,000 signs; each department more adds 6,000. Whole at any length stand the pages named in `read_whole`, the cards of the departments and the rules of the house. Where the rest does not fit, the longest texts are cut at a section, and the line at the cut says where the rest stands.
+A handover for one department has at most 26,000 signs; each department more adds 6,000. Whole at any length stand the pages named in `read_whole`, what the patron said on that very place, the cards of the departments and the rules of the house. What another maker asks, what got better and what a page is are one line each, with the place where the rest stands. Where the rest does not fit, the longest texts are cut at a section, and the line at the cut says where the rest stands.
 
 ```markdown
 ---

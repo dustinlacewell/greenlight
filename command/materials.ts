@@ -21,7 +21,7 @@ import { needOf, searched, type Searched } from './searched.ts';
 /** lines of each list; of one page that is told by its sections; of the stock for each department more */
 const [PAGES, SECTIONS, SHARED, SHARED_MORE, ELEMENTS, FAULTS] = [12, 1, 12, 4, 3, 6];
 /** signs of the sentence that says what a thing is */
-const SENTENCE = 150;
+const [SENTENCE, OF_A_FAULT] = [100, 150];
 
 export interface Lists { task: string; ofDepartment: Map<string, string[]>; shared: string[]; faults: string[] }
 
@@ -55,7 +55,7 @@ function sentenceOf(text: string): string {
 const firstSentence = (text: string): string => /^.*?[.!?](?=\s|$)/.exec(flat(text))?.[0] ?? flat(text);
 /** Without the sign of a list before it. */
 const bareItem = (text: string): string => text.replace(/^(?:[-*+]|\d+[.)]) /, '');
-const entry = (path: string, line: number, says: string): string => `- ${path}:${line}  ${shortened(flat(says.replace(/[*`]/g, '')), SENTENCE)}`;
+const entry = (path: string, line: number, says: string, most = SENTENCE): string => `- ${path}:${line}  ${shortened(flat(says.replace(/[*`]/g, '')), most)}`;
 
 // ---- one department
 
@@ -141,5 +141,5 @@ export const workedOn = (p: Production, where: string, task: string): Master[] =
 function faultList(p: Production, { names: paths, ranked }: Searched, departments: readonly string[]): string[] {
   const homes = [`${p.paths.stock}/`, `${p.paths.masters}/`, ...departments.flatMap((d) => homesOf(p, d))];
   return firstOfEach(ranked, (f) => { const name = paths.get(f.page)!; return f.group === 'faults' && homes.some((home) => name.startsWith(home)) ? name : undefined; }, FAULTS)
-    .map((f) => { const name = paths.get(f.page)!; return entry(name, f.line, bareItem(passagesOf(name, read(fullOf(p, name))).passages.find((x) => x.line === f.line)?.text ?? '')); });
+    .map((f) => { const name = paths.get(f.page)!; return entry(name, f.line, bareItem(passagesOf(name, read(fullOf(p, name))).passages.find((x) => x.line === f.line)?.text ?? ''), OF_A_FAULT); });
 }
