@@ -4,6 +4,7 @@ import { keepAsking } from './allowance/watch.ts';
 import { context, serve } from './http/app.ts';
 import { doorOf } from './http/guard.ts';
 import { serveRefused } from './http/refused.ts';
+import { keepRooms } from './deliver/start.ts';
 import { openProduction, SettingsRefused, settingsNow } from './production.ts';
 import { itRuns } from './running.ts';
 
@@ -34,6 +35,7 @@ function begin(): void {
       ctx.director.begin();
       if (!readonly) {
         itRuns(root, port);
+        keepRooms(root);
         keepAsking({ works: ctx.director.works, ask: ctx.allowance });
       }
       const open = door.password ? ' (with the password)' : door.outside ? ` and https://${door.outside.host} with a login` : ' (this machine only)';

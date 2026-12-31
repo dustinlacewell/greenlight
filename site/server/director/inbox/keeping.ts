@@ -7,6 +7,7 @@ import { HOUR, hourTurn } from './hour.ts';
 import { greenlightWatch, pagesCame, watched, type Said, type Watch } from './pages.ts';
 import { planTurn } from './plans.ts';
 import { refusedWords, wakeSettings } from './settings.ts';
+import { roomsTurn } from './rooms.ts';
 import { standTurn } from './stand.ts';
 
 const LOOK = 10_000;
@@ -65,6 +66,7 @@ export function keepInbox({ root, box, director, watch = greenlightWatch, now = 
     ['the five hours', async () => { if (!readInUse(root).outside) await fiveTurn(root, box, now()); }],
     ['the planned events', () => planTurn(root, box, now())],
     ['the sleepers', () => standTurn(root, box, now())],
+    ['the rooms', () => roomsTurn(root, box, now())],
   ];
   let asking = false;
   const ask = async () => {

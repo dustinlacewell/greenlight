@@ -11,7 +11,7 @@ from greenlight.production import find
 MOMENTS = {
     'start a production': ['init', 'new', 'take-in', 'place'],
     'start a job': ['gate', 'board', 'begin', 'heard', 'want', 'find'],
-    'during a job': ['room', 'feed', 'watch', 'masters'],
+    'during a job': ['deliver', 'room', 'feed', 'watch', 'masters'],
     'end a job': ['look-back', 'hand-in'],
     'show a thing': ['films', 'first-sight', 'sent', 'verdict', 'ask'],
     'the hour': ['clock', 'plan', 'answer', 'pace', 'record', 'sweep', 'offer'],

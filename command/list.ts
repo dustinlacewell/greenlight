@@ -16,6 +16,7 @@ export const MOMENTS: Readonly<Record<string, Readonly<Record<string, string>>>>
     find: "What does this production know already? One search over everything it keeps: masters, stock, the patron's words, faults, craft, the library, and what happened.",
   },
   'during a job': {
+    deliver: 'Call one agent of each department into the room of a place, and say when it is paused or done.',
     room: 'The talk of all departments about one piece, or about a whole area. Everybody hears everything.',
     feed: 'Show the others on a piece what you made, comment on theirs, and hear what they said to you.',
     watch: 'Wait until the patron writes, comments, answers, grades, gives a heart or brings a file, and say what it is.',
