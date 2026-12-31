@@ -2,12 +2,11 @@
 import { appendFileSync, closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Said } from '../../shared/director.ts';
-import { DIR, pages } from '../../shared/folders.ts';
+import { pages, talkFile } from '../../shared/folders.ts';
 import { ownFile } from '../own-file.ts';
 import { writeWhole } from '../../../core/store/whole.ts';
 import { lineOf, readTalk, unanswered } from './talk.ts';
 
-export const talkFile = (): string => `${DIR.record}/director.jsonl`;
 
 function json<T>(path: string): T | undefined {
   try { return JSON.parse(readFileSync(path, 'utf8')) as T; } catch { return undefined; }

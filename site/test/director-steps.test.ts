@@ -7,7 +7,8 @@ import { boxes, joined, lasted, summed, type Step, type StepWhole } from '../sha
 import { nothingHeld, told } from '../server/director/claude.ts';
 import { director } from '../server/director/director.ts';
 import { ownFile } from '../server/own-file.ts';
-import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
+import { keptIn, talkIn } from '../server/director/keep.ts';
+import { talkFile } from '../shared/folders.ts';
 import type { Heard } from '../server/director/runner.ts';
 import { addStep, stepsIn, stepsOf, tidied, tidySteps } from '../server/director/steps-file.ts';
 import { cutEnd, cutMiddle } from '../server/director/steps.ts';

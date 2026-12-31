@@ -29,6 +29,12 @@ const shared = () => DIR.shared_output || DIR.output;
 let named = pagesOf(DIR);
 export const pages: Pages = new Proxy({} as Pages, { get: (_, name) => named[name as keyof Pages] });
 
+/** The pages that only the site knows; those the command knows too are named in core/. */
+export const talkFile = (): string => `${DIR.record}/director.jsonl`;
+export const thesisPage = (field?: string): string => `${DIR.knowledge}/${field === undefined ? '' : `${field}/`}thesis.md`;
+/** The talk that was written by hand into a folder of work. */
+export const folderTalk = (folder: string): string => `${folder}/talk.md`;
+
 export const isIn = (path: string, folder: string): boolean => path === folder || path.startsWith(`${folder}/`);
 
 /**

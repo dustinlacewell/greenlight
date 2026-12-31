@@ -5,7 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { director } from '../server/director/director.ts';
 import { openBox } from '../server/director/inbox/box.ts';
 import { readInbox } from '../server/director/inbox/file.ts';
-import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
+import { keptIn, talkIn } from '../server/director/keep.ts';
+import { talkFile } from '../shared/folders.ts';
 import type { Heard, Runner } from '../server/director/runner.ts';
 import { fixture } from './fixture.ts';
 

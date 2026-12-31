@@ -10,8 +10,9 @@ import { read } from './studio-disk.ts';
 import { front } from './studio-parse.ts';
 import { pageTurns } from '../../../core/formats/record.ts';
 import { size, stillIfKnown, stills } from './made-disk.ts';
+import { recordOf } from '../../../core/production.ts';
 
-export const talkPath = (row: TalkRow): string => `${DIR.record}/${row.page}`;
+export const talkPath = (row: TalkRow): string => recordOf({ paths: DIR }, row.page);
 export const talkTurns = (root: string, row: TalkRow): StudioTurn[] => pageTurns(front(read(root, talkPath(row)) ?? '').body);
 
 export type Dated = Review & { at: number; talk: MadeTalkAt };

@@ -4,7 +4,7 @@ import { StringDecoder } from 'node:string_decoder';
 import { jsonOf, jsonText } from '../../core/formats/json.ts';
 import { entryOf, pageName, talkPage, talks, type Talk } from '../../core/formats/record.ts';
 import { byName } from '../../core/formats/text.ts';
-import { areaNames, at, departmentNames, page, type Production } from '../../core/production.ts';
+import { areaNames, at, departmentNames, page, type Production, recordOf } from '../../core/production.ts';
 import { Refused } from '../../core/refused.ts';
 import { isFile, isFolder, namesIn } from '../../core/store/files.ts';
 import { writeWhole } from '../../core/store/whole.ts';
@@ -26,7 +26,7 @@ export default command({
       file(p, name, talkPage(talk));
       return entryOf(talk, name, names);
     });
-    writeWhole(at(p, p.paths.record, 'index.json'), `${jsonText(index, { indent: 1 })}\n`);
+    writeWhole(at(p, p.pages.index), `${jsonText(index, { indent: 1 })}\n`);
     say(`${index.length} talks in ${p.paths.record}`);
   },
 });
@@ -65,6 +65,6 @@ function free(name: string, taken: Set<string>): string {
 
 /** A page that says the same already is not written again. */
 function file(p: Production, name: string, text: string): void {
-  const path = `${p.paths.record}/${name}`;
+  const path = recordOf(p, name);
   if (page(p, path) !== text) writeWhole(at(p, path), text);
 }

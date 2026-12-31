@@ -13,6 +13,7 @@ import { readSent } from './sent.ts';
 import { list, read } from './studio-disk.ts';
 import type { StudioAnswer } from './studio.ts';
 import { readTimeline } from '../../../core/formats/timeline.ts';
+import { isVerdictPage } from '../../../core/formats/folders.ts';
 
 /** `cell`: a sheet of stills is shown by one of them. */
 export interface PlayDraft extends PlayFile { cell?: MadeCell; said: PlaySaid[] }
@@ -27,7 +28,7 @@ const roomBeside = (words: number) => Math.max(8, Math.floor((40 - 3.2 * words) 
 
 /** What the verdict pages quote of them. */
 export const quoted = (root: string): Set<string> =>
-  quotesIn(list(root, DIR.verdicts).files.filter((f) => f.endsWith('.md') && f !== 'sent.md').map((f) => read(root, `${DIR.verdicts}/${f}`) ?? '').join('\n'));
+  quotesIn(list(root, DIR.verdicts).files.filter(isVerdictPage).map((f) => read(root, `${DIR.verdicts}/${f}`) ?? '').join('\n'));
 
 export function draftsOf(root: string, id: string): Play | undefined {
   const tree = filmTree(root);
@@ -35,7 +36,7 @@ export function draftsOf(root: string, id: string): Play | undefined {
   const shot = versionedOf(tree).find((s) => s.id === id);
   if (!shot) return;
   const line = lineOf(root, scenes, shot);
-  const sent = readSent(read(root, `${DIR.verdicts}/sent.md`) ?? '').items;
+  const sent = readSent(read(root, pages.sent) ?? '').items;
   const quotes = quoted(root);
   const notes = readNotes(read(root, pages.notes) ?? '').items.filter((n) => n.id === id);
   const said = wordsOn(line, verdicts(root), quotes, notes, sent);

@@ -30,6 +30,9 @@ export function insidePath(v: unknown): string | undefined {
   return parts.length && !parts.includes('..') ? parts.join('/') : undefined;
 }
 
+/** Every page of verdicts is named by its area; `sent.md` among them lists what was shown. */
+export const isVerdictPage = (file: string): boolean => file.endsWith('.md') && file !== 'sent.md';
+
 /** The pages and folders that have a name of their own. */
 export type Pages = ReturnType<typeof pagesOf>;
 export function pagesOf(dir: Folders) {

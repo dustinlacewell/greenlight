@@ -14,7 +14,8 @@ import { cleaned, samePlace, shown, signInLine, standardFolder } from '../server
 import { allowance } from '../server/allowance/allowance.ts';
 import { director } from '../server/director/director.ts';
 import { directorsEnv } from '../server/director/env.ts';
-import { keptIn, talkFile, talkIn } from '../server/director/keep.ts';
+import { keptIn, talkIn } from '../server/director/keep.ts';
+import { talkFile } from '../shared/folders.ts';
 import type { Heard, Order } from '../server/director/runner.ts';
 import { context, serve } from '../server/http/app.ts';
 import { directorDoor } from '../server/http/director.ts';

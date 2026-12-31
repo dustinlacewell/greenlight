@@ -10,6 +10,7 @@ import { readNow } from './now.ts';
 import { readSent } from './sent.ts';
 import { list, mtime, read } from './studio-disk.ts';
 import { readVerdictPage, type Verdict } from './verdicts.ts';
+import { isVerdictPage } from '../../../core/formats/folders.ts';
 
 /** The page that says what a piece is: its idea, or a page of its own name. */
 export const pageText = (root: string, work: string): string =>
@@ -44,7 +45,7 @@ export function worksOf(root: string, where: string[], claimed: string[]): strin
 }
 
 export function verdicts(root: string): Verdict[] {
-  return list(root, DIR.verdicts).files.filter((f) => f.endsWith('.md') && f !== 'sent.md')
+  return list(root, DIR.verdicts).files.filter(isVerdictPage)
     .flatMap((f) => readVerdictPage(f.slice(0, -3), read(root, `${DIR.verdicts}/${f}`) ?? '').items);
 }
 

@@ -4,7 +4,7 @@
  */
 import { existsSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, resolve, sep } from 'node:path';
-import { type Folders, pagesOf, type Pages } from './formats/folders.ts';
+import { type Folders, isVerdictPage, pagesOf, type Pages } from './formats/folders.ts';
 import { what as whatOf } from './formats/pages.ts';
 import { slashed, tidy } from './formats/paths.ts';
 import { readSettings, withDefaults, type Settings, type Whole } from './formats/settings.ts';
@@ -156,6 +156,8 @@ export const toldOf = (p: Pick<Production, 'pages'>, who: string): string => `${
 /** What the director's program wrote down of a maker's news. */
 export const newsOf = (p: Pick<Production, 'pages'>, who: string): string => `${p.pages.own}/news/${who}.json`;
 export const verdictsOf = (p: Pick<Production, 'paths'>, area: string): string => `${p.paths.verdicts}/${area}.md`;
+/** A page of the record: a talk as it was filed. */
+export const recordOf = (p: Pick<Production, 'paths'>, page: string): string => `${p.paths.record}/${page}`;
 export const lookBackOf = (p: Production, job: string): string => `${p.pages.lookbacks}/${job}.md`;
 export const journalOf = (p: Pick<Production, 'paths'>, department: string): string => `${p.paths.departments}/${department}/journal.md`;
 
@@ -172,7 +174,7 @@ export function feeds(p: Pick<Production, 'root' | 'paths'>): { place: string; p
 }
 /** Every page of verdicts, by the name of its area. */
 export const verdictPages = (p: Production): { name: string; page: string }[] =>
-  matching(at(p, p.paths.verdicts), '*.md').filter((file) => file !== 'sent.md').map((file) => ({ name: file.slice(0, -3), page: `${p.paths.verdicts}/${file}` }));
+  matching(at(p, p.paths.verdicts), '*.md').filter(isVerdictPage).map((file) => ({ name: file.slice(0, -3), page: `${p.paths.verdicts}/${file}` }));
 /** What the patron laid into the intake. */
 export const brought = (p: Production): string[] => filesBelow(at(p, p.paths.intake))
   .filter((file) => !/(^|\/)\.[^/]*$/.test(file) && !/[^/]\.(half|lock)$/.test(file)).map((file) => `${p.paths.intake}/${file}`);

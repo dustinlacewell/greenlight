@@ -1,5 +1,5 @@
 /** The fields of knowledge: their best finds, and all their pages by chapter. */
-import { DIR, short } from '../../shared/folders.ts';
+import { DIR, short, thesisPage } from '../../shared/folders.ts';
 import { front } from '../read/studio-parse.ts';
 import { list, read } from '../read/studio-disk.ts';
 import { thesisOf } from '../read/studio-thesis.ts';
@@ -59,11 +59,11 @@ export const fieldName = async (root: string, field: string): Promise<FieldName>
 export async function fieldOf(root: string, field: string): Promise<Field | undefined> {
   if (!list(root, DIR.knowledge).folders.includes(field)) return;
   const pages = await leavesOf(root, `${DIR.knowledge}/${field}`);
-  const thesis = read(root, `${DIR.knowledge}/${field}/thesis.md`);
+  const thesis = read(root, thesisPage(field));
   const claim = thesis && thesisOf(front(thesis).body).claim.replace(/[*`]/g, '');
   return {
     id: field, name: nameOf(field), pages: pages.length,
-    ...(claim ? { claim: { says: claim, path: `${DIR.knowledge}/${field}/thesis.md` } } : {}),
+    ...(claim ? { claim: { says: claim, path: thesisPage(field) } } : {}),
     finds: findsOf(root, field, 8, new Set(pages.map((p) => p.path))),
     about: pages.filter((p) => wholePage(p.path) && !p.path.endsWith('/thesis.md')).map(line),
     chapters: chaptersOf(pages.filter((p) => !wholePage(p.path)).map(line)),

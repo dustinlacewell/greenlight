@@ -2,6 +2,7 @@
 import { DIR } from '../../shared/folders.ts';
 import type { StudioPlace, StudioTalk } from '../../shared/studio-types.ts';
 import { plainName } from './studio-words.ts';
+import { recordOf } from '../../../core/production.ts';
 
 export interface TalkRow { page: string; title: string; model: string; start: string; last: string; turns: number; works: string[] }
 
@@ -48,7 +49,7 @@ export function talkFacts(rows: TalkRow[], isFolder: (path: string) => boolean):
       : firsts.filter((o) => o.row !== row && !o.critic && o.first === places[0] && Math.abs(o.at - at) <= 30).length;
     const seen = critic ? [] : critics.filter((c) => c.at >= at && places.some((p) => c.places.some((q) => liesIn(p, q))));
     return [row.page, {
-      path: `${DIR.record}/${row.page}`, title: row.title, model: row.model, start: row.start, last: row.last, turns: row.turns,
+      path: recordOf({ paths: DIR }, row.page), title: row.title, model: row.model, start: row.start, last: row.last, turns: row.turns,
       rivals, critics: seen.map((c) => c.row.title), isCritic: critic, place: placeOf(row, isFolder),
     }];
   }));

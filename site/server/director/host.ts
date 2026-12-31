@@ -1,6 +1,6 @@
 /** The director's own program: `node server/director/host.ts VERSION`, started by the site when it is needed (start.ts). */
 import { join } from 'node:path';
-import { DIR } from '../../shared/folders.ts';
+import { DIR, talkFile } from '../../shared/folders.ts';
 import { frames } from '../media/frame.ts';
 import { sounds } from '../media/sound.ts';
 import { openProduction } from '../production.ts';
@@ -13,7 +13,7 @@ import { director } from './director.ts';
 import { house } from './house.ts';
 import { openBox } from './inbox/box.ts';
 import { keepInbox } from './inbox/keeping.ts';
-import { hostFile, keptIn, talkFile, talkIn, type Host } from './keep.ts';
+import { hostFile, keptIn, talkIn, type Host } from './keep.ts';
 import { lineOfProduction } from './link.ts';
 import { momentOf } from './moment.ts';
 import { outsideRunner } from './outside.ts';
