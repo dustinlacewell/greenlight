@@ -5,8 +5,8 @@ import type { Entry } from '../../shared/types.ts';
 import type { Note } from '../read/notes.ts';
 import { expand } from '../media/files.ts';
 import { olderBeside } from '../read/beside.ts';
-import { readTalk } from '../read/talk.ts';
 import { link } from './link.ts';
+import { voices } from '../../../core/formats/talk.ts';
 import { shotsOf, versionedOf } from '../../../core/formats/timeline.ts';
 import type { Reader } from '../read/reader.ts';
 import type { Sources } from './sources.ts';
@@ -18,7 +18,7 @@ function talkPages(root: string, r: Reader, src: Sources): Entry[] {
   const found = new Map([...places, DIR.areas, ...olderBeside()]
     .flatMap((p) => expand(root, p, (n) => /(^|\/)talk\.md$/.test(n))).map((f) => [f.path, f]));
   return [...found.values()].flatMap(({ path, mtime }) => {
-    const said = readTalk(r.text(path));
+    const said = voices(r.text(path));
     return said.map((s, i): Entry => ({
       id: `talk:${path}:${i}`, kind: 'maker', who: s.who, ts: mtime - (said.length - 1 - i) * 1000, when: s.time, body: s.body,
       links: link(src.timeline, { source: path }),

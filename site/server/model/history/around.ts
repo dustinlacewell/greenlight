@@ -2,7 +2,8 @@
 import { areaPart } from '../../../shared/folders.ts';
 import type { Around } from '../../../shared/history.ts';
 import { plainPlace } from '../studio-words.ts';
-import { roomOf, stretches, type Spoken } from './rooms.ts';
+import type { Spoken } from '../../../../core/formats/talk.ts';
+import { roomOf, stretches } from './rooms.ts';
 import type { HistoryFacts, Room } from './rows.ts';
 import { namesOf, plainVoice, speaking, type Names } from './speaks.ts';
 import { cap } from './words-of-row.ts';

@@ -8,7 +8,8 @@ import { departmentsOf } from '../server/model/history/departments.ts';
 import { isTry } from '../server/model/history/media.ts';
 import { placesOf } from '../server/model/history/places.ts';
 import { programOf } from '../server/model/history/programs.ts';
-import { firstLine, spoken, stretches } from '../server/model/history/rooms.ts';
+import { spoken } from '../../core/formats/talk.ts';
+import { firstLine, stretches } from '../server/model/history/rooms.ts';
 import { filesOf, orders, rowsOf, worksOf, type HistoryFacts } from '../server/model/history/rows.ts';
 import type { TalkRow } from '../server/model/studio-talks.ts';
 
@@ -39,6 +40,10 @@ describe('the talk of a room', () => {
   it('reads the other two ways of naming who speaks', () => {
     expect(spoken('**The form maker, 1:36 AM.** It stands.', at('2026-12-27 02:00')).map((s) => [s.who, hourOf(s.ts)])).toEqual([['The form maker', '01:36']]);
     expect(spoken('## Matter, 14:05\nIt stands.', at('2026-12-27 15:00')).map((s) => [s.who, hourOf(s.ts)])).toEqual([['Matter', '14:05']]);
+  });
+  it('gives nobody the words of another when the bold goes on after the hour', () => {
+    const said = spoken('**Light, 1:36 AM.** It stands.\n**The sound maker, 1:53 AM. a: ready,** the sheet.', at('2026-12-27 02:00'));
+    expect(said.map((s) => [s.who, s.text])).toEqual([['Light', 'It stands.'], ['The sound maker', 'a: ready, the sheet.']]);
   });
   it('is parted by a silence, by an hour, and by midnight', () => {
     const say = (...hours: string[]) => hours.map((h) => ({ ts: at(h), who: 'light', text: 'x' }));

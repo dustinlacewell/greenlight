@@ -12,7 +12,8 @@ import type { TalkRow } from '../studio-talks.ts';
 import type { Departments } from './departments.ts';
 import type { Places } from './places.ts';
 import { plainly } from '../chat.ts';
-import { firstLine, roomKey, roomOf, stretches, type Spoken } from './rooms.ts';
+import type { Spoken } from '../../../../core/formats/talk.ts';
+import { firstLine, roomKey, roomOf, stretches } from './rooms.ts';
 import { cap, halves, partsLine, short, voices } from './words-of-row.ts';
 import { groupBy } from './group.ts';
 
