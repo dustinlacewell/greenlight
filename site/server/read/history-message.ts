@@ -5,7 +5,7 @@ import type { Spoken } from '../../../core/formats/talk.ts';
 import { roomRows, type HistoryFacts, type Room } from '../model/history/rows.ts';
 
 export function toldOfRoom(facts: HistoryFacts, room: Room, s: Spoken): Message {
-  const dept = facts.depts.ofVoice(s.who);
+  const [dept] = facts.depts.ofWho(s.who);
   return { who: s.who, ...(/^director$/i.test(s.who) ? { director: true as const } : {}), ...(dept ? { dept } : {}), ts: s.ts, hour: hourOf(s.ts), text: plainly(s.text), named: facts.named(room, s) };
 }
 

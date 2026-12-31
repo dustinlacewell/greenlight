@@ -15,10 +15,10 @@ const SAYS = 5;
 
 export function sayingsOf(rooms: Room[], id: string, depts: Departments): Saying[] {
   return rooms.flatMap((room) => stretches(room.said).flatMap((some): Saying[] => {
-    const own = some.flatMap((s, at) => (depts.ofVoice(s.who) === id ? [{ at, ts: s.ts, text: sentence(withoutNames(plainly(s.text), depts.voices), LONG) }] : []));
+    const own = some.flatMap((s, at) => (depts.ofWho(s.who).includes(id) ? [{ at, ts: s.ts, text: sentence(withoutNames(plainly(s.text), depts.voices), LONG) }] : []));
     if (!own.length) return [];
     const telling = own.filter((s) => s.text.split(/\s+/).length >= SAYS);
-    const others = [...new Set(some.flatMap((s) => { const other = depts.ofVoice(s.who); return other === id ? [] : [other ? depts.nameOf(other) : cap(s.who.replace(/-/g, ' '))]; }))];
+    const others = [...new Set(some.flatMap((s) => { const of = depts.ofWho(s.who); return of.includes(id) ? [] : of.length ? of.map(depts.nameOf) : [cap(s.who.replace(/-/g, ' '))]; }))];
     return [{
       day: dayOf(some[0].ts), row: roomKey(room.path, some), room: room.title, from: own[0].ts, to: own[own.length - 1].ts, others, count: own.length,
       said: (telling.length ? telling : own).slice(-TOLD).reverse().map((s) => ({ ...s, text: cap(s.text) })),

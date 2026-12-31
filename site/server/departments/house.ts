@@ -3,9 +3,11 @@ import { DIR, long, workName } from '../../shared/folders.ts';
 import { files, list, read } from '../read/studio-disk.ts';
 import { charter, front, workRows } from '../read/studio-parse.ts';
 import { departmentIds } from '../read/studio-facts.ts';
+import { frontMatter } from '../../../core/formats/pages.ts';
+import { wasIn } from '../../../core/rules/whose.ts';
 import { nameOf } from './words.ts';
 
-export interface Dept { id: string; name: string; question: string; owns: string; hands: string; digs: string[]; more: string; works: { path: string; name: string }[] }
+export interface Dept { id: string; name: string; question: string; owns: string; hands: string; digs: string[]; /** what it was called before */ was: string[]; more: string; works: { path: string; name: string }[] }
 
 export function deptOf(root: string, id: string): Dept | undefined {
   if (!list(root, DIR.departments).folders.includes(id)) return;
@@ -15,7 +17,7 @@ export function deptOf(root: string, id: string): Dept | undefined {
   const fields = list(root, DIR.knowledge).folders;
   return {
     id, name: nameOf(id), question: c.question, owns: c.owns, hands: c.hands, digs: c.digs.filter((d) => fields.includes(d)),
-    more: beyond(front(text).body), works: workRows(read(root, `${DIR.departments}/${id}/work.md`) ?? '').map((r) => ({ path: workName(r.path, list(root, DIR.departments).folders), name: r.words.replace(/[`*]/g, '') })),
+    was: wasIn(frontMatter(text).head), more: beyond(front(text).body), works: workRows(read(root, `${DIR.departments}/${id}/work.md`) ?? '').map((r) => ({ path: workName(r.path, list(root, DIR.departments).folders), name: r.words.replace(/[`*]/g, '') })),
   };
 }
 export const depts = (root: string): Dept[] => departmentIds(root).flatMap((id) => deptOf(root, id) ?? []);

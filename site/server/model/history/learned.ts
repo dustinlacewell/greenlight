@@ -26,8 +26,14 @@ export function shotOf(places: Places, { begun, back, works = [] }: Pick<Back, '
   return shotIn(at) ?? most(shots(back.places)) ?? shots([works.map(long).find((w) => places.ofPath(w).length) ?? ''])[0];
 }
 
+/** The departments its job began with, else the one it names. */
+export function writers(depts: Departments, { back, begun }: Pick<Back, 'back' | 'begun'>): string[] {
+  const began = depts.inOrder((begun?.departments ?? []).flatMap((d) => depts.named(d) ?? []));
+  return began.length ? began : [back.department, back.who, back.from].flatMap((w) => depts.ofVoice(w) ?? []).slice(0, 1);
+}
+
 function writer(depts: Departments, { back, begun }: Back): Pick<LearnedBy, 'who' | 'dept'> {
-  const dept = [back.department, back.who, back.from, begun?.departments[0] ?? ''].map(depts.ofVoice).find(Boolean);
+  const [dept] = writers(depts, { back, begun });
   if (dept) return { who: depts.nameOf(dept), dept };
   return { who: cap(back.who !== 'maker' ? back.who : /^([a-z][\w -]{2,24}), \d/.exec(back.from)?.[1] ?? 'a maker') };
 }

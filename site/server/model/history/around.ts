@@ -83,8 +83,8 @@ export function headOf(f: HistoryFacts, path: string, brought?: Found): Pick<Aro
   const place = at ? { name: at.name, ...(at.to ? { to: at.to } : {}) } : brought && { name: plainPlace(brought.room.path) };
   const { maker } = namesOf(path, voicesOf(f));
   const step = f.steps.find((s) => s.files.includes(path));
-  const voice = [maker?.replace(/\d+$/, ''), brought?.said.who, step?.who].find((w) => w && f.depts.ofVoice(w));
-  const id = voice ? f.depts.ofVoice(voice) : undefined;
+  const voice = [maker?.replace(/\d+$/, ''), brought?.said.who, step?.who].find((w) => w && f.depts.ofWho(w).length);
+  const id = voice ? f.depts.ofWho(voice)[0] : undefined;
   const who = id ? f.depts.nameOf(id) : brought ? cap(brought.said.who) : undefined;
   return { ...(who ? { who } : {}), ...(id ? { dept: { id, name: f.depts.nameOf(id) } } : {}), ...(place ? { place } : {}) };
 }

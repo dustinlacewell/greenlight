@@ -53,11 +53,12 @@ describe('the journal', () => {
 });
 
 describe('whose a talk is', () => {
-  const light = { id: 'light-and-air', name: 'Light and air' };
+  const light = { id: 'light-and-air', was: ['weather'] };
   it('reads it in the title', () => {
     for (const title of ['Jetty room: Light and Air', 'Light: journal, argument, exam', 'Handbooks: light and air, tower']) expect(isOf(title, light), title).toBe(true);
     expect(isOf('The lamp dance', light)).toBe(false);
-    expect(isOf('Ever-playing music: Sound and Science\'s ideas', { id: 'science', name: 'Science' })).toBe(true);
+    expect(isOf('Ever-playing music: Sound and Science\'s ideas', { id: 'science', was: [] })).toBe(true);
+    expect(isOf('Jetty room: weather and sound', light)).toBe(true);
   });
 });
 

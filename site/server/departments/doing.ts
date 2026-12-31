@@ -5,16 +5,17 @@ import { mtime, read } from '../read/studio-disk.ts';
 import { journalOf } from './journal.ts';
 import type { Dept } from './house.ts';
 import type { Doing } from './shapes.ts';
-import { headOf, upper } from './words.ts';
+import { headOf, nameOf, upper } from './words.ts';
 
 /** A talk is a department's when its title names it: "Harbour room: Sound", "Sound for the storm", "Handbooks: finish and camera". Pure. */
-export function isOf(title: string, d: Pick<Dept, 'id' | 'name'>): boolean {
-  const name = d.name.toLowerCase();
-  const short = d.id.split('-')[0];
+export const isOf = (title: string, d: Pick<Dept, 'id' | 'was'>): boolean => [d.id, ...d.was].some((id) => names(title, id));
+function names(title: string, id: string): boolean {
+  const name = nameOf(id).toLowerCase();
+  const short = id.split('-')[0];
   const [before, after] = title.toLowerCase().split(/:\s*/, 2);
   if (before === name || before === short || new RegExp(`^${name}\\b(?!:)`).test(title.toLowerCase())) return true;
   if (after === undefined) return false;
-  return after.replaceAll(name, d.id).split(/,\s*|\s+and\s+/).some((w) => w.replace(/['’]s\b.*$/, '') === d.id);
+  return after.replaceAll(name, id).split(/,\s*|\s+and\s+/).some((w) => w.replace(/['’]s\b.*$/, '') === id);
 }
 
 const SAYS_NOTHING = /^the (need|idea|brief)$/i;

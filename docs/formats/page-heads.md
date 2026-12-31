@@ -19,6 +19,10 @@ from: the light department, 2 March 2027
 | `basis` | How we know: `seen`, `checked`, `computed`, `recorded`, `argued` or `memory`. Several with commas. |
 | `from` | Who wrote it, or which command. |
 
+## One line more
+
+The page of a department, `departments/NAME/department.md`, may have a line `was: light, matter`: the names under which it, or what was merged into it, worked before, with commas between. What was begun, said and made under an old name then stands with the department of today. A name that a department has today goes before the same name in a `was`.
+
 ## For readers
 
 - A key ends at the first colon. The rest of the line is the value, colons included.

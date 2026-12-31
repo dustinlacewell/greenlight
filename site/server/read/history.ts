@@ -7,7 +7,6 @@ import type { Shot } from '../../shared/effort.ts';
 import type { State } from '../../shared/types.ts';
 import { dayAnswer, dayLines, historyOf, mediaAnswer, type History } from '../model/history/answers.ts';
 import { storiesOf } from '../model/history/stories.ts';
-import { departmentsOf } from '../model/history/departments.ts';
 import { isTry } from '../model/history/media.ts';
 import { placesOf } from '../model/history/places.ts';
 import { production } from '../production.ts';
@@ -25,6 +24,7 @@ import { looked } from './looked.ts';
 import { part, type Part } from './part.ts';
 import { shotAt } from './shot-at.ts';
 import { isFolder, list, read } from './studio-disk.ts';
+import { departmentsIn } from './studio-facts.ts';
 import { came, front } from './studio-parse.ts';
 import { pageTurns } from '../../../core/formats/record.ts';
 import { rows as talkRows } from './studio-record.ts';
@@ -63,7 +63,7 @@ async function gather(root: string, film: State | undefined): Promise<Kept> {
   const facts: HistoryFacts = {
     entries, hearts, steps, talks: talkRows(root), rooms: roomsIn(root, folders.filter((f) => holds(f, 'talk.md')), nameOfPlace),
     files, isTry: (path) => isTry(path, told), shot: (path) => shotAt(root, path), named: namer(root), about: (e) => about.get(e.id),
-    places, depts: departmentsOf(list(root, DIR.departments).folders),
+    places, depts: departmentsIn(root),
   };
   return { facts, history: historyOf(facts, rowsOf(facts)) };
 }

@@ -1,12 +1,12 @@
 /** What a department is known by: its skills with their best pieces, and what lies on its bench. Finds the pictures the journal only names. */
 import { DIR } from '../../shared/folders.ts';
-import { departmentsOf } from '../model/history/departments.ts';
 import { roomKey, roomOf, stretches } from '../model/history/rooms.ts';
 import { saysOf } from '../model/history/stories.ts';
 import { plainPlace } from '../model/studio-words.ts';
 import { dayOf } from '../../shared/history.ts';
 import { namer, roomsIn } from '../read/history-rooms.ts';
 import { dailiesBeside } from '../read/beside.ts';
+import { departmentsIn } from '../read/studio-facts.ts';
 import { looked } from '../read/looked.ts';
 import { files, list, mtime, read } from '../read/studio-disk.ts';
 import { kindOf } from '../../../core/formats/kinds.ts';
@@ -54,10 +54,10 @@ export async function skillsIn(root: string, d: Dept): Promise<Skill[]> {
 /** The newest pictures it brought to the others, one of each message, with what it said of them. */
 export async function benchOf(root: string, d: Dept, most: number): Promise<Bench[]> {
   const { folders, holds } = await looked(root);
-  const depts = departmentsOf(list(root, DIR.departments).folders);
+  const depts = departmentsIn(root);
   const rooms = roomsIn(root, folders.filter((f) => holds(f, 'talk.md')), (path) => plainPlace(roomOf(path)));
   const named = namer(root);
-  const own = rooms.flatMap((room) => stretches(room.said).flatMap((some) => some.flatMap((s, at) => (depts.ofVoice(s.who) === d.id ? [{ room, s, at, row: roomKey(room.path, some), day: dayOf(some[0].ts) }] : []))))
+  const own = rooms.flatMap((room) => stretches(room.said).flatMap((some) => some.flatMap((s, at) => (depts.ofWho(s.who).includes(d.id) ? [{ room, s, at, row: roomKey(room.path, some), day: dayOf(some[0].ts) }] : []))))
     .sort((a, b) => b.s.ts - a.s.ts);
   const out: Bench[] = [];
   for (const { room, s, at, row, day } of own) {

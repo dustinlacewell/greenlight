@@ -43,10 +43,10 @@ function fullest(root: string, p: Pic, all: Pic[]): Pic {
 }
 
 /** "light" is a folder of "light-and-sky". */
-const called = (id: string) => new Set([id, id.split('-')[0]]);
+const called = (d: Pick<Dept, 'id' | 'was'>) => new Set([d.id, ...d.was].flatMap((id) => [id, id.split('-')[0]]));
 /** The newest picture of each: the still of a work before a page of numbers. `all`: every picture of the areas. */
 export function lastPicture(root: string, d: Dept, all: Pic[]): Pic | undefined {
-  const names = called(d.id);
+  const names = called(d);
   const works = d.works.map((w) => `${outputOf(w.path.replace(/\.md$/, ''))}/`);
   const mine = all.filter((p) => works.some((w) => p.path.startsWith(w)) || p.path.slice(DIR.output.length + 1).split('/').slice(0, -1).some((part) => names.has(part)));
   const proofs = d.works.filter((w) => w.path.startsWith('stock/')).flatMap((w) => imagesIn(root, long(w.path))).filter((p) => stem(p.path) === 'proof.png');
