@@ -31,7 +31,7 @@ const one = director({
   root, box, runner: claude, outside: outsideRunner(), talk: talkIn(root), kept: keptIn(root), model, neverAsks: !asks, file: talkFile(),
   moment: momentOf(root, frames(root), sounds()),
   crew: (on) => crewOf({ disk: newsDisk(root), ...on }),
-  instructions: (outside) => instructions(root, { patron, talk: talkFile(), vision: DIR.vision, reads, asks, ...(outside ? { outside: { name: outside.name, reads: handover } } : {}) }),
+  instructions: (outside) => instructions(root, { patron, talk: talkFile(), paths: DIR, reads, asks, ...(outside ? { outside: { name: outside.name, reads: handover } } : {}) }),
 });
 let stopInbox = () => {};
 try {
