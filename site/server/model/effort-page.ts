@@ -22,6 +22,8 @@ export interface Facts {
   files: Shot[];
   /** a file by its path, wherever it lies */
   shot: (path: string) => Shot | undefined;
+  /** the departments of a job */
+  deptsOf?: (job: string) => string[];
   /** what waits for the patron, and what each of it is about */
   waits?: Waits[];
 }
@@ -127,7 +129,7 @@ function handsOf(f: Facts, join: ReturnType<typeof joiner>): Map<string, Hand[]>
     for (const t of found) taken.add(t.page);
     return (found.length ? found : [undefined]).map((talk, i) => ({
       effort: join.ofHand(row, talk),
-      hand: { key: talk?.page ?? `${row.who}|${row.began}|${i}`, who: called(row.who), does: said(row.due), since: row.began, until: row.began + row.limit * 60_000,
+      hand: { key: talk?.page ?? `${row.who}|${row.began}|${i}`, who: called(row.who), depts: f.deptsOf?.(row.who) ?? [], does: said(row.due), since: row.began, until: row.began + row.limit * 60_000,
         talk: talk && { path: `${DIR.record}/${talk.page}`, title: talk.title } } as Hand,
     }));
   });

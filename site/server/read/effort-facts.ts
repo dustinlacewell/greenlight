@@ -25,6 +25,7 @@ import { rightNow } from './right-now.ts';
 import { looked } from './looked.ts';
 import { shotAt } from './shot-at.ts';
 import { read } from './studio-disk.ts';
+import { departmentsIn } from './studio-facts.ts';
 import { came, front } from './studio-parse.ts';
 import { pageTurns } from '../../../core/formats/record.ts';
 import { voices } from '../../../core/formats/talk.ts';
@@ -51,7 +52,7 @@ async function gather(root: string, film: State | undefined, now: number): Promi
   const things = filmTree(root).sections.flatMap((s) => s.scenes).flatMap((c) => c.shots).map(({ id, where }) => ({ id, where }));
   const told = tell({
     now, efforts, things, files, steps: readSteps(read(root, at.steps) ?? '').items, entries: foldCards(film?.entries ?? []),
-    board: film?.board ?? [], talks: rows(root), shot: (path) => byPath.get(path) ?? shotAt(root, path), waits: waitsIn(film),
+    board: film?.board ?? [], talks: rows(root), shot: (path) => byPath.get(path) ?? shotAt(root, path), waits: waitsIn(film), deptsOf: departmentsIn(root).ofWho,
   });
   const own = joiner(efforts, things);
   const pages = new Map<string, string[]>();

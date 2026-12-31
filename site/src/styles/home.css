@@ -50,6 +50,9 @@ button.hm-screen.hm-screen.hm-screen { position: relative; width: calc(100% + va
 .hm-play svg { box-sizing: content-box; padding: 18px; border-radius: 50%; background: var(--shade); fill: currentColor; color: var(--bright); }
 .hm-screen:hover .hm-play svg { background: var(--shade-deep); }
 video.hm-video.hm-video { width: calc(100% + var(--s4) * 2); height: auto; max-height: 82vh; padding: 0; background: var(--well); }
+.hm-learned { display: grid; gap: var(--s1); margin: var(--s2) 0 0; padding: 0; list-style: none; font-size: var(--t2); }
+.hm-learned a { color: var(--press); overflow-wrap: anywhere; }
+.hm-learned a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .hm-gone { padding: var(--s4) 0 0; font-size: var(--t2); color: var(--faint); }
 .hm-before { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); margin: var(--s2) 0 0; padding: 0; list-style: none; }
 .hm-under { display: flex; align-items: center; gap: var(--s2); min-height: 44px; margin: var(--s1) 0 0 -6px; }
@@ -79,10 +82,8 @@ video.hm-video.hm-video { width: calc(100% + var(--s4) * 2); height: auto; max-h
 .hm-coming i { height: 420px; border-radius: 12px; background: var(--panel); }
 
 /* One column: who is at work stands over the feed. */
-@media (max-width: 999px) {
-  .home { grid-template: "main" / minmax(0, 860px); }
-  .hm-work { margin: var(--s4) 0; }
-}
+.home:where(.one) { grid-template: "main" / minmax(0, 860px); }
+:where(.one) .hm-work { margin: var(--s4) 0; }
 @media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
   .home { grid-template: "main" / minmax(0, 1fr); padding: 0; }
   .hm-work { margin: 0 0 var(--s2); padding: var(--s3) var(--s1); border-radius: 0; }
@@ -99,6 +100,7 @@ video.hm-video.hm-video { width: calc(100% + var(--s4) * 2); height: auto; max-h
   .home .hm-under .hm-count { min-height: 44px; font-size: var(--t3); }
   .home button.hm-field { min-height: 44px; border-radius: 22px; font-size: var(--t3); }
   .hm-all { min-height: 48px; margin: 0 var(--s3) var(--s4); font-size: var(--t3); }
+  .hm-learned a { display: flex; align-items: center; min-height: 44px; font-size: var(--t3); }
   .hm-from, .hm-first, .hm-lost { padding-inline: var(--s3); }
 }
 }

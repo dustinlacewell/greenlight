@@ -121,9 +121,9 @@ test('what lies in Judge waits at its effort: by its file first, then by what it
 
 test('who works on it: the open rows of the board, with their talks', () => {
   const row = (who: string, due: string, closed = false): BoardRow => ({ scene: 'opening', stage: 'make', who, began: NOW - 30 * MIN, limit: 60, due, closed });
-  const { rows } = tell(facts({ board: [row('wall maker', 'The next stills'), row('site builder', 'The order of this site'), row('stroll builder', 'x', true)], talks: [talk('Wall: next version, stills')] }));
-  expect(rows.find((r) => r.id === 'wall')!.hands).toMatchObject([{ who: 'Wall maker', does: 'The next stills', until: NOW + 30 * MIN, talk: { title: 'Wall: next version, stills' } }]);
-  expect(rows.find((r) => r.id === 'site')!.hands).toMatchObject([{ who: 'Site builder' }]);
+  const { rows } = tell(facts({ board: [row('wall maker', 'The next stills'), row('site builder', 'The order of this site'), row('stroll builder', 'x', true)], talks: [talk('Wall: next version, stills')], deptsOf: (job) => (job === 'wall maker' ? ['timber'] : []) }));
+  expect(rows.find((r) => r.id === 'wall')!.hands).toMatchObject([{ who: 'Wall maker', depts: ['timber'], does: 'The next stills', until: NOW + 30 * MIN, talk: { title: 'Wall: next version, stills' } }]);
+  expect(rows.find((r) => r.id === 'site')!.hands).toMatchObject([{ who: 'Site builder', depts: [] }]);
   expect(rows.find((r) => r.id === 'lamp-dance')!.hands).toEqual([]);
 });
 

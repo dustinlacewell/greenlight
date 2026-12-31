@@ -8,7 +8,7 @@ export type EffortState = 'you' | 'working' | 'next' | 'paused' | 'done';
 export interface Shot { path: string; mtime: number; kind: MediaKind }
 
 /** Somebody who works on it: a row of the board that is still open. */
-export interface Hand { key: string; who: string; does: string; since: number; until?: number; talk?: { path: string; title: string } }
+export interface Hand { key: string; who: string; /** whose job it is */ depts: string[]; does: string; since: number; until?: number; talk?: { path: string; title: string } }
 
 export interface EffortRow {
   id: string;

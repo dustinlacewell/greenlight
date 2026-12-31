@@ -15,7 +15,11 @@ export function stand(room: HTMLElement, { top, post }: Place): void {
   if (now) room.scrollTop += now.getBoundingClientRect().top - room.getBoundingClientRect().top - post!.off;
 }
 
-let left: Place | undefined;
-export const leave = (place: Place): void => { left = place; };
+const left = new Map<string | undefined, Place>();
+/** `of`: whose feed it is; each has its own place. */
+export const leave = (of: string | undefined, place: Place): void => { left.set(of, place); };
 /** Only for the feed that begins at the same day. */
-export const comeBack = (from?: string): Place => (left && left.from === from ? left : { from, days: 1, many: {}, top: 0 });
+export const comeBack = (of: string | undefined, from?: string): Place => {
+  const place = left.get(of);
+  return place && place.from === from ? place : { from, days: 1, many: {}, top: 0 };
+};
