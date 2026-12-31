@@ -25,6 +25,7 @@ class Studio(unittest.TestCase):
         self.set('GREENLIGHT_CONFIG', None)
         self.set('GREENLIGHT_HOLDS', None)
         self.set('GREENLIGHT_CRAFT', None)
+        self.set('BASH_MAX_OUTPUT_LENGTH', None)
         self.set('GREENLIGHT_PRODUCTION', str(self.top))
         self.lay_down()
 
