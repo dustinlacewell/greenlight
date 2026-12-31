@@ -15,10 +15,10 @@ import { asking, doing, writing } from '../server/director/in-words.ts';
 import { cutOff } from '../server/director/keep.ts';
 import { masked } from '../server/director/mask.ts';
 import { mayNot, type Caller } from '../server/director/may.ts';
-import { readSettings } from '../server/production.ts';
 import { lineOf, pageOf, readTalk, unanswered } from '../server/director/talk.ts';
 import { isLostSession, kindOfError, troubleOf } from '../server/director/trouble.ts';
 import { belowTheLine, inItsFolders, instructions, ofThisFilm, ofThisPage } from '../server/director/who.ts';
+import { viewed } from './fixture.ts';
 
 const said = (id: string, who: Said['who'], more: Partial<Said> = {}): Said => ({ id, at: '2027-03-02 14:05', who, words: id, ...more });
 
@@ -162,12 +162,12 @@ describe('what the director\'s program is told', () => {
     expect(ofThisPage('Ada', 't', false)).toMatch(/never stopped to ask[\s\S]*safety check/);
     expect(ofThisPage('Ada', 't', false)).not.toContain('a question with yes and no');
     expect(await nobodyAsked('Bash', {}, {} as never)).toMatchObject({ behavior: 'deny' });
-    const asks = (v: unknown) => readSettings(JSON.stringify({ director: { asks: v } }), '/x').production.asks;
+    const asks = (v: unknown) => viewed({ director: { asks: v } }).asks;
     expect([asks(false), asks(true), asks(undefined)]).toEqual([false, true, true]);
     expect(() => asks('no')).toThrow('director.asks');
   });
   it('takes the pages from the settings, and only paths inside the production', () => {
-    const reads = (v: unknown) => readSettings(JSON.stringify({ director: { read_whole: v } }), '/x').production.reads;
+    const reads = (v: unknown) => viewed({ director: { read_whole: v } }).reads;
     expect(reads(['a/now.md', './c.md'])).toEqual(['a/now.md', 'c.md']);
     expect(() => reads(['../b.md'])).toThrow('director.read_whole');
     expect(reads(undefined)).toEqual([]);

@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve, sep } from 'node:path';
 import { type Folders, pagesOf, type Pages } from './formats/folders.ts';
 import { what as whatOf } from './formats/pages.ts';
 import { slashed, tidy } from './formats/paths.ts';
-import { readSettings, withDefaults, type Whole } from './formats/settings.ts';
+import { readSettings, withDefaults, type Settings, type Whole } from './formats/settings.ts';
 import { byName, byPath } from './formats/text.ts';
 import { when } from './formats/times.ts';
 import { Refused } from './refused.ts';
@@ -17,23 +17,32 @@ import { filesBelow, isFile, isFolder, matching, namesIn, read } from './store/f
 export const SETTINGS = 'greenlight.json';
 export type Env = Record<string, string | undefined>;
 
-/** `paths`, `pages`: from the top, with slashes. `craft`: the folder of the shared departments. */
-export interface Production { root: string; config: string; craft: string; settings: Whole; paths: Folders; pages: Pages }
+/** `paths`, `pages`: from the top, with slashes. `craft`: the folder of the shared departments. `written`: the settings without their defaults. */
+export interface Production { root: string; config: string; craft: string; settings: Whole; written: Settings; paths: Folders; pages: Pages }
 export interface Places { /** a settings file that lies elsewhere */ config?: string; /** the shared departments */ craft?: string }
 
 export function openProduction(root: string, { config, craft = craftFolder() }: Places = {}): Production {
   const top = real(root);
-  const file = config ? real(config) : join(top, SETTINGS);
+  const file = settingsFile(top, config);
   const text = read(file);
   if (!text) throw new Refused(`${file} is missing or empty.`);
   const given = readSettings(text);
   if ('refused' in given) throw new Refused(given.refused);
   const settings = withDefaults(given.settings);
-  return { root: top, config: file, craft, settings, paths: settings.paths, pages: pagesOf(settings.paths) };
+  return { root: top, config: file, craft, settings, written: given.settings, paths: settings.paths, pages: pagesOf(settings.paths) };
 }
+/** The settings file of the production at `top`; `config`: one that lies elsewhere. */
+export const settingsFile = (top: string, config?: string): string => (config ? real(config) : join(top, SETTINGS));
 
-/** The production `from` lies in. GREENLIGHT_PRODUCTION names another; GREENLIGHT_CONFIG a settings file elsewhere. */
 export function findProduction(env: Env = process.env, from: string = process.cwd()): Production {
+  const { root, ...places } = whereProduction(env, from);
+  return openProduction(root, places);
+}
+/**
+ * Where the production `from` lies in, and its settings file, neither of them read. GREENLIGHT_PRODUCTION names another;
+ * GREENLIGHT_CONFIG a settings file elsewhere.
+ */
+export function whereProduction(env: Env = process.env, from: string = process.cwd()): Required<Places> & { root: string } {
   const { GREENLIGHT_CONFIG: config, GREENLIGHT_PRODUCTION: named } = env;
   const around = above(real(from));
   const craft = craftFolder(env);
@@ -43,9 +52,9 @@ export function findProduction(env: Env = process.env, from: string = process.cw
       throw new Refused(`You stand in the production ${around}, but the environment names ${top}. Nothing was done. `
         + 'Take GREENLIGHT_PRODUCTION and GREENLIGHT_CONFIG out of the environment to work here, or go there first.');
     }
-    return openProduction(top, { config, craft });
+    return { root: top, config: settingsFile(top, config), craft };
   }
-  if (around) return openProduction(around, { craft });
+  if (around) return { root: around, config: settingsFile(around), craft };
   throw new Refused(`No ${SETTINGS} here or above. Begin a production: greenlight init FOLDER`);
 }
 /** The production a folder lies in, if any. */

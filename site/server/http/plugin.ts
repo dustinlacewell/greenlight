@@ -4,8 +4,9 @@
  */
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
-import { findSettings, openProduction, SettingsRefused } from '../production.ts';
+import { openProduction, SettingsRefused } from '../production.ts';
 import { anotherRuns } from '../running.ts';
+import { whereProduction } from '../../../core/production.ts';
 import { context, handle } from './app.ts';
 import { withProduction, withRefusal } from './page.ts';
 import { handleRefused } from './refused.ts';
@@ -23,11 +24,9 @@ export function productionFiles(port: number): Plugin {
         if (!(e instanceof SettingsRefused)) throw e;
         const why = refused = e.message;
         console.error(why);
-        const { file } = findSettings(process.env, process.cwd());
-        if (file) {
-          server.watcher.add(file);
-          server.watcher.on('change', (changed) => { if (resolve(changed) === file) void server.restart(); });
-        }
+        const file = whereProduction().config;
+        server.watcher.add(file);
+        server.watcher.on('change', (changed) => { if (resolve(changed) === file) void server.restart(); });
         server.middlewares.use((req, res, next) => {
           void handleRefused(req, res, why, { port }).then((done) => { if (!done) next(); }, next);
         });
