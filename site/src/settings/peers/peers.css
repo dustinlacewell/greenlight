@@ -1,0 +1,61 @@
+/* The peers in the settings: what we share, one row for each peer, and the pages behind them. */
+@layer pages {
+.peers-keys { display: flex; gap: 4px; }
+
+.peers { margin: 12px 0 0; padding: 0; list-style: none; }
+.peer, .peers-share { display: grid; grid-template-columns: minmax(0, 1fr) 190px 30px; gap: 0 12px; align-items: center; height: 62px; padding: 0 10px 0 14px; }
+.peer.is-invite, .peers-share { grid-template-columns: minmax(0, 1fr) auto; }
+.peer + .peer { border-top: 1px solid var(--line); }
+.peer-name { display: grid; gap: 1px; min-width: 0; }
+.peer-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t3); font-weight: 600; line-height: 20px; }
+.peer-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t2); line-height: 18px; color: var(--dim); }
+.peer.is-here .peer-name span { color: var(--text); }
+.peer.is-wrong .peer-name span { color: var(--needs); }
+.peer-has { display: grid; gap: 2px; min-width: 0; font-size: var(--t2); line-height: 18px; color: var(--dim); }
+.peer-has .is-better, .peers-things .is-better { color: var(--text); font-weight: 600; }
+.peers-none { max-width: 470px; margin: 0; padding: 18px 4px; font-size: var(--t2); line-height: 19px; color: var(--dim); }
+
+.peers-line { display: grid; gap: 12px; padding: 6px 4px 4px; }
+.peers-line p, .peers-head { margin: 0; font-size: var(--t2); line-height: 18px; color: var(--dim); }
+.peers-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.peers-head { padding: 4px 4px 12px; }
+.peers-sure { display: flex; gap: 8px; }
+
+.peers-things { margin: 0; padding: 4px 0; list-style: none; }
+.peers-things li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 5px 14px; font-size: var(--t2); line-height: 18px; }
+.peers-things li > :first-child { overflow-wrap: anywhere; }
+.peers-things li > :last-child { color: var(--dim); }
+
+.peers-part { display: grid; gap: 8px; margin: 0 0 18px; }
+.peers-part.is-old { opacity: .5; }
+.peers-part h4 { margin: 0 4px; font-size: var(--t2); font-weight: 600; }
+.peers-part > p { margin: 0 4px; font-size: var(--t2); line-height: 18px; color: var(--dim); }
+.peers-options { margin: 0; padding: 0; list-style: none; }
+.peers-options li + li { border-top: 1px solid var(--line); }
+.peers-options button { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; height: 38px; padding: 0 14px 0 12px; border: 0; outline: 0; background: none; color: var(--dim); font-size: var(--t2); text-align: left; }
+.peers-options button[aria-checked=true] b { color: var(--text); }
+.peers-options b { font-weight: 600; }
+.peers-tick { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--faint); }
+[aria-checked=true] > .peers-tick { background: var(--legend); box-shadow: none; color: var(--ink); }
+.peers-options button:focus-visible, .peers-files button:focus-visible { outline: 1.5px solid var(--press); outline-offset: -2px; }
+
+.peers-files { display: grid; justify-items: start; }
+.peers-files ul { width: 100%; margin: 0; padding: 0 0 6px; list-style: none; }
+.peers-files li button, .peers-fold { display: grid; gap: 0 10px; width: 100%; border: 0; outline: 0; background: none; color: var(--dim); font-size: var(--t2); line-height: 18px; text-align: left; }
+.peers-files .peers-fold { grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; height: 38px; padding: 0 14px 0 12px; }
+.peers-fold b { color: var(--text); font-weight: 600; }
+.peers-files li button { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 14px 6px 38px; }
+.peers-path { color: var(--text); overflow-wrap: anywhere; }
+.peers-why { grid-column: 1 / -1; overflow-wrap: anywhere; }
+@media (hover: hover) { .peers-options button:hover, .peers-files button:hover { background: var(--touch); } }
+.peers-text { margin: 0; padding: 12px 14px; font: var(--t2)/1.5 Consolas, ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.peers-picture { display: block; max-width: 100%; margin: 0 auto; border-radius: var(--r-in); }
+
+@media (max-width: 799px), (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .peer:not(.is-invite) { grid-template: auto auto / minmax(0, 1fr) 40px; gap: 6px 12px; align-content: center; height: 108px; }
+  .peer:not(.is-invite) > .peer-has { grid-area: 2 / 1; }
+  .peer:not(.is-invite) > .act { grid-area: 1 / 2; }
+  .peers-options button, .peers-files .peers-fold { height: 44px; }
+  .peers-files li button { padding-block: 10px; }
+}
+}

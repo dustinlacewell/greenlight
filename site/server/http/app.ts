@@ -25,6 +25,8 @@ import { directorDoor, isDirectors } from './director.ts';
 import { earlyLinks } from './early.ts';
 import { admit, fromHere, type Door } from './guard.ts';
 import { live } from './live.ts';
+import { isPeers, peersDoor } from './peers.ts';
+import { peersIn } from '../peers/peers.ts';
 import { inside } from '../base/inside.ts';
 import * as send from './send.ts';
 
@@ -41,7 +43,7 @@ export function context(root: string, folder = showInFolder, leads = () => true)
   const [film, small] = [live(root), pictures(root)];
   film.follow((news) => { if ('ahead' in news && leads()) small.beforehand(news.ahead); });
   const [still, heard] = [frames(root), sounds()];
-  return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), allowance: allowance(async () => { const { folder, outside } = readInUse(root); return outside ? undefined : askClaude(root, folder); }, Date.now, (known) => keepAllowance(root, known), () => readInUse(root).id), folder, live: film, answers: answers(root, film), director: directorDoor(root, farDirector(wayTo(root, leads))) };
+  return { root, pictures: small, frames: still, sounds: heard, scrubs: scrubs(root), loudness: loudness(root), allowance: allowance(async () => { const { folder, outside } = readInUse(root); return outside ? undefined : askClaude(root, folder); }, Date.now, (known) => keepAllowance(root, known), () => readInUse(root).id), folder, live: film, answers: answers(root, film), director: directorDoor(root, farDirector(wayTo(root, leads))), peers: peersDoor(peersIn(root)) };
 }
 
 /** Who may not come in has been answered already. */
@@ -76,10 +78,9 @@ export async function handle(req: IncomingMessage, res: ServerResponse, ctx: Ctx
   if (isBridge(url.pathname)) { await bridge(req, res, url, ctx.root, door); return true; }
   if (!(await letIn(req, res, door))) return true;
   const home = fromHere(req.headers, door.port, req.socket.remoteAddress);
-  if (isDirectors(url.pathname)) {
-    await ctx.director.handle(req, res, url, { home, password: !!door.password, login: !home && !!door.outside });
-    return true;
-  }
+  const visitor = { home, password: !!door.password, login: !home && !!door.outside };
+  if (isDirectors(url.pathname)) { await ctx.director.handle(req, res, url, visitor); return true; }
+  if (isPeers(url.pathname)) { await ctx.peers.handle(req, res, url, visitor); return true; }
   if (url.pathname.startsWith('/api/')) {
     await api(req, res, ctx, url, home);
     return true;

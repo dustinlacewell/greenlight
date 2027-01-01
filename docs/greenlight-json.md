@@ -74,7 +74,7 @@ What can't be used is not replaced by its default: the command and the pages of 
 - `queue.code`: endings that count as code besides the usual ones (`greenlight/core/living.py`), like `".show"`.
 - `sweep.days`: how long a scratch file in `cache` stays after its last change before `greenlight sweep` may delete it.
 - `share`: what [peers](formats/peers.md) may read, folders or things that begin with `stock/` or `departments/`, like `"stock/sound"`, wherever `paths` puts those two. `greenlight peer shelf` says what of it is held back. Empty: nothing is shared.
-- `peers`: productions whose shelves we read, `{"next-door": "C:/films/next-door"}`. `greenlight peer add` writes it.
+- `peers`: productions whose shelves we read, `{"next-door": "C:/films/next-door"}`, or `"iroh:KEY"` for one on [another computer](formats/peers.md#over-the-network). `greenlight peer` and the settings of the site write it.
 - `site.port`: where the site listens.
 - `director.model`: the model of the director on the site's page "Director". Empty: the one Claude Code takes by itself.
 - `director.read_whole`: pages the director on that page is handed whole each time it starts, in this order: what it must know of this film, where things stand, how you want to be spoken to. They stay with it when its memory is cut. A page that is not there is named to it.

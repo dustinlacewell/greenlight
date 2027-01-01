@@ -8,6 +8,8 @@ interface Edge { from: string; to: string; runs: boolean }
 const within = (...at: string[]) => (f: string): boolean => at.some((a) => f === a || f.startsWith(`${a}/`));
 const AGENT_PROGRAM = '@anthropic-ai/claude-agent-sdk';
 
+const TO_PEERS = '@number0/iroh';
+
 const CORE = within('../core');
 const PURE = within('../core/formats', '../core/rules');
 const COMMAND = within('../command');
@@ -21,6 +23,7 @@ const RULES: [string, (e: Edge) => boolean][] = [
   ['nobody inside leans on http', (e) => within('server')(e.from) && !within('server/http', 'server/start.ts')(e.from) && within('server/http')(e.to)],
   ['readers and models do not write', (e) => within('server/read', 'server/model')(e.from) && within('server/write')(e.to)],
   ['one file knows the agent program', (e) => e.to === AGENT_PROGRAM && e.from !== 'server/director/claude.ts'],
+  ['one file knows the way to other computers', (e) => e.to === TO_PEERS && e.from !== 'server/peers/iroh.ts'],
   ['a model touches no disk, no process and no net', (e) => within('server/model')(e.from) && /^node:(fs|child_process|net|http)/.test(e.to)],
   ['the core leans on nothing outside of itself', (e) => CORE(e.from) && !CORE(e.to) && !e.to.startsWith('node:')],
   ['formats and rules lean on nothing but each other', (e) => PURE(e.from) && CORE(e.to) && !PURE(e.to) && e.to !== '../core/refused.ts'],

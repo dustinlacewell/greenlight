@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Act } from '../../console/Act.tsx';
 
-export function Command({ line }: { line: string }) {
+export function Command({ line, name = 'Command' }: { line: string; name?: string }) {
   const [copied, setCopied] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -16,7 +16,7 @@ export function Command({ line }: { line: string }) {
   };
   return (
     <div className="settings-well settings-field command">
-      <input ref={field} readOnly value={line} aria-label="Command" spellCheck={false} onFocus={(e) => e.currentTarget.select()} />
+      <input ref={field} readOnly value={line} aria-label={name} spellCheck={false} onFocus={(e) => e.currentTarget.select()} />
       <Act sign={copied ? 'check' : 'copy'} title={copied ? 'Copied' : 'Copy'} onClick={() => void copy()} />
     </div>
   );

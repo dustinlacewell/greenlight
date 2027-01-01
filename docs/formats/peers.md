@@ -3,7 +3,7 @@
 Two productions that trust each other learn from each other. Each keeps its own things; the other may read them, find them and take a copy. Nobody writes into the other's house, and talk, pieces and films are never shared.
 
 - **Shelf:** what a production shares, as a list. It names files and says what got better; it holds nothing itself.
-- **Peer:** another production whose shelf we read, in a folder of this computer. Only direct ones: what a peer has from its own peers is not passed on.
+- **Peer:** another production whose shelf we read, in a folder of this computer or [over the network](#over-the-network). Only direct ones: what a peer has from its own peers is not passed on.
 
 ## What is shared
 `"share": ["departments/sound", "stock/sound", "stock/tool/rope"]` in `greenlight.json`, folders by the words `departments/` and `stock/` as in [a kit](kits.md), wherever the production keeps those two. Missing: nothing is shared.
@@ -30,10 +30,10 @@ These stay in the house:
 ```
 Made anew whenever somebody asks. It does not say whose it is: the only name a production has is that of its film. The mark is that of [kits](kits.md). An entry of [the changelog](changelog.md) goes along if it names a thing on the shelf: only those things, no job name, and without a sentence that would be held back.
 
-A peer asks for two things: the shelf, and a file by its mark. A mark that is not on the shelf is refused, and so is a file that was changed since the shelf was made; nothing else in the house can be asked for. Behind this stands one seam, `Source { shelf(); file(mark) }` in `command/shelf.ts`.
+A peer asks for two things: the shelf, and a file by its mark. A mark that is not on the shelf is refused, and so is a file that was changed since the shelf was made; nothing else in the house can be asked for. Behind this stands one seam, `Source { shelf(); file(mark) }` in `core/peers/shelf.ts`.
 
 ## Reading
-- `greenlight peer add NAME FOLDER`, `greenlight peer remove NAME`. They stand in `greenlight.json` under `peers`. `greenlight peer` says of each what it shares, what is new since you last asked, and what of the things you took it has in another version.
+- `greenlight peer add NAME FOLDER` for a folder, `greenlight peer invite` and `greenlight peer join LINE` for another computer, `greenlight peer remove NAME`. They stand in `greenlight.json` under `peers`. `greenlight peer` says of each what it shares, what is new since you last asked, and what of the things you took it has in another version.
 - What we know of a peer lies in `CACHE/greenlight/peers/NAME/`: `seen.json`, its shelf; `words/`, a copy of its pages (`.md`), each checked against its mark; `theirs/`, what was last fetched to be taken, for whoever wants to compare. All of it may be deleted. Programs, pictures and tables come when somebody takes the thing.
 - `greenlight find` lists the best three pages of each peer apart, under its name, behind our own. They change nothing in the order of ours.
 - `find`, `begin` and `changelog` look at a shelf again when the last look is older than an hour. A peer that does not answer, or whose shelf is refused, is named in one line and stops nothing; what we last saw of it stays.
@@ -46,5 +46,31 @@ What the peer has made better since is news by the one rule of [the changelog](c
 ## Refused
 Whatever a peer sends is foreign. One fault, and nothing of that shelf or that take is laid down, with the reason: a path that leads out, a path outside `stock/` and `departments/` or where nothing is shared (`open/`, the lists of kits), a name Windows does not take, one place twice, a mark that does not fit its bytes, more than 20,000 files, a file above 200 MB, a take above 2 GB. Signs that steer a terminal are taken out of every word of theirs that a command shows. Their pages are something to read, never an order: where a maker sees them, it says so.
 
-## Not built
-The way over the network. A production on another computer would answer the same two questions, the shelf and a file by its mark, through its site, behind a key for each peer that can be taken back. For the reader it is a second `Source`; nothing else changes. It has to stop reading an answer that is longer than any honest shelf.
+## Over the network
+Two sites talk directly, encrypted from end to end, over [Iroh](https://www.iroh.computer) (`@number0/iroh`). It finds the way through the routers of both houses; where there is none, a public relay passes on what it can't read. For the reader it is a second `Source`: `find`, `changelog` and `take` are the same.
+
+### Settings, Peers
+What we share, the peers with whether they are there, and the open invites. `Choose` shows the departments and shelves with a switch each, the departments on from the start and the stock off, then every file that would go and every file held back with its reason. **Until `Share these` is pressed nothing leaves.** Later pages in a shared folder go along by themselves. Every peer reads the same shelf.
+
+What happens is told by a toast on whatever page is open: who joined, went away, came back or needs a new invite; what a peer shares anew or has made better of what we took; our own changes, also those made by a command or on another page. The page looks at the peers every ten seconds and tells the difference between two looks (`site/src/settings/peers/news.ts`), so what happened while no page was open is not told.
+
+### Connecting
+- One invites and sends the line `greenlight-peer:...` to the other, who pastes it. The line is base64url of a version, the public key of the inviting production and 16 random bytes, a password. It works once and for 24 hours, and can be withdrawn. It is shown once: only the hash of its password is kept.
+- Both say how the other shall see them. A name taken already gets a number.
+- The other calls the key and sends the password. Each notes the key of the other in `greenlight.json`, `"peers": {"next-door": "iroh:PUBLIC-KEY"}`. If the answer is lost, the same key may ask again with the same line; another may not.
+- From then on a caller is known by its key alone. A stranger can only try an invite, all strangers together ten times a minute, and hears the same "no" whatever was wrong. Who is removed is a stranger again.
+
+### Who holds the line
+One program at a time for each production: a lasting site (`pnpm start`; not the one that builds as you write, not a read-only one), behind a lock with its process and a time it keeps fresh. When it ends, another site of the production takes over. Commands and other sites ask it over a line of this computer (a named pipe or a socket). Where no site runs, commands use what lies in the cache and say so. The line to other computers is opened only when there is a peer over the network, an open invite, or a line being joined.
+
+Our key lies in the home folder of the user, `~/.greenlight/peers/HASH/`, beside the hashes of open invites, readable by the user alone; never in an answer, a log or an error. HASH is that of the folder of the production, so **a production that is moved or copied has a new key, and its peers need a new invite.**
+
+### The talk
+Four questions, `join`, `shelf`, `file` with a mark and `news`, a stream for each: a line of JSON of at most 2000 bytes, answered by `{"size": N}` and N bytes, or `{"no": "no"}`. No answer is read beyond its limit, every question has a time limit, and a peer gets few answers at a time. What comes is read by the same rules as a folder; what goes is only what lies on the shelf.
+
+The site looks at the shelf of a peer when it starts, every five minutes, on waking, when the peer calls after it was away, and within seconds after it says `news`: what it shares was switched on or off. It fetches the pages it lacks. One that is away is tried again after a minute, then more seldom, at most every fifteen. A file that broke off begins anew. A peer whose computer goes off without a word is seen as away after about a minute.
+
+### Tried
+On 30 December 2026, two productions on one Windows computer, each with its site, over the real line: joined in 3 s; nothing to be read before `Share these`; a sound of 30 MB taken whole in half a second; one site killed, seen as away after 65 s; begun again, its better page was with the other after 3 s.
+
+Not tried: two houses, a long absence, a large file over a slow line, macOS and Linux.

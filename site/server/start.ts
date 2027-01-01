@@ -29,9 +29,10 @@ function begin(): void {
     const ctx = context(root);
     ctx.live.start();
     // The director runs in a program of its own and goes on without the site.
-    for (const end of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(end, () => { ctx.director.end(); process.exit(0); });
+    for (const end of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(end, () => { ctx.director.end(); ctx.peers.end(); process.exit(0); });
     serve(ctx, door).listen(port, door.host, () => {
       ctx.director.begin();
+      ctx.peers.begin();
       if (!readonly) {
         itRuns(root, port);
         keepAsking({ works: ctx.director.works, ask: ctx.allowance });

@@ -40,7 +40,10 @@ function sourceOf(p: Production, peer: Peer, soft = false): Source {
     },
   };
 }
-export const lookAt = (desk: At, peer: Peer, source = sourceOf(desk.production, peer)): Promise<Shelf> => lookFrom(desk, peer, source);
+/** Over the network the site keeps the copy of its words, under the same lock: here it is only read. */
+export async function lookAt(desk: At, peer: Peer, source = sourceOf(desk.production, peer)): Promise<Shelf> {
+  return peer.key ? readShelf(await source.shelf()) : lookFrom(desk, peer, source);
+}
 
 /** The shelf as `greenlight peer` last told it. */
 export function lastTold(p: Production, peer: Peer): Shelf | undefined {

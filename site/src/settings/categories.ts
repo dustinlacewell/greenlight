@@ -2,9 +2,11 @@
 import type { ComponentType } from 'react';
 import type { IconName } from '../deck/icons.tsx';
 import { AccountsPage } from './accounts/AccountsPage.tsx';
+import { PeersPage } from './peers/PeersPage.tsx';
 
 export interface Category { id: string; name: string; sign: IconName; Page: ComponentType }
 export const CATEGORIES: readonly Category[] = [
   { id: 'accounts', name: 'Accounts', sign: 'person', Page: AccountsPage },
+  { id: 'peers', name: 'Peers', sign: 'peers', Page: PeersPage },
 ];
 export const categoryOf = (id: string): Category => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[0];

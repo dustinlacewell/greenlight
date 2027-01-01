@@ -2,10 +2,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Accounts, Checked } from '../../../shared/accounts.ts';
 import { TOKEN_HEADER } from '../../../shared/director.ts';
+import { answerOf } from '../answerOf.ts';
 
 const DOOR = '/api/director/';
 const [SOON, LATER] = [1500, 15_000];
-const NO_LINE = 'Site offline';
 
 interface Deeds { 'account-add': { name: string; folder: string } | { name: string; outside: { journal?: string } }; 'account-change': { id: string; name: string; journal?: string }; 'account-remove': { id: string }; 'account-use': { id: string }; 'account-stay': object }
 export interface Known {
@@ -15,13 +15,6 @@ export interface Known {
   /** says no with a plain sentence */
   deed: <D extends keyof Deeds>(what: D, given: Deeds[D]) => Promise<Accounts>;
   check: (folder: string) => Promise<Checked>;
-}
-
-async function answerOf<T>(asked: Promise<Response>): Promise<T> {
-  const answer = await asked.catch(() => { throw new Error(NO_LINE); });
-  const data = await answer.json().catch(() => ({}));
-  if (!answer.ok) throw new Error((data as { error?: string }).error ?? `The site said ${answer.status}.`);
-  return data as T;
 }
 
 export function useAccounts(): Known {

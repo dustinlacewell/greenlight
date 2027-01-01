@@ -46,6 +46,7 @@ import { NotThere } from './film/NotThere.tsx';
 import { Compare } from './shot/Compare.tsx';
 import { shotKeysTold } from './shot/page/keys.ts';
 import { ShotPage } from './shot/page/ShotPage.tsx';
+import { usePeersTold } from './settings/peers/told.ts';
 import { Settings } from './settings/Settings.tsx';
 import { Table } from './ui/table/Table.tsx';
 import { Toasts } from './toast/Toasts.tsx';
@@ -57,6 +58,7 @@ function Site({ film }: { film: State }) {
   const index = useMemo(() => indexOf(film), [film]);
   const steering = useSteering();
   useKeptTold();
+  usePeersTold();
   const here = { film, index, steering };
   return <HereProvider value={here}><Table /><Page {...here} /><Opened /><Settings /><HeartKey /></HereProvider>;
 }
